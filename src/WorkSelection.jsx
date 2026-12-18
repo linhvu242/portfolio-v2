@@ -53,7 +53,7 @@ const project = {
   action:'project'
 };
 
-function WorkProject({onAction}) {
+export function WorkProject({onAction}) {
   return <div className="work-project-frame">
     <button className="work-project-image" type="button"
       onClick={()=>onAction(project.action)} aria-label={`Open ${project.title} project`}>

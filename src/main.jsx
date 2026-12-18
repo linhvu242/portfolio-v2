@@ -2,7 +2,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState, lazy, Suspense} fro
 import {createRoot} from 'react-dom/client';
 import layers from './layers.json';
 import HeroSelection from './HeroSelection';
-import WorkSelection from './WorkSelection';
+import WorkSelection, {WorkProject} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
 import './style.css';
 
@@ -131,4 +131,7 @@ function App(){
    <div className="sr-only" lang={language}>{language==='vi'?'Lingg Vu — Nhà thiết kế sản phẩm':'Lingg Vu — Product Designer'}</div>
  </>;
 }
-createRoot(document.getElementById('root')).render(<App/>);
+const standaloneWork = new URLSearchParams(window.location.search).get('view') === 'work-867';
+createRoot(document.getElementById('root')).render(standaloneWork
+  ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>
+  : <App/>);
