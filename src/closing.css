@@ -7,11 +7,11 @@
 .process-copy:before,.step-label:before,.footer-marks:before,.footer-marks:after {content:'';display:inline-block;background:currentColor;width:10px;height:10px}
 .process-copy:before {position:absolute;left:8px;top:9px}
 .process-list {position:absolute;left:4px;width:469px;height:100%;box-shadow:1px 0 #343434}
-.process-list button {width:100%;display:flex;align-items:flex-end;justify-content:space-between;height:88px;padding:32px 24px;color:#999;font:400 16px/1 "Google Sans Flex Variable",sans-serif;border-block:0.5px solid #242424}
-.process-list button[aria-expanded=false] span:last-child {font-size:24px;font-weight:500}
+.process-list button {width:100%;display:flex;align-items:flex-end;justify-content:space-between;height:95px;padding:32px 24px;color:#999;font:400 16px/1 "Google Sans Flex Variable",sans-serif;border-block:0.5px solid #242424}
 .process-list button[aria-expanded=true] {background:white;color:black;height:440px;flex-direction:column;align-items:stretch;line-height:1.2;padding:24px}
 .step-label:before {margin-right:8px}
-.process-list strong {display:block;text-align:right;font:700 30px/1 "Arimo Variable",sans-serif;margin-bottom:16px}
+.process-list .step-title {font:650 30px/1 "Arimo Variable",sans-serif}
+.process-list strong.step-title {display:block;text-align:right;margin-bottom:16px}
 .closing .process-ring {inset:32px auto auto 636px;width:686px;height:603px;background:#010101}
 .footer-marks,.foot-row {position:absolute;display:flex;justify-content:space-between;inset:47px 25px auto 26px}
 .keychain {position:absolute;left:444px;top:0;width:552px;height:590px;object-fit:cover}

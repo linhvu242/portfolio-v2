@@ -28,9 +28,9 @@ function ProcessSteps(){
    {steps.map(([title,copy],i)=>
     <button key={i} aria-expanded={active===i} onClick={()=>setActive(i)}>
      {active===i ? <>
-      <span className="step-label">{title}</span>
-      <span><strong>0{i+1}</strong>{copy}</span>
-     </> : <><span>0{i+1}.</span><span>{title}</span></>}
+      <span className="step-label">0{i+1}</span>
+      <span><strong className="step-title">{title}</strong>{copy}</span>
+     </> : <><span>0{i+1}.</span><span className="step-title">{title}</span></>}
     </button>
    )}
   </div>
