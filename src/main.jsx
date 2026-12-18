@@ -42,9 +42,11 @@ function Stage({section,onAction}) {
      if(!width || !height)return;
      // Keep all artwork uniformly scaled. On shorter screens, only the
      // empty space below the hero content contracts.
-     const scale=section.id==='top'
-       ? Math.min(width/1440,height/620)
-       : Math.min(width/1440,height/section.h);
+     const scale=section.id==='work'
+       ? width/1440
+       : section.id==='top'
+         ? Math.min(width/1440,height/620)
+         : Math.min(width/1440,height/section.h);
      setLayout({scale,heroHeight:section.id==='top'?height/scale:900});
    };
    resize();
@@ -56,7 +58,7 @@ function Stage({section,onAction}) {
  if(isHero)return <section ref={ref} id="top" className="viewport hero-viewport" aria-label="Hero">
    <HeroSelection scale={scale} height={heroHeight} onAction={onAction}/>
  </section>;
- if(section.id==='work')return <section ref={ref} id="work" className="viewport" aria-label="Selected works">
+ if(section.id==='work')return <section ref={ref} id="work" className="viewport work-viewport" aria-label="Selected works">
    <WorkSelection scale={scale} onAction={onAction}/>
  </section>;
  const relevant=layers.filter(n=>n.y>=section.y-.01&&n.y<section.y+section.h-.01);

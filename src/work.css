@@ -8,3 +8,11 @@
 .work-image img { display:block; width:100%; height:100%; }
 .work-image:focus-visible { outline:2px solid white; outline-offset:-4px; }
 .work-tag { position:absolute; top:1679px; height:36px; background:rgba(255,255,255,.1); pointer-events:none; }
+
+/* Scale the entire design from its 1440px width, keeping its proportions. */
+.viewport.work-viewport { width:100%; height:auto; aspect-ratio:1440 / 1739; }
+.work-viewport .work-artboard {
+  top:0;
+  left:0;
+  transform-origin:top left;
+}

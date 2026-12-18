@@ -42,8 +42,7 @@ function WorkTitle() {
     left:t.x,top:t.y,...position}}>{t.text}</h2>;
 }
 export default function WorkSelection({scale,onAction}) {
-  return <div className="artboard work-artboard" style={{height:1739,transform:`translate(-50%, -50%) scale(${scale})`}}>
-    <div className="section-border" aria-hidden="true"/>
+  return <div className="artboard work-artboard" style={{height:1739,transform:`scale(${scale})`}}>
     <div className="work-rule" style={{top:350}} aria-hidden="true"/>
     <div className="work-rule" style={{top:900}} aria-hidden="true"/>
     <WorkTitle/>
