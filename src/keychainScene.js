@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 
+// `fan` is how far each charm swings out (degrees) when the keychain is hovered.
+// Negative values swing to the left, positive to the right.
 const charms=[
  {pivot:[204,269],fan:24},
  {pivot:[235,286],fan:12},
@@ -10,6 +12,21 @@ const charms=[
  {pivot:[354,257],fan:-24}
 ];
 const point=(x,y)=>new THREE.Vector3(x-276,295-y,0);
+
+// Motion tuning.
+const STEP=1/120;        // fixed physics step: same feel on 60, 120 and 144 Hz screens
+const MAX_STEPS=5;       // never simulate more than this per frame after a stall
+const FAN_SCALE=1.15;    // multiplier on each charm's `fan` angle while hovered
+const HOVER_HOLD=1.1;    // seconds the charms stay fanned out after the pointer last touched one
+const HOVER_LEAVE=.2;    // ...and after the pointer leaves the keychain
+// The base art still holds faint edge slivers of every charm (the strap's red edge and the
+// rims of the logo, cat and tags). They hide behind the charms at rest but would ghost once
+// the charms swing away, so only the carabiner and rings above this row (in px) are drawn.
+const BASE_CUT=310;
+const amplitudes=[3.1,2.5,1.8,2.8,2.2];
+const phases=[.3,1.1,1.8,2.6,3.4];
+const deg=THREE.MathUtils.degToRad;
+const clamp=THREE.MathUtils.clamp;
 
 // Optional GLB convention: five named pivot nodes Charm_0 ... Charm_4.
 export async function loadKeychainGLB(url){
@@ -43,12 +60,16 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
  content.position.y=-295;
  content.add(root);
  const textures=[], geometries=[], materials=[];
- let pivots=[],pickables=[],disposed=false,ready=false,frame=0,last=0,hovered=false,active=-1,previousX=null;
+ let pivots=[],pickables=[],disposed=false,ready=false,frame=0,last=0,active=-1,previous=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const springs=charms.map(()=>({angle:0,velocity:0}));
- let visible=true,elapsed=0;
- const amplitudes=[3.1,2.5,1.8,2.8,2.2];
- const phases=[.3,1.1,1.8,2.6,3.4];
+
+ // Physics state. Angles are radians about the hanging point (whole keychain) or
+ // about each charm's own ring (charms).
+ const swing={a:0,v:0,acc:0};
+ const fan={a:0,v:0};
+ const springs=charms.map(()=>({a:0,v:0,target:0}));
+ let visible=true,t=0,accumulator=0,hoverHold=0;
+
  const raycaster=new THREE.Raycaster();
  const pointer=new THREE.Vector2();
  const loader=new THREE.TextureLoader();
@@ -58,8 +79,8 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
    textures.push(tex);
    return tex;
  };
- const plane=(tex,z)=>{
-   const geo=new THREE.PlaneGeometry(552,590);
+ const plane=(tex,z,height=590)=>{
+   const geo=new THREE.PlaneGeometry(552,height);
    const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.025,depthWrite:false,side:THREE.DoubleSide});
    geometries.push(geo);materials.push(mat);
    const mesh=new THREE.Mesh(geo,mat);
@@ -72,39 +93,71 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
    if(!w||!h)return;
    renderer.setSize(w,h,false);
    const aspect=w/h, ratio=552/590;
-   // Match SVG xMidYMin meet.
    let width=552,height=590;
    if(aspect>ratio)width=590*aspect;
    else height=552/aspect;
+   // Match the static image's xMidYMid meet so the swap to the live scene is seamless.
+   const top=295+(height-590)/2;
    camera.left=-width/2;camera.right=width/2;
-   camera.top=295;camera.bottom=295-height;
+   camera.top=top;camera.bottom=top-height;
    camera.updateProjectionMatrix();render();
  }
  const observer=new ResizeObserver(resize);
  observer.observe(host);
+
+ // One fixed physics step.
+ function simulate(dt){
+   t+=dt;
+   hoverHold=Math.max(0,hoverHold-dt);
+   // Fan amount is an underdamped spring, so the charms overshoot a little and
+   // then settle, instead of sliding to a stop.
+   fan.v+=(70*((hoverHold>0?1:0)-fan.a)-8.5*fan.v)*dt;
+   fan.a+=fan.v*dt;
+   // The whole keychain is a damped pendulum following a slow, irregular drift.
+   const drift=Math.sin(t*1.65)*.045+Math.sin(t*.83)*.012;
+   swing.acc=26*(drift-swing.a)-2.2*swing.v;
+   swing.v+=swing.acc*dt;
+   swing.a+=swing.v*dt;
+   // Each charm rests at its own sway plus the hover fan, lags behind the swing
+   // (inertia) and is lightly pulled along by its neighbours.
+   for(let i=0;i<springs.length;i++){
+     springs[i].target=deg(
+       amplitudes[i]*Math.sin(t*(1.8+i*.07)-phases[i])+
+       .55*Math.sin(t*.91+phases[i])
+     )-deg(charms[i].fan*FAN_SCALE)*fan.a;
+   }
+   const offset=springs.map(s=>s.a-s.target);
+   for(let i=0;i<springs.length;i++){
+     const s=springs[i];
+     let torque=-44*offset[i]-5*s.v-.6*swing.acc;
+     if(i>0)torque+=14*(offset[i-1]-offset[i]);
+     if(i<springs.length-1)torque+=14*(offset[i+1]-offset[i]);
+     s.v+=torque*dt;
+     s.a+=s.v*dt;
+   }
+ }
+ function apply(){
+   suspension.rotation.z=swing.a;
+   springs.forEach((s,i)=>{if(pivots[i])pivots[i].rotation.z=s.a});
+ }
+ function settle(){
+   swing.a=swing.v=swing.acc=0;fan.a=fan.v=0;hoverHold=0;accumulator=0;
+   springs.forEach(s=>{s.a=s.v=s.target=0});
+   apply();
+ }
  function tick(time){
    frame=0;
    if(disposed||!visible||document.hidden)return;
-   const dt=last?Math.min((time-last)/1000,.032):1/60;
+   if(reduced.matches){settle();render();return}
+   const dt=last?Math.min((time-last)/1000,.05):STEP;
    last=time;
-   if(!reduced.matches)elapsed+=dt;
-   const t=elapsed;
-   // A slow, slightly irregular pendulum about the hanging point.
-   const swing=reduced.matches?0:Math.sin(t*1.65)*.045+Math.sin(t*.83)*.012;
-   suspension.rotation.z=swing;
-   springs.forEach((s,i)=>{
-     const target=reduced.matches?0:THREE.MathUtils.degToRad(
-       amplitudes[i]*Math.sin(t*(1.8+i*.07)-phases[i])+
-       .55*Math.sin(t*.91+phases[i])
-     );
-     // Spring follows the moving equilibrium and damps pointer impulses.
-     s.velocity+=(48*(target-s.angle)-7.5*s.velocity)*dt;
-     s.angle+=s.velocity*dt;
-     if(reduced.matches){s.angle=0;s.velocity=0}
-     if(pivots[i])pivots[i].rotation.z=s.angle;
-   });
+   accumulator+=dt;
+   let steps=0;
+   while(accumulator>=STEP&&steps<MAX_STEPS){simulate(STEP);accumulator-=STEP;steps++}
+   if(steps===MAX_STEPS)accumulator=0;
+   apply();
    render();
-   if(!reduced.matches)frame=requestAnimationFrame(tick);
+   frame=requestAnimationFrame(tick);
  }
  const invalidate=()=>{if(!frame&&!disposed&&visible&&!document.hidden)frame=requestAnimationFrame(tick)};
  function hit(e){
@@ -124,17 +177,39 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
    }
    return -1;
  }
+ // Knock a charm, nudge its neighbours and set the whole keychain swaying.
+ function poke(i,vx){
+   const push=clamp(vx*.0009,-2.2,2.2)||(i<2?-.6:.6);
+   springs[i].v+=push;
+   if(springs[i-1])springs[i-1].v+=push*.35;
+   if(springs[i+1])springs[i+1].v+=push*.35;
+   swing.v+=clamp(vx*.00025,-.45,.45);
+ }
  function pointerMove(e){
    if(e.pointerType==='touch'||reduced.matches||!ready)return;
    const i=hit(e);
-   if(i>=0 && i!==active) springs[i].velocity+=.24;
-   if(i>=0 && previousX!==null){
-     const impulse=THREE.MathUtils.clamp((e.clientX-previousX)*.018,-.8,.8);
-     springs[i].velocity+=impulse;
+   let vx=0,seconds=0;
+   if(previous&&e.timeStamp>previous.time){
+     seconds=Math.min((e.timeStamp-previous.time)/1000,.05);
+     vx=(e.clientX-previous.x)/Math.max(e.timeStamp-previous.time,1)*1000;
    }
-   active=i;previousX=e.clientX;invalidate();
+   previous={x:e.clientX,time:e.timeStamp};
+   if(i<0){active=-1;return}
+   hoverHold=HOVER_HOLD;
+   if(i!==active)poke(i,vx);
+   // While the pointer drags across a charm it keeps pushing it, like a hand brushing past.
+   springs[i].v+=clamp(vx,-2500,2500)*.0016*seconds;
+   active=i;invalidate();
  }
- function leave(){active=-1;previousX=null}
+ function pointerDown(e){
+   if(e.pointerType!=='touch'||reduced.matches||!ready)return;
+   const i=hit(e);
+   if(i<0)return;
+   hoverHold=HOVER_HOLD*1.4;
+   poke(i,(i<2?-1:1)*600);
+   invalidate();
+ }
+ function leave(){active=-1;previous=null;hoverHold=Math.min(hoverHold,HOVER_LEAVE)}
  const visibilityObserver=new IntersectionObserver(entries=>{
    visible=entries[0].isIntersecting;
    if(!visible){cancelAnimationFrame(frame);frame=0;last=0}
@@ -148,6 +223,7 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
  document.addEventListener('visibilitychange',visibilityChange);
  reduced.addEventListener('change',visibilityChange);
  host.addEventListener('pointermove',pointerMove);
+ host.addEventListener('pointerdown',pointerDown);
  host.addEventListener('pointerleave',leave);
  host.addEventListener('pointercancel',leave);
  function cleanup(){
@@ -155,6 +231,7 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
    document.removeEventListener('visibilitychange',visibilityChange);
    reduced.removeEventListener('change',visibilityChange);
    host.removeEventListener('pointermove',pointerMove);
+   host.removeEventListener('pointerdown',pointerDown);
    host.removeEventListener('pointerleave',leave);
    host.removeEventListener('pointercancel',leave);
    geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());
@@ -177,7 +254,11 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
    }else{
      const [base,...layers]=await Promise.all(['base',...charms.map((_,i)=>'charm-'+i)].map(loadTexture));
      if(disposed){textures.forEach(t=>t.dispose());return cleanup}
-     root.add(plane(base,0));
+     base.repeat.set(1,BASE_CUT/590);
+     base.offset.set(0,1-BASE_CUT/590);
+     const baseMesh=plane(base,0,BASE_CUT);
+     baseMesh.position.y=295-BASE_CUT/2;
+     root.add(baseMesh);
      layers.forEach((tex,i)=>{
        const pivot=new THREE.Group();
        pivot.position.copy(point(...charms[i].pivot));
