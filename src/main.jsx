@@ -61,9 +61,10 @@ function ProcessSteps(){
     </button>
    )}
   </div>
-  <div className="process-ring" role="button" tabIndex={0} aria-label="Next process step"
-   onClick={()=>selectStep((active+1)%steps.length)}
-   onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectStep((active+1)%steps.length)}}}>
+  <div className="process-ring"
+   onPointerEnter={event=>{
+     if(event.pointerType==='mouse') selectStep((active+1)%steps.length);
+   }}>
    <div key={active} className="process-artwork"
      onPointerMove={event=>{
        if(event.pointerType!=='mouse')return;
