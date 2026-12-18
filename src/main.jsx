@@ -24,13 +24,16 @@ const steps=[
 function ProcessSteps(){
  const [active,setActive]=useState(0);
  const videoRef=useRef(null);
+ const [settledStep,setSettledStep]=useState(0);
  const targetTime=processVideoTimes[active];
  useEffect(()=>{
    const video=videoRef.current;
    if(video.readyState<1)return;
+   setSettledStep(null);
    const start=video.currentTime;
    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
      video.currentTime=targetTime;
+     setSettledStep(active);
      return;
    }
    let frame;
@@ -39,10 +42,11 @@ function ProcessSteps(){
      const progress=Math.min(1,(now-started)/850);
      video.currentTime=start+(targetTime-start)*(1-(1-progress)**3);
      if(progress<1)frame=requestAnimationFrame(seek);
+     else setSettledStep(active);
    };
    frame=requestAnimationFrame(seek);
    return ()=>cancelAnimationFrame(frame);
- },[targetTime]);
+ },[active,targetTime]);
  return <>
   <div className="process-list">
    {steps.map(([title,copy],i)=>
@@ -57,7 +61,8 @@ function ProcessSteps(){
   <div className="process-ring">
    <video ref={videoRef} src="/media/process-chrome.mp4" muted playsInline preload="auto"
      poster="/figma/802-1477.png" aria-label="Chrome ring animation"
-     onLoadedMetadata={event=>{event.currentTarget.currentTime=targetTime}}/>
+     onLoadedMetadata={event=>{event.currentTarget.currentTime=targetTime;setSettledStep(active)}}/>
+   {settledStep===0 && <img className="process-ring-reference" src="/figma/802-1477.png" alt="" />}
   </div>
  </>;
 }
