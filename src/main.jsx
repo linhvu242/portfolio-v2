@@ -89,7 +89,10 @@ function FooterContent({onAction}){
  useEffect(()=>{const timer=setInterval(()=>setTime(clock()),10000);return ()=>clearInterval(timer)},[]);
  return <>
   <div className="footer-marks" aria-hidden="true"/>
-  <img className="keychain" src="/figma/819-1519.png" alt="Lingg Vu keychain"/>
+  <svg className="keychain" viewBox="0 0 552 590" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Lingg Vu keychain">
+   <defs><clipPath id="footer-keychain-clip"><path d="M0 0H552V500H462V543H552V590H0Z"/></clipPath></defs>
+   <image href="/figma/819-1519.png" width="552" height="590" clipPath="url(#footer-keychain-clip)"/>
+  </svg>
   <nav className="foot-links" aria-label="Navigation"><small>(Navigation)</small>
     <button onClick={()=>onAction('about')}>About</button>
     <button onClick={()=>onAction('work')}>Work</button>
