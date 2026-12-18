@@ -158,4 +158,10 @@ footer.closing .keychain-host {
   footer.closing .keychain-host {width:min(70vw,330px);height:min(62vh,430px)}
 }
 
-@media (prefers-reduced-motion:no-preference){.keychain-sway{transform-origin:266px 0;animation:keychain-sway 4.2s ease-in-out infinite alternate}@keyframes keychain-sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}}
+@media (prefers-reduced-motion:no-preference){.keychain-sway{transform-origin:266px 0;animation:keychain-sway var(--sway-half) ease-in-out infinite alternate;animation-play-state:var(--sway-play)}@keyframes keychain-sway{from{transform:rotate(calc(-1 * var(--sway-angle)))}to{transform:rotate(var(--sway-angle))}}}
+
+.keychain-editor {min-height:100svh;display:grid;align-content:center;justify-items:center;gap:16px;background:#010101;color:white;padding:20px}
+.keychain-editor .keychain-host {position:relative;inset:auto;width:min(90vw,540px);height:min(58svh,590px)}
+.keychain-editor section {width:min(100%,430px);display:grid;gap:14px}
+.keychain-editor label,.keychain-editor input {display:block;width:100%}
+.keychain-editor button {justify-self:start;border:1px solid #777;padding:6px 14px}

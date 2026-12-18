@@ -2,7 +2,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './closing.css';
 import HeroSelection from './HeroSelection';
-import FooterKeychain from './FooterKeychain';
+import FooterKeychain, {KeychainEditor} from './FooterKeychain';
 import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
 import './style.css';
@@ -194,4 +194,4 @@ function App(){
 const standaloneWork = new URLSearchParams(window.location.search).get('view') === 'work-867';
 createRoot(document.getElementById('root')).render(standaloneWork
   ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>
-  : <App/>);
+  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : <App/>);
