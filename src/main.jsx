@@ -30,26 +30,44 @@ const steps=[
 
 function Stage({section,onAction}) {
  const ref=useRef(null);
- const [scale,setScale]=useState(1);
+ const [layout,setLayout]=useState({scale:1,heroHeight:900});
  const [dragging,setDragging]=useState(false);
  useLayoutEffect(()=>{
    const el=ref.current;
-   const resize=()=>setScale(section.id==='top'
-     ? el.clientWidth/1440
-     : Math.min(el.clientWidth/1440,el.clientHeight/section.h));
+   const resize=()=>{
+     const width=el.clientWidth, height=el.clientHeight;
+     if(!width || !height)return;
+     // Keep all artwork uniformly scaled. On shorter screens, only the
+     // empty space below the hero content contracts.
+     const scale=section.id==='top'
+       ? Math.min(width/1440,height/620)
+       : Math.min(width/1440,height/section.h);
+     setLayout({scale,heroHeight:section.id==='top'?height/scale:900});
+   };
    resize();
    const obs=new ResizeObserver(resize);obs.observe(el);
    return ()=>obs.disconnect();
  },[section.id,section.h]);
+ const {scale,heroHeight}=layout;
+ const isHero=section.id==='top';
  const relevant=layers.filter(n=>n.y>=section.y-.01&&n.y<section.y+section.h-.01);
  return <section ref={ref} id={section.id} className={section.id==='top'?'viewport hero-viewport':'viewport'} aria-label={section.label}>
-   <div className="artboard" style={{height:section.h,transform:`translate(-50%, -50%) scale(${scale})`}}>
+   <div className="artboard" style={{height:isHero?heroHeight:section.h,transform:`translate(-50%, -50%) scale(${scale})`}}>
     {section.id!=='contact'&&<div className="section-border" aria-hidden="true"/>}
     {section.id==='work'&&<><div className="frame-fill" style={{left:969,top:1679,width:106,height:36}}/><div className="frame-fill" style={{left:1083,top:1679,width:142,height:36}}/></>}
     {section.id==='process'&&[4036,4161,4286].map(y=><div key={y} className="step-border" style={{left:4,top:y-section.y,width:469,height:125}}/>)}
     {relevant.map(n=>{
       const dim=['789:1398','789:1399','789:1401','789:1402','789:1404','789:1405'].includes(n.id);
-      const pos={left:n.x,top:n.y-section.y,width:n.w,height:n.h,opacity:dim ? 0.6 : 1};
+      const bottomInfo=isHero&&['789:1246','789:1247','789:1249','789:1250'].includes(n.id);
+      const heroGrid=isHero&&n.id==='789:1222';
+      const pos={
+        left:heroGrid?934.65:n.x,
+        top:n.y-section.y+(bottomInfo?heroHeight-900:0),
+        width:n.w,
+        height:heroGrid?heroHeight:n.h,
+        opacity:dim ? 0.6 : 1
+      };
+      if(heroGrid)return <div key={n.id} className="hero-grid-line" style={pos} aria-hidden="true"/>;
       if(n.id==='802:1477')return <div key={n.id} className="ring-layer" style={pos}
         onPointerDown={()=>setDragging(true)} onPointerUp={()=>setDragging(false)} onPointerCancel={()=>setDragging(false)} onPointerLeave={()=>setDragging(false)}>
         <img className="poster" src={n.src} alt="Polished chrome ring with blue and orange reflections" draggable="false"/>
