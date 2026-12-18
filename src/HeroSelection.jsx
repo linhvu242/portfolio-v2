@@ -1,6 +1,7 @@
 import React from 'react';
 import textLayers from './figma-text.json';
 import '@fontsource-variable/arimo';
+import '@fontsource-variable/google-sans-flex';
 import './hero.css';
 
 const heroText = textLayers.filter(layer => layer.y < 900);
@@ -34,7 +35,10 @@ function HeroText({layer, height, onAction}) {
   const action = actionById[layer.id];
   const isIntro = layer.id === '789:1227';
   const weight = layer.font?.style.includes('Bold') ? 600 : layer.font?.style.includes('Medium') ? 500 : 400;
-  const family = '"Arimo Variable", Arial, sans-serif';
+  const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);
+  const family = isMenu
+    ? '"Google Sans Flex Variable", Arial, sans-serif'
+    : '"Arimo Variable", Arial, sans-serif';
   const leading = layer.text.match(/^ +/)?.[0].length || 0;
   const style = {
     left:layer.x, top:layer.y + (bottom ? height-900 : 0),
