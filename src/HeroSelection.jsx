@@ -65,7 +65,7 @@ function HeroText({layer, height, onAction}) {
   const leading = layer.text.match(/^ +/)?.[0].length || 0;
   const style = {
     left:layer.x, top:layer.y + (bottom ? height-900 : 0),
-    width:layer.w, minHeight:layer.h,
+    width:bottom ? 'max-content' : layer.w, minHeight:layer.h,
     fontFamily:family,
     fontSize:layer.size, fontWeight:weight,
     lineHeight:layer.line?.unit === 'PERCENT' ? layer.line.value/100 : undefined,
@@ -110,7 +110,7 @@ export default function HeroSelection({scale,height,onAction}) {
     <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt="Portrait of Lingg Vu" draggable="false"/>
     <img className="hero-graphic" src="/figma/789-1273.svg" alt="" style={{left:36.5,top:16,width:4,height:3}}/>
     <img className="hero-graphic" src="/figma/789-1239.svg" alt="" style={{left:382,top:383,width:16,height:15}}/>
-    <img className="hero-graphic" src="/figma/789-1249.svg" alt="" style={{left:775,top:866.5+height-900,width:10,height:10}}/>
+    <img className="hero-graphic" src="/figma/789-1249.svg" alt="" style={{left:757,top:872+height-900,width:10,height:10}}/>
     <h1 className="sr-only">LINGG VU</h1>
     {heroOrder.map(id=>{
       const layer=find(id);

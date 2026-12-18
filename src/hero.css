@@ -26,6 +26,7 @@
 }
 .hero-text:not(a):not(button) { cursor: text; }
 .hero-text:focus-visible { outline: 1px solid white; outline-offset: 4px; }
+.hero-text:not(.hero-intro) { white-space: pre; }
 .hero-intro { white-space: normal; }
 .hero-rule {
   position: absolute;
