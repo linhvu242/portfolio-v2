@@ -15,7 +15,7 @@
 .viewport.work-viewport { width:100%; height:auto; overflow:visible; }
 .work-intro { position:relative; width:100%; aspect-ratio:1440 / 900; overflow:hidden; }
 .work-intro .work-artboard { top:0; left:0; transform-origin:top left; }
-.work-story { position:relative; height:150svh; }
+.work-sequence { position:relative; height:calc(var(--work-count, 4) * 100svh); }
 .work-sticky {
   position:sticky;
   top:0;
@@ -45,13 +45,13 @@
   display:block;
   width:100%;
 }
-.work-entered .work-image-mask { animation:work-reveal 650ms cubic-bezier(.22,1,.36,1); }
+.work-image-mask { animation:work-reveal 550ms cubic-bezier(.22,1,.36,1); }
 @keyframes work-reveal {
   from { clip-path:inset(0 0 100% 0); }
   to { clip-path:inset(0 0 0 0); }
 }
 /* Internal dividers between the image and details and between projects. */
-.work-sticky::before, .work-sticky::after, .work-story::after {
+.work-sticky::before, .work-sticky::after, .work-sequence::after {
   content:"";
   position:absolute;
   background:#343434;
@@ -60,7 +60,7 @@
 }
 .work-sticky::before { top:0; left:0; right:0; height:1px; }
 .work-sticky::after { top:0; bottom:0; left:65.49%; width:1px; }
-.work-story::after { bottom:0; left:0; right:0; height:1px; }
+.work-sequence::after { bottom:0; left:0; right:0; height:1px; }
 
 .work-image-mask img {
   display:block;
@@ -91,8 +91,7 @@
 .work-count { font-family:"Arimo Variable",Arial,sans-serif; font-size:1.6667cqw; line-height:1; }
 .work-count span { color:#666; }
 @media (prefers-reduced-motion:reduce) {
-  .work-story { height:100svh; }
-  .work-entered .work-image-mask { animation:none; }
+  .work-image-mask { animation:none; }
 }
 @media (max-width:700px) {
   .work-sticky { grid-template-columns:1fr; grid-template-rows:65% 1fr; }

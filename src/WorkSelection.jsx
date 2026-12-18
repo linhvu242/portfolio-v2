@@ -1,4 +1,4 @@
-import React, {useLayoutEffect, useState} from 'react';
+import React, {useLayoutEffect, useRef, useState} from 'react';
 import texts from './work-text.json';
 import './work.css';
 
@@ -55,27 +55,41 @@ const projects = Array.from({length:4}, (_,index) => ({
   ...baseProject, number:String(index+1).padStart(2,'0')
 }));
 
-function WorkStory({project,onAction}) {
-  const story = React.useRef(null);
+function WorkSequence({onAction}) {
+  const track = useRef(null);
+  const [active,setActive] = useState(0);
   useLayoutEffect(() => {
-    const el = story.current;
-    if (!('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        el.classList.add('work-entered');
-        observer.disconnect();
-      }
-    }, {rootMargin:'0px 0px -8% 0px'});
-    observer.observe(el);
-    return () => observer.disconnect();
-  },[]);
-  return <article className="work-story" ref={story}>
-    <div className="work-sticky">
+    const el = track.current;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = el.getBoundingClientRect();
+      const travel = Math.max(1, rect.height - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, -rect.top / travel));
+      const index = Math.min(projects.length - 1, Math.floor(progress * projects.length));
+      setActive(previous => previous === index ? previous : index);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', schedule, {passive:true});
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
+  const project = projects[active];
+  return <div className="work-sequence" ref={track}
+    style={{'--work-count':projects.length}}>
+    <article className="work-sticky">
       <button className="work-reveal-image" type="button" onClick={()=>onAction(project.action)}
-        aria-label={`Open ${project.title} project`}>
-        <span className="work-image-mask"><img src={project.image} alt={`${project.title} web dashboard`}/></span>
+        aria-label={`Open ${project.title} project ${project.number}`}>
+        <span className="work-image-mask" key={project.number}>
+          <img src={project.image} alt={`${project.title} web dashboard`}/>
+        </span>
       </button>
-      <div className="work-details">
+      <div className="work-details" key={project.number}>
         <div>
           <h3>{project.title}</h3>
           <p>{project.description}</p>
@@ -83,8 +97,8 @@ function WorkStory({project,onAction}) {
         </div>
         <div className="work-count"><strong>{project.number}</strong><span>/{project.total}</span></div>
       </div>
-    </div>
-  </article>;
+    </article>
+  </div>;
 }
 
 export default function WorkSelection({scale,onAction}) {
@@ -98,6 +112,6 @@ export default function WorkSelection({scale,onAction}) {
         <WorkText id="789:1320"/>
       </div>
     </div>
-    {projects.map(project=><WorkStory key={project.number} project={project} onAction={onAction}/>)}
+    <WorkSequence onAction={onAction}/>
   </>;
 }
