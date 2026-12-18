@@ -107,23 +107,36 @@
   flex:0 0 65.7601%;
   min-width:0;
   height:100%;
-  padding:1.67364cqw;
+  padding:0;
   margin:0;
   border:0;
   background:none;
   cursor:pointer;
 }
-.work-scroll-image img {
+/* Keep the entire artwork inside the selection, with space around the line. */
+.work-scroll-media-area {
+  position:absolute;
+  inset:10.1% 3.37cqw;
+  display:grid;
+  place-items:center;
+  container-type:size;
+}
+.work-scroll-media {
+  display:block;
+  grid-area:1 / 1;
+  width:min(100%, calc(100cqh * var(--image-ratio)));
+  aspect-ratio:var(--image-ratio);
+  overflow:hidden;
+  border-radius:.42cqw;
+}
+.work-scroll-media img {
   display:block;
   width:100%;
   height:100%;
   object-fit:contain;
 }
 .work-scroll-next {
-  position:absolute;
-  inset:1.67364cqw;
   clip-path:inset(0 var(--mask-inset,100%) var(--mask-inset,100%) 0);
-  background:#010101;
   pointer-events:none;
 }
 .work-scroll-image:focus-visible { outline:2px solid white; outline-offset:-2px; }

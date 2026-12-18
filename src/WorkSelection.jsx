@@ -116,10 +116,15 @@ function WorkScroll({onAction}) {
     <div className="work-scroll-panel">
       <button className="work-scroll-image" type="button" aria-label={`Open ${project.title} project`}
         onClick={()=>onAction(project.action || `work-${active}`)}>
-        <img src={projects[base].image} alt="" draggable="false"/>
-        {base < projects.length-1 && <span className="work-scroll-next">
-          <img src={projects[base+1].image} alt="" draggable="false"/>
-        </span>}
+        <span className="work-scroll-media-area">
+          <span className="work-scroll-media" style={{'--image-ratio': (projects[base].width || 943) / (projects[base].height || 839)}}>
+            <img src={projects[base].image} alt="" draggable="false"/>
+          </span>
+          {base < projects.length-1 && <span className="work-scroll-media work-scroll-next"
+            style={{'--image-ratio': projects[base+1].width / projects[base+1].height}}>
+            <img src={projects[base+1].image} alt="" draggable="false"/>
+          </span>}
+        </span>
       </button>
       <article className="work-project-info" key={project.number}>
         <h3>{project.title}</h3>
