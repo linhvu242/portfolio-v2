@@ -210,3 +210,9 @@
   pointer-events:none;
 }
 .work-scroll-viewport, main[aria-label="Figma 867:1560"] { overflow:clip; }
+
+/* Extend only the artwork through the centered frame's left gutter. */
+.work-project-image, .work-scroll-image {
+  margin-left:calc(50% - 50vw);
+  flex-basis:calc(15.7601% + 50vw);
+}
