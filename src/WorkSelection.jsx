@@ -57,7 +57,7 @@ function WorkProject({onAction}) {
   return <div className="work-project-frame">
     <button className="work-project-image" type="button"
       onClick={()=>onAction(project.action)} aria-label={`Open ${project.title} project`}>
-      <img src={project.image} alt={`${project.title} web dashboard`} draggable="false"/>
+      <img src={project.image} width="943" height="839" alt={`${project.title} web dashboard`} draggable="false"/>
     </button>
     <article className="work-project-info">
       <h3>{project.title}</h3>

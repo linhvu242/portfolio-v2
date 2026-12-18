@@ -1,0 +1,80 @@
+/* Natural image sizing. No fixed height, mask, transform or sticky container. */
+.work-project-frame {
+  display:flex;
+  align-items:stretch;
+  width:calc(100% - 0.4166667%);
+  margin-inline:auto;
+  color:#fff;
+}
+.work-project-image {
+  display:block;
+  flex:0 0 65.7601%;
+  align-self:flex-start;
+  min-width:0;
+  height:auto;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  cursor:pointer;
+  overflow:visible;
+}
+.work-project-image img {
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:100%;
+  object-fit:contain;
+}
+.work-project-image:focus-visible { outline:2px solid white; outline-offset:-2px; }
+.work-project-info {
+  display:flex;
+  flex:1 1 0;
+  flex-direction:column;
+  min-width:0;
+  padding:1.88285vw 1.67364vw 1.67364vw;
+  border-left:1px solid #343434;
+  font-family:"Google Sans Flex Variable",Arial,sans-serif;
+}
+.work-project-info h3 {
+  margin:0;
+  font-family:"Arimo Variable",Arial,sans-serif;
+  font-size:2.09205vw;
+  line-height:1;
+  font-weight:700;
+}
+.work-project-info p {
+  margin:1.11576vw 0 0;
+  font-size:.97629vw;
+  line-height:1;
+  font-weight:400;
+}
+.work-project-tags { display:flex; gap:.55788vw; margin-top:1.11576vw; flex-wrap:wrap; }
+.work-project-tags span {
+  display:inline-flex;
+  align-items:center;
+  min-height:2.51046vw;
+  padding-inline:.69735vw;
+  background:rgba(255,255,255,.1);
+  font-size:1.11576vw;
+  line-height:1;
+  white-space:nowrap;
+}
+.work-project-count {
+  margin-top:auto;
+  padding-top:1vw;
+  font-family:"Arimo Variable",Arial,sans-serif;
+  font-size:2.09205vw;
+  line-height:1;
+}
+.work-project-count span { color:#666; }
+@media (max-width:700px) {
+  .work-project-frame { flex-direction:column; width:100%; }
+  .work-project-image { width:100%; flex:none; }
+  .work-project-info { border-left:0; border-top:1px solid #343434; padding:16px; }
+  .work-project-info h3 { font-size:24px; }
+  .work-project-info p { font-size:14px; line-height:1.35; margin-top:12px; }
+  .work-project-tags { margin-top:12px; gap:8px; }
+  .work-project-tags span { font-size:14px; min-height:32px; padding:8px; }
+  .work-project-count { font-size:20px; padding-top:16px; }
+}
