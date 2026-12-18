@@ -57,36 +57,49 @@ const projects = Array.from({length:4}, (_,index) => ({
 
 function WorkSequence({onAction}) {
   const track = useRef(null);
+  const [segment,setSegment] = useState(0);
   const [active,setActive] = useState(0);
   useLayoutEffect(() => {
     const el = track.current;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     const update = () => {
       frame = 0;
       const rect = el.getBoundingClientRect();
       const travel = Math.max(1, rect.height - window.innerHeight);
       const progress = Math.max(0, Math.min(1, -rect.top / travel));
-      const index = Math.min(projects.length - 1, Math.floor(progress * projects.length));
-      setActive(previous => previous === index ? previous : index);
+      const position = progress * (projects.length - 1);
+      const base = Math.min(projects.length - 1, Math.floor(position));
+      const reveal = Math.min(1, (position - base) / .65);
+      el.style.setProperty('--wipe', `${(1 - reveal) * 100}%`);
+      el.style.setProperty('--wipe-progress', String(reveal));
+      setSegment(reduced.matches ? Math.round(position) : base);
+      setActive(reduced.matches ? Math.round(position) : Math.min(projects.length - 1, base + (reveal >= .5 ? 1 : 0)));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
     window.addEventListener('scroll', schedule, {passive:true});
     window.addEventListener('resize', schedule);
+    reduced.addEventListener('change', schedule);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
+      reduced.removeEventListener('change', schedule);
     };
   }, []);
+  const current = projects[segment];
+  const next = projects[Math.min(segment + 1, projects.length - 1)];
   const project = projects[active];
-  return <div className="work-sequence" ref={track}
-    style={{'--work-count':projects.length}}>
+  return <div className="work-sequence" ref={track} style={{'--work-count':projects.length}}>
     <article className="work-sticky">
       <button className="work-reveal-image" type="button" onClick={()=>onAction(project.action)}
         aria-label={`Open ${project.title} project ${project.number}`}>
-        <span className="work-image-mask" key={project.number}>
-          <img src={project.image} alt={`${project.title} web dashboard`}/>
+        <span className="work-image-stack">
+          <img src={current.image} alt="" draggable="false"/>
+          {segment < projects.length - 1 && <span className="work-image-next">
+            <img src={next.image} alt="" draggable="false"/>
+          </span>}
         </span>
       </button>
       <div className="work-details" key={project.number}>
