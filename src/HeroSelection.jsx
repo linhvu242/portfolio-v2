@@ -28,7 +28,7 @@ function DisplayTitle({layer, fontsReady}) {
     if (!ctx) return;
     const text = layer.text.trim();
     const spacing = layer.spacing?.value || 0;
-    ctx.font = '700 322px "Hero Display", "Arimo Variable", Arial, sans-serif';
+    ctx.font = `${layer.font?.style.includes('Bold') ? 700 : 500} ${layer.size}px "Hero Display", "Arimo Variable", Arial, sans-serif`;
     ctx.fontKerning = 'normal';
     const hasSpacing = 'letterSpacing' in ctx;
     if (hasSpacing) ctx.letterSpacing = spacing + 'px';
@@ -38,7 +38,7 @@ function DisplayTitle({layer, fontsReady}) {
     const sx = layer.render.w / inkWidth;
     const ascent = m.fontBoundingBoxAscent || 290;
     const descent = m.fontBoundingBoxDescent || 68;
-    const baselineOffset = (322-ascent-descent)/2 + ascent;
+    const baselineOffset = (layer.size-ascent-descent)/2 + ascent;
     setMetrics({
       left: layer.render.x + m.actualBoundingBoxLeft * sx,
       top: layer.y + layer.h - baselineOffset,
@@ -49,7 +49,7 @@ function DisplayTitle({layer, fontsReady}) {
     left:metrics?.left ?? layer.x,
     top:metrics?.top ?? layer.y,
     fontSize:layer.size,
-    fontWeight:700,
+    fontWeight:layer.font?.style.includes('Bold') ? 700 : 500,
     letterSpacing:layer.spacing.value,
     transform:`scaleX(${metrics?.sx ?? 1})`
   };
@@ -62,12 +62,14 @@ function HeroText({layer, height, onAction}) {
   const action = actionById[layer.id];
   const isIntro = layer.id === '789:1227';
   const weight = layer.font?.style.includes('Bold') ? 700 : layer.font?.style.includes('Medium') ? 500 : 400;
-  const family = layer.font?.family === 'Google Sans Flex' ? 'Google Sans Flex Variable' : 'Arimo Variable';
+  const family = layer.font?.family === 'Google Sans Flex' ? '"Google Sans Flex Variable", Arial, sans-serif'
+    : layer.font?.family === 'Helvetica' ? 'Helvetica, Arial, sans-serif'
+    : '"Hero Display", "Arimo Variable", Arial, sans-serif';
   const leading = layer.text.match(/^ +/)?.[0].length || 0;
   const style = {
     left:layer.x, top:layer.y + (bottom ? height-900 : 0),
     width:layer.w, minHeight:layer.h,
-    fontFamily:`"${family}", Arial, sans-serif`,
+    fontFamily:family,
     fontSize:layer.size, fontWeight:weight,
     lineHeight:layer.line?.unit === 'PERCENT' ? layer.line.value/100 : undefined,
     letterSpacing:layer.spacing?.value || 0,
@@ -97,6 +99,7 @@ export default function HeroSelection({scale,height,onAction}) {
   useLayoutEffect(()=>{
     let live=true;
     Promise.all([
+      document.fonts.load('700 322px "Hero Display", "Arimo Variable"'),
       document.fonts.load('700 322px "Arimo Variable"'),
       document.fonts.load('700 45px "Arimo Variable"'),
       document.fonts.load('400 16px "Google Sans Flex Variable"')
@@ -105,10 +108,9 @@ export default function HeroSelection({scale,height,onAction}) {
   },[]);
   return <div className="artboard hero-artboard"
     style={{height,transform:`translate(-50%, -50%) scale(${scale})`}}>
-    <div className="section-border" aria-hidden="true"/>
     <div className="hero-rule" style={{top:53}} aria-hidden="true"/>
     <div className="hero-rule" style={{top:331}} aria-hidden="true"/>
-    <div className="hero-grid-line" style={{left:934.65,height}} aria-hidden="true"/>
+    <div className="hero-grid-line" style={{left:944,height}} aria-hidden="true"/>
     <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt="Portrait of Lingg Vu" draggable="false"/>
     <img className="hero-graphic" src="/figma/789-1273.svg" alt="" style={{left:36.5,top:16,width:4,height:3}}/>
     <img className="hero-graphic" src="/figma/789-1239.svg" alt="" style={{left:382,top:383,width:16,height:15}}/>

@@ -22,6 +22,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 1006.35546875,
+      "y": 76.76953125,
+      "w": 410.109375,
+      "h": 234.416015625
+    },
     "segments": [
       {
         "text": "VU ",
@@ -41,23 +48,19 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 1006.35546875,
-      "y": 76.76953125,
-      "w": 410.109375,
-      "h": 234.416015625
-    }
+    ]
   },
   {
     "id": "789:1219",
@@ -65,7 +68,7 @@
     "x": 1358.455078125,
     "y": 17,
     "w": 63.54545593261719,
-    "h": 19,
+    "h": 14,
     "font": {
       "family": "Google Sans Flex",
       "style": "Regular",
@@ -77,10 +80,10 @@
         "GRAD": 0
       }
     },
-    "size": 16,
+    "size": 14,
     "line": {
       "unit": "PERCENT",
-      "value": 120.00000476837158
+      "value": 100
     },
     "spacing": {
       "unit": "PIXELS",
@@ -89,6 +92,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 1359.18359375,
+      "y": 18.744140625,
+      "w": 52.81640625,
+      "h": 10.486328125
+    },
     "segments": [
       {
         "text": "Contact",
@@ -103,10 +113,10 @@
             "GRAD": 0
           }
         },
-        "size": 16,
+        "size": 14,
         "line": {
           "unit": "PERCENT",
-          "value": 120.00000476837158
+          "value": 100
         },
         "spacing": {
           "unit": "PIXELS",
@@ -115,31 +125,27 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 1359.23046875,
-      "y": 20.279296875,
-      "w": 59.0078125,
-      "h": 11.984375
-    }
+    ]
   },
   {
     "id": "789:1229",
     "text": "About",
     "x": 378,
     "y": 17,
-    "w": 46,
-    "h": 19,
+    "w": 42,
+    "h": 14,
     "font": {
       "family": "Google Sans Flex",
       "style": "Regular",
@@ -151,10 +157,10 @@
         "GRAD": 0
       }
     },
-    "size": 16,
+    "size": 14,
     "line": {
       "unit": "PERCENT",
-      "value": 120.00000476837158
+      "value": 100
     },
     "spacing": {
       "unit": "PIXELS",
@@ -163,6 +169,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 378.30078125,
+      "y": 18.822265625,
+      "w": 40.40625,
+      "h": 10.408203125
+    },
     "segments": [
       {
         "text": "About",
@@ -177,10 +190,10 @@
             "GRAD": 0
           }
         },
-        "size": 16,
+        "size": 14,
         "line": {
           "unit": "PERCENT",
-          "value": 120.00000476837158
+          "value": 100
         },
         "spacing": {
           "unit": "PIXELS",
@@ -189,31 +202,27 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 378.296875,
-      "y": 20.455078125,
-      "w": 45.017578125,
-      "h": 11.80078125
-    }
+    ]
   },
   {
     "id": "789:1230",
     "text": "Works",
-    "x": 454,
+    "x": 457.5,
     "y": 17,
-    "w": 47,
-    "h": 19,
+    "w": 42,
+    "h": 14,
     "font": {
       "family": "Google Sans Flex",
       "style": "Regular",
@@ -225,10 +234,10 @@
         "GRAD": 0
       }
     },
-    "size": 16,
+    "size": 14,
     "line": {
       "unit": "PERCENT",
-      "value": 120.00000476837158
+      "value": 100
     },
     "spacing": {
       "unit": "PIXELS",
@@ -237,6 +246,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 457.87890625,
+      "y": 18.822265625,
+      "w": 40.779296875,
+      "h": 10.408203125
+    },
     "segments": [
       {
         "text": "Works",
@@ -251,10 +267,10 @@
             "GRAD": 0
           }
         },
-        "size": 16,
+        "size": 14,
         "line": {
           "unit": "PERCENT",
-          "value": 120.00000476837158
+          "value": 100
         },
         "spacing": {
           "unit": "PIXELS",
@@ -263,31 +279,27 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 454.3671875,
-      "y": 20.455078125,
-      "w": 45.65234375,
-      "h": 11.80859375
-    }
+    ]
   },
   {
     "id": "789:1231",
     "text": "Process",
-    "x": 531,
+    "x": 537,
     "y": 17,
-    "w": 59,
-    "h": 19,
+    "w": 53,
+    "h": 14,
     "font": {
       "family": "Google Sans Flex",
       "style": "Regular",
@@ -299,10 +311,10 @@
         "GRAD": 0
       }
     },
-    "size": 16,
+    "size": 14,
     "line": {
       "unit": "PERCENT",
-      "value": 120.00000476837158
+      "value": 100
     },
     "spacing": {
       "unit": "PIXELS",
@@ -311,6 +323,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 538.267578125,
+      "y": 18.9765625,
+      "w": 50.5,
+      "h": 10.25390625
+    },
     "segments": [
       {
         "text": "Process",
@@ -325,10 +344,10 @@
             "GRAD": 0
           }
         },
-        "size": 16,
+        "size": 14,
         "line": {
           "unit": "PERCENT",
-          "value": 120.00000476837158
+          "value": 100
         },
         "spacing": {
           "unit": "PIXELS",
@@ -337,31 +356,27 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 532.3671875,
-      "y": 20.544921875,
-      "w": 56.54296875,
-      "h": 11.71875
-    }
+    ]
   },
   {
     "id": "789:1232",
-    "text": "VN/EN",
+    "text": "EN/VN",
     "x": 850,
     "y": 17,
     "w": 50.00297927856445,
-    "h": 19,
+    "h": 14,
     "font": {
       "family": "Google Sans Flex",
       "style": "Regular",
@@ -373,10 +388,10 @@
         "GRAD": 0
       }
     },
-    "size": 16,
+    "size": 14,
     "line": {
       "unit": "PERCENT",
-      "value": 120.00000476837158
+      "value": 100
     },
     "spacing": {
       "unit": "PIXELS",
@@ -385,9 +400,16 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 851.267578125,
+      "y": 18.9765625,
+      "w": 40.37890625,
+      "h": 10.0234375
+    },
     "segments": [
       {
-        "text": "VN/",
+        "text": "EN/",
         "font": {
           "family": "Google Sans Flex",
           "style": "Regular",
@@ -399,10 +421,10 @@
             "GRAD": 0
           }
         },
-        "size": 16,
+        "size": 14,
         "line": {
           "unit": "PERCENT",
-          "value": 120.00000476837158
+          "value": 100
         },
         "spacing": {
           "unit": "PIXELS",
@@ -411,17 +433,20 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       },
       {
-        "text": "EN",
+        "text": "VN",
         "font": {
           "family": "Google Sans Flex",
           "style": "Regular",
@@ -433,10 +458,10 @@
             "GRAD": 0
           }
         },
-        "size": 16,
+        "size": 14,
         "line": {
           "unit": "PERCENT",
-          "value": 120.00000476837158
+          "value": 100
         },
         "spacing": {
           "unit": "PIXELS",
@@ -445,23 +470,24 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 0.4000000059604645,
               "g": 0.4000000059604645,
               "b": 0.4000000059604645
             },
-            "opacity": 1
+            "boundVariables": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:309:30"
+              }
+            }
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 850.279296875,
-      "y": 20.544921875,
-      "w": 46.046875,
-      "h": 11.455078125
-    }
+    ]
   },
   {
     "id": "789:1274",
@@ -486,6 +512,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 25.63671875,
+      "y": 15.724609375,
+      "w": 14.3125,
+      "h": 21.275390625
+    },
     "segments": [
       {
         "text": "L",
@@ -505,23 +538,19 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 25.63671875,
-      "y": 15.724609375,
-      "w": 14.3125,
-      "h": 21.275390625
-    }
+    ]
   },
   {
     "id": "789:1224",
@@ -546,6 +575,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 15.77734375,
+      "y": 72.26171875,
+      "w": 918.87890625,
+      "h": 239.890625
+    },
     "segments": [
       {
         "text": "LINGG ",
@@ -565,23 +601,19 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 15.77734375,
-      "y": 72.26171875,
-      "w": 918.87890625,
-      "h": 239.890625
-    }
+    ]
   },
   {
     "id": "789:1227",
@@ -606,6 +638,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 21.66015625,
+      "y": 375.623046875,
+      "w": 868.796875,
+      "h": 169.27734375
+    },
     "segments": [
       {
         "text": "                               PRODUCT DESIGNER WITH 5 YEARS OF EXPERIENCE. I TURN COMPLEX WORKFLOWS INTO CLEAR, INTUITIVE DIGITAL EXPERIENCES.",
@@ -625,31 +664,27 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 21.66015625,
-      "y": 375.623046875,
-      "w": 868.796875,
-      "h": 169.27734375
-    }
+    ]
   },
   {
     "id": "789:1246",
     "text": "Scroll ",
     "x": 1379,
     "y": 862,
-    "w": 41,
-    "h": 19,
+    "w": 37,
+    "h": 14,
     "font": {
       "family": "Google Sans Flex",
       "style": "Regular",
@@ -661,10 +696,10 @@
         "GRAD": 0
       }
     },
-    "size": 16,
+    "size": 14,
     "line": {
       "unit": "PERCENT",
-      "value": 120.00000476837158
+      "value": 100
     },
     "spacing": {
       "unit": "PIXELS",
@@ -673,6 +708,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 1379.51171875,
+      "y": 863.744140625,
+      "w": 35.08203125,
+      "h": 10.486328125
+    },
     "segments": [
       {
         "text": "Scroll ",
@@ -687,10 +729,10 @@
             "GRAD": 0
           }
         },
-        "size": 16,
+        "size": 14,
         "line": {
           "unit": "PERCENT",
-          "value": 120.00000476837158
+          "value": 100
         },
         "spacing": {
           "unit": "PIXELS",
@@ -699,31 +741,27 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 1379.53515625,
-      "y": 865.279296875,
-      "w": 38.9921875,
-      "h": 11.984375
-    }
+    ]
   },
   {
     "id": "789:1247",
     "text": "1:54PM GMT+7",
     "x": 24,
     "y": 862,
-    "w": 109,
-    "h": 19,
+    "w": 98,
+    "h": 14,
     "font": {
       "family": "Google Sans Flex",
       "style": "Regular",
@@ -735,10 +773,10 @@
         "GRAD": 0
       }
     },
-    "size": 16,
+    "size": 14,
     "line": {
       "unit": "PERCENT",
-      "value": 120.00000476837158
+      "value": 100
     },
     "spacing": {
       "unit": "PIXELS",
@@ -747,6 +785,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 24.30078125,
+      "y": 863.744140625,
+      "w": 96.623046875,
+      "h": 10.486328125
+    },
     "segments": [
       {
         "text": "1:54PM GMT+7",
@@ -761,10 +806,10 @@
             "GRAD": 0
           }
         },
-        "size": 16,
+        "size": 14,
         "line": {
           "unit": "PERCENT",
-          "value": 120.00000476837158
+          "value": 100
         },
         "spacing": {
           "unit": "PIXELS",
@@ -773,31 +818,27 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 24.431640625,
-      "y": 865.279296875,
-      "w": 108.015625,
-      "h": 11.984375
-    }
+    ]
   },
   {
     "id": "789:1250",
     "text": "Available for work",
     "x": 792,
     "y": 862,
-    "w": 132,
-    "h": 19,
+    "w": 118,
+    "h": 14,
     "font": {
       "family": "Google Sans Flex",
       "style": "Regular",
@@ -809,10 +850,10 @@
         "GRAD": 0
       }
     },
-    "size": 16,
+    "size": 14,
     "line": {
       "unit": "PERCENT",
-      "value": 120.00000476837158
+      "value": 100
     },
     "spacing": {
       "unit": "PIXELS",
@@ -821,6 +862,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 792.30078125,
+      "y": 863.52734375,
+      "w": 117.63671875,
+      "h": 10.703125
+    },
     "segments": [
       {
         "text": "Available for work",
@@ -835,10 +883,10 @@
             "GRAD": 0
           }
         },
-        "size": 16,
+        "size": 14,
         "line": {
           "unit": "PERCENT",
-          "value": 120.00000476837158
+          "value": 100
         },
         "spacing": {
           "unit": "PIXELS",
@@ -847,31 +895,27 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 792.296875,
-      "y": 865.17578125,
-      "w": 130.921875,
-      "h": 12.080078125
-    }
+    ]
   },
   {
     "id": "789:1234",
     "text": "[A]",
     "x": 24,
     "y": 380,
-    "w": 24,
-    "h": 19,
+    "w": 21,
+    "h": 14,
     "font": {
       "family": "Google Sans Flex",
       "style": "Regular",
@@ -883,10 +927,10 @@
         "GRAD": 0
       }
     },
-    "size": 16,
+    "size": 14,
     "line": {
       "unit": "PERCENT",
-      "value": 120.00000476837158
+      "value": 100
     },
     "spacing": {
       "unit": "PIXELS",
@@ -895,6 +939,13 @@
     "align": "LEFT",
     "vertical": "TOP",
     "opacity": 1,
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 25.546875,
+      "y": 380.904296875,
+      "w": 17.859375,
+      "h": 12.8671875
+    },
     "segments": [
       {
         "text": "[A]",
@@ -909,10 +960,10 @@
             "GRAD": 0
           }
         },
-        "size": 16,
+        "size": 14,
         "line": {
           "unit": "PERCENT",
-          "value": 120.00000476837158
+          "value": 100
         },
         "spacing": {
           "unit": "PIXELS",
@@ -921,22 +972,18 @@
         "fill": [
           {
             "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
             "color": {
               "r": 1,
               "g": 1,
               "b": 1
             },
-            "opacity": 1
+            "boundVariables": {}
           }
         ]
       }
-    ],
-    "textCase": "ORIGINAL",
-    "render": {
-      "x": 25.767578125,
-      "y": 382.328125,
-      "w": 19.876953125,
-      "h": 14.6796875
-    }
+    ]
   }
 ]
