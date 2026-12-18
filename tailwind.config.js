@@ -12,8 +12,8 @@ export default {
       },
       fontFamily: {
         sans: ['Arial', 'sans-serif'],
-        'hero-body': ['Google Sans Flex Variable', 'Arial', 'sans-serif'],
-        'hero-display': ['Hero Display', 'Arimo Variable', 'Arial', 'sans-serif']
+        'hero-body': ['Arimo Variable', 'Arial', 'sans-serif'],
+        'hero-display': ['Arimo Variable', 'Arial', 'sans-serif']
       }
     }
   },

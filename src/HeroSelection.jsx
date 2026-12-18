@@ -1,7 +1,6 @@
 import React, {useLayoutEffect, useState} from 'react';
 import textLayers from './figma-text.json';
 import '@fontsource-variable/arimo';
-import '@fontsource-variable/google-sans-flex';
 import './hero.css';
 
 const heroText = textLayers.filter(layer => layer.y < 900);
@@ -28,7 +27,7 @@ function DisplayTitle({layer, fontsReady}) {
     if (!ctx) return;
     const text = layer.text.trim();
     const spacing = layer.spacing?.value || 0;
-    ctx.font = `${layer.font?.style.includes('Bold') ? 700 : 500} ${layer.size}px "Hero Display", "Arimo Variable", Arial, sans-serif`;
+    ctx.font = `${layer.font?.style.includes('Bold') ? 600 : 500} ${layer.size}px "Arimo Variable", Arial, sans-serif`;
     ctx.fontKerning = 'normal';
     const hasSpacing = 'letterSpacing' in ctx;
     if (hasSpacing) ctx.letterSpacing = spacing + 'px';
@@ -49,7 +48,7 @@ function DisplayTitle({layer, fontsReady}) {
     left:metrics?.left ?? layer.x,
     top:metrics?.top ?? layer.y,
     fontSize:layer.size,
-    fontWeight:layer.font?.style.includes('Bold') ? 700 : 500,
+    fontWeight:layer.font?.style.includes('Bold') ? 600 : 500,
     letterSpacing:layer.spacing.value,
     transform:`scaleX(${metrics?.sx ?? 1})`
   };
@@ -61,10 +60,8 @@ function HeroText({layer, height, onAction}) {
   const bottom = ['789:1247','789:1250','789:1246'].includes(layer.id);
   const action = actionById[layer.id];
   const isIntro = layer.id === '789:1227';
-  const weight = layer.font?.style.includes('Bold') ? 700 : layer.font?.style.includes('Medium') ? 500 : 400;
-  const family = layer.font?.family === 'Google Sans Flex' ? '"Google Sans Flex Variable", Arial, sans-serif'
-    : layer.font?.family === 'Helvetica' ? 'Helvetica, Arial, sans-serif'
-    : '"Hero Display", "Arimo Variable", Arial, sans-serif';
+  const weight = layer.font?.style.includes('Bold') ? 600 : layer.font?.style.includes('Medium') ? 500 : 400;
+  const family = '"Arimo Variable", Arial, sans-serif';
   const leading = layer.text.match(/^ +/)?.[0].length || 0;
   const style = {
     left:layer.x, top:layer.y + (bottom ? height-900 : 0),
@@ -99,10 +96,9 @@ export default function HeroSelection({scale,height,onAction}) {
   useLayoutEffect(()=>{
     let live=true;
     Promise.all([
-      document.fonts.load('700 322px "Hero Display", "Arimo Variable"'),
-      document.fonts.load('700 322px "Arimo Variable"'),
-      document.fonts.load('700 45px "Arimo Variable"'),
-      document.fonts.load('400 16px "Google Sans Flex Variable"')
+      document.fonts.load('600 322px "Arimo Variable"'),
+      document.fonts.load('500 30px "Arimo Variable"'),
+      document.fonts.load('400 14px "Arimo Variable"')
     ]).then(()=>{if(live)setFontsReady(true)}).catch(()=>{if(live)setFontsReady(true)});
     return ()=>{live=false};
   },[]);

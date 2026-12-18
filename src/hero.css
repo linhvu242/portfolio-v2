@@ -1,15 +1,3 @@
-@font-face {
-  font-family: "Hero Display";
-  src: local("Neue Haas Grotesk Display Pro 65 Medium"), local("NeueHaasGroteskDisp Pro Md");
-  font-style: normal;
-  font-weight: 500;
-}
-@font-face {
-  font-family: "Hero Display";
-  src: local("Neue Haas Grotesk Display Pro 75 Bold"), local("NeueHaasGroteskDisp Pro Bd");
-  font-style: normal;
-  font-weight: 700;
-}
 .hero-display {
   z-index: 1;
   position: absolute;
