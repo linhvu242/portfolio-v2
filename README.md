@@ -17,3 +17,7 @@ Import this GitHub repository into Vercel. Select the Vite preset, build command
 ## Figma layout
 
 The four sections use individual Figma-exported vector outlines and cropped image assets. Each section is uniformly scaled to fit the viewport while preserving its original proportions. On screens with a different aspect ratio, the section is centered against the original near-black background. The chrome image is the default view and dragging opens the Three.js interaction.
+
+## Tailwind CSS
+
+Tailwind CSS 3 is configured in `tailwind.config.js` and processed through `postcss.config.cjs`. The theme includes the Figma background, text, and border colors. Preflight is disabled to preserve the measured Figma layout.

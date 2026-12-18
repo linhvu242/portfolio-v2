@@ -1,10 +1,12 @@
+@tailwind utilities;
+
 :root{color-scheme:dark;background:#010101;color:#fff;font-family:Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-snap-type:y proximity}
 body{margin:0;background:#010101}
-.viewport{height:100vh;height:100svh;position:relative;overflow:hidden;scroll-snap-align:start;background:#010101}
-.artboard{width:1440px;position:absolute;left:50%;top:50%;transform-origin:center center;background:#010101;overflow:hidden}
-.layer,.ring-layer,.solid-layer{position:absolute;display:block}
+.viewport{height:100vh;height:100svh;scroll-snap-align:start;@apply relative overflow-hidden bg-ink;}
+.artboard{@apply absolute; width:1440px;left:50%;top:50%;transform-origin:center center;background:#010101;overflow:hidden}
+.layer,.ring-layer,.solid-layer{@apply absolute block;}
 .layer img{display:block;width:100%;height:100%;pointer-events:none}
 .hit{border:0;padding:0;margin:0;background:none;cursor:pointer;appearance:none;color:inherit}
 .hit:focus-visible{outline:2px solid white;outline-offset:5px}
