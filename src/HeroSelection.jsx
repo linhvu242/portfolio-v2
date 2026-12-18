@@ -34,7 +34,7 @@ function HeroText({layer, height, onAction}) {
   const bottom = ['789:1247','789:1250','789:1246'].includes(layer.id);
   const action = actionById[layer.id];
   const isIntro = layer.id === '789:1227';
-  const weight = layer.font?.style.includes('Bold') ? 600 : layer.font?.style.includes('Medium') ? 500 : 400;
+  const weight = layer.font?.variationSettings?.wght ?? (layer.font?.style.includes('Bold') ? 700 : layer.font?.style.includes('Medium') ? 500 : 400);
   const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);
   const family = isMenu
     ? '"Google Sans Flex Variable", Arial, sans-serif'

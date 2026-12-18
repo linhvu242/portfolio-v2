@@ -1,6 +1,7 @@
 @tailwind utilities;
 
 :root{color-scheme:dark;background:#010101;color:#fff;font-family:Arial,sans-serif}
+:root{--weight-heading-30:650;font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 *{box-sizing:border-box}
 html{scroll-behavior:auto;scroll-snap-type:none}
 body{margin:0;background:#010101}

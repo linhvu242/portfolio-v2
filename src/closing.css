@@ -10,7 +10,7 @@
 .process-list button {width:100%;display:flex;align-items:flex-end;justify-content:space-between;height:95px;padding:32px 24px;color:#999;font:400 16px/1 "Google Sans Flex Variable",sans-serif;border-block:0.5px solid #242424}
 .process-list button[aria-expanded=true] {background:white;color:black;height:440px;flex-direction:column;align-items:stretch;line-height:1.2;padding:24px}
 .step-label:before {margin-right:8px}
-.process-list .step-title {font:650 30px/1 "Arimo Variable",sans-serif}
+.process-list .step-title {font:var(--weight-heading-30,650) 30px/1 "Arimo Variable",sans-serif}
 .process-list strong.step-title {display:block;text-align:right;margin-bottom:16px}
 .closing .process-ring {inset:50% auto auto 956.5px;transform:translate(-50%,-50%);width:616px;height:542px;background:#010101}
 .footer-marks,.foot-row {position:absolute;display:flex;justify-content:space-between;inset:47px 25px auto 26px}

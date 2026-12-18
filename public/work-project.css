@@ -42,7 +42,7 @@
   font-family:"Arimo Variable",Arial,sans-serif;
   font-size:2.09205vw;
   line-height:1;
-  font-weight:700;
+  font-weight:var(--weight-heading-30,650);
 }
 .work-project-info p {
   margin:1.11576vw 0 0;
@@ -160,7 +160,7 @@
 }
 :is(.work-scroll-panel,.work-project-frame) .work-project-info h3 {
   font-family:"Arimo Variable",Arial,sans-serif;
-  font-weight:700;
+  font-weight:var(--weight-heading-30,650);
   letter-spacing:0;
   line-height:1;
 }
@@ -192,7 +192,7 @@
 .work-project-info :is(p,.work-project-tags) {
   font-variation-settings:"GRAD" 0,"ROND" 0,"wdth" 100;
 }
-.work-project-count strong { font-weight:700; }
+.work-project-count strong { font-weight:var(--weight-heading-30,650); }
 .work-project-count span { font-weight:400; color:rgb(255 255 255 / 40%); }
 
 .work-project-frame { position:relative; container-type:inline-size; }
