@@ -43,7 +43,8 @@ footer.viewport.closing {
 }
 footer.closing .artboard {
   inset:0;
-  width:100%;
+  width:calc(100% - 48px);
+  margin-inline:24px;
   height:100% !important;
   transform:none !important;
   display:grid;
@@ -95,8 +96,7 @@ footer.closing .foot-call {
   line-height:.9;
   letter-spacing:-.045em;
   white-space:nowrap;
-  transform:scaleX(1.12);
-  transform-origin:center;
+  transform:none;
 }
 @media (max-width:600px) {
   footer.closing .keychain {width:min(70%,330px);height:72%;align-self:start}
@@ -154,10 +154,3 @@ footer.closing .keychain-host {
 @media (max-width:600px) {
   footer.closing .keychain-host {width:min(70vw,330px);height:min(62vh,430px)}
 }
-
-/* The live Three.js canvas fades in over the static image, then the image is hidden.
-   pan-y keeps vertical page scrolling working when touching the keychain. */
-.keychain-canvas {opacity:0;transition:opacity .4s ease}
-.keychain-host.is-live .keychain-canvas {opacity:1}
-.keychain-host.is-live .keychain-fallback {opacity:0;transition:opacity 0s .4s}
-footer.closing .keychain-host {touch-action:pan-y}
