@@ -25,3 +25,7 @@ Tailwind CSS 3 is configured in `tailwind.config.js` and processed through `post
 ## Selectable Hero text
 
 Hero Selection uses real HTML text, CSS and Tailwind. Google Sans Flex is bundled through Fontsource. Neue Haas is used locally when installed, with Arimo as the fallback. Other sections still use the existing Figma outlines.
+
+## Smooth scrolling
+
+Lenis is initialized in `src/usePortfolioScroll.js` with anchor navigation and proximity section snapping through `lenis/snap`. Reduced-motion preferences are respected. Dialogs retain native scrolling.

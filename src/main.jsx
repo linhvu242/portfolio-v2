@@ -2,6 +2,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState, lazy, Suspense} fro
 import {createRoot} from 'react-dom/client';
 import layers from './layers.json';
 import HeroSelection from './HeroSelection';
+import usePortfolioScroll from './usePortfolioScroll';
 import './style.css';
 
 const Ring=lazy(()=>import('./Ring'));
@@ -93,9 +94,15 @@ function Stage({section,onAction}) {
 function App(){
  const [modal,setModal]=useState(null);
  const [language,setLanguage]=useState('en');
+ const lenisRef=usePortfolioScroll(Boolean(modal));
  const dialog=useRef(null),lastFocus=useRef(null);
  const act=action=>{
-   if(sections.some(s=>s.id===action)){document.getElementById(action)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
+   if(sections.some(s=>s.id===action)){
+     const target=document.getElementById(action);
+     if(target && lenisRef.current)lenisRef.current.scrollTo(target, {immediate:matchMedia('(prefers-reduced-motion: reduce)').matches});
+     else target?.scrollIntoView({behavior:'auto'});
+     return;
+   }
    if(action==='phone'){location.href='tel:+84369286896';return}
    if(action==='email'){location.href='mailto:Hi.linhvu@gmail.com';return}
    setModal(action);
@@ -107,7 +114,7 @@ function App(){
  },[modal]);
  return <>
    <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
-   <dialog ref={dialog} onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
+   <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label="Close">×</button>
     {modal==='about'&&<><h2>About</h2><p>I’m Lingg Vu, a Product Designer with 5 years of experience. I turn complex workflows into clear, intuitive digital experiences.</p></>}
     {modal==='project'&&<><h2>Lotus Expert</h2><img className="project-preview" src="/figma/789-1340.png" alt="Lotus Expert"/><p>A web dashboard designed to organize complex information into a clear, accessible workspace for everyday.</p></>}
