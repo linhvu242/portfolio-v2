@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState, lazy, Suspense} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState, lazy, Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
 import layers from './layers.json';
 import './style.css';
@@ -32,15 +32,17 @@ function Stage({section,onAction}) {
  const ref=useRef(null);
  const [scale,setScale]=useState(1);
  const [dragging,setDragging]=useState(false);
- useEffect(()=>{
+ useLayoutEffect(()=>{
    const el=ref.current;
-   const resize=()=>setScale(Math.min(el.clientWidth/1440,el.clientHeight/section.h));
+   const resize=()=>setScale(section.id==='top'
+     ? el.clientWidth/1440
+     : Math.min(el.clientWidth/1440,el.clientHeight/section.h));
    resize();
    const obs=new ResizeObserver(resize);obs.observe(el);
    return ()=>obs.disconnect();
- },[section.h]);
+ },[section.id,section.h]);
  const relevant=layers.filter(n=>n.y>=section.y-.01&&n.y<section.y+section.h-.01);
- return <section ref={ref} id={section.id} className="viewport" aria-label={section.label}>
+ return <section ref={ref} id={section.id} className={section.id==='top'?'viewport hero-viewport':'viewport'} aria-label={section.label}>
    <div className="artboard" style={{height:section.h,transform:`translate(-50%, -50%) scale(${scale})`}}>
     {section.id!=='contact'&&<div className="section-border" aria-hidden="true"/>}
     {section.id==='work'&&<><div className="frame-fill" style={{left:969,top:1679,width:106,height:36}}/><div className="frame-fill" style={{left:1083,top:1679,width:142,height:36}}/></>}
@@ -56,7 +58,8 @@ function Stage({section,onAction}) {
       if(!n.src)return <div key={n.id} aria-hidden="true" className="solid-layer" style={pos}/>;
       const action=actions[n.id];
       const label=labels[n.id]||n.label;
-      const img=<img src={n.src} alt={action?'':label} draggable="false"/>;
+      const src=n.id==='789:1226'?'/figma/hero-portrait-3x.png':n.src;
+      const img=<img src={src} alt={action?'':label} draggable="false"/>;
       return action
         ? <button key={n.id} type="button" className="layer hit" style={pos} aria-label={label} onClick={()=>onAction(action)}>{img}</button>
         : <div key={n.id} className="layer" style={pos}>{img}</div>;

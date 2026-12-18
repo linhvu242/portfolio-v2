@@ -32,3 +32,11 @@ dialog button{border:0;background:none;color:inherit;cursor:pointer;font:inherit
 .section-border{inset:0;box-shadow:inset 0 0 0 1px #343434}
 .step-border{box-shadow:inset 0 0 0 1px #343434;opacity:.6}
 .frame-fill{background:rgba(255,255,255,.1)}
+/* Hero follows the 1440 × 900 Figma frame at a single uniform scale. */
+.hero-viewport{
+  height:max(100svh,62.5vw);
+}
+.hero-viewport .artboard{
+  top:50%;
+  left:50%;
+}
