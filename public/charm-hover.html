@@ -24,11 +24,14 @@ const parts=await Promise.all(specs.map(async ([name,x,y,w,ax,ay,spread,rest])=>
  const c=mask.getContext('2d');c.drawImage(image,0,0);
  return {image,x,y,w,ax,ay,spread,rest,h:w*image.height/image.width,mask:c.getImageData(0,0,image.width,image.height).data,a:0,v:0}
 }));
-let active=null,last=0,frame=0;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+let active=null,last=0,frame=0,swing=0,elapsed=0,visible=false;
 function draw(){
  const d=Math.min(devicePixelRatio||1,2),k=canvas.clientWidth*d/640;
- canvas.width=Math.round(640*k);canvas.height=Math.round(620*k);
- ctx.setTransform(k,0,0,k,44*k,0);
+ const w=Math.round(640*k),h=Math.round(620*k);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ ctx.resetTransform();ctx.clearRect(0,0,w,h);
+ ctx.setTransform(k,0,0,k,310*k,0);ctx.rotate(swing);ctx.translate(-266,0);
  ctx.save();ctx.beginPath();ctx.moveTo(210,0);ctx.lineTo(375,0);ctx.lineTo(375,205);ctx.lineTo(323,237);ctx.lineTo(302,253);ctx.lineTo(256,264);ctx.lineTo(219,249);ctx.lineTo(210,210);ctx.closePath();ctx.clip();ctx.drawImage(base,0,0,552,590);ctx.restore();
  for(const p of parts){ctx.save();ctx.translate(p.x,p.y);ctx.rotate((p.rest+p.a)*Math.PI/180);ctx.drawImage(p.image,-p.ax,-p.ay,p.w,p.h);ctx.restore()}
 }
@@ -38,16 +41,19 @@ function hit(p,x,y,a){
  return u>=0&&v>=0&&u<1&&v<1&&p.mask[4*(Math.floor(v*p.image.height)*p.image.width+Math.floor(u*p.image.width))+3]>80;
 }
 function tick(time){
- const dt=last?Math.min(.03,(time-last)/1000):1/60;last=time;let moving=false;
+ const dt=last?Math.min(.03,(time-last)/1000):1/60;last=time;elapsed+=dt;swing=reduced.matches?0:Math.sin(elapsed*2*Math.PI/5)*5*Math.PI/180;let moving=false;
  for(const p of parts){const goal=p===active?p.spread:0;p.v+=(88*(goal-p.a)-11*p.v)*dt;p.a+=p.v*dt;
  if(Math.abs(goal-p.a)+Math.abs(p.v)>.035)moving=true;else{p.a=goal;p.v=0}}
- draw();frame=moving?requestAnimationFrame(tick):0;if(!frame)last=0;
+ draw();frame=visible&&(moving||!reduced.matches)?requestAnimationFrame(tick):0;if(!frame)last=0;
 }
 function select(p){if(active===p)return;active=p;canvas.style.cursor=p?'pointer':'default';
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){for(const item of parts)item.a=item===p?item.spread:0;draw()}else if(!frame)frame=requestAnimationFrame(tick)}
-function pick(e){const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width-44,y=(e.clientY-r.top)*620/r.height;
+function pick(e){const r=canvas.getBoundingClientRect(),dx=(e.clientX-r.left)*640/r.width-310,dy=(e.clientY-r.top)*620/r.height;
+ const x=266+dx*Math.cos(swing)+dy*Math.sin(swing),y=dy*Math.cos(swing)-dx*Math.sin(swing);
  const visible=[...parts].reverse().find(p=>hit(p,x,y,p.a));
  select(visible||(active&&hit(active,x,y,0)?active:null))}
 canvas.onpointermove=pick;canvas.onpointerdown=pick;canvas.onpointerleave=()=>select(null);
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible&&!frame)frame=requestAnimationFrame(tick)}).observe(canvas);
+ reduced.addEventListener('change',()=>{if(visible&&!frame)frame=requestAnimationFrame(tick)});
 new ResizeObserver(draw).observe(canvas);draw();
 </script></html>
