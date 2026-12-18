@@ -67,29 +67,59 @@ function ProcessSteps(){
  useEffect(()=>{
    const video=videoRef.current;
    const artwork=artworkRef.current;
-   artwork.style.opacity=1;
-   if(video.readyState<1){setShown(active);return;}
    const start=video.currentTime;
-   if(Math.abs(start-targetTime)<.04){setShown(active);return;}
-   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const distance=Math.abs(targetTime-start);
+   const showStill=()=>{
      setShown(active);
-     video.currentTime=targetTime;
+     artwork.style.opacity=1;
+   };
+   if(video.readyState<2 || distance<.04 || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+     if(video.readyState>=1)video.currentTime=targetTime;
      centerProcessVideo(video,targetTime);
+     showStill();
      return;
    }
+
+   const duration=Math.max(900,distance*235);
+   const initialOpacity=Number(artwork.style.opacity || 1);
+   const smooth=value=>value*value*(3-2*value);
    let frame;
-   const started=performance.now();
    let switched=false;
-   const seek=(now)=>{
-     const progress=Math.min(1,(now-started)/850);
-     video.currentTime=start+(targetTime-start)*(progress*progress*(3-2*progress));
+   let nativePlayback=targetTime>start;
+   const started=performance.now();
+   if(nativePlayback){
+     video.playbackRate=distance/(duration/1000);
+     video.play().catch(()=>{nativePlayback=false;});
+   }
+   const animate=now=>{
+     const elapsed=Math.min(1,(now-started)/duration);
+     const progress=nativePlayback
+       ? Math.min(1,Math.max(0,(video.currentTime-start)/distance))
+       : elapsed;
+     if(!nativePlayback && !video.seeking){
+       const time=start+(targetTime-start)*smooth(progress);
+       if(Math.abs(video.currentTime-time)>=1/30)video.currentTime=time;
+     }
      centerProcessVideo(video,video.currentTime);
-     artwork.style.opacity=Math.min(1,Math.abs(progress-.5)*3.5);
      if(progress>=.5&&!switched){switched=true;setShown(active);}
-     if(progress<1)frame=requestAnimationFrame(seek);
+     artwork.style.opacity=progress<.5
+       ? initialOpacity*(1-smooth(Math.min(1,progress/.32)))
+       : smooth(Math.max(0,(progress-.68)/.32));
+
+     if(progress<.995 && now-started<duration+1800){
+       frame=requestAnimationFrame(animate);
+     }else{
+       video.pause();
+       video.currentTime=targetTime;
+       centerProcessVideo(video,targetTime);
+       showStill();
+     }
    };
-   frame=requestAnimationFrame(seek);
-   return ()=>cancelAnimationFrame(frame);
+   frame=requestAnimationFrame(animate);
+   return ()=>{
+     cancelAnimationFrame(frame);
+     video.pause();
+   };
  },[active,targetTime]);
  return <>
   <div ref={trackRef} className="process-list">
