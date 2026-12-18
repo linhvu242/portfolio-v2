@@ -11,7 +11,9 @@ export default {
         muted: '#666666'
       },
       fontFamily: {
-        sans: ['Arial', 'sans-serif']
+        sans: ['Arial', 'sans-serif'],
+        'hero-body': ['Google Sans Flex Variable', 'Arial', 'sans-serif'],
+        'hero-display': ['Hero Display', 'Arimo Variable', 'Arial', 'sans-serif']
       }
     }
   },

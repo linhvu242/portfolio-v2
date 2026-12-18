@@ -21,3 +21,7 @@ The four sections use individual Figma-exported vector outlines and cropped imag
 ## Tailwind CSS
 
 Tailwind CSS 3 is configured in `tailwind.config.js` and processed through `postcss.config.cjs`. The theme includes the Figma background, text, and border colors. Preflight is disabled to preserve the measured Figma layout.
+
+## Selectable Hero text
+
+Hero Selection uses real HTML text, CSS and Tailwind. Google Sans Flex is bundled through Fontsource. Neue Haas is used locally when installed, with Arimo as the fallback. Other sections still use the existing Figma outlines.

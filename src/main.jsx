@@ -1,6 +1,7 @@
 import React, {useEffect, useLayoutEffect, useRef, useState, lazy, Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
 import layers from './layers.json';
+import HeroSelection from './HeroSelection';
 import './style.css';
 
 const Ring=lazy(()=>import('./Ring'));
@@ -50,6 +51,9 @@ function Stage({section,onAction}) {
  },[section.id,section.h]);
  const {scale,heroHeight}=layout;
  const isHero=section.id==='top';
+ if(isHero)return <section ref={ref} id="top" className="viewport hero-viewport" aria-label="Hero">
+   <HeroSelection scale={scale} height={heroHeight} onAction={onAction}/>
+ </section>;
  const relevant=layers.filter(n=>n.y>=section.y-.01&&n.y<section.y+section.h-.01);
  return <section ref={ref} id={section.id} className={section.id==='top'?'viewport hero-viewport':'viewport'} aria-label={section.label}>
    <div className="artboard" style={{height:isHero?heroHeight:section.h,transform:`translate(-50%, -50%) scale(${scale})`}}>

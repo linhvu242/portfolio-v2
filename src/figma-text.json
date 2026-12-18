@@ -1,0 +1,942 @@
+[
+  {
+    "id": "789:1225",
+    "text": "VU ",
+    "x": 1007,
+    "y": 77,
+    "w": 417,
+    "h": 230,
+    "font": {
+      "family": "Neue Haas Grotesk Display Pro",
+      "style": "75 Bold"
+    },
+    "size": 322,
+    "line": {
+      "unit": "PERCENT",
+      "value": 100
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": -7
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "VU ",
+        "font": {
+          "family": "Neue Haas Grotesk Display Pro",
+          "style": "75 Bold"
+        },
+        "size": 322,
+        "line": {
+          "unit": "PERCENT",
+          "value": 100
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": -7
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 1006.35546875,
+      "y": 76.76953125,
+      "w": 410.109375,
+      "h": 234.416015625
+    }
+  },
+  {
+    "id": "789:1219",
+    "text": "Contact",
+    "x": 1358.455078125,
+    "y": 17,
+    "w": 63.54545593261719,
+    "h": 19,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 16,
+    "line": {
+      "unit": "PERCENT",
+      "value": 120.00000476837158
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "Contact",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 1359.23046875,
+      "y": 20.279296875,
+      "w": 59.0078125,
+      "h": 11.984375
+    }
+  },
+  {
+    "id": "789:1229",
+    "text": "About",
+    "x": 378,
+    "y": 17,
+    "w": 46,
+    "h": 19,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 16,
+    "line": {
+      "unit": "PERCENT",
+      "value": 120.00000476837158
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "About",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 378.296875,
+      "y": 20.455078125,
+      "w": 45.017578125,
+      "h": 11.80078125
+    }
+  },
+  {
+    "id": "789:1230",
+    "text": "Works",
+    "x": 454,
+    "y": 17,
+    "w": 47,
+    "h": 19,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 16,
+    "line": {
+      "unit": "PERCENT",
+      "value": 120.00000476837158
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "Works",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 454.3671875,
+      "y": 20.455078125,
+      "w": 45.65234375,
+      "h": 11.80859375
+    }
+  },
+  {
+    "id": "789:1231",
+    "text": "Process",
+    "x": 531,
+    "y": 17,
+    "w": 59,
+    "h": 19,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 16,
+    "line": {
+      "unit": "PERCENT",
+      "value": 120.00000476837158
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "Process",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 532.3671875,
+      "y": 20.544921875,
+      "w": 56.54296875,
+      "h": 11.71875
+    }
+  },
+  {
+    "id": "789:1232",
+    "text": "VN/EN",
+    "x": 850,
+    "y": 17,
+    "w": 50.00297927856445,
+    "h": 19,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 16,
+    "line": {
+      "unit": "PERCENT",
+      "value": 120.00000476837158
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "VN/",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      },
+      {
+        "text": "EN",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 0.4000000059604645,
+              "g": 0.4000000059604645,
+              "b": 0.4000000059604645
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 850.279296875,
+      "y": 20.544921875,
+      "w": 46.046875,
+      "h": 11.455078125
+    }
+  },
+  {
+    "id": "789:1274",
+    "text": "L",
+    "x": 24,
+    "y": 16,
+    "w": 17.709388732910156,
+    "h": 21,
+    "font": {
+      "family": "Neue Haas Grotesk Display Pro",
+      "style": "65 Medium"
+    },
+    "size": 29.755395889282227,
+    "line": {
+      "unit": "PERCENT",
+      "value": 100
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "L",
+        "font": {
+          "family": "Neue Haas Grotesk Display Pro",
+          "style": "65 Medium"
+        },
+        "size": 29.755395889282227,
+        "line": {
+          "unit": "PERCENT",
+          "value": 100
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 25.63671875,
+      "y": 15.724609375,
+      "w": 14.3125,
+      "h": 21.275390625
+    }
+  },
+  {
+    "id": "789:1224",
+    "text": "LINGG ",
+    "x": 0,
+    "y": 77,
+    "w": 1446,
+    "h": 230,
+    "font": {
+      "family": "Neue Haas Grotesk Display Pro",
+      "style": "75 Bold"
+    },
+    "size": 322,
+    "line": {
+      "unit": "PERCENT",
+      "value": 100
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": -6.955603122711182
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "LINGG ",
+        "font": {
+          "family": "Neue Haas Grotesk Display Pro",
+          "style": "75 Bold"
+        },
+        "size": 322,
+        "line": {
+          "unit": "PERCENT",
+          "value": 100
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": -6.955603122711182
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 15.77734375,
+      "y": 72.26171875,
+      "w": 918.87890625,
+      "h": 239.890625
+    }
+  },
+  {
+    "id": "789:1227",
+    "text": "                               PRODUCT DESIGNER WITH 5 YEARS OF EXPERIENCE. I TURN COMPLEX WORKFLOWS INTO CLEAR, INTUITIVE DIGITAL EXPERIENCES.",
+    "x": 21,
+    "y": 371,
+    "w": 915,
+    "h": 180,
+    "font": {
+      "family": "Helvetica",
+      "style": "Bold"
+    },
+    "size": 45,
+    "line": {
+      "unit": "PERCENT",
+      "value": 100
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "                               PRODUCT DESIGNER WITH 5 YEARS OF EXPERIENCE. I TURN COMPLEX WORKFLOWS INTO CLEAR, INTUITIVE DIGITAL EXPERIENCES.",
+        "font": {
+          "family": "Helvetica",
+          "style": "Bold"
+        },
+        "size": 45,
+        "line": {
+          "unit": "PERCENT",
+          "value": 100
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 21.66015625,
+      "y": 375.623046875,
+      "w": 868.796875,
+      "h": 169.27734375
+    }
+  },
+  {
+    "id": "789:1246",
+    "text": "Scroll ",
+    "x": 1379,
+    "y": 862,
+    "w": 41,
+    "h": 19,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 16,
+    "line": {
+      "unit": "PERCENT",
+      "value": 120.00000476837158
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "Scroll ",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 1379.53515625,
+      "y": 865.279296875,
+      "w": 38.9921875,
+      "h": 11.984375
+    }
+  },
+  {
+    "id": "789:1247",
+    "text": "1:54PM GMT+7",
+    "x": 24,
+    "y": 862,
+    "w": 109,
+    "h": 19,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 16,
+    "line": {
+      "unit": "PERCENT",
+      "value": 120.00000476837158
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "1:54PM GMT+7",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 24.431640625,
+      "y": 865.279296875,
+      "w": 108.015625,
+      "h": 11.984375
+    }
+  },
+  {
+    "id": "789:1250",
+    "text": "Available for work",
+    "x": 792,
+    "y": 862,
+    "w": 132,
+    "h": 19,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 16,
+    "line": {
+      "unit": "PERCENT",
+      "value": 120.00000476837158
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "Available for work",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 792.296875,
+      "y": 865.17578125,
+      "w": 130.921875,
+      "h": 12.080078125
+    }
+  },
+  {
+    "id": "789:1234",
+    "text": "[A]",
+    "x": 24,
+    "y": 380,
+    "w": 24,
+    "h": 19,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 16,
+    "line": {
+      "unit": "PERCENT",
+      "value": 120.00000476837158
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "vertical": "TOP",
+    "opacity": 1,
+    "segments": [
+      {
+        "text": "[A]",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "opacity": 1
+          }
+        ]
+      }
+    ],
+    "textCase": "ORIGINAL",
+    "render": {
+      "x": 25.767578125,
+      "y": 382.328125,
+      "w": 19.876953125,
+      "h": 14.6796875
+    }
+  }
+]
