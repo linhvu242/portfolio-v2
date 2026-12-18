@@ -106,15 +106,10 @@ footer.closing .foot-call {
   .process-scroll-track::after {content:"";display:block;height:160svh}
 }
 
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  .process-artwork:hover img:not([hidden]) {
-    animation:process-hover-rotation 10s ease-in-out infinite;
-  }
-  @keyframes process-hover-rotation {
-    0%,100% {rotate:0deg}
-    20% {rotate:x 9deg}
-    40% {rotate:y 10deg}
-    60% {rotate:x -9deg}
-    80% {rotate:y -10deg}
+ .process-artwork-tilt {position:absolute;inset:0}
+@media (prefers-reduced-motion:no-preference) {
+  .process-artwork-tilt {
+    transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+    transition:transform 220ms ease-out;
   }
 }

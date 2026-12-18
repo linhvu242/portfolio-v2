@@ -61,10 +61,23 @@ function ProcessSteps(){
    )}
   </div>
   <div className="process-ring">
-   <div className="process-artwork">
-     {processArtwork.map(name=>
-      <img key={name} src={`/media/process-${name}.webp`} alt="" hidden={name!==processArtwork[active]}/>
-     )}
+   <div key={active} className="process-artwork"
+     onPointerMove={event=>{
+       if(event.pointerType!=='mouse')return;
+       const panel=event.currentTarget;
+       const bounds=panel.getBoundingClientRect();
+       const x=(event.clientX-bounds.left)/bounds.width-.5;
+       const y=(event.clientY-bounds.top)/bounds.height-.5;
+       panel.style.setProperty('--tilt-x',`${-y*24}deg`);
+       panel.style.setProperty('--tilt-y',`${x*24}deg`);
+     }}
+     onPointerLeave={event=>{
+       event.currentTarget.style.removeProperty('--tilt-x');
+       event.currentTarget.style.removeProperty('--tilt-y');
+     }}>
+     <div className="process-artwork-tilt">
+      <img src={`/media/process-${processArtwork[active]}.webp`} alt=""/>
+     </div>
    </div>
   </div>
  </>;
