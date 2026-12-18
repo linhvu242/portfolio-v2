@@ -35,11 +35,20 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
  const camera=new THREE.OrthographicCamera(-276,276,295,-295,0.1,2000);
  camera.position.z=1000;
  const root=new THREE.Group();
- scene.add(root);
+ const suspension=new THREE.Group();
+ scene.add(suspension);
+ suspension.position.y=295;
+ const content=new THREE.Group();
+ suspension.add(content);
+ content.position.y=-295;
+ content.add(root);
  const textures=[], geometries=[], materials=[];
  let pivots=[],pickables=[],disposed=false,ready=false,frame=0,last=0,hovered=false,active=-1,previousX=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const springs=charms.map(()=>({angle:0,velocity:0,target:0}));
+ const springs=charms.map(()=>({angle:0,velocity:0}));
+ let visible=true,elapsed=0;
+ const amplitudes=[3.1,2.5,1.8,2.8,2.2];
+ const phases=[.3,1.1,1.8,2.6,3.4];
  const raycaster=new THREE.Raycaster();
  const pointer=new THREE.Vector2();
  const loader=new THREE.TextureLoader();
@@ -75,26 +84,29 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
  observer.observe(host);
  function tick(time){
    frame=0;
-   if(disposed)return;
+   if(disposed||!visible||document.hidden)return;
    const dt=last?Math.min((time-last)/1000,.032):1/60;
    last=time;
-   let moving=false;
+   if(!reduced.matches)elapsed+=dt;
+   const t=elapsed;
+   // A slow, slightly irregular pendulum about the hanging point.
+   const swing=reduced.matches?0:Math.sin(t*1.65)*.045+Math.sin(t*.83)*.012;
+   suspension.rotation.z=swing;
    springs.forEach((s,i)=>{
-     s.target=hovered?charms[i].fan+(active===i?2:0):0;
+     const target=reduced.matches?0:THREE.MathUtils.degToRad(
+       amplitudes[i]*Math.sin(t*(1.8+i*.07)-phases[i])+
+       .55*Math.sin(t*.91+phases[i])
+     );
+     // Spring follows the moving equilibrium and damps pointer impulses.
+     s.velocity+=(48*(target-s.angle)-7.5*s.velocity)*dt;
+     s.angle+=s.velocity*dt;
      if(reduced.matches){s.angle=0;s.velocity=0}
-     else {
-       s.velocity+=(85*(s.target-s.angle)-10*s.velocity)*dt;
-       s.angle+=s.velocity*dt;
-       if(Math.abs(s.target-s.angle)<.02&&Math.abs(s.velocity)<.03){s.angle=s.target;s.velocity=0}
-       else moving=true;
-     }
-     if(pivots[i])pivots[i].rotation.z=-THREE.MathUtils.degToRad(s.angle);
+     if(pivots[i])pivots[i].rotation.z=s.angle;
    });
    render();
-   if(moving) frame=requestAnimationFrame(tick);
-   else last=0;
+   if(!reduced.matches)frame=requestAnimationFrame(tick);
  }
- const invalidate=()=>{if(!frame&&!disposed)frame=requestAnimationFrame(tick)};
+ const invalidate=()=>{if(!frame&&!disposed&&visible&&!document.hidden)frame=requestAnimationFrame(tick)};
  function hit(e){
    const r=canvas.getBoundingClientRect();
    pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
@@ -112,34 +124,36 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
    }
    return -1;
  }
- function move(e){
+ function pointerMove(e){
    if(e.pointerType==='touch'||reduced.matches||!ready)return;
    const i=hit(e);
-   if(i<0&&!hovered)return;
-   if(!hovered){
-     hovered=true;
-     springs.forEach((s,j)=>{s.velocity+=(j-2)*9});
+   if(i>=0 && i!==active) springs[i].velocity+=.24;
+   if(i>=0 && previousX!==null){
+     const impulse=THREE.MathUtils.clamp((e.clientX-previousX)*.018,-.8,.8);
+     springs[i].velocity+=impulse;
    }
-   active=i;
-   if(previousX!==null){
-     const impulse=THREE.MathUtils.clamp((e.clientX-previousX)*1.4,-20,20);
-     springs.forEach((s,j)=>{s.velocity+=impulse*(j===i?1:.18)});
-   }
-   previousX=e.clientX;invalidate();
+   active=i;previousX=e.clientX;invalidate();
  }
- function leave(){hovered=false;active=-1;previousX=null;invalidate()}
- function pointerMove(e){
-   // Keep the fan open over the keychain's interactive area, including gaps.
-   const r=canvas.getBoundingClientRect();
-   const y=(e.clientY-r.top)/r.height;
-   if(y<.33||y>1){leave();return}
-   move(e);
+ function leave(){active=-1;previousX=null}
+ const visibilityObserver=new IntersectionObserver(entries=>{
+   visible=entries[0].isIntersecting;
+   if(!visible){cancelAnimationFrame(frame);frame=0;last=0}
+   else {last=0;invalidate()}
+ });
+ visibilityObserver.observe(host);
+ function visibilityChange(){
+   cancelAnimationFrame(frame);frame=0;last=0;
+   if(!document.hidden)invalidate();
  }
+ document.addEventListener('visibilitychange',visibilityChange);
+ reduced.addEventListener('change',visibilityChange);
  host.addEventListener('pointermove',pointerMove);
  host.addEventListener('pointerleave',leave);
  host.addEventListener('pointercancel',leave);
  function cleanup(){
-   disposed=true;cancelAnimationFrame(frame);observer.disconnect();
+   disposed=true;cancelAnimationFrame(frame);observer.disconnect();visibilityObserver.disconnect();
+   document.removeEventListener('visibilitychange',visibilityChange);
+   reduced.removeEventListener('change',visibilityChange);
    host.removeEventListener('pointermove',pointerMove);
    host.removeEventListener('pointerleave',leave);
    host.removeEventListener('pointercancel',leave);
@@ -178,7 +192,7 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
        pivot.add(mesh);root.add(pivot);pivots.push(pivot);pickables.push(mesh);
      });
    }
-   ready=true;resize();render();onReady?.();
+   ready=true;resize();render();onReady?.();invalidate();
  }catch(error){cleanup();throw error}
  return cleanup;
 }
