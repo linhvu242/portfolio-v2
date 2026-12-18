@@ -1,4 +1,4 @@
-import React, {useLayoutEffect, useRef, useState} from 'react';
+import React, {useLayoutEffect, useState} from 'react';
 import texts from './work-text.json';
 import './work.css';
 
@@ -41,8 +41,9 @@ function WorkTitle() {
   return <h2 className="work-title" style={{fontSize:t.size, letterSpacing:t.spacing.value,
     left:t.x,top:t.y,...position}}>{t.text}</h2>;
 }
-// Add each approved project here to extend the scroll sequence.
-const baseProject = {
+// Static frame matching Figma node 864:1559. Motion is intentionally disabled
+// until the layout and image fit have been approved.
+const project = {
   title:'Lotus Expert',
   description:'A web dashboard designed to organize complex information into a clear, accessible workspace for everyday',
   tags:['Case Study','Web Dashboard'],
@@ -51,65 +52,18 @@ const baseProject = {
   total:'04',
   action:'project'
 };
-const projects = Array.from({length:4}, (_,index) => ({
-  ...baseProject, number:String(index+1).padStart(2,'0')
-}));
 
-function WorkSequence({onAction}) {
-  const track = useRef(null);
-  const [segment,setSegment] = useState(0);
-  const [active,setActive] = useState(0);
-  useLayoutEffect(() => {
-    const el = track.current;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const rect = el.getBoundingClientRect();
-      const travel = Math.max(1, rect.height - window.innerHeight);
-      const progress = Math.max(0, Math.min(1, -rect.top / travel));
-      const position = progress * (projects.length - 1);
-      const base = Math.min(projects.length - 1, Math.floor(position));
-      const reveal = Math.min(1, (position - base) / .65);
-      el.style.setProperty('--wipe', `${(1 - reveal) * 100}%`);
-      el.style.setProperty('--wipe-progress', String(reveal));
-      setSegment(reduced.matches ? Math.round(position) : base);
-      setActive(reduced.matches ? Math.round(position) : Math.min(projects.length - 1, base + (reveal >= .5 ? 1 : 0)));
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    window.addEventListener('scroll', schedule, {passive:true});
-    window.addEventListener('resize', schedule);
-    reduced.addEventListener('change', schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      reduced.removeEventListener('change', schedule);
-    };
-  }, []);
-  const current = projects[segment];
-  const next = projects[Math.min(segment + 1, projects.length - 1)];
-  const project = projects[active];
-  return <div className="work-sequence" ref={track} style={{'--work-count':projects.length}}>
-    <article className="work-sticky">
-      <button className="work-reveal-image" type="button" onClick={()=>onAction(project.action)}
-        aria-label={`Open ${project.title} project ${project.number}`}>
-        <span className="work-image-stack">
-          <img src={current.image} alt="" draggable="false"/>
-          {segment < projects.length - 1 && <span className="work-image-next">
-            <img src={next.image} alt="" draggable="false"/>
-          </span>}
-        </span>
-      </button>
-      <div className="work-details" key={project.number}>
-        <div>
-          <h3>{project.title}</h3>
-          <p>{project.description}</p>
-          <div className="work-tags">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
-        </div>
-        <div className="work-count"><strong>{project.number}</strong><span>/{project.total}</span></div>
-      </div>
+function WorkProject({onAction}) {
+  return <div className="work-project-frame">
+    <button className="work-project-image" type="button"
+      onClick={()=>onAction(project.action)} aria-label={`Open ${project.title} project`}>
+      <img src={project.image} alt={`${project.title} web dashboard`} draggable="false"/>
+    </button>
+    <article className="work-project-info">
+      <h3>{project.title}</h3>
+      <p>{project.description}</p>
+      <div className="work-project-tags">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
+      <div className="work-project-count"><strong>{project.number}</strong><span>/{project.total}</span></div>
     </article>
   </div>;
 }
@@ -125,6 +79,6 @@ export default function WorkSelection({scale,onAction}) {
         <WorkText id="789:1320"/>
       </div>
     </div>
-    <WorkSequence onAction={onAction}/>
+    <WorkProject onAction={onAction}/>
   </>;
 }

@@ -10,110 +10,90 @@
 .work-tag { position:absolute; top:1679px; height:36px; background:rgba(255,255,255,.1); pointer-events:none; }
 
 
-/* The introduction scales with the design width. The project stays pinned
-   while its image is revealed over the first part of the scroll. */
+
 .viewport.work-viewport { width:100%; height:auto; overflow:visible; }
 .work-intro { position:relative; width:100%; aspect-ratio:1440 / 900; overflow:hidden; }
 .work-intro .work-artboard { top:0; left:0; transform-origin:top left; }
-.work-sequence { position:relative; height:calc(var(--work-count, 4) * 100svh); }
-.work-sticky {
-  position:sticky;
-  top:0;
-  height:100svh;
+
+/* Figma 864:1559: 1434 × 839, with a 943 × 839 image and 491px of details. */
+.work-project-frame {
+  position:relative;
   display:grid;
-  grid-template-columns:65.49% 1fr;
+  grid-template-columns:943fr 491fr;
   grid-template-rows:minmax(0,1fr);
-  background:#010101;
-  color:white;
-  overflow:hidden;
+  width:calc(100% - 0.4166667%);
+  margin-inline:auto;
+  aspect-ratio:1434 / 839;
+  color:#fff;
   container-type:inline-size;
 }
-.work-reveal-image {
-  display:flex;
-  align-items:center;
-  justify-content:center;
+.work-project-image {
+  display:block;
   width:100%;
   height:100%;
-  min-height:0;
   min-width:0;
-  border:0;
+  min-height:0;
   padding:0;
+  border:0;
   background:none;
   cursor:pointer;
 }
-.work-image-mask {
+.work-project-image img {
   display:block;
   width:100%;
+  height:100%;
+  object-fit:contain;
 }
-.work-image-stack {
+.work-project-image:focus-visible { outline:2px solid white; outline-offset:-2px; }
+.work-project-info {
   position:relative;
-  display:block;
-  width:100%;
-  height:100%;
-}
-.work-image-stack img {
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:contain;
-}
-.work-image-next {
-  position:absolute;
-  inset:0;
-  clip-path:inset(var(--wipe, 100%) 0 0 var(--wipe, 100%));
-}
-/* Internal dividers between the image and details and between projects. */
-.work-sticky::before, .work-sticky::after, .work-sequence::after {
-  content:"";
-  position:absolute;
-  background:#343434;
-  pointer-events:none;
-  z-index:2;
-}
-.work-sticky::before { top:0; left:0; right:0; height:1px; }
-.work-sticky::after { top:0; bottom:0; left:65.49%; width:1px; }
-.work-sequence::after { bottom:0; left:0; right:0; height:1px; }
-
-.work-image-mask img {
-  display:block;
-  width:100%;
-  height:auto;
-  max-height:100svh;
-  object-fit:contain;
-}
-.work-reveal-image:focus-visible { outline:2px solid white; outline-offset:-4px; }
-.work-details {
   min-width:0;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  padding:1.67cqw 1.67cqw 1.67cqw 1.6cqw;
+  padding:1.88285cqw 1.67364cqw 0;
   font-family:"Google Sans Flex Variable",Arial,sans-serif;
 }
-.work-details h3 {
-  margin:0 0 1cqw;
+.work-project-info::before {
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:1px;
+  background:#343434;
+}
+.work-project-info h3 {
+  margin:0;
   font-family:"Arimo Variable",Arial,sans-serif;
-  font-size:2.0833cqw;
+  font-size:2.09205cqw;
   line-height:1;
   font-weight:700;
 }
-.work-details p { margin:0; font-size:.9722cqw; line-height:1.15; font-weight:400; }
-.work-tags { display:flex; gap:.55cqw; margin-top:1.1cqw; flex-wrap:wrap; }
-.work-tags span { padding:.7cqw; background:rgba(255,255,255,.1); font-size:1.1111cqw; line-height:1; }
-.work-count { font-family:"Arimo Variable",Arial,sans-serif; font-size:1.6667cqw; line-height:1; }
-.work-count span { color:#666; }
-@media (prefers-reduced-motion:reduce) {
-  .work-image-next { display:none; }
+.work-project-info p {
+  margin:1.11576cqw 0 0;
+  font-size:.97629cqw;
+  line-height:1;
+  font-weight:400;
 }
-@media (max-width:700px) {
-  .work-sticky { grid-template-columns:1fr; grid-template-rows:65% 1fr; }
-  .work-sticky::after { top:65%; left:0; right:0; bottom:auto; width:auto; height:1px; }
-  .work-details { padding:16px; }
-  .work-details h3 { font-size:24px; margin-bottom:10px; }
-  .work-details p, .work-tags span { font-size:14px; }
-  .work-tags { gap:8px; margin-top:10px; }
-  .work-tags span { padding:8px; }
-  .work-count { font-size:18px; }
+.work-project-tags {
+  display:flex;
+  gap:.55788cqw;
+  margin-top:1.11576cqw;
 }
-
-.work-image-next img { filter:brightness(calc(.88 + .12 * var(--wipe-progress, 0))); }
+.work-project-tags span {
+  display:inline-flex;
+  align-items:center;
+  height:2.51046cqw;
+  padding-inline:.69735cqw;
+  background:rgba(255,255,255,.1);
+  font-size:1.11576cqw;
+  line-height:1;
+  white-space:nowrap;
+}
+.work-project-count {
+  position:absolute;
+  left:1.67364cqw;
+  top:54.742cqw;
+  font-family:"Arimo Variable",Arial,sans-serif;
+  font-size:2.09205cqw;
+  line-height:1;
+}
+.work-project-count span { color:#666; }
