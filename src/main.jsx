@@ -1,3 +1,4 @@
+import processCenters from './process-centers.json';
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './closing.css';
@@ -21,6 +22,15 @@ const steps=[
  ['Validation','We gather feedback and refine the experience before delivery.']
 ];
 
+function centerProcessVideo(video, time) {
+ const sample=Math.min(processCenters.length-1,Math.max(0,time*10));
+ const index=Math.floor(sample);
+ const from=processCenters[index];
+ const to=processCenters[Math.min(index+1,processCenters.length-1)];
+ const offset=from.map((value,axis)=>value+(to[axis]-value)*(sample-index));
+ video.style.transform=`translate(${offset[0]}%, ${offset[1]}%)`;
+}
+
 function ProcessSteps(){
  const [active,setActive]=useState(0);
  const videoRef=useRef(null);
@@ -33,6 +43,7 @@ function ProcessSteps(){
    const start=video.currentTime;
    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
      video.currentTime=targetTime;
+     centerProcessVideo(video,targetTime);
      setSettledStep(active);
      return;
    }
@@ -41,6 +52,7 @@ function ProcessSteps(){
    const seek=(now)=>{
      const progress=Math.min(1,(now-started)/850);
      video.currentTime=start+(targetTime-start)*(1-(1-progress)**3);
+     centerProcessVideo(video,video.currentTime);
      if(progress<1)frame=requestAnimationFrame(seek);
      else setSettledStep(active);
    };
@@ -61,7 +73,7 @@ function ProcessSteps(){
   <div className="process-ring">
    <video ref={videoRef} src="/media/process-chrome.mp4" muted playsInline preload="auto"
      poster="/figma/802-1477.png" aria-label="Chrome ring animation"
-     onLoadedMetadata={event=>{event.currentTarget.currentTime=targetTime;setSettledStep(active)}}/>
+     onLoadedMetadata={event=>{event.currentTarget.currentTime=targetTime;centerProcessVideo(event.currentTarget,targetTime);setSettledStep(active)}}/>
    {settledStep===0 && <img className="process-ring-reference" src="/figma/802-1477.png" alt="" />}
   </div>
  </>;
