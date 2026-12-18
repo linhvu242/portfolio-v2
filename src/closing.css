@@ -132,3 +132,13 @@ footer.viewport.closing::before {
 footer.closing .keychain-host {position:relative;overflow:hidden;isolation:isolate}
 .keychain-canvas,.keychain-fallback {position:absolute;inset:0;width:100%;height:100%;display:block}
 .keychain-fallback {pointer-events:none}
+
+footer.closing .keychain-host {
+  align-self:center;
+  justify-self:center;
+  width:min(38%,552px);
+  height:min(100%,590px);
+}
+@media (max-width:600px) {
+  footer.closing .keychain-host {width:min(70%,330px);height:72%;align-self:center}
+}
