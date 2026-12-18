@@ -32,3 +32,6 @@
   aspect-ratio:calc(1 / var(--artboard-ratio));
 }
 .closing .foot-call {left:0;right:0}
+
+.process-ring {position:absolute;overflow:hidden}
+.process-ring video {display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen}

@@ -1,4 +1,4 @@
-import React, {useEffect, useLayoutEffect, useRef, useState, lazy, Suspense} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './closing.css';
 import HeroSelection from './HeroSelection';
@@ -6,7 +6,7 @@ import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
 import './style.css';
 
-const Ring=lazy(()=>import('./Ring'));
+const processVideoTimes=[0.15,3.5,9,15.5];
 const sections=[
   {id:'top',label:'Hero',y:0,h:900},
   {id:'work',label:'Works',y:900,h:1739},
@@ -23,6 +23,26 @@ const steps=[
 
 function ProcessSteps(){
  const [active,setActive]=useState(0);
+ const videoRef=useRef(null);
+ const targetTime=processVideoTimes[active];
+ useEffect(()=>{
+   const video=videoRef.current;
+   if(video.readyState<1)return;
+   const start=video.currentTime;
+   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+     video.currentTime=targetTime;
+     return;
+   }
+   let frame;
+   const started=performance.now();
+   const seek=(now)=>{
+     const progress=Math.min(1,(now-started)/850);
+     video.currentTime=start+(targetTime-start)*(1-(1-progress)**3);
+     if(progress<1)frame=requestAnimationFrame(seek);
+   };
+   frame=requestAnimationFrame(seek);
+   return ()=>cancelAnimationFrame(frame);
+ },[targetTime]);
  return <>
   <div className="process-list">
    {steps.map(([title,copy],i)=>
@@ -34,8 +54,10 @@ function ProcessSteps(){
     </button>
    )}
   </div>
-  <div className="ring-layer webgl process-ring">
-   <Suspense fallback={<img src="/figma/802-1477.png" alt="Chrome ring"/>}><Ring step={active}/></Suspense>
+  <div className="process-ring">
+   <video ref={videoRef} src="/media/process-chrome.mp4" muted playsInline preload="auto"
+     poster="/figma/802-1477.png" aria-label="Chrome ring animation"
+     onLoadedMetadata={event=>{event.currentTarget.currentTime=targetTime}}/>
   </div>
  </>;
 }
