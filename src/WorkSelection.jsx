@@ -65,7 +65,7 @@ function WorkStory({project,onAction}) {
       frame = 0;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight;
-      const progress = motion.matches ? 1 : Math.max(0,Math.min(1,(vh * .95 - rect.top)/(vh * .8)));
+      const progress = motion.matches ? 1 : Math.max(0,Math.min(1,(vh - rect.top)/(vh * .55)));
       el.style.setProperty('--reveal',String(progress));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -84,7 +84,7 @@ function WorkStory({project,onAction}) {
     <div className="work-sticky">
       <button className="work-reveal-image" type="button" onClick={()=>onAction(project.action)}
         aria-label={`Open ${project.title} project`}>
-        <img src={project.image} alt={`${project.title} web dashboard`}/>
+        <span className="work-image-mask"><img src={project.image} alt={`${project.title} web dashboard`}/></span>
       </button>
       <div className="work-details">
         <div>
