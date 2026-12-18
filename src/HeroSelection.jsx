@@ -80,7 +80,13 @@ function HeroText({layer, height, onAction}) {
     <span key={i} style={{color:colorOf(segment.fill[0])}}>{segment.text}</span>
   );
   const classes = 'hero-text absolute select-text ' + (isIntro ? 'hero-intro' : '');
-  if (links[layer.id]) return <a className={classes} style={style} href={links[layer.id]}>{content}</a>;
+  if (links[layer.id]) return <a className={classes} style={style} href={links[layer.id]}
+    onClick={event => {
+      if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      if(window.location.hash !== links[layer.id]) window.history.pushState(null, '', links[layer.id]);
+      onAction(action);
+    }}>{content}</a>;
   if (action) return <button className={classes} type="button" style={style}
     onClick={()=>{if(!window.getSelection()?.toString())onAction(action)}}>{content}</button>;
   return <div className={classes} style={style}>{content}</div>;

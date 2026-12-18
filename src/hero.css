@@ -5,6 +5,7 @@
   font-weight: 700;
 }
 .hero-display {
+  z-index: 1;
   position: absolute;
   display: block;
   width: max-content;
@@ -17,6 +18,7 @@
   cursor: text;
 }
 .hero-text {
+  z-index: 2;
   position: absolute;
   display: block;
   padding: 0;

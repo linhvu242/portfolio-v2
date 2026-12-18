@@ -9,7 +9,7 @@ export default function usePortfolioScroll(modalOpen) {
   useEffect(() => {
     const lenis = new Lenis({
       autoRaf: true,
-      anchors: true,
+      anchors: false,
       lerp: 0.1,
       respectReducedMotion: true
     });
@@ -29,10 +29,18 @@ export default function usePortfolioScroll(modalOpen) {
     };
     updateMotion();
     motion.addEventListener('change', updateMotion);
+    const onHistory = () => {
+      const id = window.location.hash.slice(1) || 'top';
+      const target = document.getElementById(id);
+      if (target) lenis.scrollTo(target, {immediate: true});
+    };
+    window.addEventListener('popstate', onHistory);
+    if (window.location.hash) onHistory();
     lenisRef.current = lenis;
     snapRef.current = snap;
     return () => {
       motion.removeEventListener('change', updateMotion);
+      window.removeEventListener('popstate', onHistory);
       removeSections();
       snap.destroy();
       lenis.destroy();
