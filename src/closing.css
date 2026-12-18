@@ -36,7 +36,6 @@
 .process-ring {position:absolute;overflow:hidden}
 .process-ring video {display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen}
 
-.process-ring-reference {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#010101;transform:translate(1.25%,-.67%)}
 
 /* Footer occupies one viewport, with the contact strip anchored at the bottom. */
 footer.viewport.closing {

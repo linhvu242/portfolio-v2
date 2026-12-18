@@ -7,7 +7,7 @@ import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
 import './style.css';
 
-const processVideoTimes=[0.15,3.5,9,15.5];
+const processVideoTimes=[1.5,3.5,9,15.5];
 const sections=[
   {id:'top',label:'Hero',y:0,h:900},
   {id:'work',label:'Works',y:900,h:1739},
@@ -34,17 +34,14 @@ function centerProcessVideo(video, time) {
 function ProcessSteps(){
  const [active,setActive]=useState(0);
  const videoRef=useRef(null);
- const [settledStep,setSettledStep]=useState(0);
  const targetTime=processVideoTimes[active];
  useEffect(()=>{
    const video=videoRef.current;
    if(video.readyState<1)return;
-   setSettledStep(null);
    const start=video.currentTime;
    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
      video.currentTime=targetTime;
      centerProcessVideo(video,targetTime);
-     setSettledStep(active);
      return;
    }
    let frame;
@@ -54,7 +51,6 @@ function ProcessSteps(){
      video.currentTime=start+(targetTime-start)*(1-(1-progress)**3);
      centerProcessVideo(video,video.currentTime);
      if(progress<1)frame=requestAnimationFrame(seek);
-     else setSettledStep(active);
    };
    frame=requestAnimationFrame(seek);
    return ()=>cancelAnimationFrame(frame);
@@ -71,10 +67,9 @@ function ProcessSteps(){
    )}
   </div>
   <div className="process-ring">
-   <video ref={videoRef} src="/media/process-chrome.mp4" muted playsInline preload="auto"
+   <video ref={videoRef} src="/media/process-chrome-color.mp4" muted playsInline preload="auto"
      poster="/figma/802-1477.png" aria-label="Chrome ring animation"
-     onLoadedMetadata={event=>{event.currentTarget.currentTime=targetTime;centerProcessVideo(event.currentTarget,targetTime);setSettledStep(active)}}/>
-   {settledStep===0 && <img className="process-ring-reference" src="/figma/802-1477.png" alt="" />}
+     onLoadedMetadata={event=>{event.currentTarget.currentTime=targetTime;centerProcessVideo(event.currentTarget,targetTime)}}/>
   </div>
  </>;
 }
