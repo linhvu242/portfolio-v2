@@ -55,3 +55,5 @@
 
 /* Hero has no enclosing frame stroke. Internal grid rules remain visible. */
 .hero-artboard { border: 0; box-shadow: none; }
+
+.hero-title-svg { position: absolute; z-index: 1; display: block; pointer-events: none; }

@@ -1,4 +1,4 @@
-import React, {useLayoutEffect, useState} from 'react';
+import React from 'react';
 import textLayers from './figma-text.json';
 import '@fontsource-variable/arimo';
 import './hero.css';
@@ -20,40 +20,13 @@ function colorOf(fill) {
   const {r,g,b} = fill.color;
   return `rgba(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)},${fill.opacity ?? 1})`;
 }
-function DisplayTitle({layer, fontsReady}) {
-  const [metrics,setMetrics] = useState(null);
-  useLayoutEffect(() => {
-    const ctx = document.createElement('canvas').getContext('2d');
-    if (!ctx) return;
-    const text = layer.text.trim();
-    const spacing = layer.spacing?.value || 0;
-    ctx.font = `${layer.font?.style.includes('Bold') ? 600 : 500} ${layer.size}px "Arimo Variable", Arial, sans-serif`;
-    ctx.fontKerning = 'normal';
-    const hasSpacing = 'letterSpacing' in ctx;
-    if (hasSpacing) ctx.letterSpacing = spacing + 'px';
-    const m = ctx.measureText(text);
-    const inkWidth = m.actualBoundingBoxLeft + m.actualBoundingBoxRight + (hasSpacing ? 0 : spacing * (text.length-1));
-    if (!inkWidth) return;
-    const sx = layer.render.w / inkWidth;
-    const ascent = m.fontBoundingBoxAscent || 290;
-    const descent = m.fontBoundingBoxDescent || 68;
-    const baselineOffset = (layer.size-ascent-descent)/2 + ascent;
-    setMetrics({
-      left: layer.render.x + m.actualBoundingBoxLeft * sx,
-      top: layer.y + layer.h - baselineOffset,
-      sx
-    });
-  }, [layer,fontsReady]);
-  const style = {
-    left:metrics?.left ?? layer.x,
-    top:metrics?.top ?? layer.y,
-    fontSize:layer.size,
-    fontWeight:layer.font?.style.includes('Bold') ? 600 : 500,
-    letterSpacing:layer.spacing.value,
-    transform:`scaleX(${metrics?.sx ?? 1})`
-  };
-  const content = <span className="hero-display" style={style}>{layer.text.trim()}</span>;
-  return content;
+function DisplayTitle({layer}) {
+  const isLingg = layer.id === '789:1224';
+  const bounds = isLingg
+    ? {left:15.94140625, top:71.634765625, width:928.40966796875, height:242.37890625}
+    : {left:1006.35546875, top:76.76953125, width:410.1082458496094, height:234.416015625};
+  return <img className="hero-title-svg" src={isLingg ? '/figma/hero-lingg.svg' : '/figma/hero-vu.svg'}
+    alt="" draggable="false" style={bounds}/>;
 }
 
 function HeroText({layer, height, onAction}) {
@@ -92,16 +65,6 @@ function HeroText({layer, height, onAction}) {
 }
 
 export default function HeroSelection({scale,height,onAction}) {
-  const [fontsReady,setFontsReady] = useState(false);
-  useLayoutEffect(()=>{
-    let live=true;
-    Promise.all([
-      document.fonts.load('600 322px "Arimo Variable"'),
-      document.fonts.load('500 30px "Arimo Variable"'),
-      document.fonts.load('400 14px "Arimo Variable"')
-    ]).then(()=>{if(live)setFontsReady(true)}).catch(()=>{if(live)setFontsReady(true)});
-    return ()=>{live=false};
-  },[]);
   return <div className="artboard hero-artboard"
     style={{height,transform:`translate(-50%, -50%) scale(${scale})`}}>
     <div className="hero-rule" style={{top:53}} aria-hidden="true"/>
@@ -114,7 +77,7 @@ export default function HeroSelection({scale,height,onAction}) {
     <h1 className="sr-only">LINGG VU</h1>
     {heroOrder.map(id=>{
       const layer=find(id);
-      if(id==='789:1224'||id==='789:1225')return <DisplayTitle key={id} layer={layer} fontsReady={fontsReady}/>;
+      if(id==='789:1224'||id==='789:1225')return <DisplayTitle key={id} layer={layer}/>;
       return <HeroText key={id} layer={layer} height={height} onAction={onAction}/>;
     })}
   </div>;
