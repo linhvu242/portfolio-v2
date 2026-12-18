@@ -89,6 +89,6 @@ export default function Ring({ step }) {
     };
   },[]);
   return <div ref={host} className="ring-canvas" role="img" aria-label="Interactive chrome ring. Drag to rotate.">
-    {fallback&&<img src="/assets/figma-2.webp" alt="Chrome ring"/>}
+    {fallback&&<img src="/figma/802-1477.png" alt="Chrome ring"/>}
   </div>;
 }

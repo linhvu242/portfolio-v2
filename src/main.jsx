@@ -1,118 +1,96 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
-import Ring from './Ring';
+import React, {useEffect, useRef, useState, lazy, Suspense} from 'react';
+import {createRoot} from 'react-dom/client';
+import layers from './layers.json';
 import './style.css';
 
-const copy = {
-  en: {
-    hero:'PRODUCT DESIGNER WITH 5 YEARS OF EXPERIENCE. I TURN COMPLEX WORKFLOWS INTO CLEAR, INTUITIVE DIGITAL EXPERIENCES.',
-    work:'I turn complex problems into intuitive digital experiences. Explore selected projects across product design, from research and strategy to interfaces and design systems. Each project reflects a focus on people, clarity and craft.',
-    process:'My process connects research, strategy and design. I start by understanding the problem, define a clear direction, prototype ideas and validate them with feedback. Each step helps shape a more useful and intuitive experience.',
-    steps:[['Discovery','We map user needs and business goals to uncover the core problems behind each project.'],['Design','We turn insights into clear flows and interfaces, exploring the right direction for the product.'],['Prototype','We build interactive prototypes to make ideas tangible and test key interactions.'],['Validation','We gather feedback, refine the experience and prepare the design for delivery.']],
-    project:'A digital workspace designed to organize complex information into a clear, accessible experience.',
-    available:'Available for work',scroll:'Scroll',top:'Back to top',about:'About',works:'Works',proc:'Process',contact:'Contact',nav:'Navigation',
-    aboutText:'I’m Lingg Vu, a Product Designer based in Hanoi. I bring research, strategy and interface design together to make complex digital experiences easier to use.',
-    details:'View project',close:'Close'
-  },
-  vi: {
-    hero:'PRODUCT DESIGNER VỚI 5 NĂM KINH NGHIỆM. TÔI BIẾN NHỮNG QUY TRÌNH PHỨC TẠP THÀNH TRẢI NGHIỆM SỐ RÕ RÀNG, TRỰC QUAN.',
-    work:'Tôi biến những vấn đề phức tạp thành trải nghiệm số trực quan. Khám phá các dự án thiết kế sản phẩm từ nghiên cứu, chiến lược đến giao diện và hệ thống thiết kế.',
-    process:'Quy trình của tôi kết nối nghiên cứu, chiến lược và thiết kế. Tôi tìm hiểu vấn đề, xác định hướng đi, tạo nguyên mẫu và kiểm chứng qua phản hồi để hoàn thiện trải nghiệm.',
-    steps:[['Khám phá','Tìm hiểu nhu cầu người dùng và mục tiêu kinh doanh để xác định vấn đề cốt lõi.'],['Thiết kế','Chuyển kết quả nghiên cứu thành luồng sử dụng và giao diện rõ ràng.'],['Nguyên mẫu','Tạo nguyên mẫu tương tác để kiểm tra các ý tưởng và thao tác chính.'],['Kiểm chứng','Thu thập phản hồi, tinh chỉnh trải nghiệm và chuẩn bị bàn giao thiết kế.']],
-    project:'Không gian số giúp tổ chức thông tin phức tạp thành trải nghiệm rõ ràng, dễ tiếp cận.',
-    available:'Sẵn sàng làm việc',scroll:'Cuộn',top:'Về đầu trang',about:'Giới thiệu',works:'Dự án',proc:'Quy trình',contact:'Liên hệ',nav:'Điều hướng',
-    aboutText:'Tôi là Lingg Vu, Product Designer tại Hà Nội. Tôi kết hợp nghiên cứu, chiến lược và thiết kế giao diện để tạo trải nghiệm số dễ sử dụng.',
-    details:'Xem dự án',close:'Đóng'
-  }
+const Ring=lazy(()=>import('./Ring'));
+const sections=[
+  {id:'top',label:'Hero',y:0,h:900},
+  {id:'work',label:'Works',y:900,h:1739},
+  {id:'process',label:'Process',y:2639,h:1772},
+  {id:'contact',label:'Contact',y:4411,h:900}
+];
+const actions={
+ '789:1219':'contact','789:1229':'about','789:1230':'work','789:1231':'process',
+ '789:1232':'language','789:1246':'work',
+ '776:1186':'about','776:1187':'work','776:1188':'process',
+ '776:1176':'phone','776:1179':'email','776:1193':'linkedin',
+ '774:1168':'top','789:1340':'project','757:671':'project',
+ '789:1392':'step0','789:1393':'step0','789:1398':'step1','789:1399':'step1',
+ '789:1401':'step2','789:1402':'step2','789:1404':'step3','789:1405':'step3',
+ '774:1144':'email'
 };
-const asset=n=>'/assets/figma-'+n+'.webp';
+const labels={'789:1340':'Lotus Expert project','789:1232':'VN / EN','774:1144':'Email Lingg Vu'};
+const steps=[
+ ['Discovery','We map user needs and business goals to uncover the core problems behind each project.'],
+ ['Design','We turn insights into clear flows and interfaces, exploring the right direction for the product.'],
+ ['Build','We create interactive prototypes to bring design ideas to life.'],
+ ['Validation','We gather feedback and refine the experience before delivery.']
+];
 
-function DisplayTitle({text, className=''}) {
-  // The viewBox keeps the headline proportional at every desktop width.
-  const widths={ 'LINGG VU':1392, Works:879, Process:1114, 'LET’S WORK TOGETHER':1392 };
-  const width=widths[text]||1392;
-  return <h1 className={'display-title '+className}>
-    <svg viewBox={`0 0 ${width} 250`} preserveAspectRatio="none" aria-label={text} role="img">
-      <text x="0" y="229" textLength={width} lengthAdjust="spacingAndGlyphs">{text}</text>
-    </svg>
-  </h1>;
+function Stage({section,onAction}) {
+ const ref=useRef(null);
+ const [scale,setScale]=useState(1);
+ const [dragging,setDragging]=useState(false);
+ useEffect(()=>{
+   const el=ref.current;
+   const resize=()=>setScale(Math.min(el.clientWidth/1440,el.clientHeight/section.h));
+   resize();
+   const obs=new ResizeObserver(resize);obs.observe(el);
+   return ()=>obs.disconnect();
+ },[section.h]);
+ const relevant=layers.filter(n=>n.y>=section.y-.01&&n.y<section.y+section.h-.01);
+ return <section ref={ref} id={section.id} className="viewport" aria-label={section.label}>
+   <div className="artboard" style={{height:section.h,transform:`translate(-50%, -50%) scale(${scale})`}}>
+    {section.id!=='contact'&&<div className="section-border" aria-hidden="true"/>}
+    {section.id==='work'&&<><div className="frame-fill" style={{left:969,top:1679,width:106,height:36}}/><div className="frame-fill" style={{left:1083,top:1679,width:142,height:36}}/></>}
+    {section.id==='process'&&[4036,4161,4286].map(y=><div key={y} className="step-border" style={{left:4,top:y-section.y,width:469,height:125}}/>)}
+    {relevant.map(n=>{
+      const dim=['789:1398','789:1399','789:1401','789:1402','789:1404','789:1405'].includes(n.id);
+      const pos={left:n.x,top:n.y-section.y,width:n.w,height:n.h,opacity:dim ? 0.6 : 1};
+      if(n.id==='802:1477')return <div key={n.id} className="ring-layer" style={pos}
+        onPointerDown={()=>setDragging(true)} onPointerUp={()=>setDragging(false)} onPointerCancel={()=>setDragging(false)} onPointerLeave={()=>setDragging(false)}>
+        <img className="poster" src={n.src} alt="Polished chrome ring with blue and orange reflections" draggable="false"/>
+        {dragging&&<div className="webgl"><Suspense fallback={null}><Ring step={0}/></Suspense></div>}
+      </div>;
+      if(!n.src)return <div key={n.id} aria-hidden="true" className="solid-layer" style={pos}/>;
+      const action=actions[n.id];
+      const label=labels[n.id]||n.label;
+      const img=<img src={n.src} alt={action?'':label} draggable="false"/>;
+      return action
+        ? <button key={n.id} type="button" className="layer hit" style={pos} aria-label={label} onClick={()=>onAction(action)}>{img}</button>
+        : <div key={n.id} className="layer" style={pos}>{img}</div>;
+    })}
+   </div>
+ </section>;
 }
-function Time(){
-  const [now,setNow]=useState(new Date());
-  useEffect(()=>{const t=setInterval(()=>setNow(new Date()),15000);return()=>clearInterval(t)},[]);
-  return <span>{new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Ho_Chi_Minh',hour:'numeric',minute:'2-digit',hour12:true}).format(now).replace(' ','')} GMT+7</span>;
-}
+
 function App(){
-  const [lang,setLang]=useState('en'),[step,setStep]=useState(0),[modal,setModal]=useState(null);
-  const dialog=useRef(null),lastFocus=useRef(null);
-  const t=copy[lang];
-  useEffect(()=>{
-    document.documentElement.lang=lang;
-  },[lang]);
-  useEffect(()=>{
-    const d=dialog.current;
-    if(modal && d && !d.open){lastFocus.current=document.activeElement;d.showModal()}
-    if(!modal && d?.open){d.close();lastFocus.current?.focus()}
-  },[modal]);
-  const go=id=>{document.getElementById(id)?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
-  const links=<><button onClick={()=>setModal('about')}>{t.about}</button><a href="#work">{t.works}</a><a href="#process">{t.proc}</a></>;
-  return <>
-    <main>
-      <section id="top" className="hero grid-bg">
-        <header className="topbar">
-          <a className="mark" href="#top" aria-label="Lingg Vu home">L<span>·</span></a>
-          <nav aria-label={t.nav}>{links}</nav>
-          <button className="language" onClick={()=>setLang(lang==='en'?'vi':'en')} aria-label="Switch language">{lang==='en'?'VN/EN':'EN/VN'}</button>
-          <a className="contact-link" href="#contact">{t.contact}</a>
-        </header>
-        <DisplayTitle text="LINGG VU" className="hero-title"/>
-        <div className="hero-intro">
-          <span className="index">[A]</span>
-          <p>{t.hero}</p>
-        </div>
-        <img className="portrait" src={asset(6)} alt="Portrait of Lingg Vu"/>
-        <div className="hero-bottom"><Time/><span className="availability"><i/>{t.available}</span><button onClick={()=>go('work')}>{t.scroll} ↓</button></div>
-      </section>
-      <section id="work" className="work section-grid">
-        <div className="section-heading"><DisplayTitle text="Works"/><span>[B]</span></div>
-        <div className="section-intro"><i/><p>{t.work}</p></div>
-        <article className="project">
-          <button className="project-image" onClick={()=>setModal('project')} aria-label={t.details}><img src={asset(7)} alt="Lotus Expert website displayed on a desktop monitor"/><span className="image-arrow">↗</span></button>
-          <div className="project-info">
-            <div className="count">01<span>/01</span></div>
-            <div><button className="project-title" onClick={()=>setModal('project')}>Lotus Expert ↗</button>
-              <p>{t.project}</p><div className="tags"><span>Case Study</span><span>Web Design</span></div>
-            </div>
-          </div>
-        </article>
-      </section>
-      <section id="process" className="process section-grid">
-        <div className="section-heading"><DisplayTitle text="Process"/><span>[C]</span></div>
-        <div className="section-intro"><i/><p>{t.process}</p></div>
-        <div className="process-panel">
-          <div className="steps" aria-label={t.proc}>
-            {t.steps.map(([name,desc],i)=><button key={name} className={'step '+(step===i?'active':'')} onClick={()=>setStep(i)} aria-expanded={step===i}>
-              <span>0{i+1}</span><strong>{name}</strong>{step===i&&<small>{desc}</small>}
-            </button>)}
-          </div>
-          <Ring step={step}/>
-        </div>
-      </section>
-      <footer id="contact" className="footer grid-bg">
-        <div className="footer-links">
-          <div><label>({t.nav})</label>{links}</div>
-          <img src={asset(8)} alt="Lingg Vu keychain" className="keychain"/>
-          <div><label>({t.contact})</label><a href="tel:+84369286896">+84 369286896</a><a href="mailto:Hi.linhvu@gmail.com">Hi.linhvu@gmail.com</a></div>
-        </div>
-        <div className="footer-meta"><Time/><button onClick={()=>go('top')}>{t.top} ↑</button></div>
-        <a className="contact-title" href="mailto:Hi.linhvu@gmail.com"><DisplayTitle text="LET’S WORK TOGETHER"/></a>
-        <div className="copyright"><span>All rights reserved {new Date().getFullYear()}</span><span>Design by Linggvu</span></div>
-      </footer>
-    </main>
-    <dialog ref={dialog} onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
-      <button className="close" onClick={()=>setModal(null)}>{t.close} ×</button>
-      {modal==='about'?<><h2>{t.about}</h2><p>{t.aboutText}</p></>:modal==='project'?<><h2>Lotus Expert</h2><img src={asset(7)} alt="Lotus Expert project"/><p>{t.project}</p><div className="tags"><span>Case Study</span><span>Web Design</span></div></>:null}
-    </dialog>
-  </>;
+ const [modal,setModal]=useState(null);
+ const [language,setLanguage]=useState('en');
+ const dialog=useRef(null),lastFocus=useRef(null);
+ const act=action=>{
+   if(sections.some(s=>s.id===action)){document.getElementById(action)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
+   if(action==='phone'){location.href='tel:+84369286896';return}
+   if(action==='email'){location.href='mailto:Hi.linhvu@gmail.com';return}
+   setModal(action);
+ };
+ useEffect(()=>{
+   const d=dialog.current;
+   if(modal&&!d.open){lastFocus.current=document.activeElement;d.showModal()}
+   if(!modal&&d.open){d.close();lastFocus.current?.focus()}
+ },[modal]);
+ return <>
+   <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
+   <dialog ref={dialog} onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
+    <button className="close" onClick={()=>setModal(null)} aria-label="Close">×</button>
+    {modal==='about'&&<><h2>About</h2><p>I’m Lingg Vu, a Product Designer with 5 years of experience. I turn complex workflows into clear, intuitive digital experiences.</p></>}
+    {modal==='project'&&<><h2>Lotus Expert</h2><img className="project-preview" src="/figma/789-1340.png" alt="Lotus Expert"/><p>A web dashboard designed to organize complex information into a clear, accessible workspace for everyday.</p></>}
+    {modal?.startsWith('step')&&<><h2>{steps[Number(modal.slice(4))][0]}</h2><p>{steps[Number(modal.slice(4))][1]}</p></>}
+    {modal==='language'&&<><h2>Language</h2><div className="choices"><button onClick={()=>{setLanguage('en');setModal(null)}}>English</button><button onClick={()=>{setLanguage('vi');setModal(null)}}>Tiếng Việt</button></div></>}
+    {modal==='linkedin'&&<><h2>LinkedIn</h2><p>Contact me at <a href="mailto:Hi.linhvu@gmail.com">Hi.linhvu@gmail.com</a>.</p></>}
+   </dialog>
+   <div className="sr-only" lang={language}>{language==='vi'?'Lingg Vu — Nhà thiết kế sản phẩm':'Lingg Vu — Product Designer'}</div>
+ </>;
 }
 createRoot(document.getElementById('root')).render(<App/>);

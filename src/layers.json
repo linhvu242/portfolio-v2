@@ -1,0 +1,682 @@
+[
+  {
+    "id": "789:1221",
+    "x": 0,
+    "y": 52.5,
+    "w": 1439.0,
+    "h": 1.0,
+    "type": "VECTOR",
+    "label": "Vector 43",
+    "src": "/figma/789-1221.svg"
+  },
+  {
+    "id": "789:1222",
+    "x": 943.5,
+    "y": 0,
+    "w": 1.0,
+    "h": 900.0,
+    "type": "VECTOR",
+    "label": "Vector 45",
+    "src": "/figma/789-1222.svg"
+  },
+  {
+    "id": "789:1225",
+    "x": 1006.35546875,
+    "y": 76.76953125,
+    "w": 411.0,
+    "h": 235.0,
+    "type": "TEXT",
+    "label": "VU ",
+    "src": "/figma/789-1225.svg"
+  },
+  {
+    "id": "789:1219",
+    "x": 1359.23046875,
+    "y": 20.279296875,
+    "w": 59.0,
+    "h": 12.0,
+    "type": "TEXT",
+    "label": "Contact",
+    "src": "/figma/789-1219.svg"
+  },
+  {
+    "id": "789:1229",
+    "x": 334.732421875,
+    "y": 20.455078125,
+    "w": 46.0,
+    "h": 12.0,
+    "type": "TEXT",
+    "label": "About",
+    "src": "/figma/789-1229.svg"
+  },
+  {
+    "id": "789:1230",
+    "x": 416.958984375,
+    "y": 20.455078125,
+    "w": 46.0,
+    "h": 12.0,
+    "type": "TEXT",
+    "label": "Works",
+    "src": "/figma/789-1230.svg"
+  },
+  {
+    "id": "789:1231",
+    "x": 501.11328125,
+    "y": 20.544921875,
+    "w": 57.0,
+    "h": 12.0,
+    "type": "TEXT",
+    "label": "Process",
+    "src": "/figma/789-1231.svg"
+  },
+  {
+    "id": "789:1232",
+    "x": 853.619140625,
+    "y": 20.544921875,
+    "w": 47.0,
+    "h": 12.0,
+    "type": "TEXT",
+    "label": "VN/EN",
+    "src": "/figma/789-1232.svg"
+  },
+  {
+    "id": "789:1273",
+    "x": 36.5,
+    "y": 16,
+    "w": 4.0,
+    "h": 3.0,
+    "type": "VECTOR",
+    "label": "'",
+    "src": "/figma/789-1273.svg"
+  },
+  {
+    "id": "789:1274",
+    "x": 25.63671875,
+    "y": 15.724609375,
+    "w": 15.0,
+    "h": 22.0,
+    "type": "TEXT",
+    "label": "L",
+    "src": "/figma/789-1274.svg"
+  },
+  {
+    "id": "789:1224",
+    "x": 15.77734375,
+    "y": 72.26171875,
+    "w": 919.0,
+    "h": 240.0,
+    "type": "TEXT",
+    "label": "LINGG ",
+    "src": "/figma/789-1224.svg"
+  },
+  {
+    "id": "789:1223",
+    "x": 0,
+    "y": 330.5,
+    "w": 1440.0,
+    "h": 1.0,
+    "type": "VECTOR",
+    "label": "Vector 44",
+    "src": "/figma/789-1223.svg"
+  },
+  {
+    "id": "789:1227",
+    "x": 21.66015625,
+    "y": 375.623046875,
+    "w": 869.0,
+    "h": 170.0,
+    "type": "TEXT",
+    "label": "                            PRODUCT DESIGNER WITH 5 YEARS OF EXPERIENCE. I TURN COMPLEX WORKFLOWS INTO CLEAR, INTUITIVE DIGITAL EXPERIENCES.",
+    "src": "/figma/789-1227.svg"
+  },
+  {
+    "id": "789:1226",
+    "x": 1204,
+    "y": 371,
+    "w": 211,
+    "h": 197,
+    "type": "RECTANGLE",
+    "label": "Rectangle 54",
+    "src": "/figma/789-1226.png"
+  },
+  {
+    "id": "789:1246",
+    "x": 1379.53515625,
+    "y": 865.279296875,
+    "w": 39.0,
+    "h": 12.0,
+    "type": "TEXT",
+    "label": "Scroll ",
+    "src": "/figma/789-1246.svg"
+  },
+  {
+    "id": "789:1247",
+    "x": 24.431640625,
+    "y": 865.279296875,
+    "w": 109.0,
+    "h": 12.0,
+    "type": "TEXT",
+    "label": "1:54PM GMT+7",
+    "src": "/figma/789-1247.svg"
+  },
+  {
+    "id": "789:1249",
+    "x": 775,
+    "y": 866.5,
+    "w": 10.0,
+    "h": 10.0,
+    "type": "VECTOR",
+    "label": ".",
+    "src": "/figma/789-1249.svg"
+  },
+  {
+    "id": "789:1250",
+    "x": 792.296875,
+    "y": 865.17578125,
+    "w": 131.0,
+    "h": 13.0,
+    "type": "TEXT",
+    "label": "Available for work",
+    "src": "/figma/789-1250.svg"
+  },
+  {
+    "id": "789:1239",
+    "x": 340,
+    "y": 383,
+    "w": 16.0,
+    "h": 15.0,
+    "type": "VECTOR",
+    "label": "Vector",
+    "src": "/figma/789-1239.svg"
+  },
+  {
+    "id": "789:1234",
+    "x": 25.767578125,
+    "y": 382.328125,
+    "w": 20.0,
+    "h": 15.0,
+    "type": "TEXT",
+    "label": "[A]",
+    "src": "/figma/789-1234.svg"
+  },
+  {
+    "id": "789:1317",
+    "x": 1,
+    "y": 1249.5,
+    "w": 1439.0,
+    "h": 1.0,
+    "type": "VECTOR",
+    "label": "Vector 43",
+    "src": "/figma/789-1317.svg"
+  },
+  {
+    "id": "789:1316",
+    "x": 25.609375,
+    "y": 959.76953125,
+    "w": 872.0,
+    "h": 236.0,
+    "type": "TEXT",
+    "label": "Works",
+    "src": "/figma/789-1316.svg"
+  },
+  {
+    "id": "789:1318",
+    "x": 1394.767578125,
+    "y": 1173.328125,
+    "w": 19.0,
+    "h": 15.0,
+    "type": "TEXT",
+    "label": "[B]",
+    "src": "/figma/789-1318.svg"
+  },
+  {
+    "id": "789:1320",
+    "x": 24.4609375,
+    "y": 1315.4140625,
+    "w": 1088.0,
+    "h": 223.0,
+    "type": "TEXT",
+    "label": "                   I turn complex problems into intuitive digital experiences. Explore selected projects across product design, from research and strategy to interfaces and design systems. Each project reflects a focus on people, clarity and craft.",
+    "src": "/figma/789-1320.svg"
+  },
+  {
+    "id": "789:1321",
+    "x": 24,
+    "y": 1327,
+    "w": 10.0,
+    "h": 10.0,
+    "type": "VECTOR",
+    "label": ".",
+    "src": "/figma/789-1321.svg"
+  },
+  {
+    "id": "789:1334",
+    "x": 0,
+    "y": 1799.5,
+    "w": 1439.0,
+    "h": 1.0,
+    "type": "VECTOR",
+    "label": "Vector 43",
+    "src": "/figma/789-1334.svg"
+  },
+  {
+    "id": "789:1340",
+    "x": 3,
+    "y": 1800,
+    "w": 943,
+    "h": 839,
+    "type": "RECTANGLE",
+    "label": "Rectangle 58",
+    "src": "/figma/789-1340.png"
+  },
+  {
+    "id": "757:657",
+    "x": 971,
+    "y": 1830.53125,
+    "w": 157.0,
+    "h": 49.0,
+    "type": "TEXT",
+    "label": "01/04",
+    "src": "/figma/757-657.svg"
+  },
+  {
+    "id": "757:671",
+    "x": 971.28515625,
+    "y": 2482.408203125,
+    "w": 181.0,
+    "h": 28.0,
+    "type": "TEXT",
+    "label": "Lotus Expert",
+    "src": "/figma/757-671.svg"
+  },
+  {
+    "id": "757:672",
+    "x": 969.296875,
+    "y": 2528.17578125,
+    "w": 437.0,
+    "h": 35.0,
+    "type": "TEXT",
+    "label": "A web dashboard designed to organize complex information into a clear, accessible workspace for everyday ",
+    "src": "/figma/757-672.svg"
+  },
+  {
+    "id": "776:1199",
+    "x": 979.728515625,
+    "y": 2590.279296875,
+    "w": 85.0,
+    "h": 16.0,
+    "type": "TEXT",
+    "label": "Case Study",
+    "src": "/figma/776-1199.svg"
+  },
+  {
+    "id": "803:1483",
+    "x": 1093.328125,
+    "y": 2590.455078125,
+    "w": 121.0,
+    "h": 12.0,
+    "type": "TEXT",
+    "label": "Web Dashboard",
+    "src": "/figma/803-1483.svg"
+  },
+  {
+    "id": "789:1354",
+    "x": 1,
+    "y": 2988.5,
+    "w": 1439.0,
+    "h": 1.0,
+    "type": "VECTOR",
+    "label": "Vector 43",
+    "src": "/figma/789-1354.svg"
+  },
+  {
+    "id": "789:1356",
+    "x": 41.7109375,
+    "y": 2698.76953125,
+    "w": 1097.0,
+    "h": 236.0,
+    "type": "TEXT",
+    "label": "Process ",
+    "src": "/figma/789-1356.svg"
+  },
+  {
+    "id": "789:1357",
+    "x": 1392.767578125,
+    "y": 2912.328125,
+    "w": 21.0,
+    "h": 15.0,
+    "type": "TEXT",
+    "label": "[C]",
+    "src": "/figma/789-1357.svg"
+  },
+  {
+    "id": "789:1358",
+    "x": 25.296875,
+    "y": 3054.61328125,
+    "w": 1056.0,
+    "h": 222.0,
+    "type": "TEXT",
+    "label": "                   My process connects research, strategy and design. I start by understanding the problem, define a clear direction, prototype ideas and validate them with feedback. Each step helps shape a more useful and intuitive experience.",
+    "src": "/figma/789-1358.svg"
+  },
+  {
+    "id": "789:1359",
+    "x": 32,
+    "y": 3058,
+    "w": 10.0,
+    "h": 10.0,
+    "type": "VECTOR",
+    "label": ".",
+    "src": "/figma/789-1359.svg"
+  },
+  {
+    "id": "789:1412",
+    "x": 4,
+    "y": 3538.5,
+    "w": 1432.0,
+    "h": 1.0,
+    "type": "VECTOR",
+    "label": "Vector 48",
+    "src": "/figma/789-1412.svg"
+  },
+  {
+    "id": "789:1392",
+    "x": 28.4375,
+    "y": 3583.0234375,
+    "w": 27.0,
+    "h": 22.0,
+    "type": "TEXT",
+    "label": "01",
+    "src": "/figma/789-1392.svg"
+  },
+  {
+    "id": "789:1393",
+    "x": 29.78515625,
+    "y": 3628.27734375,
+    "w": 141.0,
+    "h": 29.0,
+    "type": "TEXT",
+    "label": "Discovery ",
+    "src": "/figma/789-1393.svg"
+  },
+  {
+    "id": "789:1395",
+    "x": 27.8671875,
+    "y": 3674.17578125,
+    "w": 400.0,
+    "h": 35.0,
+    "type": "TEXT",
+    "label": "We map user needs and business goals to uncover the core problems behind each project.",
+    "src": "/figma/789-1395.svg"
+  },
+  {
+    "id": "789:1398",
+    "x": 28.9375,
+    "y": 4064.44921875,
+    "w": 32.0,
+    "h": 22.0,
+    "type": "TEXT",
+    "label": "02",
+    "src": "/figma/789-1398.svg"
+  },
+  {
+    "id": "789:1399",
+    "x": 30.28515625,
+    "y": 4109.77734375,
+    "w": 96.0,
+    "h": 29.0,
+    "type": "TEXT",
+    "label": "Design",
+    "src": "/figma/789-1399.svg"
+  },
+  {
+    "id": "789:1401",
+    "x": 28.9375,
+    "y": 4189.494140625,
+    "w": 32.0,
+    "h": 22.0,
+    "type": "TEXT",
+    "label": "03",
+    "src": "/figma/789-1401.svg"
+  },
+  {
+    "id": "789:1402",
+    "x": 29.896484375,
+    "y": 4234.435546875,
+    "w": 71.0,
+    "h": 24.0,
+    "type": "TEXT",
+    "label": "Build",
+    "src": "/figma/789-1402.svg"
+  },
+  {
+    "id": "789:1404",
+    "x": 28.9375,
+    "y": 4314.46484375,
+    "w": 32.0,
+    "h": 22.0,
+    "type": "TEXT",
+    "label": "04",
+    "src": "/figma/789-1404.svg"
+  },
+  {
+    "id": "789:1405",
+    "x": 28.712890625,
+    "y": 4359.435546875,
+    "w": 146.0,
+    "h": 24.0,
+    "type": "TEXT",
+    "label": "Validation",
+    "src": "/figma/789-1405.svg"
+  },
+  {
+    "id": "789:1389",
+    "x": 472.5,
+    "y": 3539,
+    "w": 1.0,
+    "h": 872.0,
+    "type": "VECTOR",
+    "label": "Vector 49",
+    "src": "/figma/789-1389.svg"
+  },
+  {
+    "id": "802:1477",
+    "x": 614,
+    "y": 3642,
+    "w": 760,
+    "h": 669,
+    "type": "RECTANGLE",
+    "label": "image 353",
+    "src": "/figma/802-1477.png"
+  },
+  {
+    "id": "776:1184",
+    "x": 23.0234375,
+    "y": 4650.19140625,
+    "w": 88.0,
+    "h": 17.0,
+    "type": "TEXT",
+    "label": "(Navigation)",
+    "src": "/figma/776-1184.svg"
+  },
+  {
+    "id": "776:1186",
+    "x": 22.287109375,
+    "y": 4678.81640625,
+    "w": 68.0,
+    "h": 18.0,
+    "type": "TEXT",
+    "label": "About",
+    "src": "/figma/776-1186.svg"
+  },
+  {
+    "id": "776:1187",
+    "x": 22.396484375,
+    "y": 4712.81640625,
+    "w": 59.0,
+    "h": 18.0,
+    "type": "TEXT",
+    "label": "Work",
+    "src": "/figma/776-1187.svg"
+  },
+  {
+    "id": "776:1188",
+    "x": 23.859375,
+    "y": 4746.81640625,
+    "w": 86.0,
+    "h": 18.0,
+    "type": "TEXT",
+    "label": "Process",
+    "src": "/figma/776-1188.svg"
+  },
+  {
+    "id": "776:1180",
+    "x": 1186.0234375,
+    "y": 4650.19140625,
+    "w": 69.0,
+    "h": 15.0,
+    "type": "TEXT",
+    "label": "(Contact)",
+    "src": "/figma/776-1180.svg"
+  },
+  {
+    "id": "776:1176",
+    "x": 1186.439453125,
+    "y": 4678.34765625,
+    "w": 167.0,
+    "h": 19.0,
+    "type": "TEXT",
+    "label": "+84 369286896",
+    "src": "/figma/776-1176.svg"
+  },
+  {
+    "id": "776:1179",
+    "x": 1186.859375,
+    "y": 4712.203125,
+    "w": 229.0,
+    "h": 24.0,
+    "type": "TEXT",
+    "label": "Hi.linhvu@gmail.com",
+    "src": "/figma/776-1179.svg"
+  },
+  {
+    "id": "776:1193",
+    "x": 1186.859375,
+    "y": 4746.203125,
+    "w": 91.0,
+    "h": 19.0,
+    "type": "TEXT",
+    "label": "LinkedIn",
+    "src": "/figma/776-1193.svg"
+  },
+  {
+    "id": "776:1190",
+    "x": 26,
+    "y": 4458,
+    "w": 10.0,
+    "h": 10.0,
+    "type": "VECTOR",
+    "label": ".",
+    "src": "/figma/776-1190.svg"
+  },
+  {
+    "id": "776:1191",
+    "x": 1405,
+    "y": 4458,
+    "w": 10.0,
+    "h": 10.0,
+    "type": "VECTOR",
+    "label": ".",
+    "src": "/figma/776-1191.svg"
+  },
+  {
+    "id": "776:1195",
+    "x": 31.931640625,
+    "y": 5032.279296875,
+    "w": 109.0,
+    "h": 12.0,
+    "type": "TEXT",
+    "label": "1:54PM GMT+7",
+    "src": "/figma/776-1195.svg"
+  },
+  {
+    "id": "774:1168",
+    "x": 1328.8671875,
+    "y": 5032.455078125,
+    "w": 83.0,
+    "h": 16.0,
+    "type": "TEXT",
+    "label": "Back to top",
+    "src": "/figma/774-1168.svg"
+  },
+  {
+    "id": "774:1144",
+    "x": 29.01953125,
+    "y": 5111.806640625,
+    "w": 1380.0,
+    "h": 96.0,
+    "type": "TEXT",
+    "label": "Let’s work  Together",
+    "src": "/figma/774-1144.svg"
+  },
+  {
+    "id": "774:1149",
+    "x": 6,
+    "y": 5067.5,
+    "w": 1432.0,
+    "h": 1.0,
+    "type": "VECTOR",
+    "label": "Vector 48",
+    "src": "/figma/774-1149.svg"
+  },
+  {
+    "id": "774:1150",
+    "x": 6,
+    "y": 5244.5,
+    "w": 1432.0,
+    "h": 1.0,
+    "type": "VECTOR",
+    "label": "Vector 49",
+    "src": "/figma/774-1150.svg"
+  },
+  {
+    "id": "619:11385",
+    "x": 31.296875,
+    "y": 5268.17578125,
+    "w": 174.0,
+    "h": 16.0,
+    "type": "TEXT",
+    "label": "All rights reserved 2026",
+    "src": "/figma/619-11385.svg"
+  },
+  {
+    "id": "774:1163",
+    "x": 1278.3671875,
+    "y": 5268.17578125,
+    "w": 133.0,
+    "h": 16.0,
+    "type": "TEXT",
+    "label": "Design by Linggvu",
+    "src": "/figma/774-1163.svg"
+  },
+  {
+    "id": "819:1519",
+    "x": 444,
+    "y": 4411,
+    "w": 552,
+    "h": 590,
+    "type": "RECTANGLE",
+    "label": "image 359",
+    "src": "/figma/819-1519.png"
+  },
+  {
+    "id": "819:1521",
+    "x": 907,
+    "y": 4904,
+    "w": 46,
+    "h": 60,
+    "type": "RECTANGLE",
+    "label": "Rectangle 60",
+    "src": null
+  }
+]
