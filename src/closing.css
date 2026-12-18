@@ -157,3 +157,5 @@ footer.closing .keychain-host {
 @media (max-width:600px) {
   footer.closing .keychain-host {width:min(70vw,330px);height:min(62vh,430px)}
 }
+
+@media (prefers-reduced-motion:no-preference){.keychain-sway{transform-origin:266px 0;animation:keychain-sway 4.2s ease-in-out infinite alternate}@keyframes keychain-sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}}
