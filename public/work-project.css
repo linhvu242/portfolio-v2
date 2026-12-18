@@ -69,15 +69,6 @@
   line-height:1;
 }
 .work-project-count span { color:#666; }
-@media (max-width:700px) {
-  .work-project-info { padding:2vw; }
-  .work-project-info h3 { font-size:24px; }
-  .work-project-info p { font-size:14px; line-height:1.35; margin-top:12px; }
-  .work-project-tags { margin-top:12px; gap:8px; }
-  .work-project-tags span { font-size:14px; min-height:32px; padding:8px; }
-  .work-project-count { font-size:20px; padding-top:16px; }
-}
-
 .work-project-frame + .work-project-frame { border-top:1px solid #343434; }
 
 
@@ -138,24 +129,24 @@
   pointer-events:none;
 }
 .work-scroll-image:focus-visible { outline:2px solid white; outline-offset:-2px; }
-.work-scroll-panel .work-project-info {
+:is(.work-scroll-panel,.work-project-frame) .work-project-info {
   padding:1.88285cqw 1.67364cqw 1.67364cqw;
   border-left:1px solid #343434;
   border-top:0;
 }
-.work-scroll-panel .work-project-info h3 { font-size:2.09205cqw; }
-.work-scroll-panel .work-project-info p {
+:is(.work-scroll-panel,.work-project-frame) .work-project-info h3 { font-size:2.09205cqw; }
+:is(.work-scroll-panel,.work-project-frame) .work-project-info p {
   font-size:.97629cqw;
-  line-height:1;
-  margin:1.11576cqw 0 0;
+  line-height:1.3;
+  margin:.83682cqw 0 0;
 }
-.work-scroll-panel .work-project-tags { gap:.55788cqw; margin-top:1.11576cqw; }
-.work-scroll-panel .work-project-tags span {
+:is(.work-scroll-panel,.work-project-frame) .work-project-tags { gap:.55788cqw; margin-top:.83682cqw; }
+:is(.work-scroll-panel,.work-project-frame) .work-project-tags span {
   min-height:2.51046cqw;
   padding:0 .69735cqw;
   font-size:1.11576cqw;
 }
-.work-scroll-panel .work-project-count {
+:is(.work-scroll-panel,.work-project-frame) .work-project-count {
   font-size:2.09205cqw;
   padding:0;
 }
@@ -164,20 +155,20 @@
 }
 
 /* Figma 867:1563 — display, body and action text. */
-.work-scroll-panel .work-project-info {
+:is(.work-scroll-panel,.work-project-frame) .work-project-info {
   font-family:"Google Sans Flex Variable",Arial,sans-serif;
 }
-.work-scroll-panel .work-project-info h3 {
+:is(.work-scroll-panel,.work-project-frame) .work-project-info h3 {
   font-family:"Arimo Variable",Arial,sans-serif;
   font-weight:700;
   letter-spacing:0;
   line-height:1;
 }
-.work-scroll-panel .work-project-info p {
+:is(.work-scroll-panel,.work-project-frame) .work-project-info p {
   font-weight:400;
   letter-spacing:0;
 }
-.work-scroll-panel .work-project-tags span {
+:is(.work-scroll-panel,.work-project-frame) .work-project-tags span {
   border-radius:2px;
   background:rgba(255,255,255,.05);
   color:rgba(255,255,255,.6);
@@ -203,3 +194,19 @@
 }
 .work-project-count strong { font-weight:700; }
 .work-project-count span { font-weight:400; color:rgb(255 255 255 / 40%); }
+
+.work-project-frame { position:relative; container-type:inline-size; }
+.work-intro::after,
+.work-project-frame::after,
+.work-scroll-panel::after {
+  content:"";
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:100vw;
+  height:1px;
+  background:#343434;
+  pointer-events:none;
+}
+.work-scroll-viewport, main[aria-label="Figma 867:1560"] { overflow:clip; }
