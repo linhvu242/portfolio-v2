@@ -33,7 +33,9 @@
 }
 .closing .foot-call {left:0;right:0}
 
-.process-ring {position:absolute;overflow:hidden}
+.process-ring {position:absolute;overflow:hidden;cursor:pointer;outline:none}
+.process-ring:focus-visible {outline:1px solid #fff;outline-offset:4px}
+.process-artwork {transition:opacity 420ms ease, transform 520ms cubic-bezier(.22,.61,.36,1)}
 
 
 /* Footer occupies one viewport, with the contact strip anchored at the bottom. */

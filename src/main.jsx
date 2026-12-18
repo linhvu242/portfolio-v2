@@ -47,7 +47,7 @@ function ProcessSteps(){
  const selectStep=index=>{
    const track=trackRef.current.closest('.process-scroll-track');
    const travel=track.offsetHeight-track.firstElementChild.offsetHeight;
-   if(travel>0)window.scrollTo({top:window.scrollY+track.getBoundingClientRect().top+travel*processScrollStops[index],behavior:'instant'});
+   if(travel>0)window.scrollTo({top:window.scrollY+track.getBoundingClientRect().top+travel*processScrollStops[index],behavior:'smooth'});
    setActive(index);
  };
  return <>
@@ -61,7 +61,9 @@ function ProcessSteps(){
     </button>
    )}
   </div>
-  <div className="process-ring">
+  <div className="process-ring" role="button" tabIndex={0} aria-label="Next process step"
+   onClick={()=>selectStep((active+1)%steps.length)}
+   onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectStep((active+1)%steps.length)}}}>
    <div key={active} className="process-artwork"
      onPointerMove={event=>{
        if(event.pointerType!=='mouse')return;
