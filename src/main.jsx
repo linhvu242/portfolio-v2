@@ -67,7 +67,7 @@ function ProcessSteps(){
    )}
   </div>
   <div className="process-ring">
-   <video ref={videoRef} src="/media/process-chrome-color.mp4" muted playsInline preload="auto"
+   <video ref={videoRef} src="/media/process-chrome-polished.mp4" muted playsInline preload="auto"
      poster="/figma/802-1477.png" aria-label="Chrome ring animation"
      onLoadedMetadata={event=>{event.currentTarget.currentTime=targetTime;centerProcessVideo(event.currentTarget,targetTime)}}/>
   </div>
