@@ -2,6 +2,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState, lazy, Suspense} fro
 import {createRoot} from 'react-dom/client';
 import layers from './layers.json';
 import HeroSelection from './HeroSelection';
+import WorkSelection from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
 import './style.css';
 
@@ -54,6 +55,9 @@ function Stage({section,onAction}) {
  const isHero=section.id==='top';
  if(isHero)return <section ref={ref} id="top" className="viewport hero-viewport" aria-label="Hero">
    <HeroSelection scale={scale} height={heroHeight} onAction={onAction}/>
+ </section>;
+ if(section.id==='work')return <section ref={ref} id="work" className="viewport" aria-label="Selected works">
+   <WorkSelection scale={scale} onAction={onAction}/>
  </section>;
  const relevant=layers.filter(n=>n.y>=section.y-.01&&n.y<section.y+section.h-.01);
  return <section ref={ref} id={section.id} className={section.id==='top'?'viewport hero-viewport':'viewport'} aria-label={section.label}>

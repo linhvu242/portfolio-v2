@@ -1,0 +1,613 @@
+[
+  {
+    "id": "789:1316",
+    "text": "Works",
+    "x": 24,
+    "y": 60,
+    "w": 956,
+    "h": 222,
+    "font": {
+      "family": "Arimo",
+      "style": "Bold",
+      "variationSettings": {
+        "wght": 700
+      }
+    },
+    "size": 322,
+    "line": {
+      "unit": "PERCENT",
+      "value": 100
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": -6
+    },
+    "align": "LEFT",
+    "opacity": 1,
+    "render": {
+      "x": 24.314453125,
+      "y": 48.67578125,
+      "w": 941.529296875,
+      "h": 236.46875
+    },
+    "segments": [
+      {
+        "text": "Works",
+        "font": {
+          "family": "Arimo",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700
+          }
+        },
+        "size": 322,
+        "line": {
+          "unit": "PERCENT",
+          "value": 100
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": -6
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "boundVariables": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "789:1318",
+    "text": "[B]",
+    "x": 1396,
+    "y": 268,
+    "w": 20,
+    "h": 14,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 14,
+    "line": {
+      "unit": "PERCENT",
+      "value": 100
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "opacity": 1,
+    "render": {
+      "x": 1397.546875,
+      "y": 268.904296875,
+      "w": 16.875,
+      "h": 12.8671875
+    },
+    "segments": [
+      {
+        "text": "[B]",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 14,
+        "line": {
+          "unit": "PERCENT",
+          "value": 100
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "boundVariables": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "789:1320",
+    "text": "                   I turn complex problems into intuitive digital experiences. Explore selected projects across product design, from research and strategy to interfaces and design systems. Each project reflects a focus on people, clarity and craft.",
+    "x": 24,
+    "y": 410,
+    "w": 1105,
+    "h": 225,
+    "font": {
+      "family": "Arimo",
+      "style": "Bold",
+      "variationSettings": {
+        "wght": 700
+      }
+    },
+    "size": 45,
+    "line": {
+      "unit": "PERCENT",
+      "value": 100
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "opacity": 1,
+    "render": {
+      "x": 24.548828125,
+      "y": 415.392578125,
+      "w": 1088.021484375,
+      "h": 221.9453125
+    },
+    "segments": [
+      {
+        "text": "                   I turn complex problems into intuitive digital experiences. Explore selected projects across product design, from research and strategy to interfaces and design systems. Each project reflects a focus on people, clarity and craft.",
+        "font": {
+          "family": "Arimo",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700
+          }
+        },
+        "size": 45,
+        "line": {
+          "unit": "PERCENT",
+          "value": 100
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "boundVariables": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "757:657",
+    "text": "01/04",
+    "x": 969,
+    "y": 927,
+    "w": 444,
+    "h": 58,
+    "font": {
+      "family": "Arimo",
+      "style": "Bold",
+      "variationSettings": {
+        "wght": 700
+      }
+    },
+    "size": 64,
+    "line": {
+      "unit": "PERCENT",
+      "value": 91.00000262260437
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "opacity": 1,
+    "render": {
+      "x": 971.53125,
+      "y": 931.625,
+      "w": 157.40625,
+      "h": 47.65625
+    },
+    "segments": [
+      {
+        "text": "01",
+        "font": {
+          "family": "Arimo",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700
+          }
+        },
+        "size": 64,
+        "line": {
+          "unit": "PERCENT",
+          "value": 91.00000262260437
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "boundVariables": {}
+          }
+        ]
+      },
+      {
+        "text": "/04",
+        "font": {
+          "family": "Arimo",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700
+          }
+        },
+        "size": 64,
+        "line": {
+          "unit": "PERCENT",
+          "value": 91.00000262260437
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "visible": true,
+            "opacity": 0.4000000059604645,
+            "blendMode": "NORMAL",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "boundVariables": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "757:671",
+    "text": "Lotus Expert",
+    "x": 969,
+    "y": 1589,
+    "w": 444,
+    "h": 30,
+    "font": {
+      "family": "Arimo",
+      "style": "Bold",
+      "variationSettings": {
+        "wght": 700
+      }
+    },
+    "size": 30,
+    "line": {
+      "unit": "PERCENT",
+      "value": 100
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "opacity": 1,
+    "render": {
+      "x": 971.0078125,
+      "y": 1593.359375,
+      "w": 181.11328125,
+      "h": 26.8671875
+    },
+    "segments": [
+      {
+        "text": "Lotus Expert",
+        "font": {
+          "family": "Arimo",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700
+          }
+        },
+        "size": 30,
+        "line": {
+          "unit": "PERCENT",
+          "value": 100
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "boundVariables": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "757:672",
+    "text": "A web dashboard designed to organize complex information into a clear, accessible workspace for everyday ",
+    "x": 969,
+    "y": 1635,
+    "w": 444,
+    "h": 28,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 14,
+    "line": {
+      "unit": "PERCENT",
+      "value": 100
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "opacity": 1,
+    "render": {
+      "x": 969.30078125,
+      "y": 1636.52734375,
+      "w": 440.779296875,
+      "h": 27.517578125
+    },
+    "segments": [
+      {
+        "text": "A web dashboard designed to organize complex information into a clear, accessible workspace for everyday ",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 14,
+        "line": {
+          "unit": "PERCENT",
+          "value": 100
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "boundVariables": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "776:1199",
+    "text": "Case Study",
+    "x": 979,
+    "y": 1689,
+    "w": 84,
+    "h": 16,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 16,
+    "line": {
+      "unit": "PERCENT",
+      "value": 100
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "opacity": 1,
+    "render": {
+      "x": 979.775390625,
+      "y": 1690.279296875,
+      "w": 83.06640625,
+      "h": 15.193359375
+    },
+    "segments": [
+      {
+        "text": "Case Study",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 100
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "boundVariables": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:309:31"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "803:1483",
+    "text": "Web Dashboard",
+    "x": 1091,
+    "y": 1689,
+    "w": 119,
+    "h": 16,
+    "font": {
+      "family": "Google Sans Flex",
+      "style": "Regular",
+      "variationSettings": {
+        "wght": 400,
+        "wdth": 100,
+        "slnt": 0,
+        "ROND": 0,
+        "GRAD": 0
+      }
+    },
+    "size": 16,
+    "line": {
+      "unit": "PERCENT",
+      "value": 100
+    },
+    "spacing": {
+      "unit": "PIXELS",
+      "value": 0
+    },
+    "align": "LEFT",
+    "opacity": 1,
+    "render": {
+      "x": 1091.3671875,
+      "y": 1690.455078125,
+      "w": 117.44140625,
+      "h": 11.80859375
+    },
+    "segments": [
+      {
+        "text": "Web Dashboard",
+        "font": {
+          "family": "Google Sans Flex",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "wdth": 100,
+            "slnt": 0,
+            "ROND": 0,
+            "GRAD": 0
+          }
+        },
+        "size": 16,
+        "line": {
+          "unit": "PERCENT",
+          "value": 100
+        },
+        "spacing": {
+          "unit": "PIXELS",
+          "value": 0
+        },
+        "fill": [
+          {
+            "type": "SOLID",
+            "visible": true,
+            "opacity": 1,
+            "blendMode": "NORMAL",
+            "color": {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            "boundVariables": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:309:31"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+]
