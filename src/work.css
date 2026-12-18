@@ -9,10 +9,66 @@
 .work-image:focus-visible { outline:2px solid white; outline-offset:-4px; }
 .work-tag { position:absolute; top:1679px; height:36px; background:rgba(255,255,255,.1); pointer-events:none; }
 
-/* Scale the entire design from its 1440px width, keeping its proportions. */
-.viewport.work-viewport { width:100%; height:auto; aspect-ratio:1440 / 1739; }
-.work-viewport .work-artboard {
+
+/* The introduction scales with the design width. The project stays pinned
+   while its image is revealed over the first part of the scroll. */
+.viewport.work-viewport { width:100%; height:auto; overflow:visible; }
+.work-intro { position:relative; width:100%; aspect-ratio:1440 / 900; overflow:hidden; }
+.work-intro .work-artboard { top:0; left:0; transform-origin:top left; }
+.work-story { position:relative; height:190svh; --reveal:0; }
+.work-sticky {
+  position:sticky;
   top:0;
-  left:0;
-  transform-origin:top left;
+  height:100svh;
+  display:grid;
+  grid-template-columns:65.49% 1fr;
+  background:#010101;
+  color:white;
+  overflow:hidden;
+  container-type:inline-size;
+}
+.work-reveal-image {
+  display:block;
+  width:100%;
+  height:100%;
+  border:0;
+  padding:0;
+  background:none;
+  cursor:pointer;
+  clip-path:inset(0 0 calc((1 - var(--reveal, 0)) * 100%) 0);
+}
+.work-reveal-image img { display:block; width:100%; height:100%; object-fit:cover; }
+.work-reveal-image:focus-visible { outline:2px solid white; outline-offset:-4px; }
+.work-details {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:1.67cqw 1.67cqw 1.67cqw 1.6cqw;
+  font-family:"Google Sans Flex Variable",Arial,sans-serif;
+}
+.work-details h3 {
+  margin:0 0 1cqw;
+  font-family:"Arimo Variable",Arial,sans-serif;
+  font-size:2.0833cqw;
+  line-height:1;
+  font-weight:700;
+}
+.work-details p { margin:0; font-size:.9722cqw; line-height:1.15; font-weight:400; }
+.work-tags { display:flex; gap:.55cqw; margin-top:1.1cqw; flex-wrap:wrap; }
+.work-tags span { padding:.7cqw; background:rgba(255,255,255,.1); font-size:1.1111cqw; line-height:1; }
+.work-count { font-family:"Arimo Variable",Arial,sans-serif; font-size:1.6667cqw; line-height:1; }
+.work-count span { color:#666; }
+@media (prefers-reduced-motion:reduce) {
+  .work-story { height:100svh; }
+  .work-reveal-image { clip-path:none; }
+}
+@media (max-width:700px) {
+  .work-sticky { grid-template-columns:1fr; grid-template-rows:65% 1fr; }
+  .work-details { padding:16px; }
+  .work-details h3 { font-size:24px; margin-bottom:10px; }
+  .work-details p, .work-tags span { font-size:14px; }
+  .work-tags { gap:8px; margin-top:10px; }
+  .work-tags span { padding:8px; }
+  .work-count { font-size:18px; }
 }
