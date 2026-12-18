@@ -32,9 +32,35 @@ function centerProcessVideo(video, time) {
  video.style.transform=`translate(${offset[0]}%, ${offset[1]}%)`;
 }
 
+const processScrollStops=[0,.333333,.666667,1];
+
 function ProcessSteps(){
  const [active,setActive]=useState(0);
+ const trackRef=useRef(null);
  const videoRef=useRef(null);
+ useEffect(()=>{
+   const track=trackRef.current.closest('.process-scroll-track');
+   const panel=track.firstElementChild;
+   const update=()=>{
+     const travel=track.offsetHeight-panel.offsetHeight;
+     if(travel<=0)return;
+     const progress=Math.min(1,Math.max(0,-track.getBoundingClientRect().top/travel));
+     setActive(Math.round(progress*(processScrollStops.length-1)));
+   };
+   update();
+   window.addEventListener('scroll',update,{passive:true});
+   window.addEventListener('resize',update);
+   return ()=>{
+     window.removeEventListener('scroll',update);
+     window.removeEventListener('resize',update);
+   };
+ },[]);
+ const selectStep=index=>{
+   const track=trackRef.current.closest('.process-scroll-track');
+   const travel=track.offsetHeight-track.firstElementChild.offsetHeight;
+   if(travel>0)window.scrollTo({top:window.scrollY+track.getBoundingClientRect().top+travel*processScrollStops[index],behavior:'instant'});
+   setActive(index);
+ };
  const artworkRef=useRef(null);
  const [shown,setShown]=useState(0);
  const targetTime=processVideoTimes[active];
@@ -44,6 +70,7 @@ function ProcessSteps(){
    artwork.style.opacity=1;
    if(video.readyState<1){setShown(active);return;}
    const start=video.currentTime;
+   if(Math.abs(start-targetTime)<.04){setShown(active);return;}
    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
      setShown(active);
      video.currentTime=targetTime;
@@ -65,9 +92,9 @@ function ProcessSteps(){
    return ()=>cancelAnimationFrame(frame);
  },[active,targetTime]);
  return <>
-  <div className="process-list">
+  <div ref={trackRef} className="process-list">
    {steps.map(([title,copy],i)=>
-    <button key={i} aria-expanded={active===i} onClick={()=>setActive(i)}>
+    <button key={i} aria-expanded={active===i} onClick={()=>selectStep(i)}>
      {active===i ? <>
       <span className="step-label">0{i+1}</span>
       <span><strong className="step-title">{title}</strong>{copy}</span>
@@ -142,7 +169,8 @@ function Stage({section,onAction}) {
    <WorkSelection scale={scale} onAction={onAction}/>
  </section>;
  const Tag=section.id==='contact'?'footer':'section';
- return <Tag ref={ref} id={section.id} className="viewport closing" style={{'--artboard-ratio': section.h / 1440}} aria-label={section.label}>
+ const isProcessSteps=section.id==='process-steps';
+ const panel=<Tag ref={ref} id={isProcessSteps?undefined:section.id} className="viewport closing" style={{'--artboard-ratio': section.h / 1440}} aria-label={section.label}>
    <div className="artboard" style={{height:section.h,transform:`translate(-50%, -50%) scale(${scale})`}}>
     {section.id==='process' ? <>
       <div className="process-heading"><h2>Process</h2><span>[C]</span></div>
@@ -150,6 +178,7 @@ function Stage({section,onAction}) {
     </> : section.id==='process-steps' ? <ProcessSteps/> : <FooterContent onAction={onAction}/>}
    </div>
  </Tag>;
+ return isProcessSteps ? <div id="process-steps" className="process-scroll-track">{panel}</div> : panel;
 }
 
 function App(){

@@ -101,3 +101,8 @@ footer.closing .foot-call {
 .process-artwork img[src$="-separated.webp"] {width:373.7px;transform:translate(-49.79%,-50%)}
 .process-artwork img[src$="-expanded.webp"] {width:478.3px;transform:translate(-49.14%,-50.25%)}
 .process-artwork img[src$="-closed.webp"] {width:515.1px;transform:translate(-48.97%,-48.35%)}
+
+@media (prefers-reduced-motion:no-preference) {
+  .process-scroll-track > .viewport {position:sticky;top:0}
+  .process-scroll-track::after {content:"";display:block;height:160svh}
+}
