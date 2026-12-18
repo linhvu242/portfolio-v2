@@ -34,7 +34,6 @@
 .closing .foot-call {left:0;right:0}
 
 .process-ring {position:absolute;overflow:hidden}
-.process-ring video {display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen}
 
 
 /* Footer occupies one viewport, with the contact strip anchored at the bottom. */
@@ -95,7 +94,7 @@ footer.closing .foot-call {
   footer.closing .foot-links {align-self:end;margin-bottom:8px}
 }
 
-.process-artwork {position:absolute;inset:0;background:#010101;display:grid;place-items:center}
+.process-artwork {perspective:900px;position:absolute;inset:0;background:#010101;display:grid;place-items:center}
 .process-artwork img {position:absolute;left:50%;top:50%;height:auto;max-width:none;mix-blend-mode:screen}
 .process-artwork img[src$="-assembled.webp"] {width:690.5px;transform:translate(-48.62%,-50.46%)}
 .process-artwork img[src$="-separated.webp"] {width:373.7px;transform:translate(-49.79%,-50%)}
@@ -108,11 +107,14 @@ footer.closing .foot-call {
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  .process-artwork img {
-    rotate:-4deg;
-    animation:process-idle-rotation 7s ease-in-out infinite alternate;
+  .process-artwork img:not([hidden]) {
+    animation:process-idle-rotation 10s ease-in-out infinite;
   }
   @keyframes process-idle-rotation {
-    to {rotate:4deg}
+    0%,100% {rotate:0deg}
+    20% {rotate:x 9deg}
+    40% {rotate:y 10deg}
+    60% {rotate:x -9deg}
+    80% {rotate:y -10deg}
   }
 }

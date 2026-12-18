@@ -1,4 +1,3 @@
-import processCenters from './process-centers.json';
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './closing.css';
@@ -8,7 +7,6 @@ import usePortfolioScroll from './usePortfolioScroll';
 import './style.css';
 
 const processArtwork=['assembled','separated','expanded','closed'];
-const processVideoTimes=[1.5,3.5,9,15.5];
 const sections=[
   {id:'top',label:'Hero',y:0,h:900},
   {id:'work',label:'Works',y:900,h:1739},
@@ -23,21 +21,11 @@ const steps=[
  ['Validation','We gather feedback and refine the experience before delivery.']
 ];
 
-function centerProcessVideo(video, time) {
- const sample=Math.min(processCenters.length-1,Math.max(0,time*10));
- const index=Math.floor(sample);
- const from=processCenters[index];
- const to=processCenters[Math.min(index+1,processCenters.length-1)];
- const offset=from.map((value,axis)=>value+(to[axis]-value)*(sample-index));
- video.style.transform=`translate(${offset[0]}%, ${offset[1]}%)`;
-}
-
 const processScrollStops=[0,.333333,.666667,1];
 
 function ProcessSteps(){
  const [active,setActive]=useState(0);
  const trackRef=useRef(null);
- const videoRef=useRef(null);
  useEffect(()=>{
    const track=trackRef.current.closest('.process-scroll-track');
    const panel=track.firstElementChild;
@@ -61,66 +49,6 @@ function ProcessSteps(){
    if(travel>0)window.scrollTo({top:window.scrollY+track.getBoundingClientRect().top+travel*processScrollStops[index],behavior:'instant'});
    setActive(index);
  };
- const artworkRef=useRef(null);
- const [shown,setShown]=useState(0);
- const targetTime=processVideoTimes[active];
- useEffect(()=>{
-   const video=videoRef.current;
-   const artwork=artworkRef.current;
-   const start=video.currentTime;
-   const distance=Math.abs(targetTime-start);
-   const showStill=()=>{
-     setShown(active);
-     artwork.style.opacity=1;
-   };
-   if(video.readyState<2 || distance<.04 || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-     if(video.readyState>=1)video.currentTime=targetTime;
-     centerProcessVideo(video,targetTime);
-     showStill();
-     return;
-   }
-
-   const duration=Math.max(900,distance*235);
-   const initialOpacity=Number(artwork.style.opacity || 1);
-   const smooth=value=>value*value*(3-2*value);
-   let frame;
-   let switched=false;
-   let nativePlayback=targetTime>start;
-   const started=performance.now();
-   if(nativePlayback){
-     video.playbackRate=distance/(duration/1000);
-     video.play().catch(()=>{nativePlayback=false;});
-   }
-   const animate=now=>{
-     const elapsed=Math.min(1,(now-started)/duration);
-     const progress=nativePlayback
-       ? Math.min(1,Math.max(0,(video.currentTime-start)/distance))
-       : elapsed;
-     if(!nativePlayback && !video.seeking){
-       const time=start+(targetTime-start)*smooth(progress);
-       if(Math.abs(video.currentTime-time)>=1/30)video.currentTime=time;
-     }
-     centerProcessVideo(video,video.currentTime);
-     if(progress>=.5&&!switched){switched=true;setShown(active);}
-     artwork.style.opacity=progress<.5
-       ? initialOpacity*(1-smooth(Math.min(1,progress/.32)))
-       : smooth(Math.max(0,(progress-.68)/.32));
-
-     if(progress<.995 && now-started<duration+1800){
-       frame=requestAnimationFrame(animate);
-     }else{
-       video.pause();
-       video.currentTime=targetTime;
-       centerProcessVideo(video,targetTime);
-       showStill();
-     }
-   };
-   frame=requestAnimationFrame(animate);
-   return ()=>{
-     cancelAnimationFrame(frame);
-     video.pause();
-   };
- },[active,targetTime]);
  return <>
   <div ref={trackRef} className="process-list">
    {steps.map(([title,copy],i)=>
@@ -133,12 +61,9 @@ function ProcessSteps(){
    )}
   </div>
   <div className="process-ring">
-   <video ref={videoRef} src="/media/process-chrome-polished.mp4" muted playsInline preload="auto"
-     poster="/figma/802-1477.png" aria-label="Chrome ring animation"
-     onLoadedMetadata={event=>{event.currentTarget.currentTime=targetTime;centerProcessVideo(event.currentTarget,targetTime)}}/>
-   <div ref={artworkRef} className="process-artwork" data-step={shown}>
+   <div className="process-artwork">
      {processArtwork.map(name=>
-      <img key={name} src={`/media/process-${name}.webp`} alt="" hidden={name!==processArtwork[shown]}/>
+      <img key={name} src={`/media/process-${name}.webp`} alt="" hidden={name!==processArtwork[active]}/>
      )}
    </div>
   </div>
