@@ -95,6 +95,8 @@ footer.closing .foot-call {
   line-height:.9;
   letter-spacing:-.045em;
   white-space:nowrap;
+  transform:scaleX(1.12);
+  transform-origin:center;
 }
 @media (max-width:600px) {
   footer.closing .keychain {width:min(70%,330px);height:72%;align-self:start}
