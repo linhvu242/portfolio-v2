@@ -128,3 +128,7 @@ footer.viewport.closing::before {
   z-index:5;
   pointer-events:none;
 }
+
+footer.closing .keychain-host {position:relative;overflow:hidden;isolation:isolate}
+.keychain-canvas,.keychain-fallback {position:absolute;inset:0;width:100%;height:100%;display:block}
+.keychain-fallback {pointer-events:none}
