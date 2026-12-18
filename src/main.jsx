@@ -78,7 +78,7 @@ function Stage({section,onAction}) {
        ? width/1440
        : section.id==='top'
          ? Math.min(width/1440,height/620)
-         : Math.min(width/1440,height/section.h);
+         : width/1440;
      setLayout({scale,heroHeight:section.id==='top'?height/scale:900});
    };
    resize();
@@ -94,7 +94,7 @@ function Stage({section,onAction}) {
    <WorkSelection scale={scale} onAction={onAction}/>
  </section>;
  const Tag=section.id==='contact'?'footer':'section';
- return <Tag ref={ref} id={section.id} className="viewport closing" aria-label={section.label}>
+ return <Tag ref={ref} id={section.id} className="viewport closing" style={{'--artboard-ratio': section.h / 1440}} aria-label={section.label}>
    <div className="artboard" style={{height:section.h,transform:`translate(-50%, -50%) scale(${scale})`}}>
     {section.id==='process' ? <>
       <div className="process-heading"><h2>Process</h2><span>[C]</span></div>

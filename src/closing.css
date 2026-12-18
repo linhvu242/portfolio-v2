@@ -23,3 +23,12 @@
 .closing .foot-call {position:absolute;inset:656px 2px auto 6px;height:177px;border-block:1px solid #343434;display:grid;place-items:center;font:700 116.671px/1 "Arimo Variable",sans-serif;letter-spacing:-2.5202px;white-space:pre}
 .foot-links :is(button,a):hover,.foot-row button:hover {text-decoration:underline}
 .keychain + nav::before {content:"";position:absolute;left:885px;top:256px;width:46px;height:60px;background:#010101;pointer-events:none}
+
+/* Scale the Figma artboard to the full available width. Short viewports can
+   scroll through the section without cropping or shrinking the artwork. */
+.viewport.closing {
+  height:auto;
+  min-height:100svh;
+  aspect-ratio:calc(1 / var(--artboard-ratio));
+}
+.closing .foot-call {left:0;right:0}
