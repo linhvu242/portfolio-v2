@@ -94,7 +94,7 @@ function WorkScroll({onAction}) {
       const progress = Math.max(0,Math.min(1,-rect.top/travel)) * (projects.length-1);
       const index = Math.min(projects.length-1, Math.floor(progress));
       const reveal = Math.min(1,(progress-index)/.8);
-      el.style.setProperty('--wipe', `${(1-reveal)*100}%`);
+      el.style.setProperty('--mask-inset', `${(1-reveal)*100}%`);
       setBase(motion.matches ? Math.round(progress) : index);
       setActive(motion.matches ? Math.round(progress) : Math.min(projects.length-1,index+(reveal>=.5 ? 1 : 0)));
     };
