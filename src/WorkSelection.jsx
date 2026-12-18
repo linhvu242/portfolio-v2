@@ -47,7 +47,7 @@ const project = {
   title:'Lotus Expert',
   description:'A web dashboard designed to organize complex information into a clear, accessible workspace for everyday',
   tags:['Case Study','Web Dashboard'],
-  image:'/figma/789-1340.png',
+  image:'/figma/lotus-expert-full.webp',
   number:'01',
   total:'04',
   action:'project'
