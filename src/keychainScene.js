@@ -72,16 +72,56 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
 
  const raycaster=new THREE.Raycaster();
  const pointer=new THREE.Vector2();
- const loader=new THREE.TextureLoader();
- const loadTexture=async name=>{
-   const tex=await loader.loadAsync('/media/keychain/'+name+'.webp');
+ const imageLoader=new THREE.ImageLoader();
+ const artScale=renderer.getPixelRatio()>1.25?2:1;
+ const maxAnisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ // The art is only 552x590, so on a 2x screen it would be stretched by the GPU and look soft
+ // as soon as it rotates. Each layer is redrawn once at the screen's density with
+ // high-quality resampling, and the 1px dark matte on the charms' outlines is dropped so
+ // edges stay clean where a charm overlaps another one or the carabiner.
+ const loadLayer=async(name,trim)=>{
+   const image=await imageLoader.loadAsync('/media/keychain/'+name+'.webp');
+   const source=document.createElement('canvas');source.width=552;source.height=590;
+   const sourceContext=source.getContext('2d',{willReadFrequently:true});
+   sourceContext.drawImage(image,0,0,552,590);
+   if(trim){
+     const frame=sourceContext.getImageData(0,0,552,590),d=frame.data;
+     const clear=(x,y)=>x<0||y<0||x>=552||y>=590||d[(y*552+x)*4+3]===0;
+     const dropped=[];
+     for(let y=0;y<590;y++)for(let x=0;x<552;x++){
+       const o=(y*552+x)*4,a=d[o+3];
+       if(a===0||a===255||Math.max(d[o],d[o+1],d[o+2])>45)continue;
+       if(clear(x-1,y)||clear(x+1,y)||clear(x,y-1)||clear(x,y+1))dropped.push(o+3);
+     }
+     dropped.forEach(i=>{d[i]=0});
+     sourceContext.putImageData(frame,0,0);
+   }
+   let canvas=source;
+   if(artScale>1){
+     canvas=document.createElement('canvas');
+     canvas.width=552*artScale;canvas.height=590*artScale;
+     const context=canvas.getContext('2d');
+     context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';
+     context.drawImage(source,0,0,canvas.width,canvas.height);
+   }
+   const tex=new THREE.CanvasTexture(canvas);
    tex.colorSpace=THREE.SRGBColorSpace;
+   // Premultiplied alpha: edge pixels blend with their neighbours instead of picking up
+   // the stray colour stored under transparent pixels, which showed up as halos.
+   tex.premultiplyAlpha=true;
+   tex.anisotropy=maxAnisotropy;
    textures.push(tex);
    return tex;
  };
  const plane=(tex,z,height=590)=>{
    const geo=new THREE.PlaneGeometry(552,height);
-   const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.025,depthWrite:false,side:THREE.DoubleSide});
+   // Premultiplied blending, no alpha cut-off: the soft edge pixels are what keep outlines smooth.
+   const mat=new THREE.MeshBasicMaterial({
+     map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+     blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,
+     blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+     blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor
+   });
    geometries.push(geo);materials.push(mat);
    const mesh=new THREE.Mesh(geo,mat);
    mesh.position.z=z;
@@ -252,7 +292,7 @@ export async function createKeychain(host,{modelUrl,onReady}={}){
      const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(200,300,500);scene.add(light);
      pivots.forEach((p,i)=>p.traverse(o=>{if(o.isMesh){o.userData.charm=i;pickables.push(o)}}));
    }else{
-     const [base,...layers]=await Promise.all(['base',...charms.map((_,i)=>'charm-'+i)].map(loadTexture));
+     const [base,...layers]=await Promise.all(['base',...charms.map((_,i)=>'charm-'+i)].map(name=>loadLayer(name,name!=='base')));
      if(disposed){textures.forEach(t=>t.dispose());return cleanup}
      base.repeat.set(1,BASE_CUT/590);
      base.offset.set(0,1-BASE_CUT/590);
