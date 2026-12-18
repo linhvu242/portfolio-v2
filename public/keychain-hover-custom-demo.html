@@ -15,7 +15,7 @@ for(const charm of charms){
  group.style.display="none";image.addEventListener('pointerenter',()=>{hovered=charm;velocity=0.14;});
  image.addEventListener('pointerleave',()=>{if(hovered===charm)hovered=null;});
 }
-document.getElementById(id);let phase=0,last=0,paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let phase=0,last=0,paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function update(){const target=hovered?hovered.dir*17:0;velocity+=(target-hoverAngle)*.04;velocity*=.84;hoverAngle+=velocity;
  for(const charm of charms)charm.group.style.display=hovered===charm?'':'none';
  if(hovered)hovered.group.setAttribute('transform',`rotate(${hoverAngle} ${hovered.pivotX} ${hovered.pivotY})`);
