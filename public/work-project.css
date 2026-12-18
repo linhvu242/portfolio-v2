@@ -78,3 +78,53 @@
   .work-project-tags span { font-size:14px; min-height:32px; padding:8px; }
   .work-project-count { font-size:20px; padding-top:16px; }
 }
+
+.work-project-frame + .work-project-frame { border-top:1px solid #343434; }
+
+/* One pinned panel. The next image opens from the bottom-right as the page scrolls. */
+.work-scroll-track { position:relative; height:400svh; }
+.work-scroll-panel {
+  position:sticky;
+  top:0;
+  display:flex;
+  width:calc(100% - .4166667%);
+  height:min(100svh, 58.5vw);
+  margin-inline:auto;
+  color:white;
+  background:#010101;
+}
+.work-scroll-image {
+  position:relative;
+  display:block;
+  flex:0 0 65.7601%;
+  min-width:0;
+  height:100%;
+  padding:0;
+  margin:0;
+  border:0;
+  background:none;
+  cursor:pointer;
+}
+.work-scroll-image img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.work-scroll-next {
+  position:absolute;
+  inset:0;
+  clip-path:inset(var(--wipe,100%) 0 0 var(--wipe,100%));
+  background:#010101;
+  pointer-events:none;
+}
+.work-scroll-image:focus-visible { outline:2px solid white; outline-offset:-2px; }
+.work-scroll-panel .work-project-info { padding-bottom:1.67364vw; }
+@media (prefers-reduced-motion:reduce) {
+  .work-scroll-next { display:none; }
+}
+@media (max-width:700px) {
+  .work-scroll-panel { width:100%; height:100svh; flex-direction:column; }
+  .work-scroll-image { flex:0 0 60%; width:100%; height:60%; }
+  .work-scroll-panel .work-project-info { flex:1; padding:16px; }
+}

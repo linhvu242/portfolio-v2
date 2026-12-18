@@ -2,7 +2,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState, lazy, Suspense} fro
 import {createRoot} from 'react-dom/client';
 import layers from './layers.json';
 import HeroSelection from './HeroSelection';
-import WorkSelection, {WorkProject} from './WorkSelection';
+import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
 import './style.css';
 
@@ -123,6 +123,11 @@ function App(){
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label="Close">×</button>
     {modal==='about'&&<><h2>About</h2><p>I’m Lingg Vu, a Product Designer with 5 years of experience. I turn complex workflows into clear, intuitive digital experiences.</p></>}
+    {modal?.startsWith('work-') && projects[Number(modal.slice(5))] && <>
+      <h2>{projects[Number(modal.slice(5))].title}</h2>
+      <img className="project-preview" src={projects[Number(modal.slice(5))].image} alt=""/>
+      <p>{projects[Number(modal.slice(5))].description}</p>
+    </>}
     {modal==='project'&&<><h2>Lotus Expert</h2><img className="project-preview" src="/figma/lotus-expert-full.webp" alt="Lotus Expert"/><p>A web dashboard designed to organize complex information into a clear, accessible workspace for everyday.</p></>}
     {modal?.startsWith('step')&&<><h2>{steps[Number(modal.slice(4))][0]}</h2><p>{steps[Number(modal.slice(4))][1]}</p></>}
     {modal==='language'&&<><h2>Language</h2><div className="choices"><button onClick={()=>{setLanguage('en');setModal(null)}}>English</button><button onClick={()=>{setLanguage('vi');setModal(null)}}>Tiếng Việt</button></div></>}

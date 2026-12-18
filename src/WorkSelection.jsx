@@ -43,7 +43,7 @@ function WorkTitle() {
 }
 // Static frame matching Figma node 864:1559. Motion is intentionally disabled
 // until the layout and image fit have been approved.
-const project = {
+export const projects = [{
   title:'Lotus Expert',
   description:'A web dashboard designed to organize complex information into a clear, accessible workspace for everyday',
   tags:['Case Study','Web Dashboard'],
@@ -51,13 +51,26 @@ const project = {
   number:'01',
   total:'04',
   action:'project'
-};
+}, {
+  title:'Fimar', description:'Mobile product experience.',
+  tags:['Product Design','Mobile App'], image:'/figma/fimar.webp', width:898, height:578,
+  number:'02', total:'04'
+}, {
+  title:'OOTD', description:'Mobile experience for vehicle rental.',
+  tags:['Product Design','Mobile App'], image:'/figma/ootd.webp', width:2048, height:1838,
+  number:'03', total:'04'
+}, {
+  title:'Mandala PMS', description:'Reservation management dashboard.',
+  tags:['Product Design','Web Dashboard'], image:'/figma/mandala.webp', width:1842, height:1308,
+  number:'04', total:'04'
+}];
 
-export function WorkProject({onAction}) {
+export function WorkProject({onAction, index=0}) {
+  const project = projects[index];
   return <div className="work-project-frame">
     <button className="work-project-image" type="button"
-      onClick={()=>onAction(project.action)} aria-label={`Open ${project.title} project`}>
-      <img src={project.image} width="943" height="839" alt={`${project.title} web dashboard`} draggable="false"/>
+      onClick={()=>onAction(project.action || `work-${index}`)} aria-label={`Open ${project.title} project`}>
+      <img src={project.image} width={project.width || 943} height={project.height || 839} alt={`${project.title} web dashboard`} draggable="false"/>
     </button>
     <article className="work-project-info">
       <h3>{project.title}</h3>
@@ -65,6 +78,57 @@ export function WorkProject({onAction}) {
       <div className="work-project-tags">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
       <div className="work-project-count"><strong>{project.number}</strong><span>/{project.total}</span></div>
     </article>
+  </div>;
+}
+
+function WorkScroll({onAction}) {
+  const track = React.useRef(null);
+  const [base,setBase] = useState(0);
+  const [active,setActive] = useState(0);
+  useLayoutEffect(() => {
+    const el = track.current;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = el.getBoundingClientRect();
+      const travel = Math.max(1, rect.height - window.innerHeight);
+      const progress = Math.max(0,Math.min(1,-rect.top/travel)) * (projects.length-1);
+      const index = Math.min(projects.length-1, Math.floor(progress));
+      const reveal = Math.min(1,(progress-index)/.8);
+      el.style.setProperty('--wipe', `${(1-reveal)*100}%`);
+      setBase(motion.matches ? Math.round(progress) : index);
+      setActive(motion.matches ? Math.round(progress) : Math.min(projects.length-1,index+(reveal>=.5 ? 1 : 0)));
+    };
+    const schedule = () => { if (!frame) frame=requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule);
+    motion.addEventListener('change',schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll',schedule);
+      window.removeEventListener('resize',schedule);
+      motion.removeEventListener('change',schedule);
+    };
+  },[]);
+  const project = projects[active];
+  return <div className="work-scroll-track" ref={track}>
+    <div className="work-scroll-panel">
+      <button className="work-scroll-image" type="button" aria-label={`Open ${project.title} project`}
+        onClick={()=>onAction(project.action || `work-${active}`)}>
+        <img src={projects[base].image} alt="" draggable="false"/>
+        {base < projects.length-1 && <span className="work-scroll-next">
+          <img src={projects[base+1].image} alt="" draggable="false"/>
+        </span>}
+      </button>
+      <article className="work-project-info" key={project.number}>
+        <h3>{project.title}</h3>
+        <p>{project.description}</p>
+        <div className="work-project-tags">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
+        <div className="work-project-count"><strong>{project.number}</strong><span>/{project.total}</span></div>
+      </article>
+    </div>
   </div>;
 }
 
@@ -79,6 +143,6 @@ export default function WorkSelection({scale,onAction}) {
         <WorkText id="789:1320"/>
       </div>
     </div>
-    <WorkProject onAction={onAction}/>
+    <WorkScroll onAction={onAction}/>
   </>;
 }
