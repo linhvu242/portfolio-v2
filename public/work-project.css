@@ -81,15 +81,23 @@
 
 .work-project-frame + .work-project-frame { border-top:1px solid #343434; }
 
-/* One pinned panel. The next image opens from the bottom-right as the page scrolls. */
+
+/* The page supplies scroll distance; the selection itself always fits the viewport. */
 .work-scroll-track { position:relative; height:400svh; }
-.work-scroll-panel {
+.work-scroll-viewport {
   position:sticky;
   top:0;
+  height:100svh;
+  display:grid;
+  place-items:center;
+  grid-template-columns:minmax(0,1fr);
+}
+.work-scroll-panel {
+  position:relative;
   display:flex;
-  width:calc(100% - .4166667%);
-  height:min(100svh, 58.5vw);
-  margin-inline:auto;
+  width:min(99.5833333%, calc(100svh * 1.70917759));
+  aspect-ratio:1434 / 839;
+  container-type:inline-size;
   color:white;
   background:#010101;
 }
@@ -114,17 +122,54 @@
 .work-scroll-next {
   position:absolute;
   inset:0;
-  clip-path:inset(var(--wipe,100%) 0 0 var(--wipe,100%));
+  clip-path:inset(0 var(--wipe,100%) 0 0);
   background:#010101;
   pointer-events:none;
 }
 .work-scroll-image:focus-visible { outline:2px solid white; outline-offset:-2px; }
-.work-scroll-panel .work-project-info { padding-bottom:1.67364vw; }
+.work-scroll-panel .work-project-info {
+  padding:1.88285cqw 1.67364cqw 1.67364cqw;
+  border-left:1px solid #343434;
+  border-top:0;
+}
+.work-scroll-panel .work-project-info h3 { font-size:2.09205cqw; }
+.work-scroll-panel .work-project-info p {
+  font-size:.97629cqw;
+  line-height:1;
+  margin:1.11576cqw 0 0;
+}
+.work-scroll-panel .work-project-tags { gap:.55788cqw; margin-top:1.11576cqw; }
+.work-scroll-panel .work-project-tags span {
+  min-height:2.51046cqw;
+  padding:0 .69735cqw;
+  font-size:1.11576cqw;
+}
+.work-scroll-panel .work-project-count {
+  font-size:2.09205cqw;
+  padding:0;
+}
 @media (prefers-reduced-motion:reduce) {
   .work-scroll-next { display:none; }
 }
-@media (max-width:700px) {
-  .work-scroll-panel { width:100%; height:100svh; flex-direction:column; }
-  .work-scroll-image { flex:0 0 60%; width:100%; height:60%; }
-  .work-scroll-panel .work-project-info { flex:1; padding:16px; }
+
+/* Figma 867:1563 — display, body and action text. */
+.work-scroll-panel .work-project-info {
+  font-family:"Google Sans Flex Variable",Arial,sans-serif;
+}
+.work-scroll-panel .work-project-info h3 {
+  font-family:"Arimo Variable",Arial,sans-serif;
+  font-weight:700;
+  letter-spacing:0;
+  line-height:1;
+}
+.work-scroll-panel .work-project-info p {
+  font-weight:400;
+  letter-spacing:0;
+}
+.work-scroll-panel .work-project-tags span {
+  border-radius:2px;
+  background:rgba(255,255,255,.05);
+  color:rgba(255,255,255,.6);
+  font-weight:400;
+  letter-spacing:0;
 }

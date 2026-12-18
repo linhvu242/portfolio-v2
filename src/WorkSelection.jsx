@@ -41,23 +41,21 @@ function WorkTitle() {
   return <h2 className="work-title" style={{fontSize:t.size, letterSpacing:t.spacing.value,
     left:t.x,top:t.y,...position}}>{t.text}</h2>;
 }
-// Static frame matching Figma node 864:1559. Motion is intentionally disabled
-// until the layout and image fit have been approved.
 export const projects = [{
   title:'Lotus Expert',
   description:'A web dashboard designed to organize complex information into a clear, accessible workspace for everyday',
   tags:['Case Study','Web Dashboard'],
-  image:'/figma/lotus-expert-full.webp',
+  image:'/figma/work-01.webp', width:1042, height:1003,
   number:'01',
   total:'04',
   action:'project'
 }, {
   title:'Fimar', description:'Mobile product experience.',
-  tags:['Product Design','Mobile App'], image:'/figma/fimar.webp', width:898, height:578,
+  tags:['Product Design','Mobile App'], image:'/figma/work-02.webp', width:1045, height:1048,
   number:'02', total:'04'
 }, {
   title:'OOTD', description:'Mobile experience for vehicle rental.',
-  tags:['Product Design','Mobile App'], image:'/figma/ootd.webp', width:2048, height:1838,
+  tags:['Product Design','Mobile App'], image:'/figma/work-03.webp', width:1041, height:1003,
   number:'03', total:'04'
 }, {
   title:'Mandala PMS', description:'Reservation management dashboard.',
@@ -92,7 +90,7 @@ function WorkScroll({onAction}) {
     const update = () => {
       frame = 0;
       const rect = el.getBoundingClientRect();
-      const travel = Math.max(1, rect.height - window.innerHeight);
+      const travel = Math.max(1, rect.height - el.querySelector('.work-scroll-viewport').clientHeight);
       const progress = Math.max(0,Math.min(1,-rect.top/travel)) * (projects.length-1);
       const index = Math.min(projects.length-1, Math.floor(progress));
       const reveal = Math.min(1,(progress-index)/.8);
@@ -114,6 +112,7 @@ function WorkScroll({onAction}) {
   },[]);
   const project = projects[active];
   return <div className="work-scroll-track" ref={track}>
+    <div className="work-scroll-viewport">
     <div className="work-scroll-panel">
       <button className="work-scroll-image" type="button" aria-label={`Open ${project.title} project`}
         onClick={()=>onAction(project.action || `work-${active}`)}>
@@ -128,6 +127,7 @@ function WorkScroll({onAction}) {
         <div className="work-project-tags">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
         <div className="work-project-count"><strong>{project.number}</strong><span>/{project.total}</span></div>
       </article>
+    </div>
     </div>
   </div>;
 }
