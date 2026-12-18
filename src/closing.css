@@ -117,3 +117,14 @@ footer.closing .foot-call {
 .process-list .step-label {display:flex;align-items:center;gap:8px;line-height:1}
 .step-label:before {margin-right:0;flex:none}
 .process-list button[aria-expanded=true] > span:last-child {text-align:left}
+
+/* Divider between Process and Footer */
+footer.viewport.closing::before {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:1px;
+  background:#343434;
+  z-index:5;
+  pointer-events:none;
+}
