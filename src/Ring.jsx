@@ -59,7 +59,7 @@ export default function Ring({ step }) {
       const w=el.clientWidth,h=el.clientHeight;
       if(!w||!h)return;
       renderer.setSize(w,h); camera.aspect=w/h;
-      camera.position.z=camera.aspect<.85?7:5.4;camera.updateProjectionMatrix();
+      camera.position.z=camera.aspect<.85?7:4.45;camera.updateProjectionMatrix();
     };
     const observer=new ResizeObserver(resize);observer.observe(el);resize();
     let drag=false,lastX=0,lastY=0,offsetX=0,offsetY=0,frame=0;
@@ -71,13 +71,14 @@ export default function Ring({ step }) {
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible=true;
     const visibility=new IntersectionObserver(([e])=>{visible=e.isIntersecting});visibility.observe(el);
-    const clock=new THREE.Clock();
+    const clock=new THREE.Clock(); let phase=stepRef.current;
     function render(){
       frame=requestAnimationFrame(render);
       const t=clock.getElapsedTime();
       if(!visible)return;
       const motion=reduced.matches?0:Math.sin(t*.65)*.12;
-      ring.rotation.set(1.03+offsetX+motion+stepRef.current*.11, -.45+offsetY+motion, -.55+stepRef.current*.18);
+      phase += (stepRef.current-phase)*(reduced.matches?1:.07);
+      ring.rotation.set(.74+offsetX+motion+phase*.11, -.45+offsetY+motion, -.55+phase*.18);
       renderer.render(scene,camera);
     }
     render();

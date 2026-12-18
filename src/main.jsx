@@ -1,6 +1,6 @@
 import React, {useEffect, useLayoutEffect, useRef, useState, lazy, Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
-import layers from './layers.json';
+import './closing.css';
 import HeroSelection from './HeroSelection';
 import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
@@ -10,31 +10,63 @@ const Ring=lazy(()=>import('./Ring'));
 const sections=[
   {id:'top',label:'Hero',y:0,h:900},
   {id:'work',label:'Works',y:900,h:1739},
-  {id:'process',label:'Process',y:2639,h:1772},
-  {id:'contact',label:'Contact',y:4411,h:900}
+  {id:'process',label:'Process',h:900},
+  {id:'process-steps',label:'Process steps',h:707},
+  {id:'contact',label:'Contact',h:900}
 ];
-const actions={
- '789:1219':'contact','789:1229':'about','789:1230':'work','789:1231':'process',
- '789:1232':'language','789:1246':'work',
- '776:1186':'about','776:1187':'work','776:1188':'process',
- '776:1176':'phone','776:1179':'email','776:1193':'linkedin',
- '774:1168':'top','789:1340':'project','757:671':'project',
- '789:1392':'step0','789:1393':'step0','789:1398':'step1','789:1399':'step1',
- '789:1401':'step2','789:1402':'step2','789:1404':'step3','789:1405':'step3',
- '774:1144':'email'
-};
-const labels={'789:1340':'Lotus Expert project','789:1232':'VN / EN','774:1144':'Email Lingg Vu'};
 const steps=[
- ['Discovery','We map user needs and business goals to uncover the core problems behind each project.'],
+ ['Design','We map user needs and business goals to uncover the core problems behind each project.'],
  ['Design','We turn insights into clear flows and interfaces, exploring the right direction for the product.'],
  ['Build','We create interactive prototypes to bring design ideas to life.'],
  ['Validation','We gather feedback and refine the experience before delivery.']
 ];
 
+function ProcessSteps(){
+ const [active,setActive]=useState(0);
+ return <>
+  <div className="process-list">
+   {steps.map(([title,copy],i)=>
+    <button key={i} aria-expanded={active===i} onClick={()=>setActive(i)}>
+     {active===i ? <>
+      <span className="step-label">{title}</span>
+      <span><strong>0{i+1}</strong>{copy}</span>
+     </> : <><span>0{i+1}.</span><span>{title}</span></>}
+    </button>
+   )}
+  </div>
+  <div className="ring-layer webgl process-ring">
+   <Suspense fallback={<img src="/figma/802-1477.png" alt="Chrome ring"/>}><Ring step={active}/></Suspense>
+  </div>
+ </>;
+}
+
+function FooterContent({onAction}){
+ const clock=()=>new Date().toLocaleTimeString('en-US',{timeZone:'Asia/Ho_Chi_Minh',hour:'numeric',minute:'2-digit'}).replace(/\s/g,'');
+ const [time,setTime]=useState(clock);
+ useEffect(()=>{const timer=setInterval(()=>setTime(clock()),10000);return ()=>clearInterval(timer)},[]);
+ return <>
+  <div className="footer-marks" aria-hidden="true"/>
+  <img className="keychain" src="/figma/819-1519.png" alt="Lingg Vu keychain"/>
+  <nav className="foot-links" aria-label="Navigation"><small>(Navigation)</small>
+    <button onClick={()=>onAction('about')}>About</button>
+    <button onClick={()=>onAction('work')}>Work</button>
+    <button onClick={()=>onAction('process')}>Process</button>
+  </nav>
+  <div className="foot-links reach"><small>(Contact)</small>
+   <a href="tel:+84369286896">+84 369286896</a>
+   <a href="mailto:Hi.linhvu@gmail.com">Hi.linhvu@gmail.com</a>
+   <button onClick={()=>onAction('linkedin')}>LinkedIn</button>
+  </div>
+  <div className="foot-row"><span>{time} GMT+7</span><button onClick={()=>onAction('top')}>Back to top</button></div>
+  <a className="foot-call" href="mailto:Hi.linhvu@gmail.com">LET’S WORK  TOGETHER</a>
+  <div className="foot-row credits"><span>All rights reserved 2026</span><span>Design by Linggvu</span></div>
+ </>;
+}
+
 function Stage({section,onAction}) {
  const ref=useRef(null);
  const [layout,setLayout]=useState({scale:1,heroHeight:900});
- const [dragging,setDragging]=useState(false);
+
  useLayoutEffect(()=>{
    const el=ref.current;
    const resize=()=>{
@@ -61,40 +93,15 @@ function Stage({section,onAction}) {
  if(section.id==='work')return <section ref={ref} id="work" className="viewport work-viewport" aria-label="Selected works">
    <WorkSelection scale={scale} onAction={onAction}/>
  </section>;
- const relevant=layers.filter(n=>n.y>=section.y-.01&&n.y<section.y+section.h-.01);
- return <section ref={ref} id={section.id} className={section.id==='top'?'viewport hero-viewport':'viewport'} aria-label={section.label}>
-   <div className="artboard" style={{height:isHero?heroHeight:section.h,transform:`translate(-50%, -50%) scale(${scale})`}}>
-    {section.id!=='contact'&&<div className="section-border" aria-hidden="true"/>}
-    {section.id==='work'&&<><div className="frame-fill" style={{left:969,top:1679,width:106,height:36}}/><div className="frame-fill" style={{left:1083,top:1679,width:142,height:36}}/></>}
-    {section.id==='process'&&[4036,4161,4286].map(y=><div key={y} className="step-border" style={{left:4,top:y-section.y,width:469,height:125}}/>)}
-    {relevant.map(n=>{
-      const dim=['789:1398','789:1399','789:1401','789:1402','789:1404','789:1405'].includes(n.id);
-      const bottomInfo=isHero&&['789:1246','789:1247','789:1249','789:1250'].includes(n.id);
-      const heroGrid=isHero&&n.id==='789:1222';
-      const pos={
-        left:heroGrid?934.65:n.x,
-        top:n.y-section.y+(bottomInfo?heroHeight-900:0),
-        width:n.w,
-        height:heroGrid?heroHeight:n.h,
-        opacity:dim ? 0.6 : 1
-      };
-      if(heroGrid)return <div key={n.id} className="hero-grid-line" style={pos} aria-hidden="true"/>;
-      if(n.id==='802:1477')return <div key={n.id} className="ring-layer" style={pos}
-        onPointerDown={()=>setDragging(true)} onPointerUp={()=>setDragging(false)} onPointerCancel={()=>setDragging(false)} onPointerLeave={()=>setDragging(false)}>
-        <img className="poster" src={n.src} alt="Polished chrome ring with blue and orange reflections" draggable="false"/>
-        {dragging&&<div className="webgl"><Suspense fallback={null}><Ring step={0}/></Suspense></div>}
-      </div>;
-      if(!n.src)return <div key={n.id} aria-hidden="true" className="solid-layer" style={pos}/>;
-      const action=actions[n.id];
-      const label=labels[n.id]||n.label;
-      const src=n.id==='789:1226'?'/figma/hero-portrait-3x.png':n.src;
-      const img=<img src={src} alt={action?'':label} draggable="false"/>;
-      return action
-        ? <button key={n.id} type="button" className="layer hit" style={pos} aria-label={label} onClick={()=>onAction(action)}>{img}</button>
-        : <div key={n.id} className="layer" style={pos}>{img}</div>;
-    })}
+ const Tag=section.id==='contact'?'footer':'section';
+ return <Tag ref={ref} id={section.id} className="viewport closing" aria-label={section.label}>
+   <div className="artboard" style={{height:section.h,transform:`translate(-50%, -50%) scale(${scale})`}}>
+    {section.id==='process' ? <>
+      <div className="process-heading"><h2>Process</h2><span>[C]</span></div>
+      <p className="process-copy">My process connects research, strategy and design. I start by understanding the problem, define a clear direction, prototype ideas and validate them with feedback. Each step helps shape a more useful and intuitive experience.</p>
+    </> : section.id==='process-steps' ? <ProcessSteps/> : <FooterContent onAction={onAction}/>}
    </div>
- </section>;
+ </Tag>;
 }
 
 function App(){
@@ -129,7 +136,6 @@ function App(){
       <p>{projects[Number(modal.slice(5))].description}</p>
     </>}
     {modal==='project'&&<><h2>Lotus Expert</h2><img className="project-preview" src="/figma/lotus-expert-full.webp" alt="Lotus Expert"/><p>A web dashboard designed to organize complex information into a clear, accessible workspace for everyday.</p></>}
-    {modal?.startsWith('step')&&<><h2>{steps[Number(modal.slice(4))][0]}</h2><p>{steps[Number(modal.slice(4))][1]}</p></>}
     {modal==='language'&&<><h2>Language</h2><div className="choices"><button onClick={()=>{setLanguage('en');setModal(null)}}>English</button><button onClick={()=>{setLanguage('vi');setModal(null)}}>Tiếng Việt</button></div></>}
     {modal==='linkedin'&&<><h2>LinkedIn</h2><p>Contact me at <a href="mailto:Hi.linhvu@gmail.com">Hi.linhvu@gmail.com</a>.</p></>}
    </dialog>
