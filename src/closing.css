@@ -106,3 +106,13 @@ footer.closing .foot-call {
   .process-scroll-track > .viewport {position:sticky;top:0}
   .process-scroll-track::after {content:"";display:block;height:160svh}
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .process-artwork img {
+    rotate:-4deg;
+    animation:process-idle-rotation 7s ease-in-out infinite alternate;
+  }
+  @keyframes process-idle-rotation {
+    to {rotate:4deg}
+  }
+}
