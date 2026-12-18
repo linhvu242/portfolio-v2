@@ -2,6 +2,11 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#010101;color:#ccc;font:15px system-ui;text-align:center}main{display:grid;justify-items:center;align-content:center;min-height:100svh}canvas{width:min(95vw,72svh,640px);aspect-ratio:640/620}p{margin:12px}</style>
 <main><canvas aria-label="Keychain gồm năm charm"></canvas><p>Rê chuột vào một charm để tách nó khỏi cụm.</p></main>
 <script type="module">
+if(new URLSearchParams(location.search).has('embed')){
+ document.querySelector('p').hidden=true;
+ document.querySelector('main').style.minHeight='100svh';
+ document.querySelector('canvas').style.width='min(100vw,103.2258svh)';
+}
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
 const load=async url=>{const image=new Image();image.src=url;await image.decode();return image};
 const base=await load('/media/keychain/original.webp');
