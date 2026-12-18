@@ -42,7 +42,7 @@ function WorkTitle() {
     left:t.x,top:t.y,...position}}>{t.text}</h2>;
 }
 // Add each approved project here to extend the scroll sequence.
-const projects = [{
+const baseProject = {
   title:'Lotus Expert',
   description:'A web dashboard designed to organize complex information into a clear, accessible workspace for everyday',
   tags:['Case Study','Web Dashboard'],
@@ -50,7 +50,10 @@ const projects = [{
   number:'01',
   total:'04',
   action:'project'
-}];
+};
+const projects = Array.from({length:4}, (_,index) => ({
+  ...baseProject, number:String(index+1).padStart(2,'0')
+}));
 
 function WorkStory({project,onAction}) {
   const story = React.useRef(null);
@@ -62,7 +65,7 @@ function WorkStory({project,onAction}) {
       frame = 0;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight;
-      const progress = motion.matches ? 1 : Math.max(0,Math.min(1,(vh - rect.top)/(vh * 1.4)));
+      const progress = motion.matches ? 1 : Math.max(0,Math.min(1,(vh * .95 - rect.top)/(vh * .8)));
       el.style.setProperty('--reveal',String(progress));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -106,6 +109,6 @@ export default function WorkSelection({scale,onAction}) {
         <WorkText id="789:1320"/>
       </div>
     </div>
-    {projects.map(project=><WorkStory key={project.title} project={project} onAction={onAction}/>)}
+    {projects.map(project=><WorkStory key={project.number} project={project} onAction={onAction}/>)}
   </>;
 }

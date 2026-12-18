@@ -15,7 +15,7 @@
 .viewport.work-viewport { width:100%; height:auto; overflow:visible; }
 .work-intro { position:relative; width:100%; aspect-ratio:1440 / 900; overflow:hidden; }
 .work-intro .work-artboard { top:0; left:0; transform-origin:top left; }
-.work-story { position:relative; height:190svh; --reveal:0; }
+.work-story { position:relative; height:190svh; --reveal:1; }
 .work-sticky {
   position:sticky;
   top:0;
@@ -35,7 +35,7 @@
   padding:0;
   background:none;
   cursor:pointer;
-  clip-path:inset(0 0 calc((1 - var(--reveal, 0)) * 100%) 0);
+  clip-path:inset(0 0 calc((1 - var(--reveal, 1)) * 100%) 0);
 }
 .work-reveal-image img { display:block; width:100%; height:100%; object-fit:cover; }
 .work-reveal-image:focus-visible { outline:2px solid white; outline-offset:-4px; }
