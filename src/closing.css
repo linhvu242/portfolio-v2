@@ -96,6 +96,8 @@ footer.closing .foot-call {
 }
 
 .process-artwork {position:absolute;inset:0;background:#010101;display:grid;place-items:center}
-.process-artwork img {width:100%;height:100%;object-fit:contain;mix-blend-mode:screen}
-.process-artwork img[src$="-assembled.webp"] {transform:translateX(1%)}
-.process-artwork[data-step="3"] img {transform:rotate(-18deg) scale(.88)}
+.process-artwork img {position:absolute;left:50%;top:50%;height:auto;max-width:none;mix-blend-mode:screen}
+.process-artwork img[src$="-assembled.webp"] {width:690.5px;transform:translate(-48.62%,-50.46%)}
+.process-artwork img[src$="-separated.webp"] {width:373.7px;transform:translate(-49.79%,-50%)}
+.process-artwork img[src$="-expanded.webp"] {width:478.3px;transform:translate(-49.14%,-50.25%)}
+.process-artwork img[src$="-closed.webp"] {width:515.1px;transform:translate(-48.97%,-48.35%)}

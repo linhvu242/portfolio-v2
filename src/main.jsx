@@ -7,7 +7,7 @@ import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
 import './style.css';
 
-const processArtwork=['assembled','separated','expanded','assembled'];
+const processArtwork=['assembled','separated','expanded','closed'];
 const processVideoTimes=[1.5,3.5,9,15.5];
 const sections=[
   {id:'top',label:'Hero',y:0,h:900},
@@ -36,25 +36,29 @@ function ProcessSteps(){
  const [active,setActive]=useState(0);
  const videoRef=useRef(null);
  const artworkRef=useRef(null);
+ const [shown,setShown]=useState(0);
  const targetTime=processVideoTimes[active];
  useEffect(()=>{
    const video=videoRef.current;
    const artwork=artworkRef.current;
    artwork.style.opacity=1;
-   if(video.readyState<1)return;
+   if(video.readyState<1){setShown(active);return;}
    const start=video.currentTime;
    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+     setShown(active);
      video.currentTime=targetTime;
      centerProcessVideo(video,targetTime);
      return;
    }
    let frame;
    const started=performance.now();
+   let switched=false;
    const seek=(now)=>{
      const progress=Math.min(1,(now-started)/850);
-     video.currentTime=start+(targetTime-start)*(1-(1-progress)**3);
+     video.currentTime=start+(targetTime-start)*(progress*progress*(3-2*progress));
      centerProcessVideo(video,video.currentTime);
-     artwork.style.opacity=1-Math.sin(Math.PI*progress)**2;
+     artwork.style.opacity=Math.min(1,Math.abs(progress-.5)*3.5);
+     if(progress>=.5&&!switched){switched=true;setShown(active);}
      if(progress<1)frame=requestAnimationFrame(seek);
    };
    frame=requestAnimationFrame(seek);
@@ -75,9 +79,9 @@ function ProcessSteps(){
    <video ref={videoRef} src="/media/process-chrome-polished.mp4" muted playsInline preload="auto"
      poster="/figma/802-1477.png" aria-label="Chrome ring animation"
      onLoadedMetadata={event=>{event.currentTarget.currentTime=targetTime;centerProcessVideo(event.currentTarget,targetTime)}}/>
-   <div ref={artworkRef} className="process-artwork" data-step={active}>
-     {[...new Set(processArtwork)].map(name=>
-      <img key={name} src={`/media/process-${name}.webp`} alt="" hidden={name!==processArtwork[active]}/>
+   <div ref={artworkRef} className="process-artwork" data-step={shown}>
+     {processArtwork.map(name=>
+      <img key={name} src={`/media/process-${name}.webp`} alt="" hidden={name!==processArtwork[shown]}/>
      )}
    </div>
   </div>
