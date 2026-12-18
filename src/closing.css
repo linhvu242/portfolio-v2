@@ -113,3 +113,7 @@ footer.closing .foot-call {
     transition:transform 220ms ease-out;
   }
 }
+
+.process-list .step-label {display:flex;align-items:center;gap:8px;line-height:1}
+.step-label:before {margin-right:0;flex:none}
+.process-list button[aria-expanded=true] > span:last-child {text-align:left}

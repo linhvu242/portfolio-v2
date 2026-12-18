@@ -11,14 +11,14 @@ const sections=[
   {id:'top',label:'Hero',y:0,h:900},
   {id:'work',label:'Works',y:900,h:1739},
   {id:'process',label:'Process',h:900},
-  {id:'process-steps',label:'Process steps',h:707},
+  {id:'process-steps',label:'Process steps',h:725},
   {id:'contact',label:'Contact',h:900}
 ];
 const steps=[
- ['Design','We map user needs and business goals to uncover the core problems behind each project.'],
- ['Design','We turn insights into clear flows and interfaces, exploring the right direction for the product.'],
- ['Build','We create interactive prototypes to bring design ideas to life.'],
- ['Validation','We gather feedback and refine the experience before delivery.']
+ ['Discover','I map user needs and business goals, then review the current experience to identify where people get stuck and which problems are worth solving first.'],
+ ['Design','I turn research into clear user flows, explore different interface directions, and refine the strongest option into a consistent design that supports the task.'],
+ ['Build','I create interactive prototypes to test how the experience works. I define key states and document design decisions so developers can build with confidence.'],
+ ['Validation','I test the experience with users, look for friction in key tasks, and use what I learn to refine the design before it ships.']
 ];
 
 const processScrollStops=[0,.333333,.666667,1];
