@@ -116,7 +116,7 @@
 .work-scroll-media-area {
   position:absolute;
   inset:0;
-  display:grid;
+  display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr);
   place-items:center;
   overflow:hidden;
 }
@@ -134,7 +134,7 @@
   object-fit:cover;
 }
 .work-scroll-next {
-  clip-path:inset(0 var(--mask-inset,100%) var(--mask-inset,100%) 0);
+  clip-path:inset(var(--mask-inset,100%) var(--mask-inset,100%) 0 0);
   pointer-events:none;
 }
 .work-scroll-image:focus-visible { outline:2px solid white; outline-offset:-2px; }
@@ -184,3 +184,22 @@
   font-weight:400;
   letter-spacing:0;
 }
+
+/* Exclude the captured scrollbar at the right edge of the three screenshots. */
+.work-scroll-media img[src$="work-02.webp"],
+.work-project-image img[src$="work-02.webp"] { width:100.78%; max-width:none; }
+.work-scroll-media img:is([src$="work-01.webp"],[src$="work-03.webp"]),
+.work-project-image img:is([src$="work-01.webp"],[src$="work-03.webp"]) { width:100.3%; max-width:none; }
+
+.work-project-info {
+  font-synthesis:none;
+  font-optical-sizing:none;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  font-weight:400;
+}
+.work-project-info :is(p,.work-project-tags) {
+  font-variation-settings:"GRAD" 0,"ROND" 0,"wdth" 100;
+}
+.work-project-count strong { font-weight:700; }
+.work-project-count span { font-weight:400; color:rgb(255 255 255 / 40%); }
