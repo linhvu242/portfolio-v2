@@ -20,7 +20,7 @@ export default function usePortfolioScroll(modalOpen) {
       debounce: 200
     });
     const removeSections = snap.addElements(
-      Array.from(document.querySelectorAll('.viewport')),
+      Array.from(document.querySelectorAll('.viewport:not(.work-viewport)')),
       {align: ['start']}
     );
     const updateMotion = () => {

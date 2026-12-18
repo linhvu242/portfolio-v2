@@ -59,26 +59,15 @@ function WorkStory({project,onAction}) {
   const story = React.useRef(null);
   useLayoutEffect(() => {
     const el = story.current;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const progress = motion.matches ? 1 : Math.max(0,Math.min(1,(vh - rect.top)/(vh * .55)));
-      el.style.setProperty('--reveal',String(progress));
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    window.addEventListener('scroll',schedule,{passive:true});
-    window.addEventListener('resize',schedule);
-    motion.addEventListener('change',schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll',schedule);
-      window.removeEventListener('resize',schedule);
-      motion.removeEventListener('change',schedule);
-    };
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        el.classList.add('work-entered');
+        observer.disconnect();
+      }
+    }, {rootMargin:'0px 0px -8% 0px'});
+    observer.observe(el);
+    return () => observer.disconnect();
   },[]);
   return <article className="work-story" ref={story}>
     <div className="work-sticky">
