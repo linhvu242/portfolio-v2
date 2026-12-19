@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keychain motion settings</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#010101;color:#fff;font:15px/1.35 system-ui,sans-serif}
+main{min-height:100svh;display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,420px);gap:40px;align-items:center;padding:32px clamp(20px,6vw,100px)}
+.stage{display:grid;place-items:center;min-height:70svh}.art{width:min(82vw,640px);height:auto;overflow:visible}.sway{transform-origin:577px 250px}
+.hit{fill:transparent;cursor:pointer}.panel{border:1px solid #363636;padding:24px;display:grid;gap:18px}.panel h1{font-size:22px;margin:0}.panel p{color:#999;margin:0}.control{display:grid;gap:7px}.control span{display:flex;justify-content:space-between}.control output{color:#aaa}input{width:100%;accent-color:#fff}button{border:1px solid #666;background:transparent;color:#fff;padding:9px 14px;font:inherit;cursor:pointer}
+@media(max-width:700px){main{grid-template-columns:1fr;gap:10px}.stage{min-height:55svh}.panel{width:min(100%,420px);justify-self:center}}
+@media(prefers-reduced-motion:reduce){.sway{animation:none!important}}
+</style>
+</head>
+<body>
+<main><div class="stage"><svg class="art" viewBox="0 0 1154 1234" role="img" aria-label="Cụm móc khóa Linggvu tương tác">
+<defs>
+<clipPath id="r0"><path d="M35 370 405 365 450 505 235 1135 35 1080Z"/></clipPath>
+<clipPath id="r1"><path d="M300 675 585 680 615 980 285 985Z"/></clipPath>
+<clipPath id="r2"><path d="M500 810 760 820 770 1180 500 1180Z"/></clipPath>
+<clipPath id="r3"><path d="M655 620 1005 610 1080 1165 680 1200Z"/></clipPath>
+<clipPath id="r4"><path d="M760 375 1150 370 1150 810 780 820Z"/></clipPath>
+</defs>
+<g class="sway" id="sway"><image href="/media/keychain/figma-upload.webp" width="1154" height="1234"/>
+<g id="c0" opacity="0"><image href="/media/keychain/figma-upload.webp" width="1154" height="1234" clip-path="url(#r0)"/></g>
+<g id="c1" opacity="0"><image href="/media/keychain/figma-upload.webp" width="1154" height="1234" clip-path="url(#r1)"/></g>
+<g id="c2" opacity="0"><image href="/media/keychain/figma-upload.webp" width="1154" height="1234" clip-path="url(#r2)"/></g>
+<g id="c3" opacity="0"><image href="/media/keychain/figma-upload.webp" width="1154" height="1234" clip-path="url(#r3)"/></g>
+<g id="c4" opacity="0"><image href="/media/keychain/figma-upload.webp" width="1154" height="1234" clip-path="url(#r4)"/></g>
+<path class="hit" data-i="0" d="M35 370 405 365 450 505 235 1135 35 1080Z"/><path class="hit" data-i="1" d="M300 675 585 680 615 980 285 985Z"/><path class="hit" data-i="2" d="M500 810 760 820 770 1180 500 1180Z"/><path class="hit" data-i="3" d="M655 620 1005 610 1080 1165 680 1200Z"/><path class="hit" data-i="4" d="M760 375 1150 370 1150 810 780 820Z"/>
+</g></svg></div>
+<section class="panel"><h1>Chỉnh chuyển động keychain</h1><p>Rê chuột vào từng charm. Charm xoay quanh điểm treo, cả cụm vẫn đung đưa.</p>
+<label class="control"><span>Góc lắc cụm <output id="swayOut">3°</output></span><input id="swayAngle" type="range" min="0" max="10" step=".5" value="3"></label>
+<label class="control"><span>Góc xoay charm <output id="charmOut">14°</output></span><input id="charmAngle" type="range" min="0" max="30" step="1" value="14"></label>
+<label class="control"><span>Thời gian chu kỳ <output id="periodOut">4 giây</output></span><input id="period" type="range" min="2" max="10" step=".5" value="4"></label>
+<button id="pause">Tạm dừng</button></section></main>
+<script>
+const $=id=>document.getElementById(id), ids=['c0','c1','c2','c3','c4'], pivots=[[250,430],[450,710],[620,820],[735,680],[850,430]],dirs=[-1,-1,1,1,1];
+let hovered=-1,angle=0,velocity=0,paused=false,last=performance.now(),sway=0;
+function updateLabels(){ $('swayOut').textContent=$('swayAngle').value+'°';$('charmOut').textContent=$('charmAngle').value+'°';$('periodOut').textContent=$('period').value+' giây'; document.documentElement.style.setProperty('--period',$('period').value+'s');}
+document.querySelectorAll('.hit').forEach(el=>{el.onpointerenter=()=>{hovered=+el.dataset.i};el.onpointerleave=()=>{if(hovered===+el.dataset.i)hovered=-1}});
+['swayAngle','charmAngle','period'].forEach(id=>$(id).oninput=updateLabels);
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Tiếp tục':'Tạm dừng';};
+function frame(now){let dt=Math.min((now-last)/1000,.04);last=now;if(!paused){let target=hovered<0?0:dirs[hovered]*+$('charmAngle').value;velocity+=(target-angle)*12*dt;velocity*=Math.exp(-9*dt);angle+=velocity*dt;sway=Math.sin(now/1000/(+$('period').value)*Math.PI*2)*+$('swayAngle').value;$('sway').setAttribute('transform','rotate('+sway+' 577 250)');ids.forEach((id,i)=>$(id).setAttribute('transform',hovered===i?'rotate('+angle+' '+pivots[i][0]+' '+pivots[i][1]+')':'rotate(0)'));ids.forEach((id,i)=>$(id).setAttribute('opacity',hovered===i?'1':'0'));}requestAnimationFrame(frame)}updateLabels();requestAnimationFrame(frame);
+</script></body></html>
