@@ -69,9 +69,17 @@ function HeroText({layer, height, onAction}) {
   return <div className={classes} style={style}>{content}</div>;
 }
 
-export default function HeroSelection({scale,height,onAction}) {
-  return <div className="artboard hero-artboard"
-    style={{height,transform:`translate(-50%, -50%) scale(${scale})`}}>
+export default function HeroSelection({scale,height,onAction,motionConfig,motionKey}) {
+  const motionStyle = motionConfig ? {
+    '--hero-line-duration': motionConfig.lineDuration,
+    '--hero-line-delay': motionConfig.lineDelay,
+    '--hero-content-duration': motionConfig.contentDuration,
+    '--hero-content-delay': motionConfig.contentDelay,
+    '--hero-content-stagger': motionConfig.stagger,
+    '--hero-motion-ease': motionConfig.easing
+  } : undefined;
+  return <div key={motionKey} className="artboard hero-artboard"
+    style={{height,transform:`translate(-50%, -50%) scale(${scale})`,...motionStyle}}>
     <div className="hero-rule hero-rule-top" style={{top:53}} aria-hidden="true"/>
     <div className="hero-rule hero-rule-mid" style={{top:331}} aria-hidden="true"/>
     <div className="hero-grid-line hero-grid-reveal" style={{left:944,height}} aria-hidden="true"/>
