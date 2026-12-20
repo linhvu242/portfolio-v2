@@ -65,6 +65,11 @@ function HeroText({layer, height, onAction, textMode='block'}) {
   const motionClass = isIntro ? 'hero-copy-reveal' : bottom ? 'hero-meta-reveal' : isMenu ? 'hero-ui-reveal' : 'hero-content-reveal';
   const textModeClass = textMode === 'characters' ? ' hero-char-mode' : textMode === 'gsap-lines' ? ' hero-gsap-mode hero-gsap-target' : '';
   const renderedContent = textMode === 'gsap-lines' ? <span className="hero-gsap-content">{content}</span> : content;
+  const contentWithMarkers = <>
+    {isMenu && <span className="hero-nav-marker" aria-hidden="true"/>}
+    {layer.id === '789:1250' && <span className="hero-availability-marker" aria-hidden="true"/>}
+    {renderedContent}
+  </>;
   const classes = 'hero-text absolute select-text ' + motionClass + ' ' + (isIntro ? 'hero-intro' : '') + (isMenu ? ' hero-nav-item' : '') + (layer.id === '789:1250' ? ' hero-available' : '') + textModeClass;
   if (links[layer.id]) return <a className={classes} style={style} href={links[layer.id]}
     onClick={event => {
@@ -72,10 +77,10 @@ function HeroText({layer, height, onAction, textMode='block'}) {
       event.preventDefault();
       if(window.location.hash !== links[layer.id]) window.history.pushState(null, '', links[layer.id]);
       onAction(action);
-    }}>{renderedContent}</a>;
+    }}>{contentWithMarkers}</a>;
   if (action) return <button className={classes} type="button" style={style}
-    onClick={()=>{if(!window.getSelection()?.toString())onAction(action)}}>{renderedContent}</button>;
-  return <div className={classes} style={style}>{renderedContent}</div>;
+    onClick={()=>{if(!window.getSelection()?.toString())onAction(action)}}>{contentWithMarkers}</button>;
+  return <div className={classes} style={style}>{contentWithMarkers}</div>;
 }
 
 export default function HeroSelection({scale,height,onAction,motionConfig,motionKey}) {
