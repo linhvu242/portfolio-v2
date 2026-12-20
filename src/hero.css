@@ -328,3 +328,11 @@
 .hero-nav-hover:focus-visible {
   color: #666 !important;
 }
+
+/* The nav labels are split into inline spans with their own Figma colors.
+   Override those spans only while their nav item is hovered/focused. */
+.hero-nav-hover:hover > span,
+.hero-nav-hover:focus-visible > span {
+  color: #666 !important;
+}
+
