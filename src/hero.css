@@ -26,6 +26,41 @@
 }
 .hero-text:not(a):not(button) { cursor: text; }
 .hero-text:focus-visible { outline: 1px solid white; outline-offset: 4px; }
+
+/* Lemma-style navigation hover: reveal a small active square beside the item. */
+.hero-nav-item {
+  transition: color .24s ease, transform .24s cubic-bezier(.22,.61,.36,1);
+}
+.hero-nav-item::before {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  left: -11px;
+  top: 50%;
+  background: #fff;
+  opacity: 0;
+  transform: translateY(-50%) scale(0);
+  transform-origin: center;
+  transition: opacity .2s ease, transform .24s cubic-bezier(.22,.61,.36,1);
+}
+.hero-nav-item:hover::before,
+.hero-nav-item:focus-visible::before {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+.hero-nav-item:hover,
+.hero-nav-item:focus-visible {
+  color: #fff;
+}
+.hero-availability-dot {
+  animation: hero-availability-blink 1.15s steps(1, end) infinite;
+}
+@keyframes hero-availability-blink {
+  0%, 42% { opacity: 1; }
+  43%, 72% { opacity: 0; }
+  73%, 100% { opacity: 1; }
+}
 .hero-text:not(.hero-intro) { white-space: pre; }
 .hero-intro { white-space: normal; }
 .hero-rule {
