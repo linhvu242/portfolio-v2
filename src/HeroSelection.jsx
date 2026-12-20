@@ -71,11 +71,11 @@ function HeroText({layer, height, onAction}) {
 
 export default function HeroSelection({scale,height,onAction,motionConfig,motionKey}) {
   const motionStyle = motionConfig ? {
-    '--hero-line-duration': motionConfig.lineDuration,
-    '--hero-line-delay': motionConfig.lineDelay,
-    '--hero-content-duration': motionConfig.contentDuration,
-    '--hero-content-delay': motionConfig.contentDelay,
-    '--hero-content-stagger': motionConfig.stagger,
+    '--hero-line-duration': `${motionConfig.lineDuration}s`,
+    '--hero-line-delay': `${motionConfig.lineDelay}s`,
+    '--hero-content-duration': `${motionConfig.contentDuration}s`,
+    '--hero-content-delay': `${motionConfig.contentDelay}s`,
+    '--hero-content-stagger': `${motionConfig.stagger}s`,
     '--hero-motion-ease': motionConfig.easing
   } : undefined;
   return <div key={motionKey} className="artboard hero-artboard"
