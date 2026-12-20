@@ -30,7 +30,7 @@ function DisplayTitle({layer}) {
     alt="" draggable="false" style={bounds}/>;
 }
 
-function HeroText({layer, height, onAction}) {
+function HeroText({layer, height, onAction, textMode='block'}) {
   const bottom = ['789:1247','789:1250','789:1246'].includes(layer.id);
   const action = actionById[layer.id];
   const isIntro = layer.id === '789:1227';
@@ -52,11 +52,18 @@ function HeroText({layer, height, onAction}) {
     color:colorOf(layer.segments[0]?.fill[0]),
     opacity:layer.opacity
   };
-  const content = isIntro ? layer.text.trimStart() : layer.segments.map((segment,i) =>
-    <span key={i} style={{color:colorOf(segment.fill[0])}}>{segment.text}</span>
-  );
+  const segments = isIntro
+    ? [{text:layer.text.trimStart(), fill:layer.segments[0]?.fill}]
+    : layer.segments;
+  const content = textMode === 'characters'
+    ? segments.flatMap((segment,i) => Array.from(segment.text).map((char,j) =>
+        <span key={`${i}-${j}`} className="hero-char" style={{color:colorOf(segment.fill[0]),'--char-index':j}}>{char === ' ' ? '\u00a0' : char}</span>
+      ))
+    : isIntro ? layer.text.trimStart() : segments.map((segment,i) =>
+        <span key={i} style={{color:colorOf(segment.fill[0])}}>{segment.text}</span>
+      );
   const motionClass = isIntro ? 'hero-copy-reveal' : bottom ? 'hero-meta-reveal' : isMenu ? 'hero-ui-reveal' : 'hero-content-reveal';
-  const classes = 'hero-text absolute select-text ' + motionClass + ' ' + (isIntro ? 'hero-intro' : '');
+  const classes = 'hero-text absolute select-text ' + motionClass + ' ' + (isIntro ? 'hero-intro' : '') + (textMode === 'characters' ? ' hero-char-mode' : '');
   if (links[layer.id]) return <a className={classes} style={style} href={links[layer.id]}
     onClick={event => {
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -91,7 +98,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     {heroOrder.map(id=>{
       const layer=find(id);
       if(id==='789:1224'||id==='789:1225')return <DisplayTitle key={id} layer={layer}/>;
-      return <HeroText key={id} layer={layer} height={height} onAction={onAction}/>;
+      return <HeroText key={id} layer={layer} height={height} onAction={onAction} textMode={motionConfig?.textMode || 'block'}/>;
     })}
   </div>;
 }
