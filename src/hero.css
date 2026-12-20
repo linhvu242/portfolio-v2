@@ -284,3 +284,20 @@
 
 /* Final state: no navbar hover effect; one blinking marker only. */
 .hero-available::before { content: none !important; animation: none !important; }
+
+/* Availability sequence: reveal the label after Hero text, then blink only its marker. */
+.hero-available {
+  opacity: 0 !important;
+  animation: hero-available-reveal .42s cubic-bezier(.22,.61,.36,1)
+    calc(var(--hero-content-delay, 2.05s) + var(--hero-content-duration, .48s) + var(--hero-content-stagger, .45s)) both !important;
+}
+@keyframes hero-available-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-availability-marker {
+  opacity: 0;
+  animation: hero-availability-blink 1.15s steps(1, end)
+    calc(var(--hero-content-delay, 2.05s) + var(--hero-content-duration, .48s) + var(--hero-content-stagger, .45s) + .42s)
+    infinite;
+}
