@@ -103,6 +103,21 @@
 .hero-meta-reveal { animation-delay:calc(var(--hero-content-delay, 2.05s) + var(--hero-content-stagger, .45s)); }
 .hero-portrait { animation-delay:calc(var(--hero-content-delay, 2.05s) + var(--hero-content-stagger, .25s)); }
 .hero-graphic { animation-delay:calc(var(--hero-content-delay, 2.05s) + var(--hero-content-stagger, .33s)); }
+.hero-char-mode {
+  opacity:1;
+  clip-path:none;
+  animation:none;
+}
+.hero-char {
+  display:inline-block;
+  opacity:0;
+  transform:translateY(110%);
+  animation:hero-char-reveal var(--hero-content-duration, .62s) var(--hero-motion-ease, cubic-bezier(.16,1,.3,1)) calc(var(--hero-content-delay, 2.05s) + var(--char-index) * 18ms) both;
+}
+@keyframes hero-char-reveal {
+  from { opacity:0; transform:translateY(110%); }
+  to { opacity:1; transform:translateY(0); }
+}
 @media (prefers-reduced-motion:reduce) {
   .hero-rule,.hero-grid-line,.hero-title-reveal,
   .hero-content-reveal,.hero-copy-reveal,.hero-ui-reveal,
