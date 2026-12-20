@@ -35,8 +35,8 @@ function CursorLineTrail() {
     };
 
     const render = () => {
-      position.x += (target.x - position.x) * 0.18;
-      position.y += (target.y - position.y) * 0.18;
+      position.x += (target.x - position.x) * 0.08;
+      position.y += (target.y - position.y) * 0.08;
       cursor.style.transform = `translate3d(${position.x}px,${position.y}px,0) translate(-50%,-50%)`;
       animationFrame = requestAnimationFrame(render);
     };
