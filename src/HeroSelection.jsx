@@ -72,9 +72,9 @@ function HeroText({layer, height, onAction, textMode='block'}) {
       event.preventDefault();
       if(window.location.hash !== links[layer.id]) window.history.pushState(null, '', links[layer.id]);
       onAction(action);
-    }}{renderedContent}</a>;
+    }}>{renderedContent}</a>;
   if (action) return <button className={classes} type="button" style={style}
-    onClick={()=>{if(!window.getSelection()?.toString())onAction(action)}}{renderedContent}</button>;
+    onClick={()=>{if(!window.getSelection()?.toString())onAction(action)}}>{renderedContent}</button>;
   return <div className={classes} style={style}{renderedContent}</div>;
 }
 
