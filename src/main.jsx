@@ -6,6 +6,7 @@ import FooterKeychain, {KeychainEditor} from './FooterKeychain';
 import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
 import './style.css';
+import MotionPlayground from './MotionPlayground';
 
 const processArtwork=['assembled','separated','expanded','closed'];
 const sections=[
@@ -191,7 +192,8 @@ function App(){
    <div className="sr-only" lang={language}>{language==='vi'?'Lingg Vu — Nhà thiết kế sản phẩm':'Lingg Vu — Product Designer'}</div>
  </>;
 }
-const standaloneWork = new URLSearchParams(window.location.search).get('view') === 'work-867';
+const view = new URLSearchParams(window.location.search).get('view');
+const standaloneWork = view === 'work-867';
 createRoot(document.getElementById('root')).render(standaloneWork
   ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>
-  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : <App/>);
+  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : <App/>);
