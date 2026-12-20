@@ -301,3 +301,15 @@
     calc(var(--hero-content-delay, 2.05s) + var(--hero-content-duration, .48s) + var(--hero-content-stagger, .45s) + .42s)
     infinite;
 }
+
+/* Reveal Available with a mask so its delayed animation is not blocked by opacity. */
+.hero-available {
+  opacity: 1 !important;
+  clip-path: inset(0 100% 0 0);
+  animation: hero-available-reveal .42s cubic-bezier(.22,.61,.36,1)
+    calc(var(--hero-content-delay, 2.05s) + var(--hero-content-duration, .48s) + var(--hero-content-stagger, .45s)) both !important;
+}
+@keyframes hero-available-reveal {
+  from { clip-path: inset(0 100% 0 0); transform: translateY(4px); }
+  to { clip-path: inset(0 0 0 0); transform: translateY(0); }
+}
