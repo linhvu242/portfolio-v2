@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import textLayers from './figma-text.json';
 import '@fontsource-variable/arimo';
 import '@fontsource-variable/google-sans-flex';
@@ -15,6 +15,33 @@ const heroOrder = [
   '789:1274','789:1229','789:1230','789:1231','789:1232','789:1219',
   '789:1224','789:1225','789:1234','789:1227','789:1247','789:1250','789:1246'
 ];
+
+function getVietnamTime() {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone:'Asia/Ho_Chi_Minh',
+    hour:'numeric',
+    minute:'2-digit',
+    hour12:true
+  }).formatToParts(new Date());
+  return {
+    hour:parts.find(part => part.type === 'hour')?.value || '',
+    minute:parts.find(part => part.type === 'minute')?.value || '',
+    period:parts.find(part => part.type === 'dayPeriod')?.value || ''
+  };
+}
+
+function LiveHeroTime() {
+  const [time, setTime] = useState(getVietnamTime);
+  useEffect(() => {
+    const timer = setInterval(() => setTime(getVietnamTime()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <span className="hero-live-time" aria-label={`${time.hour} ${time.minute} ${time.period} GMT plus 7`}>
+    <span>{time.hour}</span>
+    <span className="hero-live-time-colon" aria-hidden="true">:</span>
+    <span>{time.minute}{time.period} GMT+7</span>
+  </span>;
+}
 
 function colorOf(fill) {
   if (!fill || fill.type !== 'SOLID') return '#fff';
@@ -55,13 +82,16 @@ function HeroText({layer, height, onAction, textMode='block'}) {
   const segments = isIntro
     ? [{text:layer.text.trimStart(), fill:layer.segments[0]?.fill}]
     : layer.segments;
-  const content = textMode === 'characters'
-    ? segments.flatMap((segment,i) => Array.from(segment.text).map((char,j) =>
-        <span key={`${i}-${j}`} className="hero-char" style={{color:colorOf(segment.fill[0]),'--char-index':j}}>{char === ' ' ? '\u00a0' : char}</span>
-      ))
-    : isIntro ? layer.text.trimStart() : segments.map((segment,i) =>
-        <span key={i} style={{color:colorOf(segment.fill[0])}}>{segment.text}</span>
-      );
+  const isLiveTime = layer.id === '789:1247';
+  const content = isLiveTime
+    ? <LiveHeroTime/>
+    : textMode === 'characters'
+      ? segments.flatMap((segment,i) => Array.from(segment.text).map((char,j) =>
+          <span key={`${i}-${j}`} className="hero-char" style={{color:colorOf(segment.fill[0]),'--char-index':j}}>{char === ' ' ? '\u00a0' : char}</span>
+        ))
+      : isIntro ? layer.text.trimStart() : segments.map((segment,i) =>
+          <span key={i} style={{color:colorOf(segment.fill[0])}}>{segment.text}</span>
+        );
   const motionClass = isIntro ? 'hero-copy-reveal' : bottom ? 'hero-meta-reveal' : isMenu ? 'hero-ui-reveal' : 'hero-content-reveal';
   const textModeClass = textMode === 'characters' ? ' hero-char-mode' : textMode === 'gsap-lines' ? ' hero-gsap-mode hero-gsap-target' : '';
   const renderedContent = textMode === 'gsap-lines' ? <span className="hero-gsap-content">{content}</span> : content;
