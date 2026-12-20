@@ -75,7 +75,7 @@ function HeroText({layer, height, onAction, textMode='block'}) {
     }}>{renderedContent}</a>;
   if (action) return <button className={classes} type="button" style={style}
     onClick={()=>{if(!window.getSelection()?.toString())onAction(action)}}>{renderedContent}</button>;
-  return <div className={classes} style={style}{renderedContent}</div>;
+  return <div className={classes} style={style}>{renderedContent}</div>;
 }
 
 export default function HeroSelection({scale,height,onAction,motionConfig,motionKey}) {
