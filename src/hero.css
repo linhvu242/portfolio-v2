@@ -313,3 +313,9 @@
   from { clip-path: inset(0 100% 0 0); transform: translateY(4px); }
   to { clip-path: inset(0 0 0 0); transform: translateY(0); }
 }
+
+/* Figma node 987:10106: About becomes disabled gray on hover. */
+.hero-about-hover:hover,
+.hero-about-hover:focus-visible {
+  color: #666 !important;
+}
