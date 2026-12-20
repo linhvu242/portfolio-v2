@@ -44,3 +44,9 @@ dialog button{border:0;background:none;color:inherit;cursor:pointer;font:inherit
 }
 
 .hero-grid-line{position:absolute;background:#343434;pointer-events:none}
+
+/* Prevent transformed artboards and oversized media from creating horizontal page scroll. */
+html, body, #root, main {
+  max-width: 100%;
+  overflow-x: hidden;
+}
