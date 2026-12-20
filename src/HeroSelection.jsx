@@ -63,7 +63,8 @@ function HeroText({layer, height, onAction, textMode='block'}) {
         <span key={i} style={{color:colorOf(segment.fill[0])}}>{segment.text}</span>
       );
   const motionClass = isIntro ? 'hero-copy-reveal' : bottom ? 'hero-meta-reveal' : isMenu ? 'hero-ui-reveal' : 'hero-content-reveal';
-  const classes = 'hero-text absolute select-text ' + motionClass + ' ' + (isIntro ? 'hero-intro' : '') + (textMode === 'characters' ? ' hero-char-mode' : '');
+  const textModeClass = textMode === 'characters' ? ' hero-char-mode' : textMode === 'gsap-lines' ? ' hero-gsap-mode hero-gsap-target' : '';
+  const classes = 'hero-text absolute select-text ' + motionClass + ' ' + (isIntro ? 'hero-intro' : '') + textModeClass;
   if (links[layer.id]) return <a className={classes} style={style} href={links[layer.id]}
     onClick={event => {
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
