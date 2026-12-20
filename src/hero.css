@@ -466,3 +466,24 @@
   .hero-liquid-glass-interactive { transform: none; }
   .hero-liquid-glass-image { filter: none; }
 }
+
+
+/* WebGL glass lens: sits above the hero text and only paints inside the glass
+   silhouette, where it shows the refracted copy of the text. */
+.hero-lens-host {
+  position: absolute;
+  left: 194px;   /* GLASS.x - MARGIN */
+  top: -118px;   /* GLASS.y - MARGIN */
+  width: 1135px; /* GLASS.size + 2 * MARGIN */
+  height: 1135px;
+  z-index: 3;
+  pointer-events: none;
+}
+.hero-lens-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}

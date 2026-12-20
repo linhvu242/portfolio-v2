@@ -3,12 +3,24 @@ import * as THREE from 'three';
 import textLayers from './figma-text.json';
 import '@fontsource-variable/arimo';
 import '@fontsource-variable/google-sans-flex';
+import GlassLens from './GlassLens';
 import './hero.css';
 
 
 const LIQUID_GLASS_IMAGE = '/media/hero-liquid-glass.webp';
 
+/* WebGL lens: refracts the text under the glass. The static image below is the
+   fallback (and the placeholder until the lens has rendered its first frame). */
 function LiquidGlassHero() {
+  const [lensReady, setLensReady] = useState(false);
+  const [lensFailed, setLensFailed] = useState(false);
+  return <>
+    {!lensFailed && <GlassLens onReady={() => setLensReady(true)} onFail={() => setLensFailed(true)} />}
+    {(!lensReady || lensFailed) && <LiquidGlassImage />}
+  </>;
+}
+
+function LiquidGlassImage() {
   const glassRef = useRef(null);
   const imageRef = useRef(null);
 
