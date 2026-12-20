@@ -227,3 +227,33 @@
   display: none !important;
   animation: none !important;
 }
+
+/* Exact nav hover state: a vertical white marker before the muted label. */
+.hero-nav-item,
+.hero-nav-item:hover,
+.hero-nav-item:focus-visible {
+  opacity: 1 !important;
+  margin-left: 0 !important;
+  text-decoration: none !important;
+  transition: color .18s ease;
+}
+.hero-nav-item::before {
+  width: 7px;
+  height: 15px;
+  left: -13px;
+  top: 50%;
+  background: #fff;
+  opacity: 0;
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: right center;
+  transition: opacity .16s ease, transform .18s cubic-bezier(.22,.61,.36,1);
+}
+.hero-nav-item:hover,
+.hero-nav-item:focus-visible {
+  color: #8f8f8f !important;
+}
+.hero-nav-item:hover::before,
+.hero-nav-item:focus-visible::before {
+  opacity: 1;
+  transform: translateY(-50%) scaleX(1);
+}
