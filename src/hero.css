@@ -319,3 +319,12 @@
 .hero-about-hover:focus-visible {
   color: #666 !important;
 }
+
+/* Figma hover color applies to every item in the top navbar. */
+.hero-nav-hover {
+  transition: color .18s ease;
+}
+.hero-nav-hover:hover,
+.hero-nav-hover:focus-visible {
+  color: #666 !important;
+}
