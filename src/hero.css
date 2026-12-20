@@ -429,3 +429,10 @@
   animation: none !important;
   object-fit: contain !important;
 }
+
+
+/* Keep the supplied artwork crisp and above the grid overlay. */
+.hero-liquid-glass-static {
+  z-index: 1 !important;
+  image-rendering: auto;
+}
