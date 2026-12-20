@@ -178,3 +178,9 @@
     animation:none;
   }
 }
+
+/* Keep the availability marker blinking after the Hero reveal completes. */
+.hero-availability-dot {
+  animation: hero-availability-blink 1.15s steps(1, end) 2.65s infinite !important;
+  opacity: 1 !important;
+}
