@@ -9,12 +9,70 @@ import './hero.css';
 const LIQUID_GLASS_IMAGE = '/media/hero-liquid-glass.webp';
 
 function LiquidGlassHero() {
-  return <img
-    className="hero-liquid-glass hero-liquid-glass-static"
-    src={LIQUID_GLASS_IMAGE}
-    alt=""
-    draggable="false"
-  />;
+  const glassRef = useRef(null);
+  const imageRef = useRef(null);
+
+  useEffect(() => {
+    const glass = glassRef.current;
+    const image = imageRef.current;
+    if (!glass || !image) return undefined;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    let lastTime = 0;
+    const target = { x: 0, y: 0 };
+    const current = { x: 0, y: 0 };
+
+    const updatePointer = event => {
+      target.x = (event.clientX / window.innerWidth - 0.5) * 2;
+      target.y = (event.clientY / window.innerHeight - 0.5) * 2;
+    };
+    const resetPointer = () => {
+      target.x = 0;
+      target.y = 0;
+    };
+
+    const animate = time => {
+      const delta = Math.min((time - lastTime) / 1000 || 0.016, 0.05);
+      lastTime = time;
+      const damping = reducedMotion.matches ? 1 : 1 - Math.exp(-delta * 7);
+      current.x += (target.x - current.x) * damping;
+      current.y += (target.y - current.y) * damping;
+      const floatY = reducedMotion.matches ? 0 : Math.sin(time * 0.00105) * 10;
+      const breathing = reducedMotion.matches ? 1 : 1 + Math.sin(time * 0.00072) * 0.012;
+      glass.style.setProperty('--glass-float-y', `${floatY.toFixed(2)}px`);
+      glass.style.setProperty('--glass-scale', breathing.toFixed(4));
+      glass.style.setProperty('--glass-rotate-x', `${(-current.y * 3.2).toFixed(2)}deg`);
+      glass.style.setProperty('--glass-rotate-y', `${(current.x * 4.2).toFixed(2)}deg`);
+      if (!reducedMotion.matches) {
+        const turbulence = glass.querySelector('feTurbulence');
+        if (turbulence && time - (glass._lastWobble || 0) > 80) {
+          turbulence.setAttribute('seed', String(Math.floor(time / 180)));
+          glass._lastWobble = time;
+        }
+      }
+      frame = requestAnimationFrame(animate);
+    };
+
+    window.addEventListener('pointermove', updatePointer, { passive: true });
+    window.addEventListener('pointerleave', resetPointer, { passive: true });
+    frame = requestAnimationFrame(animate);
+    return () => {
+      window.removeEventListener('pointermove', updatePointer);
+      window.removeEventListener('pointerleave', resetPointer);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return <div ref={glassRef} className="hero-liquid-glass hero-liquid-glass-interactive">
+    <svg className="hero-liquid-filter" aria-hidden="true" width="0" height="0">
+      <filter id="hero-liquid-wobble" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.01" numOctaves="2" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
+    <img ref={imageRef} className="hero-liquid-glass-image" src={LIQUID_GLASS_IMAGE} alt="" draggable="false" />
+  </div>;
 }
 
 const heroText = textLayers.filter(layer => layer.y < 900);

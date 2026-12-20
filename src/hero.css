@@ -359,16 +359,36 @@
 /* Interactive liquid-glass accent integrated into the Hero. */
 .hero-liquid-glass {
   position: absolute;
-  z-index: 0;
+  z-index: 1;
   left: 760px;
   top: 170px;
   width: 520px;
   height: 520px;
   overflow: visible;
-  pointer-events: auto;
+  pointer-events: none;
   filter: drop-shadow(0 24px 38px rgba(0,0,0,.34));
-  animation: hero-glass-float 7s ease-in-out infinite;
+  transform: translate3d(0, var(--glass-float-y, 0px), 0)
+    rotateX(var(--glass-rotate-x, 0deg))
+    rotateY(var(--glass-rotate-y, 0deg))
+    scale(var(--glass-scale, 1));
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
+.hero-liquid-glass-interactive { perspective: 900px; }
+.hero-liquid-glass-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  filter: url(#hero-liquid-wobble);
+  transform: translateZ(0);
+  will-change: filter, transform;
+}
+.hero-liquid-filter { position: absolute; pointer-events: none; }
 .hero-liquid-glass canvas,
 .hero-liquid-glass-fallback {
   position: absolute;
@@ -430,9 +450,19 @@
   object-fit: contain !important;
 }
 
+/* The artwork stays in the same Figma position; only its internal transform moves. */
+.hero-liquid-glass-interactive {
+  left: 250px !important;
+  top: -62px !important;
+  width: 1023px !important;
+  height: 1023px !important;
+  opacity: 1 !important;
+  filter: none !important;
+  animation: none !important;
+  object-fit: contain !important;
+}
 
-/* Keep the supplied artwork crisp and above the grid overlay. */
-.hero-liquid-glass-static {
-  z-index: 1 !important;
-  image-rendering: auto;
+@media (prefers-reduced-motion: reduce) {
+  .hero-liquid-glass-interactive { transform: none; }
+  .hero-liquid-glass-image { filter: none; }
 }
