@@ -50,3 +50,15 @@ html, body, #root, main {
   max-width: 100%;
   overflow-x: hidden;
 }
+
+/* Keep every section inside the viewport; transformed 1440px artboards must not widen the document. */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip !important;
+}
+#root, main, .viewport, .work-viewport, .work-intro, .work-scroll-viewport, .closing {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
