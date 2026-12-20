@@ -27,13 +27,14 @@ export default function MotionPlayground(){
     const SplitText=window.SplitText;
     if(!root||!gsap||!SplitText)return;
     const splits=[];
-    root.querySelectorAll('.hero-gsap-target').forEach(target=>{
+    root.querySelectorAll('.hero-gsap-content').forEach(target=>{
       const split=SplitText.create(target,{
         type:'words,lines',
         linesClass:'hero-line',
         autoSplit:true,
         mask:'lines',
         onSplit:self=>{
+          gsap.set(self.lines,{display:'block',width:'100%'});
           gsap.from(self.lines,{
             duration:config.contentDuration,
             yPercent:100,
