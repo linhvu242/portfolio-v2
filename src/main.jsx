@@ -9,7 +9,7 @@ import './style.css';
 import MotionPlayground from './MotionPlayground';
 
 
-const CURSOR_INTERACTIVE_SELECTOR = 'a, button, [role="button"], input, select, textarea';
+const CURSOR_SQUARE_SIZE = 8;
 
 function CursorLineTrail() {
   const cursorRef = useRef(null);
@@ -27,43 +27,35 @@ function CursorLineTrail() {
     const target = {x:window.innerWidth / 2, y:window.innerHeight / 2};
     const position = {...target};
     let animationFrame;
-    let hoveringInteractive = false;
-
-    document.documentElement.classList.add('has-custom-cursor');
-
-    const setHoverState = event => {
-      const next = Boolean(event.target?.closest?.(CURSOR_INTERACTIVE_SELECTOR));
-      if (next === hoveringInteractive) return;
-      hoveringInteractive = next;
-      cursor.dataset.state = next ? 'hover' : 'default';
-    };
 
     const move = event => {
+      if (event.pointerType === 'touch' || event.pointerType === 'pen') return;
       target.x = event.clientX;
       target.y = event.clientY;
-      setHoverState(event);
     };
 
     const render = () => {
-      position.x += (target.x - position.x) * 0.22;
-      position.y += (target.y - position.y) * 0.22;
+      position.x += (target.x - position.x) * 0.18;
+      position.y += (target.y - position.y) * 0.18;
       cursor.style.transform = `translate3d(${position.x}px,${position.y}px,0) translate(-50%,-50%)`;
       animationFrame = requestAnimationFrame(render);
     };
 
     window.addEventListener('pointermove', move, {passive:true});
-    window.addEventListener('pointerover', setHoverState, {passive:true});
     animationFrame = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animationFrame);
       window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerover', setHoverState);
-      document.documentElement.classList.remove('has-custom-cursor');
     };
   }, []);
 
-  return <div ref={cursorRef} className="cursor-line-trail" data-state="default" aria-hidden="true"/>;
+  return <div
+    ref={cursorRef}
+    className="cursor-line-trail"
+    style={{width:CURSOR_SQUARE_SIZE,height:CURSOR_SQUARE_SIZE}}
+    aria-hidden="true"
+  />;
 }
 
 const processArtwork=['assembled','separated','expanded','closed'];
