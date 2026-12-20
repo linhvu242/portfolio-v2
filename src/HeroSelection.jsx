@@ -69,7 +69,7 @@ function HeroText({layer, height, onAction, textMode='block'}) {
     {layer.id === '789:1250' && <span className="hero-availability-marker" aria-hidden="true"/>}
     {renderedContent}
   </>;
-  const classes = 'hero-text absolute select-text ' + motionClass + ' ' + (isIntro ? 'hero-intro' : '') + (layer.id === '789:1250' ? ' hero-available' : '') + textModeClass;
+  const classes = 'hero-text absolute select-text ' + motionClass + ' ' + (isIntro ? 'hero-intro' : '') + (layer.id === '789:1229' ? ' hero-about-hover' : '') + (layer.id === '789:1250' ? ' hero-available' : '') + textModeClass;
   if (links[layer.id]) return <a className={classes} style={style} href={links[layer.id]}
     onClick={event => {
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
