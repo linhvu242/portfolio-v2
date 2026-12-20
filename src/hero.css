@@ -78,16 +78,16 @@
 }
 .hero-rule {
   transform-origin:50% 50%;
-  animation:hero-line-x-reveal .7s cubic-bezier(.22,.61,.36,1) both;
+  animation:hero-line-x-reveal 1.6s cubic-bezier(.22,.61,.36,1) both;
 }
-.hero-rule-mid { animation-delay:.12s; }
+.hero-rule-mid { animation-delay:.18s; }
 .hero-grid-line {
   transform-origin:50% 50%;
-  animation:hero-line-y-reveal .7s cubic-bezier(.22,.61,.36,1) both;
+  animation:hero-line-y-reveal 1.6s cubic-bezier(.22,.61,.36,1) both;
 }
 .hero-title-reveal {
   opacity:0;
-  animation:hero-title-reveal .62s cubic-bezier(.22,.61,.36,1) .56s both;
+  animation:hero-title-reveal .62s cubic-bezier(.22,.61,.36,1) 1.9s both;
 }
 .hero-content-reveal,
 .hero-copy-reveal,
@@ -96,13 +96,13 @@
 .hero-portrait,
 .hero-graphic {
   opacity:0;
-  animation:hero-content-reveal .48s cubic-bezier(.22,.61,.36,1) .9s both;
+  animation:hero-content-reveal .48s cubic-bezier(.22,.61,.36,1) 2.05s both;
 }
-.hero-ui-reveal { animation-delay:1.08s; }
-.hero-copy-reveal { animation-delay:.88s; }
-.hero-meta-reveal { animation-delay:1.36s; }
-.hero-portrait { animation-delay:1.16s; }
-.hero-graphic { animation-delay:1.28s; }
+.hero-ui-reveal { animation-delay:2.2s; }
+.hero-copy-reveal { animation-delay:2.05s; }
+.hero-meta-reveal { animation-delay:2.5s; }
+.hero-portrait { animation-delay:2.3s; }
+.hero-graphic { animation-delay:2.38s; }
 @media (prefers-reduced-motion:reduce) {
   .hero-rule,.hero-grid-line,.hero-title-reveal,
   .hero-content-reveal,.hero-copy-reveal,.hero-ui-reveal,
