@@ -116,6 +116,13 @@
 .hero-gsap-target {
   will-change:transform,opacity;
 }
+.hero-gsap-content {
+  display:block;
+  width:100%;
+  max-width:none;
+  text-indent:inherit;
+  white-space:inherit;
+}
 .hero-char {
   display:inline-block;
   opacity:0;
