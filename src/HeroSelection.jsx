@@ -9,114 +9,12 @@ import './hero.css';
 const LIQUID_GLASS_IMAGE = '/media/hero-liquid-glass.webp';
 
 function LiquidGlassHero() {
-  const mountRef = useRef(null);
-
-  useEffect(() => {
-    const mount = mountRef.current;
-    if (!mount) return undefined;
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
-    camera.position.z = 1;
-    const renderer = new THREE.WebGLRenderer({alpha:true, antialias:true, powerPreference:'high-performance'});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setClearColor(0x000000, 0);
-    mount.appendChild(renderer.domElement);
-
-    const uniforms = {
-      uTexture: {value:null},
-      uTime: {value:0},
-      uPointer: {value:new THREE.Vector2(.5, .5)}
-    };
-    const material = new THREE.ShaderMaterial({
-      transparent:true,
-      depthWrite:false,
-      uniforms,
-      vertexShader:`
-        varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = vec4(position, 1.0);
-        }
-      `,
-      fragmentShader:`
-        uniform sampler2D uTexture;
-        uniform float uTime;
-        uniform vec2 uPointer;
-        varying vec2 vUv;
-        void main() {
-          vec2 uv = vUv;
-          vec2 centered = uv - .5;
-          float edge = smoothstep(.82, .12, length(centered));
-          float wave = sin(uTime * .75 + centered.y * 8.0) * .0025;
-          vec2 pointer = (uPointer - .5) * .018 * edge;
-          uv += centered * wave * edge + pointer;
-          vec4 source = texture2D(uTexture, uv);
-          if (source.a < .018) discard;
-          vec3 chroma = vec3(
-            source.r + sin(uv.y * 18.0 + uTime) * .018,
-            source.g + cos(uv.x * 15.0 - uTime * .8) * .012,
-            source.b + sin((uv.x + uv.y) * 22.0) * .022
-          );
-          float sheen = pow(max(0.0, 1.0 - length(uv - vec2(.36, .23)) * 1.35), 3.0);
-          gl_FragColor = vec4(chroma + vec3(sheen * .055), source.a * .98);
-        }
-      `
-    });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
-    scene.add(mesh);
-
-    const loader = new THREE.TextureLoader();
-    loader.load(LIQUID_GLASS_IMAGE, texture => {
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.minFilter = THREE.LinearFilter;
-      texture.magFilter = THREE.LinearFilter;
-      uniforms.uTexture.value = texture;
-      mount.classList.add('is-loaded');
-    }, undefined, () => mount.classList.add('is-fallback'));
-
-    const pointer = new THREE.Vector2(.5, .5);
-    const target = new THREE.Vector2(.5, .5);
-    const onPointerMove = event => {
-      const bounds = mount.getBoundingClientRect();
-      target.x = (event.clientX - bounds.left) / bounds.width;
-      target.y = 1 - (event.clientY - bounds.top) / bounds.height;
-    };
-    mount.addEventListener('pointermove', onPointerMove, {passive:true});
-
-    const resize = () => {
-      const rect = mount.getBoundingClientRect();
-      renderer.setSize(Math.max(1, rect.width), Math.max(1, rect.height), false);
-    };
-    const observer = new ResizeObserver(resize);
-    observer.observe(mount);
-    resize();
-
-    let frame;
-    const render = time => {
-      pointer.lerp(target, .075);
-      uniforms.uPointer.value.copy(pointer);
-      uniforms.uTime.value = time * .001;
-      renderer.render(scene, camera);
-      frame = requestAnimationFrame(render);
-    };
-    frame = requestAnimationFrame(render);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      mount.removeEventListener('pointermove', onPointerMove);
-      material.dispose();
-      mesh.geometry.dispose();
-      if (uniforms.uTexture.value) uniforms.uTexture.value.dispose();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
-    };
-  }, []);
-
-  return <div ref={mountRef} className="hero-liquid-glass" aria-label="Interactive liquid glass object">
-    <img className="hero-liquid-glass-fallback" src={LIQUID_GLASS_IMAGE} alt="" draggable="false"/>
-  </div>;
+  return <img
+    className="hero-liquid-glass hero-liquid-glass-static"
+    src={LIQUID_GLASS_IMAGE}
+    alt=""
+    draggable="false"
+  />;
 }
 
 const heroText = textLayers.filter(layer => layer.y < 900);

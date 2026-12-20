@@ -405,3 +405,12 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-liquid-glass { animation: none; }
 }
+
+
+/* Static layout review: preserve the supplied artwork exactly before motion. */
+.hero-liquid-glass-static {
+  animation: none !important;
+  filter: none !important;
+  pointer-events: none;
+  object-fit: contain;
+}
