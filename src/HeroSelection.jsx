@@ -26,7 +26,7 @@ function DisplayTitle({layer}) {
   const bounds = isLingg
     ? {left:15.94140625, top:71.634765625, width:928.40966796875, height:242.37890625}
     : {left:1006.35546875, top:76.76953125, width:410.1082458496094, height:234.416015625};
-  return <img className="hero-title-svg" src={isLingg ? '/figma/hero-lingg.svg' : '/figma/hero-vu.svg'}
+  return <img className="hero-title-svg hero-title-reveal" src={isLingg ? '/figma/hero-lingg.svg' : '/figma/hero-vu.svg'}
     alt="" draggable="false" style={bounds}/>;
 }
 
@@ -55,7 +55,8 @@ function HeroText({layer, height, onAction}) {
   const content = isIntro ? layer.text.trimStart() : layer.segments.map((segment,i) =>
     <span key={i} style={{color:colorOf(segment.fill[0])}}>{segment.text}</span>
   );
-  const classes = 'hero-text absolute select-text ' + (isIntro ? 'hero-intro' : '');
+  const motionClass = isIntro ? 'hero-copy-reveal' : bottom ? 'hero-meta-reveal' : isMenu ? 'hero-ui-reveal' : 'hero-content-reveal';
+  const classes = 'hero-text absolute select-text ' + motionClass + ' ' + (isIntro ? 'hero-intro' : '');
   if (links[layer.id]) return <a className={classes} style={style} href={links[layer.id]}
     onClick={event => {
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -71,9 +72,9 @@ function HeroText({layer, height, onAction}) {
 export default function HeroSelection({scale,height,onAction}) {
   return <div className="artboard hero-artboard"
     style={{height,transform:`translate(-50%, -50%) scale(${scale})`}}>
-    <div className="hero-rule" style={{top:53}} aria-hidden="true"/>
-    <div className="hero-rule" style={{top:331}} aria-hidden="true"/>
-    <div className="hero-grid-line" style={{left:944,height}} aria-hidden="true"/>
+    <div className="hero-rule hero-rule-top" style={{top:53}} aria-hidden="true"/>
+    <div className="hero-rule hero-rule-mid" style={{top:331}} aria-hidden="true"/>
+    <div className="hero-grid-line hero-grid-reveal" style={{left:944,height}} aria-hidden="true"/>
     <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt="Portrait of Lingg Vu" draggable="false"/>
     <img className="hero-graphic" src="/figma/789-1273.svg" alt="" style={{left:36.5,top:16,width:4,height:3}}/>
     <img className="hero-graphic" src="/figma/789-1239.svg" alt="" style={{left:382,top:383,width:16,height:15}}/>
