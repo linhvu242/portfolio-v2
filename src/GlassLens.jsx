@@ -4,30 +4,32 @@ import * as THREE from 'three';
 /*
  * Hero liquid-glass lens.
  *
- * The glass artwork is drawn in WebGL above the Hero. Only inside the glass
- * silhouette is the text replaced by a refracted copy (pixels are displaced
- * along the glass curvature and split into RGB bands). Outside the silhouette
- * the canvas is transparent, so the real, selectable HTML text stays crisp.
+ * The glass is drawn in WebGL over the whole Hero artboard. Its body is clear:
+ * everything under it (grid, text, title, portrait) is seen THROUGH the glass,
+ * refracted along the glass curvature and split into RGB bands. The artwork
+ * only contributes reflections / rim highlights. Outside the silhouette the
+ * canvas is transparent, so the real, selectable HTML stays crisp.
  *
  * The refracted copy is rasterised from the live DOM (every glyph is drawn at
  * the exact position the browser laid it out), so it always matches the page.
+ * The glass follows the pointer with a soft lag.
  */
 
 const GLASS_URL = '/media/hero-liquid-glass.webp';
-const GLASS = {x: 250, y: -62, size: 1023};          // Figma node 987:10095, artboard px
-const MARGIN = 56;                                    // room for drift, float and tilt
-const REGION = {x: GLASS.x - MARGIN, y: GLASS.y - MARGIN, size: GLASS.size + MARGIN * 2};
+const GLASS = {x: 250, y: -62, size: 1023};           // Figma node 987:10095, artboard px
+const GLASS_CENTER = {x: GLASS.x + GLASS.size / 2, y: GLASS.y + GLASS.size / 2};
+const BLOB = {x: 762, y: 462, halfW: 356, halfH: 234}; // visible silhouette of the artwork
 const ARTBOARD_WIDTH = 1440;
 const CAMERA_DISTANCE = 900;
 const DEG = Math.PI / 180;
 
-// Motion tuning (artboard px / degrees).
+// Motion tuning (artboard px / degrees / 1-per-second).
 const FLOAT_PX = 10;
 const BREATHE = 0.012;
 const TILT_X = 3.2;
 const TILT_Y = 4.2;
-const DRIFT_X = 18;                                   // glass drifts toward the pointer
-const DRIFT_Y = 12;
+const FOLLOW_SPEED = 3.2;      // how fast the glass chases the pointer (higher = tighter)
+const EDGE_PADDING = 24;       // keeps the glass inside the Hero
 
 const VERTEX = /* glsl */`
   varying vec2 vUv;
@@ -40,11 +42,11 @@ const VERTEX = /* glsl */`
 const FRAGMENT = /* glsl */`
   precision highp float;
   uniform sampler2D uGlass;
-  uniform sampler2D uText;
+  uniform sampler2D uText;   // premultiplied RGBA: everything that sits under the glass
   uniform vec2 uBuffer;      // drawing buffer size in px
-  uniform float uRegion;     // region size in artboard px
+  uniform vec2 uRegion;      // artboard size in px
   uniform float uTime;
-  uniform float uMix;        // 0 = empty background, 1 = full refracted text
+  uniform float uMix;        // 0 = nothing refracted yet, 1 = full scene
   varying vec2 vUv;
 
   float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
@@ -80,7 +82,6 @@ const FRAGMENT = /* glsl */`
     float dispersion = 0.35 + 0.9 * rim + 1.4 * length(gradL);
 
     // Spectral dispersion: 8 taps along the displacement, tinted red -> blue.
-    // The text layer is premultiplied RGBA; it is composited ABOVE the glass.
     vec3 color = vec3(0.0);
     vec3 cover = vec3(0.0);
     vec3 wsum = vec3(0.0);
@@ -96,7 +97,12 @@ const FRAGMENT = /* glsl */`
     color = color / wsum * uMix;
     cover = cover / wsum * uMix;
 
-    vec3 rgb = g.rgb * (1.0 - cover) + color;
+    // Clear glass: the scene behind it over the page background...
+    vec3 scene = vec3(0.0039) * (1.0 - cover) + color;
+    // ...plus only the reflections and rim light of the artwork on top.
+    float L = luma(g.rgb);
+    vec3 reflection = g.rgb * smoothstep(0.10, 0.70, L);
+    vec3 rgb = scene * 0.97 + reflection * 0.85 + g.rgb * 0.05;
     gl_FragColor = vec4(rgb * g.a, g.a);
   }
 `;
@@ -107,18 +113,22 @@ function parseSeconds(value, fallback) {
   return /ms\s*$/.test(value) ? n / 1000 : n;
 }
 
-/** Draws the hero (background, rules, images and every glyph) into `canvas`. */
-async function paintRegion(canvas, artboard, texScale) {
-  const size = Math.round(REGION.size * texScale);
-  canvas.width = size;
-  canvas.height = size;
+/** Draws everything that sits under the glass (rules, images, glyphs) into `canvas`. */
+async function paintScene(canvas, artboard, texScale, region) {
+  canvas.width = Math.max(1, Math.round(region.w * texScale));
+  canvas.height = Math.max(1, Math.round(region.h * texScale));
   const ctx = canvas.getContext('2d');
-  ctx.setTransform(texScale, 0, 0, texScale, -REGION.x * texScale, -REGION.y * texScale);
-  // Transparent background: only the layers that sit ABOVE the glass are drawn
-  // (title and text). Rules, portrait and icons stay below it, as before.
-  ctx.clearRect(REGION.x, REGION.y, REGION.size, REGION.size);
+  ctx.setTransform(texScale, 0, 0, texScale, 0, 0);
+  ctx.clearRect(0, 0, region.w, region.h);
 
-  const images = Array.from(artboard.querySelectorAll('img.hero-title-svg'));
+  // Rules and the vertical grid line (offset* ignores their reveal animation).
+  ctx.fillStyle = '#343434';
+  artboard.querySelectorAll('.hero-rule, .hero-grid-line').forEach(el => {
+    ctx.fillRect(el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight);
+  });
+
+  // Title SVGs, portrait and small graphics.
+  const images = Array.from(artboard.querySelectorAll('img.hero-title-svg, img.hero-portrait, img.hero-graphic'));
   await Promise.all(images.map(img => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())));
   images.forEach(img => {
     if (!img.complete || !img.naturalWidth) return;
@@ -183,10 +193,10 @@ export default function GlassLens({onReady, onFail}) {
     host.appendChild(canvas);
     renderer.setClearColor(0x000000, 0);
 
+    const region = {w: ARTBOARD_WIDTH, h: artboard.offsetHeight || 900};
+
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      2 * Math.atan(REGION.size / 2 / CAMERA_DISTANCE) / DEG, 1, 10, CAMERA_DISTANCE * 4
-    );
+    const camera = new THREE.PerspectiveCamera(50, region.w / region.h, 10, CAMERA_DISTANCE * 4);
     camera.position.set(0, 0, CAMERA_DISTANCE);
 
     const textCanvas = document.createElement('canvas');
@@ -200,13 +210,12 @@ export default function GlassLens({onReady, onFail}) {
     glassTexture.generateMipmaps = true;
     glassTexture.minFilter = THREE.LinearMipmapLinearFilter;
     glassTexture.magFilter = THREE.LinearFilter;
-    glassTexture.anisotropy = 1;
 
     const uniforms = {
       uGlass: {value: glassTexture},
       uText: {value: textTexture},
       uBuffer: {value: new THREE.Vector2(1, 1)},
-      uRegion: {value: REGION.size},
+      uRegion: {value: new THREE.Vector2(region.w, region.h)},
       uTime: {value: 0},
       uMix: {value: 0}
     };
@@ -231,8 +240,10 @@ export default function GlassLens({onReady, onFail}) {
     const mountedAt = performance.now() / 1000;
     let mixDelay = 2.05;
     const mixDuration = 0.9;
-    const target = {x: 0, y: 0};
+    const target = {x: 0, y: 0};          // window-normalised pointer (-1..1) for the tilt
     const current = {x: 0, y: 0};
+    const pointer = {x: 0, y: 0, active: false};
+    const follow = {x: BLOB.x, y: BLOB.y}; // where the centre of the glass currently is
     const buffer = new THREE.Vector2();
 
     const readTiming = () => {
@@ -243,12 +254,18 @@ export default function GlassLens({onReady, onFail}) {
     const applySize = () => {
       const box = artboard.getBoundingClientRect();
       const scale = box.width / ARTBOARD_WIDTH || 1;
-      const pr = Math.min(2, (window.devicePixelRatio || 1) * scale);
+      region.h = artboard.offsetHeight || region.h;
+      const dpr = window.devicePixelRatio || 1;
+      const pr = Math.min(2, dpr * scale);
       renderer.setPixelRatio(1);
-      renderer.setSize(Math.round(REGION.size * pr), Math.round(REGION.size * pr), false);
+      renderer.setSize(Math.round(region.w * pr), Math.round(region.h * pr), false);
       renderer.getDrawingBufferSize(buffer);
       uniforms.uBuffer.value.copy(buffer);
-      return Math.min(2, Math.max(1, (window.devicePixelRatio || 1) * scale));
+      uniforms.uRegion.value.set(region.w, region.h);
+      camera.fov = 2 * Math.atan(region.h / 2 / CAMERA_DISTANCE) / DEG;
+      camera.aspect = region.w / region.h;
+      camera.updateProjectionMatrix();
+      return Math.min(2, Math.max(1, dpr * scale));
     };
 
     let texScale = applySize();
@@ -258,12 +275,12 @@ export default function GlassLens({onReady, onFail}) {
       try {
         await document.fonts.ready;
         if (disposed || token !== rasterToken) return;
-        await paintRegion(textCanvas, artboard, texScale);
+        await paintScene(textCanvas, artboard, texScale, region);
         if (disposed || token !== rasterToken) return;
         textTexture.needsUpdate = true;
         renderOnce();
       } catch (error) {
-        console.warn('Glass lens text raster failed', error);
+        console.warn('Glass lens scene raster failed', error);
       }
     };
 
@@ -275,9 +292,28 @@ export default function GlassLens({onReady, onFail}) {
       current.x += (target.x - current.x) * damping;
       current.y += (target.y - current.y) * damping;
 
+      // The glass chases the pointer (in artboard px), clamped so it stays inside the Hero.
+      let goalX = BLOB.x;
+      let goalY = BLOB.y;
+      if (moving && pointer.active) {
+        const box = artboard.getBoundingClientRect();
+        const scale = box.width / ARTBOARD_WIDTH || 1;
+        goalX = (pointer.x - box.left) / scale;
+        goalY = (pointer.y - box.top) / scale;
+        const padX = BLOB.halfW + EDGE_PADDING;
+        const padY = BLOB.halfH + EDGE_PADDING;
+        goalX = THREE.MathUtils.clamp(goalX, padX, region.w - padX);
+        goalY = THREE.MathUtils.clamp(goalY, padY, Math.max(padY, region.h - padY));
+      }
+      const followDamping = moving ? 1 - Math.exp(-delta * FOLLOW_SPEED) : 1;
+      follow.x += (goalX - follow.x) * followDamping;
+      follow.y += (goalY - follow.y) * followDamping;
+
       const floatY = moving ? Math.sin(time * 0.00105) * FLOAT_PX : 0;
       const breathing = moving ? 1 + Math.sin(time * 0.00072) * BREATHE : 1;
-      mesh.position.set(moving ? current.x * DRIFT_X : 0, -(floatY + (moving ? current.y * DRIFT_Y : 0)), 0);
+      const centerX = GLASS_CENTER.x + (follow.x - BLOB.x);
+      const centerY = GLASS_CENTER.y + (follow.y - BLOB.y) + floatY;
+      mesh.position.set(centerX - region.w / 2, -(centerY - region.h / 2), 0);
       mesh.scale.setScalar(breathing);
       mesh.rotation.x = moving ? current.y * TILT_X * DEG : 0;
       mesh.rotation.y = moving ? current.x * TILT_Y * DEG : 0;
@@ -303,10 +339,14 @@ export default function GlassLens({onReady, onFail}) {
     };
 
     const updatePointer = event => {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      pointer.active = true;
       target.x = (event.clientX / window.innerWidth - 0.5) * 2;
       target.y = (event.clientY / window.innerHeight - 0.5) * 2;
     };
     const resetPointer = () => {
+      pointer.active = false;
       target.x = 0;
       target.y = 0;
     };
@@ -329,6 +369,10 @@ export default function GlassLens({onReady, onFail}) {
         renderOnce();
       } else startLoop();
     };
+    // Keeps the live clock (and anything else that changes) fresh under the glass.
+    const refresh = setInterval(() => {
+      if (visible && ready) raster();
+    }, 10000);
 
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -367,6 +411,7 @@ export default function GlassLens({onReady, onFail}) {
       disposed = true;
       cancelAnimationFrame(frame);
       clearTimeout(resizeTimer);
+      clearInterval(refresh);
       observer.disconnect();
       window.removeEventListener('pointermove', updatePointer);
       document.documentElement.removeEventListener('mouseleave', resetPointer);

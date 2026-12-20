@@ -468,14 +468,12 @@
 }
 
 
-/* WebGL glass lens: sits above the hero text and only paints inside the glass
-   silhouette, where it shows the refracted copy of the text. */
+/* WebGL glass lens: covers the whole Hero artboard, sits above the hero text and
+   only paints inside the glass silhouette (clear glass over a refracted copy of
+   everything beneath it). Pointer events pass through to the real HTML. */
 .hero-lens-host {
   position: absolute;
-  left: 194px;   /* GLASS.x - MARGIN */
-  top: -118px;   /* GLASS.y - MARGIN */
-  width: 1135px; /* GLASS.size + 2 * MARGIN */
-  height: 1135px;
+  inset: 0;
   z-index: 3;
   pointer-events: none;
 }
