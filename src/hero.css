@@ -336,3 +336,8 @@
   color: #666 !important;
 }
 
+/* Keep the Figma-split labels smooth without affecting their default color. */
+.hero-nav-hover > span {
+  transition: color .24s cubic-bezier(.22,.61,.36,1);
+}
+
