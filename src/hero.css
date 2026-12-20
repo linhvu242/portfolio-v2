@@ -108,6 +108,14 @@
   clip-path:none;
   animation:none;
 }
+.hero-gsap-mode {
+  opacity:1;
+  clip-path:none;
+  animation:none;
+}
+.hero-gsap-target {
+  will-change:transform,opacity;
+}
 .hero-char {
   display:inline-block;
   opacity:0;
