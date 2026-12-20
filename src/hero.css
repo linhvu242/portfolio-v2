@@ -414,3 +414,18 @@
   pointer-events: none;
   object-fit: contain;
 }
+
+
+/* Figma node 987:10095 — exact static image geometry. */
+.hero-liquid-glass-static {
+  left: 250px !important;
+  top: -62px !important;
+  width: 1023px !important;
+  height: 1023px !important;
+  z-index: 0 !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  animation: none !important;
+  object-fit: contain !important;
+}
