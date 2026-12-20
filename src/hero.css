@@ -194,3 +194,36 @@
   0%, 42%, 100% { opacity: 1; }
   43%, 72% { opacity: .2; }
 }
+
+/* Final interaction tuning: nav text reacts; only the availability square blinks. */
+.hero-nav-item {
+  opacity: .72 !important;
+  transition: opacity .2s ease, margin-left .24s cubic-bezier(.22,.61,.36,1), text-decoration-color .2s ease;
+}
+.hero-nav-item:hover,
+.hero-nav-item:focus-visible {
+  opacity: 1 !important;
+  margin-left: 8px;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.hero-available {
+  animation: none !important;
+  opacity: 1 !important;
+}
+.hero-available::before {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: -17px;
+  top: 50%;
+  background: #fff;
+  transform: translateY(-50%);
+  animation: hero-availability-blink 1.15s steps(1, end) 2.65s infinite;
+}
+.hero-availability-dot {
+  display: none !important;
+  animation: none !important;
+}
