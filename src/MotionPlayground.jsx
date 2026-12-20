@@ -3,9 +3,9 @@ import HeroSelection from './HeroSelection';
 import './motion-playground.css';
 
 const presets={
-  smooth:{label:'Smooth reveal',lineDuration:1.8,lineDelay:.18,contentDelay:1.95,contentDuration:.75,stagger:.12,easing:'cubic-bezier(.16,1,.3,1)'},
-  soft:{label:'Soft reveal',lineDuration:2.2,lineDelay:.22,contentDelay:2.35,contentDuration:1.05,stagger:.16,easing:'cubic-bezier(.22,.61,.36,1)'},
-  quick:{label:'Quick reveal',lineDuration:1.2,lineDelay:.12,contentDelay:1.35,contentDuration:.5,stagger:.08,easing:'cubic-bezier(.4,0,.2,1)'}
+  smooth:{label:'Smooth reveal',lineDuration:1.8,lineDelay:.18,contentDelay:1.95,contentDuration:.75,stagger:.12,easing:'cubic-bezier(.16,1,.3,1)',textMode:'characters'},
+  soft:{label:'Soft reveal',lineDuration:2.2,lineDelay:.22,contentDelay:2.35,contentDuration:1.05,stagger:.16,easing:'cubic-bezier(.22,.61,.36,1)',textMode:'characters'},
+  quick:{label:'Quick reveal',lineDuration:1.2,lineDelay:.12,contentDelay:1.35,contentDuration:.5,stagger:.08,easing:'cubic-bezier(.4,0,.2,1)',textMode:'characters'}
 };
 
 function Range({label,value,min,max,step,onChange,unit='s'}){
@@ -39,8 +39,9 @@ export default function MotionPlayground(){
         <Range label="Content duration" value={config.contentDuration} min={.2} max={2} step={.05} onChange={v=>update('contentDuration',v)}/>
         <Range label="Stagger" value={config.stagger} min={0} max={.6} step={.02} onChange={v=>update('stagger',v)}/>
         <label className="motion-control"><span><b>Easing</b></span><select value={config.easing} onChange={e=>update('easing',e.target.value)}><option value="cubic-bezier(.16,1,.3,1)">Expo-like smooth</option><option value="cubic-bezier(.22,.61,.36,1)">Standard ease-out</option><option value="cubic-bezier(.4,0,.2,1)">Material ease</option><option value="linear">Linear</option></select></label>
+        <label className="motion-control"><span><b>Text reveal</b></span><select value={config.textMode} onChange={e=>{update('textMode',e.target.value);setReplay(v=>v+1)}}><option value="characters">Character by character</option><option value="block">Whole text block</option></select></label>
         <button className="motion-primary" onClick={()=>setReplay(v=>v+1)}>Replay motion</button>
-        <code>{css}</code>
+        <code>{css} | text: {config.textMode}</code>
       </aside>
     </section>
   </main>;
