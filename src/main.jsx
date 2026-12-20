@@ -281,7 +281,7 @@ function App(){
    if(modal&&!d.open){lastFocus.current=document.activeElement;d.showModal()}
    if(!modal&&d.open){d.close();lastFocus.current?.focus()}
  },[modal]);
- return <>
+ return <>\n   <CursorLineTrail/>
    <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label="Close">×</button>
