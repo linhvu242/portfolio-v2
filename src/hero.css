@@ -78,16 +78,16 @@
 }
 .hero-rule {
   transform-origin:50% 50%;
-  animation:hero-line-x-reveal 1.6s cubic-bezier(.22,.61,.36,1) both;
+  animation:hero-line-x-reveal var(--hero-line-duration, 1.6s) var(--hero-motion-ease, cubic-bezier(.22,.61,.36,1)) both;
 }
-.hero-rule-mid { animation-delay:.18s; }
+.hero-rule-mid { animation-delay:var(--hero-line-delay, .18s); }
 .hero-grid-line {
   transform-origin:50% 50%;
-  animation:hero-line-y-reveal 1.6s cubic-bezier(.22,.61,.36,1) both;
+  animation:hero-line-y-reveal var(--hero-line-duration, 1.6s) var(--hero-motion-ease, cubic-bezier(.22,.61,.36,1)) both;
 }
 .hero-title-reveal {
   opacity:0;
-  animation:hero-title-reveal .62s cubic-bezier(.22,.61,.36,1) 1.9s both;
+  animation:hero-title-reveal var(--hero-content-duration, .62s) var(--hero-motion-ease, cubic-bezier(.22,.61,.36,1)) calc(var(--hero-content-delay, 1.9s) - .15s) both;
 }
 .hero-content-reveal,
 .hero-copy-reveal,
@@ -96,13 +96,13 @@
 .hero-portrait,
 .hero-graphic {
   opacity:0;
-  animation:hero-content-reveal .48s cubic-bezier(.22,.61,.36,1) 2.05s both;
+  animation:hero-content-reveal var(--hero-content-duration, .48s) var(--hero-motion-ease, cubic-bezier(.22,.61,.36,1)) var(--hero-content-delay, 2.05s) both;
 }
-.hero-ui-reveal { animation-delay:2.2s; }
-.hero-copy-reveal { animation-delay:2.05s; }
-.hero-meta-reveal { animation-delay:2.5s; }
-.hero-portrait { animation-delay:2.3s; }
-.hero-graphic { animation-delay:2.38s; }
+.hero-ui-reveal { animation-delay:calc(var(--hero-content-delay, 2.05s) + var(--hero-content-stagger, .15s)); }
+.hero-copy-reveal { animation-delay:var(--hero-content-delay, 2.05s); }
+.hero-meta-reveal { animation-delay:calc(var(--hero-content-delay, 2.05s) + var(--hero-content-stagger, .45s)); }
+.hero-portrait { animation-delay:calc(var(--hero-content-delay, 2.05s) + var(--hero-content-stagger, .25s)); }
+.hero-graphic { animation-delay:calc(var(--hero-content-delay, 2.05s) + var(--hero-content-stagger, .33s)); }
 @media (prefers-reduced-motion:reduce) {
   .hero-rule,.hero-grid-line,.hero-title-reveal,
   .hero-content-reveal,.hero-copy-reveal,.hero-ui-reveal,
