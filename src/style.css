@@ -73,43 +73,23 @@ html, body {
   z-index:9999;
 }
 
-/* Viki-inspired custom cursor: square by default, soft circular expansion on interactive elements. */
-html.has-custom-cursor,
-html.has-custom-cursor * {
-  cursor: none !important;
-}
+
+/* Small trailing square inspired by the Viki Studio cursor interaction. */
 .cursor-line-trail {
   position: fixed;
   top: 0;
   left: 0;
-  width: 14px;
-  height: 14px;
-  border: 2px solid #010101;
+  width: 8px;
+  height: 8px;
+  background: #010101;
+  border: 0;
   border-radius: 0;
-  background: #fff;
   pointer-events: none;
   z-index: 9999;
   transform: translate3d(-100px,-100px,0) translate(-50%,-50%);
-  will-change: transform, width, height, border-radius;
-  transition:
-    width .28s cubic-bezier(.22,.61,.36,1),
-    height .28s cubic-bezier(.22,.61,.36,1),
-    border-radius .28s cubic-bezier(.22,.61,.36,1),
-    background-color .2s ease,
-    border-color .2s ease;
-}
-.cursor-line-trail[data-state="hover"] {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: #fff;
-  border-color: #010101;
+  will-change: transform;
 }
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
-  html.has-custom-cursor,
-  html.has-custom-cursor * {
-    cursor: auto !important;
-  }
   .cursor-line-trail {
     display: none;
   }
