@@ -66,11 +66,10 @@ function HeroText({layer, height, onAction, textMode='block'}) {
   const textModeClass = textMode === 'characters' ? ' hero-char-mode' : textMode === 'gsap-lines' ? ' hero-gsap-mode hero-gsap-target' : '';
   const renderedContent = textMode === 'gsap-lines' ? <span className="hero-gsap-content">{content}</span> : content;
   const contentWithMarkers = <>
-    {isMenu && <span className="hero-nav-marker" aria-hidden="true"/>}
     {layer.id === '789:1250' && <span className="hero-availability-marker" aria-hidden="true"/>}
     {renderedContent}
   </>;
-  const classes = 'hero-text absolute select-text ' + motionClass + ' ' + (isIntro ? 'hero-intro' : '') + (isMenu ? ' hero-nav-item' : '') + (layer.id === '789:1250' ? ' hero-available' : '') + textModeClass;
+  const classes = 'hero-text absolute select-text ' + motionClass + ' ' + (isIntro ? 'hero-intro' : '') + (layer.id === '789:1250' ? ' hero-available' : '') + textModeClass;
   if (links[layer.id]) return <a className={classes} style={style} href={links[layer.id]}
     onClick={event => {
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -100,7 +99,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt="Portrait of Lingg Vu" draggable="false"/>
     <img className="hero-graphic" src="/figma/789-1273.svg" alt="" style={{left:36.5,top:16,width:4,height:3}}/>
     <img className="hero-graphic" src="/figma/789-1239.svg" alt="" style={{left:382,top:383,width:16,height:15}}/>
-    <img className="hero-graphic hero-availability-dot" src="/figma/789-1249.svg" alt="" style={{left:757,top:872+height-900,width:10,height:10}}/>
+
     <h1 className="sr-only">LINGG VU</h1>
     {heroOrder.map(id=>{
       const layer=find(id);
