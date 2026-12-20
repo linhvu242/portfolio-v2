@@ -34,9 +34,9 @@
 .hero-nav-item::before {
   content: '';
   position: absolute;
-  width: 6px;
-  height: 6px;
-  left: -11px;
+  width: 8px;
+  height: 8px;
+  left: -14px;
   top: 50%;
   background: #fff;
   opacity: 0;
@@ -52,6 +52,7 @@
 .hero-nav-item:hover,
 .hero-nav-item:focus-visible {
   color: #fff;
+  transform: translateX(8px);
 }
 .hero-availability-dot {
   animation: hero-availability-blink 1.15s steps(1, end) infinite;
@@ -183,4 +184,13 @@
 .hero-availability-dot {
   animation: hero-availability-blink 1.15s steps(1, end) 2.65s infinite !important;
   opacity: 1 !important;
+}
+
+/* Make the availability status visibly blink like Lemma's live contact marker. */
+.hero-available {
+  animation: hero-available-pulse 1.2s steps(1, end) 2.65s infinite !important;
+}
+@keyframes hero-available-pulse {
+  0%, 42%, 100% { opacity: 1; }
+  43%, 72% { opacity: .2; }
 }
