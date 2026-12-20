@@ -9,109 +9,61 @@ import './style.css';
 import MotionPlayground from './MotionPlayground';
 
 
-const CURSOR_TRAIL_MAX_POINTS = 42;
-
-function drawCursorTrail(context, points, opacity) {
-  if (points.length < 2 || opacity <= 0) return;
-  context.save();
-  context.globalAlpha = opacity;
-  context.strokeStyle = '#fff';
-  context.lineWidth = 1;
-  context.lineCap = 'round';
-  context.lineJoin = 'round';
-  context.beginPath();
-  context.moveTo(points[0].x, points[0].y);
-  for (let index = 1; index < points.length - 1; index += 1) {
-    const current = points[index];
-    const next = points[index + 1];
-    context.quadraticCurveTo(
-      current.x,
-      current.y,
-      (current.x + next.x) / 2,
-      (current.y + next.y) / 2
-    );
-  }
-  const last = points[points.length - 1];
-  context.lineTo(last.x, last.y);
-  context.stroke();
-  context.restore();
-}
+const CURSOR_INTERACTIVE_SELECTOR = 'a, button, [role="button"], input, select, textarea';
 
 function CursorLineTrail() {
-  const canvasRef = useRef(null);
+  const cursorRef = useRef(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return undefined;
+    const cursor = cursorRef.current;
+    if (!cursor) return undefined;
 
-    const context = canvas.getContext('2d');
     const coarseQuery = window.matchMedia('(pointer: coarse)');
-    const points = [];
+    if (coarseQuery.matches) {
+      cursor.hidden = true;
+      return undefined;
+    }
+
+    const target = {x:window.innerWidth / 2, y:window.innerHeight / 2};
+    const position = {...target};
     let animationFrame;
-    let lastMove = performance.now();
-    let active = !coarseQuery.matches;
+    let hoveringInteractive = false;
 
-    const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(window.innerWidth * ratio);
-      canvas.height = Math.round(window.innerHeight * ratio);
-      canvas.style.width = `${window.innerWidth}px`;
-      canvas.style.height = `${window.innerHeight}px`;
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
+    document.documentElement.classList.add('has-custom-cursor');
 
-    const updatePointerMode = event => {
-      active = !event.matches;
-      if (!active) points.length = 0;
-      canvas.hidden = !active;
+    const setHoverState = event => {
+      const next = Boolean(event.target?.closest?.(CURSOR_INTERACTIVE_SELECTOR));
+      if (next === hoveringInteractive) return;
+      hoveringInteractive = next;
+      cursor.dataset.state = next ? 'hover' : 'default';
     };
 
     const move = event => {
-      if (!active || event.pointerType === 'touch' || event.pointerType === 'pen') return;
-      const now = performance.now();
-      const previous = points[points.length - 1];
-      const point = {x:event.clientX, y:event.clientY, time:now};
-      if (!previous || Math.hypot(point.x - previous.x, point.y - previous.y) > 1) {
-        points.push(point);
-        if (points.length > CURSOR_TRAIL_MAX_POINTS) points.shift();
-      }
-      lastMove = now;
+      target.x = event.clientX;
+      target.y = event.clientY;
+      setHoverState(event);
     };
 
-    const leave = () => {
-      lastMove = performance.now() - 180;
-    };
-
-    const render = now => {
-      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      if (active && points.length > 1) {
-        const idle = Math.min(1, Math.max(0, (now - lastMove - 80) / 520));
-        const targetLength = Math.max(2, Math.round(CURSOR_TRAIL_MAX_POINTS * (1 - idle)));
-        if (points.length > targetLength) points.splice(0, points.length - targetLength);
-        drawCursorTrail(context, points, 0.72 * (1 - idle * 0.82));
-        if (idle >= 1) points.splice(0, Math.max(1, points.length - 2));
-      }
+    const render = () => {
+      position.x += (target.x - position.x) * 0.22;
+      position.y += (target.y - position.y) * 0.22;
+      cursor.style.transform = `translate3d(${position.x}px,${position.y}px,0) translate(-50%,-50%)`;
       animationFrame = requestAnimationFrame(render);
     };
 
-    resize();
-    canvas.hidden = !active;
-    coarseQuery.addEventListener?.('change', updatePointerMode);
-    window.addEventListener('resize', resize, {passive:true});
     window.addEventListener('pointermove', move, {passive:true});
-    window.addEventListener('pointerleave', leave, {passive:true});
+    window.addEventListener('pointerover', setHoverState, {passive:true});
     animationFrame = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animationFrame);
-      coarseQuery.removeEventListener?.('change', updatePointerMode);
-      window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerleave', leave);
+      window.removeEventListener('pointerover', setHoverState);
+      document.documentElement.classList.remove('has-custom-cursor');
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="cursor-line-trail" aria-hidden="true"/>;
+  return <div ref={cursorRef} className="cursor-line-trail" data-state="default" aria-hidden="true"/>;
 }
 
 const processArtwork=['assembled','separated','expanded','closed'];
