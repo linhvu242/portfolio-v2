@@ -257,3 +257,27 @@
   opacity: 1;
   transform: translateY(-50%) scaleX(1);
 }
+
+/* Use real inline markers so the artboard overflow cannot clip them. */
+.hero-nav-item::before { display: none !important; }
+.hero-nav-marker {
+  display: none;
+  width: 7px;
+  height: 15px;
+  margin-right: 6px;
+  background: #fff;
+  vertical-align: -3px;
+}
+.hero-nav-item:hover .hero-nav-marker,
+.hero-nav-item:focus-visible .hero-nav-marker {
+  display: inline-block;
+}
+.hero-availability-marker {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  background: #fff;
+  vertical-align: 1px;
+  animation: hero-availability-blink 1.15s steps(1, end) 2.65s infinite;
+}
