@@ -281,3 +281,6 @@
   vertical-align: 1px;
   animation: hero-availability-blink 1.15s steps(1, end) 2.65s infinite;
 }
+
+/* Final state: no navbar hover effect; one blinking marker only. */
+.hero-available::before { content: none !important; animation: none !important; }
