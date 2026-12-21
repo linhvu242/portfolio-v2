@@ -87,9 +87,9 @@ export default function WorkSelection({scale,onAction}) {
         info.current.style.top=top+'px';
       }
       if(window.innerWidth>700){
-        root.current.style.height=(y-23)*scale+'px';
+        root.current.style.height=(y+1)*scale+'px';
         const rule=root.current.querySelector('.work-design-rule-bottom');
-        if(rule)rule.style.top=(y-24)+'px';
+        if(rule)rule.style.top=y+'px';
       }
       if(waves.current)waves.current.setAttribute('baseFrequency',(.008+.001*Math.sin(t*.0008))+' '+(.014+.002*Math.cos(t*.0007)));
       raf=requestAnimationFrame(tick);
