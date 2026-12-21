@@ -90,14 +90,14 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
       }
       `});
     const mesh=new THREE.Mesh(geometry,material);scene.add(mesh);
-    let raf=0,dead=false,loaded=false,last=0,phase=index*1.7,weight=0;
+    let raf=0,dead=false,loaded=false,last=0,phase=0,weight=0;
     const texture=new THREE.TextureLoader().load(src,()=>{if(dead)return;loaded=true;},undefined,()=>{node.style.opacity='0'});
     texture.colorSpace=THREE.SRGBColorSpace;uniforms.tex.value=texture;
-    const resize=()=>{const w=node.clientWidth,h=node.clientHeight;if(w&&h)renderer.setSize(Math.ceil(w/32)*32,Math.ceil(h/32)*32,false)};
+    const resize=()=>{const w=936,h=936*(node.clientHeight/Math.max(1,node.clientWidth));if(node.clientWidth&&node.clientHeight&&!renderer.domElement.dataset.sized){renderer.setSize(w,Math.round(h),false);renderer.domElement.dataset.sized='1';}};
     const observer=new ResizeObserver(resize);observer.observe(node);resize();
     function frame(t){if(dead)return;const s=settingsRef.current;const dt=Math.min(50,last?t-last:0);last=t;
       if(loaded&&!document.hidden&&node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight){
-      const distance=Math.min(1,Math.abs(index-progressRef.current));const focus=1-distance*distance*(3-2*distance);weight+=(focus-weight)*(1-Math.exp(-dt/Math.max(16,s.blendMs)));phase+=dt*.001*s.speed*(s.idleSpeed+(1-s.idleSpeed)*weight);uniforms.time.value=phase;uniforms.amp.value=s.amplitude*(s.idleStrength+(1-s.idleStrength)*weight);uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;renderer.render(scene,camera);node.style.opacity='1';const original=node.previousElementSibling;if(original)original.style.visibility='hidden';}
+      const distance=Math.min(1,Math.abs(index-progressRef.current));const focus=1-distance*distance*(3-2*distance);weight+=(focus-weight)*(1-Math.exp(-dt/Math.max(16,s.blendMs)));uniforms.time.value=t*.001*s.speed*s.idleSpeed;uniforms.amp.value=s.amplitude*(s.idleStrength+(1-s.idleStrength)*weight);uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;renderer.render(scene,camera);node.style.opacity='1';const original=node.previousElementSibling;if(original)original.style.visibility='hidden';}
       raf=requestAnimationFrame(frame);}
     raf=requestAnimationFrame(frame);
     return()=>{dead=true;cancelAnimationFrame(raf);observer.disconnect();texture.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.domElement.remove();node.style.opacity='0';const original=node.previousElementSibling;if(original)original.style.visibility='';};
@@ -173,7 +173,7 @@ export default function WorkSelection({scale,onAction}) {
     <div className="work-design-board" style={{transform:`scale(${scale})`}}>
       <h2 className="work-design-title">Works</h2><span className="work-design-count">(03)</span><span className="work-design-index">[B]</span>
       <div className="work-design-rule work-design-rule-top"/>
-      {workImages.map((image,i)=><button key={image.src} ref={el=>images.current[i]=el} type="button" className={`work-design-image work-design-image-${i+1}`} onClick={()=>onAction(image.action)} aria-label={`Open ${image.label} project`}><img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/><Cloth src={image.src} settingsRef={settingsRef} progressRef={progressRef} index={i} enabled={visible&&settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/></button>)}
+      {workImages.map((image,i)=><button key={image.src} ref={el=>images.current[i]=el} type="button" className={`work-design-image work-design-image-${i+1}`} onClick={()=>onAction(image.action)} aria-label={`Open ${image.label} project`}><img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/><Cloth src={image.src} settingsRef={settingsRef} progressRef={progressRef} index={i} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/></button>)}
       <article ref={info} className="work-design-info" style={{top:1396}}><h3>{project.title}</h3><p>{descriptions[active]}</p><dl>{[['RELEASE','2025'],['INDUSTRY',project.tags[1]],['SERVICE',project.tags[0]],['TYPE',project.tags[1]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></article>
       <div className="work-design-rule work-design-rule-bottom" style={{top:1600}}/>
     </div>
