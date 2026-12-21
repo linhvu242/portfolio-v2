@@ -91,18 +91,18 @@ function Cloth({src,settingsRef,enabled}){
       `});
     const mesh=new THREE.Mesh(geometry,material);scene.add(mesh);
     let raf=0,dead=false,loaded=false,last=0,phase=0;
-    const texture=new THREE.TextureLoader().load(src,()=>{if(dead)return;loaded=true;node.style.opacity='1';},undefined,()=>{node.style.opacity='0'});
+    const texture=new THREE.TextureLoader().load(src,()=>{if(dead)return;loaded=true;},undefined,()=>{node.style.opacity='0'});
     texture.colorSpace=THREE.SRGBColorSpace;uniforms.tex.value=texture;
     const resize=()=>{const w=node.clientWidth,h=node.clientHeight;if(w&&h)renderer.setSize(w,h,false)};
     const observer=new ResizeObserver(resize);observer.observe(node);resize();
     function frame(t){if(dead)return;const s=settingsRef.current;const dt=Math.min(50,last?t-last:0);last=t;
       if(loaded&&!document.hidden&&node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight){
-      phase+=dt*.001*s.speed;uniforms.time.value=phase;uniforms.amp.value=s.amplitude;uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;renderer.render(scene,camera);}
+      phase+=dt*.001*s.speed;uniforms.time.value=phase;uniforms.amp.value=s.amplitude;uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;renderer.render(scene,camera);node.style.opacity='1';const original=node.previousElementSibling;if(original)original.style.visibility='hidden';}
       raf=requestAnimationFrame(frame);}
     raf=requestAnimationFrame(frame);
-    return()=>{dead=true;cancelAnimationFrame(raf);observer.disconnect();texture.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.domElement.remove();node.style.opacity='0'};
+    return()=>{dead=true;cancelAnimationFrame(raf);observer.disconnect();texture.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.domElement.remove();node.style.opacity='0';const original=node.previousElementSibling;if(original)original.style.visibility='';};
   },[src,enabled,settingsRef]);
-  return <span ref={host} aria-hidden="true" style={{position:'absolute',inset:0,opacity:0,pointerEvents:'none',background:'#010101'}}/>;
+  return <span ref={host} aria-hidden="true" style={{position:'absolute',inset:0,opacity:0,pointerEvents:'none',background:'#010101',border:0,outline:'none',boxShadow:'none'}}/>;
 }
 
 export default function WorkSelection({scale,onAction}) {
@@ -159,7 +159,7 @@ export default function WorkSelection({scale,onAction}) {
   const descriptions=['A mobile product experience focused on clear navigation, intuitive interactions and a cohesive visual language, bringing everyday tasks together in a simple and accessible interface.','A web dashboard focused on organizing complex information into a clear, accessible workspace, with a cohesive visual language that supports navigation and everyday tasks.','A mobile vehicle rental experience focused on clear navigation, intuitive interactions and accessible information, bringing the rental journey together in a cohesive digital interface.'];
   return <div ref={root} className="work-design-wrap" style={{height:1650*scale}}>
     <style>{`
-      .work-design-image img{object-fit:contain!important}
+      .work-design-image{border:0!important;box-shadow:none!important;background:transparent!important;overflow:visible!important}.work-design-image:not(:focus-visible){outline:none!important}.work-design-image img{object-fit:contain!important;border:0!important;box-shadow:none!important;outline:none!important}
       .work-design-info{bottom:auto;transition:none;box-sizing:border-box;min-height:0;padding-bottom:0}
       .work-design-info p{height:5.2em;flex:none}\n      @media(max-width:700px){.work-design-info p{height:auto;min-height:5.2em}.work-design-image{top:auto!important;height:auto!important;width:100%!important;margin:0 0 12px}.work-design-info{top:auto!important}}
     `}</style>
