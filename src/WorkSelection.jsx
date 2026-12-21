@@ -55,7 +55,7 @@ const workDetails = [
 ];
 
 
-function Cloth({src,settingsRef,enabled}){
+function Cloth({src,settingsRef,enabled,progressRef,index}){
   const host=useRef(null);
   useEffect(()=>{
     if(!enabled||!host.current)return;
@@ -90,30 +90,30 @@ function Cloth({src,settingsRef,enabled}){
       }
       `});
     const mesh=new THREE.Mesh(geometry,material);scene.add(mesh);
-    let raf=0,dead=false,loaded=false,last=0,phase=0;
+    let raf=0,dead=false,loaded=false,last=0,phase=index*1.7,weight=0;
     const texture=new THREE.TextureLoader().load(src,()=>{if(dead)return;loaded=true;},undefined,()=>{node.style.opacity='0'});
     texture.colorSpace=THREE.SRGBColorSpace;uniforms.tex.value=texture;
-    const resize=()=>{const w=node.clientWidth,h=node.clientHeight;if(w&&h)renderer.setSize(w,h,false)};
+    const resize=()=>{const w=node.clientWidth,h=node.clientHeight;if(w&&h)renderer.setSize(Math.ceil(w/32)*32,Math.ceil(h/32)*32,false)};
     const observer=new ResizeObserver(resize);observer.observe(node);resize();
     function frame(t){if(dead)return;const s=settingsRef.current;const dt=Math.min(50,last?t-last:0);last=t;
       if(loaded&&!document.hidden&&node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight){
-      phase+=dt*.001*s.speed;uniforms.time.value=phase;uniforms.amp.value=s.amplitude;uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;renderer.render(scene,camera);node.style.opacity='1';const original=node.previousElementSibling;if(original)original.style.visibility='hidden';}
+      const distance=Math.min(1,Math.abs(index-progressRef.current));const focus=1-distance*distance*(3-2*distance);weight+=(focus-weight)*(1-Math.exp(-dt/Math.max(16,s.blendMs)));phase+=dt*.001*s.speed*(s.idleSpeed+(1-s.idleSpeed)*weight);uniforms.time.value=phase;uniforms.amp.value=s.amplitude*(s.idleStrength+(1-s.idleStrength)*weight);uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;renderer.render(scene,camera);node.style.opacity='1';const original=node.previousElementSibling;if(original)original.style.visibility='hidden';}
       raf=requestAnimationFrame(frame);}
     raf=requestAnimationFrame(frame);
     return()=>{dead=true;cancelAnimationFrame(raf);observer.disconnect();texture.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.domElement.remove();node.style.opacity='0';const original=node.previousElementSibling;if(original)original.style.visibility='';};
-  },[src,enabled,settingsRef]);
+  },[src,enabled,settingsRef,progressRef,index]);
   return <span ref={host} aria-hidden="true" style={{position:'absolute',inset:0,opacity:0,pointerEvents:'none',background:'#010101',border:0,outline:'none',boxShadow:'none'}}/>;
 }
 
 export default function WorkSelection({scale,onAction}) {
   const root=useRef(null), images=useRef([]), info=useRef(null), waves=useRef(null);
-  const [active,setActive]=useState(0);
-  const defaults={enabled:true,amplitude:.035,speed:1,frequency:2,direction:35,light:.25,shadow:.25,edge:0,perspective:.15,grain:.03,roughness:.65,specular:.15,contrast:1,ambient:1,angle:45,exposure:1};
+  const [active,setActive]=useState(0);const progressRef=useRef(0);
+  const defaults={enabled:true,amplitude:.035,speed:1,frequency:2,direction:35,light:.25,shadow:.25,edge:0,perspective:.15,grain:.03,roughness:.65,specular:.15,contrast:1,ambient:1,angle:45,exposure:1,idleStrength:.18,idleSpeed:.55,blendMs:220};
   const [settings,setSettings]=useState(()=>{try{return {...defaults,...JSON.parse(localStorage.getItem('work-cloth-settings-v2')||'{}')}}catch{return defaults}});
   const settingsRef=useRef(settings), displacement=useRef(null);
   const [panel,setPanel]=useState(false), [visible,setVisible]=useState(false);
   useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));if(root.current)observer.observe(root.current);return()=>observer.disconnect()},[]);
-  useEffect(()=>{settingsRef.current=settings;try{localStorage.setItem('work-cloth-settings-v1',JSON.stringify(settings))}catch{}},[settings]);
+  useEffect(()=>{settingsRef.current=settings;try{localStorage.setItem('work-cloth-settings-v2',JSON.stringify(settings))}catch{}},[settings]);
   useEffect(()=>{
     let raf, p=0, last=-1, phase=0, previous=0;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -123,7 +123,7 @@ export default function WorkSelection({scale,onAction}) {
       if(rect.top>=window.innerHeight || rect.bottom<=0 || document.hidden){raf=requestAnimationFrame(tick);return;}
       const target=Math.max(0,Math.min(2,(window.innerHeight*.68-rect.top-374*scale)/(540*scale)));
       p=reduced?target:p+(target-p)*.12;
-      const a=Math.round(p);
+      progressRef.current=p;const a=Math.round(p);
       const s=settingsRef.current;
       phase+=Math.min(50,previous?t-previous:0)*.001*s.speed;previous=t;
       if(a!==last){last=a;setActive(a);}
@@ -167,13 +167,13 @@ export default function WorkSelection({scale,onAction}) {
     <aside data-lenis-prevent style={{position:'fixed',right:16,top:80,zIndex:10000,width:panel?260:'auto',maxHeight:'75vh',overflow:'auto',background:'#171717',color:'#fff',border:'1px solid #444',borderRadius:8,padding:10,font:'12px Arial',display:visible?'flex':'none',flexDirection:'column',gap:10}}>
       <button type="button" onClick={()=>setPanel(v=>!v)} style={{color:'white',background:'#333',padding:8,border:0,borderRadius:4}}>Silk Motion {panel?'−':'+'}</button>
       {panel&&<><span>Active: {project.title}</span><label><input type="checkbox" checked={settings.enabled} onChange={e=>setSettings(s=>({...s,enabled:e.target.checked}))}/> Enable ripple</label>
-      {[['Geometry & Motion',[['amplitude','Amplitude',0,.15,.001],['speed','Speed',0,4,.05],['frequency','Frequency',.5,6,.1],['direction','Direction',0,360,1],['perspective','Perspective',0,1,.01],['edge','Edge lock',0,1,.01]]],['Material & Texture',[['grain','Grain',0,.2,.005],['roughness','Roughness',0,1,.01],['specular','Specular',0,1,.01],['contrast','Texture contrast',.5,1.5,.01]]],['Lighting & Shadow',[['ambient','Ambient light',.3,1.5,.01],['light','Directional light',0,2,.01],['angle','Light angle',0,360,1],['shadow','Shadow',0,2,.01],['exposure','Exposure',.5,1.5,.01]]]].map(([group,controls])=><details key={group} open><summary style={{fontWeight:700,cursor:'pointer',marginBottom:8}}>{group}</summary>{controls.map(([key,label,min,max,step])=><label key={key} style={{display:'grid',gap:4,marginBottom:8}}><span>{label}: {settings[key]}</span><input type="range" min={min} max={max} step={step} value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:Number(e.target.value)}))}/></label>)}</details>)}
+      {[['Geometry & Motion',[['amplitude','Amplitude',0,.15,.001],['speed','Speed',0,4,.05],['frequency','Frequency',.5,6,.1],['direction','Direction',0,360,1],['perspective','Perspective',0,1,.01],['edge','Edge lock',0,1,.01],['idleStrength','Idle wave strength',0,1,.01],['idleSpeed','Idle wave speed',0,1,.01],['blendMs','Focus blend (ms)',50,1000,10]]],['Material & Texture',[['grain','Grain',0,.2,.005],['roughness','Roughness',0,1,.01],['specular','Specular',0,1,.01],['contrast','Texture contrast',.5,1.5,.01]]],['Lighting & Shadow',[['ambient','Ambient light',.3,1.5,.01],['light','Directional light',0,2,.01],['angle','Light angle',0,360,1],['shadow','Shadow',0,2,.01],['exposure','Exposure',.5,1.5,.01]]]].map(([group,controls])=><details key={group} open><summary style={{fontWeight:700,cursor:'pointer',marginBottom:8}}>{group}</summary>{controls.map(([key,label,min,max,step])=><label key={key} style={{display:'grid',gap:4,marginBottom:8}}><span>{label}: {settings[key]}</span><input type="range" min={min} max={max} step={step} value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:Number(e.target.value)}))}/></label>)}</details>)}
       <button type="button" onClick={()=>setSettings(defaults)}>Reset defaults</button><button type="button" onClick={()=>navigator.clipboard.writeText(JSON.stringify(settings,null,2))}>Copy settings</button><small>Saved locally in this browser.</small></>}
     </aside>
     <div className="work-design-board" style={{transform:`scale(${scale})`}}>
       <h2 className="work-design-title">Works</h2><span className="work-design-count">(03)</span><span className="work-design-index">[B]</span>
       <div className="work-design-rule work-design-rule-top"/>
-      {workImages.map((image,i)=><button key={image.src} ref={el=>images.current[i]=el} type="button" className={`work-design-image work-design-image-${i+1}`} onClick={()=>onAction(image.action)} aria-label={`Open ${image.label} project`}><img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/><Cloth src={image.src} settingsRef={settingsRef} enabled={visible&&settings.enabled&&i===active&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/></button>)}
+      {workImages.map((image,i)=><button key={image.src} ref={el=>images.current[i]=el} type="button" className={`work-design-image work-design-image-${i+1}`} onClick={()=>onAction(image.action)} aria-label={`Open ${image.label} project`}><img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/><Cloth src={image.src} settingsRef={settingsRef} progressRef={progressRef} index={i} enabled={visible&&settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/></button>)}
       <article ref={info} className="work-design-info" style={{top:1396}}><h3>{project.title}</h3><p>{descriptions[active]}</p><dl>{[['RELEASE','2025'],['INDUSTRY',project.tags[1]],['SERVICE',project.tags[0]],['TYPE',project.tags[1]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></article>
       <div className="work-design-rule work-design-rule-bottom" style={{top:1600}}/>
     </div>
