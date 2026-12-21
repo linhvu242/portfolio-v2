@@ -67,10 +67,10 @@ function Cloth({src,settingsRef,enabled}){
     const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,20);
     camera.position.z=5;
     const geometry=new THREE.PlaneGeometry(2,2,96,64);
-    const uniforms={tex:{value:null},time:{value:0},amp:{value:.035},freq:{value:2},direction:{value:0},light:{value:.25},shadow:{value:.25},edge:{value:0}};
+    const uniforms={tex:{value:null},time:{value:0},amp:{value:.035},freq:{value:2},direction:{value:0},light:{value:.25},shadow:{value:.25},edge:{value:0},perspective:{value:.15},grain:{value:.03},roughness:{value:.65},specular:{value:.15},contrast:{value:1},ambient:{value:1},angle:{value:.785},exposure:{value:1}};
     const material=new THREE.ShaderMaterial({uniforms,transparent:true,vertexShader:`
-      uniform float time,amp,freq,direction,edge;
-      varying vec2 vUv; varying float slope;
+      uniform float time,amp,freq,direction,edge,perspective;
+      varying vec2 vUv; varying float slope; varying vec3 vNormal;
       void main(){vUv=uv;vec3 p=position;
       vec2 dir=vec2(cos(direction),sin(direction));
       float q=dot(uv,dir)*freq*6.283185-time;
@@ -79,10 +79,15 @@ function Cloth({src,settingsRef,enabled}){
       float wave=(sin(q)+.35*sin(q2))*amp*envelope;
       p.z+=wave; p.xy+=dir*wave*.45; p.y+=wave*.65;
       slope=(cos(q)+.35*cos(q2))*envelope;
+      vec2 grad=(dir*cos(q)*6.283185+vec2(-dir.y,dir.x)*.35*cos(q2)*3.14159)*freq*amp*envelope*.5;
+      vNormal=normalize(vec3(-grad,1.));
+      p.xy*=1.+p.z*perspective;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,fragmentShader:`
-      uniform sampler2D tex;uniform float light,shadow;varying vec2 vUv;varying float slope;
-      void main(){vec4 c=texture2D(tex,vUv);c.rgb*=1.+max(slope,0.)*light*.35-min(max(-slope,0.)*shadow*.35,.8);gl_FragColor=c;}
+      uniform sampler2D tex;uniform float light,shadow,grain,roughness,specular,contrast,ambient,angle,exposure;varying vec2 vUv;varying float slope;varying vec3 vNormal;
+      void main(){vec4 c=texture2D(tex,vUv);vec3 n=normalize(vNormal);vec3 l=normalize(vec3(cos(angle),sin(angle),1.));float diffuse=dot(n,l)-l.z;float shine=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),mix(100.,4.,roughness));float noise=fract(sin(dot(floor(vUv*1200.),vec2(12.9898,78.233)))*43758.5453)-.5;c.rgb=(c.rgb-.5)*contrast+.5;c.rgb=c.rgb*(ambient+max(diffuse,0.)*light-min(max(-diffuse,0.)*shadow,.8))+shine*specular*.2+noise*grain;c.rgb*=exposure;gl_FragColor=c;
+      #include <colorspace_fragment>
+      }
       `});
     const mesh=new THREE.Mesh(geometry,material);scene.add(mesh);
     let raf=0,dead=false,loaded=false,last=0,phase=0;
@@ -92,7 +97,7 @@ function Cloth({src,settingsRef,enabled}){
     const observer=new ResizeObserver(resize);observer.observe(node);resize();
     function frame(t){if(dead)return;const s=settingsRef.current;const dt=Math.min(50,last?t-last:0);last=t;
       if(loaded&&!document.hidden&&node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight){
-      phase+=dt*.001*s.speed;uniforms.time.value=phase;uniforms.amp.value=s.amplitude;uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;renderer.render(scene,camera);}
+      phase+=dt*.001*s.speed;uniforms.time.value=phase;uniforms.amp.value=s.amplitude;uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;renderer.render(scene,camera);}
       raf=requestAnimationFrame(frame);}
     raf=requestAnimationFrame(frame);
     return()=>{dead=true;cancelAnimationFrame(raf);observer.disconnect();texture.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.domElement.remove();node.style.opacity='0'};
@@ -103,8 +108,8 @@ function Cloth({src,settingsRef,enabled}){
 export default function WorkSelection({scale,onAction}) {
   const root=useRef(null), images=useRef([]), info=useRef(null), waves=useRef(null);
   const [active,setActive]=useState(0);
-  const defaults={enabled:true,amplitude:.035,speed:1,frequency:2,direction:35,light:.25,shadow:.25,edge:0};
-  const [settings,setSettings]=useState(()=>{try{return {...defaults,...JSON.parse(localStorage.getItem('work-cloth-settings-v1')||'{}')}}catch{return defaults}});
+  const defaults={enabled:true,amplitude:.035,speed:1,frequency:2,direction:35,light:.25,shadow:.25,edge:0,perspective:.15,grain:.03,roughness:.65,specular:.15,contrast:1,ambient:1,angle:45,exposure:1};
+  const [settings,setSettings]=useState(()=>{try{return {...defaults,...JSON.parse(localStorage.getItem('work-cloth-settings-v2')||'{}')}}catch{return defaults}});
   const settingsRef=useRef(settings), displacement=useRef(null);
   const [panel,setPanel]=useState(false), [visible,setVisible]=useState(false);
   useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));if(root.current)observer.observe(root.current);return()=>observer.disconnect()},[]);
@@ -162,7 +167,7 @@ export default function WorkSelection({scale,onAction}) {
     <aside data-lenis-prevent style={{position:'fixed',right:16,top:80,zIndex:10000,width:panel?260:'auto',maxHeight:'75vh',overflow:'auto',background:'#171717',color:'#fff',border:'1px solid #444',borderRadius:8,padding:10,font:'12px Arial',display:visible?'flex':'none',flexDirection:'column',gap:10}}>
       <button type="button" onClick={()=>setPanel(v=>!v)} style={{color:'white',background:'#333',padding:8,border:0,borderRadius:4}}>Silk Motion {panel?'−':'+'}</button>
       {panel&&<><span>Active: {project.title}</span><label><input type="checkbox" checked={settings.enabled} onChange={e=>setSettings(s=>({...s,enabled:e.target.checked}))}/> Enable ripple</label>
-      {[['amplitude','Amplitude',0,.15,.001],['speed','Speed',0,4,.05],['frequency','Frequency',.5,6,.1],['direction','Direction',0,360,1],['light','Light',0,1,.01],['shadow','Shadow',0,1,.01],['edge','Edge lock',0,1,.01]].map(([key,label,min,max,step])=><label key={key} style={{display:'grid',gap:4}}><span>{label}: {settings[key]}</span><input type="range" min={min} max={max} step={step} value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:Number(e.target.value)}))}/></label>)}
+      {[['Geometry & Motion',[['amplitude','Amplitude',0,.15,.001],['speed','Speed',0,4,.05],['frequency','Frequency',.5,6,.1],['direction','Direction',0,360,1],['perspective','Perspective',0,1,.01],['edge','Edge lock',0,1,.01]]],['Material & Texture',[['grain','Grain',0,.2,.005],['roughness','Roughness',0,1,.01],['specular','Specular',0,1,.01],['contrast','Texture contrast',.5,1.5,.01]]],['Lighting & Shadow',[['ambient','Ambient light',.3,1.5,.01],['light','Directional light',0,2,.01],['angle','Light angle',0,360,1],['shadow','Shadow',0,2,.01],['exposure','Exposure',.5,1.5,.01]]]].map(([group,controls])=><details key={group} open><summary style={{fontWeight:700,cursor:'pointer',marginBottom:8}}>{group}</summary>{controls.map(([key,label,min,max,step])=><label key={key} style={{display:'grid',gap:4,marginBottom:8}}><span>{label}: {settings[key]}</span><input type="range" min={min} max={max} step={step} value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:Number(e.target.value)}))}/></label>)}</details>)}
       <button type="button" onClick={()=>setSettings(defaults)}>Reset defaults</button><button type="button" onClick={()=>navigator.clipboard.writeText(JSON.stringify(settings,null,2))}>Copy settings</button><small>Saved locally in this browser.</small></>}
     </aside>
     <div className="work-design-board" style={{transform:`scale(${scale})`}}>
