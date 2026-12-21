@@ -7,7 +7,7 @@ import GlassLens from './GlassLens';
 import './hero.css';
 
 
-const LIQUID_GLASS_IMAGE = '/media/hero-liquid-glass.webp';
+const LIQUID_GLASS_IMAGE = '/media/hero-glass-cube.webp';
 
 /* WebGL lens: refracts the text under the glass. The static image below is the
    fallback (and the placeholder until the lens has rendered its first frame). */
