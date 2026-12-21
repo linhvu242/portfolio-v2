@@ -76,9 +76,14 @@ export default function WorkSelection({scale,onAction}) {
         const h=w*workImages[i].height/workImages[i].width;
         Object.assign(el.style,{top:y+'px',width:w+'px',height:h+'px'});
         el.firstElementChild.style.filter=!reduced&&i===a?'url(#work-silk-wave)':'none';
-        if(i===a&&info.current)info.current.style.top=(y+h-220)+'px';
+        
         y+=h+24;
       });
+      if(info.current){
+        const panelHeight=info.current.offsetHeight;
+        const top=Math.max(374,Math.min(2200-panelHeight,(window.innerHeight-rect.top)/scale-panelHeight-24));
+        info.current.style.top=top+'px';
+      }
       if(waves.current)waves.current.setAttribute('baseFrequency',(.008+.001*Math.sin(t*.0008))+' '+(.014+.002*Math.cos(t*.0007)));
       raf=requestAnimationFrame(tick);
     }
@@ -89,7 +94,7 @@ export default function WorkSelection({scale,onAction}) {
   return <div ref={root} className="work-design-wrap" style={{height:2254*scale}}>
     <style>{`
       .work-design-image img{object-fit:contain!important}
-      .work-design-info{bottom:auto;transition:top .12s linear}
+      .work-design-info{bottom:auto;transition:none;box-sizing:border-box;min-height:220px}
       @media(max-width:700px){.work-design-image{top:auto!important;height:auto!important;width:100%!important;margin:0 0 12px}.work-design-info{top:auto!important}}
     `}</style>
     <svg width="0" height="0" style={{position:'absolute'}} aria-hidden="true"><defs>
