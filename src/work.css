@@ -15,3 +15,42 @@
 .work-intro { position:relative; width:100%; aspect-ratio:1440 / 900; overflow:hidden; }
 .work-intro .work-artboard { top:0; left:0; transform-origin:top left; }
 
+
+/* Static layout for the Work frame, based on Figma 1021:10470. */
+.work-design-wrap { position:relative; width:100%; overflow:hidden; background:#010101; }
+.work-design-board { position:absolute; top:0; left:0; width:1440px; height:2254px; transform-origin:top left; color:#fff; }
+.work-design-title, .work-design-count, .work-design-index { position:absolute; margin:0; white-space:nowrap; }
+.work-design-title { top:60px; left:24px; font-family:"Arimo Variable",Arial,sans-serif; font-size:322px; font-weight:700; line-height:1; letter-spacing:-6px; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
+.work-design-count { top:98px; left:calc(66.67% + 8px); font:700 80px/0.91 "Arimo Variable",Arial,sans-serif; }
+.work-design-index { top:264px; left:calc(91.67% + 78px); font:400 14px/1.3 "Google Sans Flex Variable",Arial,sans-serif; }
+.work-design-rule { position:absolute; left:0; width:100%; height:1px; background:#343434; pointer-events:none; }
+.work-design-rule-top { top:350px; }
+.work-design-rule-bottom { top:1986px; }
+.work-design-image { position:absolute; left:0; display:block; padding:0; border:0; background:none; cursor:pointer; }
+.work-design-image img { display:block; width:100%; height:100%; object-fit:cover; }
+.work-design-image:focus-visible { outline:2px solid white; outline-offset:-4px; }
+.work-design-image-1 { top:374px; width:826px; height:568px; }
+.work-design-image-2 { top:966px; width:943px; height:650px; }
+.work-design-image-3 { top:1640px; width:468px; height:322px; }
+.work-design-info { position:absolute; left:943px; bottom:638px; width:497px; display:flex; flex-direction:column; gap:16px; padding:24px; font-family:"Google Sans Flex Variable",Arial,sans-serif; }
+.work-design-info h3 { margin:0; font:650 30px/1 "Arimo Variable",Arial,sans-serif; }
+.work-design-info p { margin:0; color:#9a9a9d; font-size:14px; line-height:1.3; }
+.work-design-info dl { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:0; font-size:12px; line-height:1; }
+.work-design-info dl div { display:flex; flex-direction:column; gap:6px; }
+.work-design-info dt { color:#9a9a9d; }
+.work-design-info dd { margin:0; color:white; }
+@media (max-width:700px) {
+  .work-design-wrap { height:auto !important; overflow:visible; }
+  .work-design-board { position:relative; width:100%; height:auto; transform:none !important; padding:28px 0 15vh; }
+  .work-design-title { position:relative; top:auto; left:16px; font-size:21vw; letter-spacing:-0.4vw; display:inline-block; }
+  .work-design-count { top:35px; left:68%; font-size:5.5vw; }
+  .work-design-index { top:18vw; left:auto; right:16px; font-size:11px; }
+  .work-design-rule { position:relative; top:auto; margin:18px 0; }
+  .work-design-image { position:relative; top:auto; left:auto; height:auto; margin:0 0 12px; }
+  .work-design-image img { height:auto; }
+  .work-design-image-1 { width:57.36%; }
+  .work-design-image-2 { width:100%; margin-bottom:0; }
+  .work-design-image-3 { width:32.5%; }
+  .work-design-info { position:relative; left:auto; bottom:auto; width:100%; padding:20px 16px; gap:12px; }
+  .work-design-info h3 { font-size:24px; }
+}

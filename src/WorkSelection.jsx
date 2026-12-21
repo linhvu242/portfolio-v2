@@ -1,61 +1,21 @@
-import React, {useLayoutEffect, useState} from 'react';
-import texts from './work-text.json';
+import React from 'react';
 import './work.css';
 
-const find = id => texts.find(t => t.id === id);
-const bounds = t => ({left:t.x, top:t.y, width:t.w, minHeight:t.h});
-function WorkText({id}) {
-  const t = find(id);
-  const font = t.font.family === 'Arimo' ? 'Arimo Variable' : 'Google Sans Flex Variable';
-  const style = {...bounds(t), fontFamily:`"${font}", Arial, sans-serif`,
-    fontSize:t.size, fontWeight:t.font.variationSettings?.wght ?? 400,
-    lineHeight:t.line.value/100, letterSpacing:t.spacing.value};
-  return <div className={'work-text' + (id === '789:1320' ? ' work-description' : '')}
-    style={style}>{t.text.trimEnd()}</div>;
-}
-function WorkTitle() {
-  const t = find('789:1316');
-  const [position,setPosition] = useState(null);
-  useLayoutEffect(() => {
-    let live = true;
-    const measure = () => {
-      if (!live) return;
-      const ctx = document.createElement('canvas').getContext('2d');
-      if (!ctx) return;
-      ctx.font = `700 ${t.size}px "Arimo Variable", Arial, sans-serif`;
-      ctx.letterSpacing = t.spacing.value + 'px';
-      const m = ctx.measureText(t.text);
-      const ink = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-      if (!ink) return;
-      const sx = t.render.w / ink;
-      const ascent = m.fontBoundingBoxAscent || t.size * .9;
-      const descent = m.fontBoundingBoxDescent || t.size * .2;
-      const baseline = (t.size - ascent - descent)/2 + ascent;
-      setPosition({left:t.render.x + m.actualBoundingBoxLeft*sx,
-        top:t.render.y + m.actualBoundingBoxAscent - baseline, transform:`scaleX(${sx})`});
-    };
-    measure();
-    document.fonts.load(`700 ${t.size}px "Arimo Variable"`).then(measure);
-    return () => { live = false; };
-  }, [t]);
-  return <h2 className="work-title" style={{fontSize:t.size, letterSpacing:t.spacing.value,
-    left:t.x,top:t.y,...position}}>{t.text}</h2>;
-}
 export const projects = [{
   title:'Lotus Expert',
   description:'A web dashboard designed to organize complex information into a clear, accessible workspace for everyday',
   tags:['Case Study','Web Dashboard'],
-  image:'/figma/work-01.webp', width:1042, height:1003,
+  image:'/figma/work-2026-02.webp', width:1886, height:1300,
   number:'01',
   total:'04',
   action:'project'
 }, {
   title:'Fimar', description:'Mobile product experience.',
-  tags:['Product Design','Mobile App'], image:'/figma/work-02.webp', width:1045, height:1048,
+  tags:['Product Design','Mobile App'], image:'/figma/work-2026-01.webp', width:1652, height:1136,
   number:'02', total:'04'
 }, {
   title:'OOTD', description:'Mobile experience for vehicle rental.',
-  tags:['Product Design','Mobile App'], image:'/figma/work-03.webp', width:1041, height:1003,
+  tags:['Product Design','Mobile App'], image:'/figma/work-2026-03.webp', width:936, height:644,
   number:'03', total:'04'
 }, {
   title:'Mandala PMS', description:'Reservation management dashboard.',
@@ -79,75 +39,44 @@ export function WorkProject({onAction, index=0}) {
   </div>;
 }
 
-function WorkScroll({onAction}) {
-  const track = React.useRef(null);
-  const [base,setBase] = useState(0);
-  const [active,setActive] = useState(0);
-  useLayoutEffect(() => {
-    const el = track.current;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const rect = el.getBoundingClientRect();
-      const travel = Math.max(1, rect.height - el.querySelector('.work-scroll-viewport').clientHeight);
-      const progress = Math.max(0,Math.min(1,-rect.top/travel)) * (projects.length-1);
-      const index = Math.min(projects.length-1, Math.floor(progress));
-      const reveal = Math.min(1,(progress-index)/.8);
-      el.style.setProperty('--mask-inset', `${(1-reveal)*100}%`);
-      setBase(motion.matches ? Math.round(progress) : index);
-      setActive(motion.matches ? Math.round(progress) : Math.min(projects.length-1,index+(reveal>=.5 ? 1 : 0)));
-    };
-    const schedule = () => { if (!frame) frame=requestAnimationFrame(update); };
-    update();
-    window.addEventListener('scroll',schedule,{passive:true});
-    window.addEventListener('resize',schedule);
-    motion.addEventListener('change',schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll',schedule);
-      window.removeEventListener('resize',schedule);
-      motion.removeEventListener('change',schedule);
-    };
-  },[]);
-  const project = projects[active];
-  return <div className="work-scroll-track" ref={track}>
-    <div className="work-scroll-viewport">
-    <div className="work-scroll-panel">
-      <button className="work-scroll-image" type="button" aria-label={`Open ${project.title} project`}
-        onClick={()=>onAction(project.action || `work-${active}`)}>
-        <span className="work-scroll-media-area">
-          <span className="work-scroll-media" style={{'--image-ratio': (projects[base].width || 943) / (projects[base].height || 839)}}>
-            <img src={projects[base].image} alt="" draggable="false"/>
-          </span>
-          {base < projects.length-1 && <span className="work-scroll-media work-scroll-next"
-            style={{'--image-ratio': projects[base+1].width / projects[base+1].height}}>
-            <img src={projects[base+1].image} alt="" draggable="false"/>
-          </span>}
-        </span>
-      </button>
-      <article className="work-project-info" key={project.number}>
-        <h3>{project.title}</h3>
-        <p>{project.description}</p>
-        <div className="work-project-tags">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
-        <div className="work-project-count"><strong>{project.number}</strong><span>/{project.total}</span></div>
-      </article>
-    </div>
-    </div>
-  </div>;
+
+const workImages = [
+  {src:'/figma/work-2026-01.webp', width:1652, height:1136, action:'work-1', label:'Fimar'},
+  {src:'/figma/work-2026-02.webp', width:1886, height:1300, action:'work-0', label:'Lotus Expert'},
+  {src:'/figma/work-2026-03.webp', width:936, height:644, action:'work-2', label:'OOTD'}
+];
+
+const workDetails = [
+  ['RELEASE', '2025'],
+  ['INDUSTRY', 'Web Dashboard'],
+  ['SERVICE', '2025'],
+  ['TYPE', 'Web Dashboard']
+];
+
+function WorkImage({index, onAction}) {
+  const image = workImages[index];
+  return <button type="button" className={`work-design-image work-design-image-${index + 1}`}
+    onClick={()=>onAction(image.action)} aria-label={`Open ${image.label} project`}>
+    <img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/>
+  </button>;
 }
 
-export default function WorkSelection({scale,onAction}) {
-  return <>
-    <div className="work-intro">
-      <div className="artboard work-artboard" style={{height:900,transform:`scale(${scale})`}}>
-        <div className="work-rule" style={{top:350}} aria-hidden="true"/>
-        <WorkTitle/>
-        <WorkText id="789:1318"/>
-        <span className="work-dot" aria-hidden="true"/>
-        <WorkText id="789:1320"/>
-      </div>
+export default function WorkSelection({scale, onAction}) {
+  return <div className="work-design-wrap" style={{height:2254 * scale}}>
+    <div className="work-design-board" style={{transform:`scale(${scale})`}}>
+      <h2 className="work-design-title">Works</h2>
+      <span className="work-design-count">(03)</span>
+      <span className="work-design-index">[B]</span>
+      <div className="work-design-rule work-design-rule-top" aria-hidden="true"/>
+      <WorkImage index={0} onAction={onAction}/>
+      <WorkImage index={1} onAction={onAction}/>
+      <article className="work-design-info">
+        <h3>Lotus Expert</h3>
+        <p>Cantor8 builds enterprise-grade infrastructure for the Canton Network ecosystem, helping institutions access privacy-preserving blockchain technology designed for modern financial markets. The company also works on research and ecosystem development with academic partners, including Oxford and Cambridge.</p>
+        <dl>{workDetails.map(([label, value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      </article>
+      <WorkImage index={2} onAction={onAction}/>
+      <div className="work-design-rule work-design-rule-bottom" aria-hidden="true"/>
     </div>
-    <WorkScroll onAction={onAction}/>
-  </>;
+  </div>;
 }
