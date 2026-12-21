@@ -8,8 +8,8 @@ export const SHOW_GLASS_SETTINGS = true; // set to false to hide the settings bu
 
 export const GLASS_DEFAULTS = {
   spin: 9, drag: true, inertia: 0.81,
-  follow: 60, ease: 0.23, mouseRot: 8,
-  size: 79, offsetX: 0, offsetY: 0,
+  follow: 100, ease: 0.23, mouseRot: 8,
+  size: 79,
   strength: 0.55, edge: 0.8, dispersion: 0, frost: 2.9,
   solid: 0.42, screen: 1, tint: 0.4, opacity: 100,
   brightness: 0.69, saturation: 0.92
@@ -20,14 +20,12 @@ export const GLASS_SCHEMA = [
     {k: 'spin', label: 'Tốc độ xoay (âm = ngược chiều)', min: -120, max: 120, step: 1, unit: '°/s'},
     {k: 'drag', label: 'Cho phép kéo chuột để xoay', type: 'check'},
     {k: 'inertia', label: 'Quán tính sau khi thả', min: 0.5, max: 0.99, step: 0.01},
-    {k: 'follow', label: 'Di chuyển theo chuột (âm = ngược hướng)', min: -100, max: 100, step: 1, unit: '%'},
+    {k: 'follow', label: 'Phạm vi di chuyển theo chuột (100% = tới sát 4 mép, âm = ngược hướng)', min: -100, max: 100, step: 1, unit: '%'},
     {k: 'ease', label: 'Độ mượt khi theo chuột (nhỏ = trễ hơn)', min: 0.02, max: 0.4, step: 0.01},
     {k: 'mouseRot', label: 'Nghiêng thêm theo chuột', min: 0, max: 45, step: 1, unit: '°'}
   ]},
-  {group: 'Kích thước & vị trí', items: [
-    {k: 'size', label: 'Kích thước', min: 20, max: 120, step: 1, unit: '%'},
-    {k: 'offsetX', label: 'Lệch ngang', min: -50, max: 50, step: 1, unit: '%'},
-    {k: 'offsetY', label: 'Lệch dọc', min: -50, max: 50, step: 1, unit: '%'}
+  {group: 'Kích thước', items: [
+    {k: 'size', label: 'Kích thước', min: 20, max: 120, step: 1, unit: '%'}
   ]},
   {group: 'Khúc xạ chữ phía sau', items: [
     {k: 'strength', label: 'Độ bẻ cong theo hoa văn', min: 0, max: 3, step: 0.05},
