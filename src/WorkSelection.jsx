@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import './work.css';
 
 export const projects = [{
@@ -53,30 +53,56 @@ const workDetails = [
   ['TYPE', 'Web Dashboard']
 ];
 
-function WorkImage({index, onAction}) {
-  const image = workImages[index];
-  return <button type="button" className={`work-design-image work-design-image-${index + 1}`}
-    onClick={()=>onAction(image.action)} aria-label={`Open ${image.label} project`}>
-    <img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/>
-  </button>;
-}
 
-export default function WorkSelection({scale, onAction}) {
-  return <div className="work-design-wrap" style={{height:2254 * scale}}>
+export default function WorkSelection({scale,onAction}) {
+  const root=useRef(null), images=useRef([]), info=useRef(null), waves=useRef(null);
+  const [active,setActive]=useState(0);
+  useEffect(()=>{
+    let raf, p=0, last=-1;
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function tick(t){
+      if(!root.current)return;
+      const rect=root.current.getBoundingClientRect();
+      const target=Math.max(0,Math.min(2,(window.innerHeight*.5-rect.top-650*scale)/(560*scale)));
+      p=reduced?target:p+(target-p)*.12;
+      const a=Math.round(p);
+      if(a!==last){last=a;setActive(a);}
+      let y=374;
+      images.current.forEach((el,i)=>{
+        if(!el)return;
+        const d=Math.abs(i-p);
+        const w=d<=1?943-117*d:826-358*Math.min(1,d-1);
+        const h=w*workImages[i].height/workImages[i].width;
+        Object.assign(el.style,{top:y+'px',width:w+'px',height:h+'px'});
+        el.firstElementChild.style.filter=!reduced&&i===a?'url(#work-silk-wave)':'none';
+        if(i===a&&info.current)info.current.style.top=(y+h-220)+'px';
+        y+=h+24;
+      });
+      if(waves.current)waves.current.setAttribute('baseFrequency',(.008+.001*Math.sin(t*.0008))+' '+(.014+.002*Math.cos(t*.0007)));
+      raf=requestAnimationFrame(tick);
+    }
+    raf=requestAnimationFrame(tick);
+    return()=>cancelAnimationFrame(raf);
+  },[scale]);
+  const project=projects[[1,0,2][active]];
+  return <div ref={root} className="work-design-wrap" style={{height:2254*scale}}>
+    <style>{`
+      .work-design-image img{object-fit:contain!important}
+      .work-design-info{bottom:auto;transition:top .12s linear}
+      @media(max-width:700px){.work-design-image{top:auto!important;height:auto!important;width:100%!important;margin:0 0 12px}.work-design-info{top:auto!important}}
+    `}</style>
+    <svg width="0" height="0" style={{position:'absolute'}} aria-hidden="true"><defs>
+      <filter id="work-silk-wave" x="-3%" y="-3%" width="106%" height="106%" colorInterpolationFilters="sRGB">
+        <feTurbulence ref={waves} type="fractalNoise" baseFrequency=".008 .014" numOctaves="2" seed="4" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs></svg>
     <div className="work-design-board" style={{transform:`scale(${scale})`}}>
-      <h2 className="work-design-title">Works</h2>
-      <span className="work-design-count">(03)</span>
-      <span className="work-design-index">[B]</span>
-      <div className="work-design-rule work-design-rule-top" aria-hidden="true"/>
-      <WorkImage index={0} onAction={onAction}/>
-      <WorkImage index={1} onAction={onAction}/>
-      <article className="work-design-info">
-        <h3>Lotus Expert</h3>
-        <p>Cantor8 builds enterprise-grade infrastructure for the Canton Network ecosystem, helping institutions access privacy-preserving blockchain technology designed for modern financial markets. The company also works on research and ecosystem development with academic partners, including Oxford and Cambridge.</p>
-        <dl>{workDetails.map(([label, value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-      </article>
-      <WorkImage index={2} onAction={onAction}/>
-      <div className="work-design-rule work-design-rule-bottom" aria-hidden="true"/>
+      <h2 className="work-design-title">Works</h2><span className="work-design-count">(03)</span><span className="work-design-index">[B]</span>
+      <div className="work-design-rule work-design-rule-top"/>
+      {workImages.map((image,i)=><button key={image.src} ref={el=>images.current[i]=el} type="button" className={`work-design-image work-design-image-${i+1}`} onClick={()=>onAction(image.action)} aria-label={`Open ${image.label} project`}><img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/></button>)}
+      <article ref={info} className="work-design-info" style={{top:1396}}><h3>{project.title}</h3><p>{project.description}</p><dl>{[['RELEASE','2025'],['INDUSTRY',project.tags[1]],['SERVICE',project.tags[0]],['TYPE',project.tags[1]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></article>
+      <div className="work-design-rule work-design-rule-bottom" style={{top:2200}}/>
     </div>
   </div>;
 }
