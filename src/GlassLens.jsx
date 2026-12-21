@@ -31,8 +31,7 @@ const DEG = Math.PI / 180;
 // Motion tuning (artboard px / degrees / 1-per-second).
 const FLOAT_PX = 0;
 // Movement area: the whole Hero BELOW the nav bar. The nav rule sits at y=53 (artboard px).
-const NAV_BOTTOM = 54;         // bottom edge of the nav bar
-const NAV_GAP = 24;            // clear space kept between the cube and the nav bar
+const NAV_BOTTOM = 54;         // the nav bar's bottom rule; the cube may rise to touch it
 const BREATHE = 0;
 const TILT_X = 0;
 const TILT_Y = 0;
@@ -306,32 +305,25 @@ export default function GlassLens({onReady, onFail}) {
       const moving = !reduced.matches;
       const st = getGlass();
       const sizeK = cubeScale();
-      // Movement area = the Hero below the nav bar. The whole cube (its real, current size)
-      // stays inside it: it touches the left / right / bottom edges and stops NAV_GAP under
-      // the nav bar, and the pointer maps evenly across the area so all four corners are
+      // Movement area = the Hero below the nav bar's bottom rule (NAV_BOTTOM). The whole cube
+      // (its real, current size) stays inside it: it touches the left / right / bottom edges
+      // and the top rule, and the pointer maps evenly across the area so all four corners are
       // reached equally. BLOB is only where it rests before the pointer arrives.
       // The cube keeps spinning (mesh.rotation.z), so its own axis-aligned footprint grows
       // and shrinks as it turns: a corner swinging up needs more clearance than a flat face
-      // does. Left / right / bottom have nothing to run into, so they always use the full,
-      // non-rotated half-extents and reach all the way to those edges every time, instead of
-      // pulsing in and out with the spin. Only the top needs the rotation-aware (safe, read
-      // from last frame, one frame of lag, imperceptible) half-extent, so the cube never
-      // pokes past the nav bar no matter which way it's currently facing.
-      // halfW0/halfH0 keep a small margin (1.012x) so the rotation-aware top bound stays
-      // safely clear of the nav bar at every spin angle. left/right/bottom have nothing to
-      // clear, so they use a tighter, slightly smaller edgeHalfW/H (0.96x) instead: the cube
-      // now runs a hair past the true edge rather than stopping a hair short of it, so it
-      // unmistakably touches every side.
-      const halfW0 = BLOB.halfW * sizeK * 1.012;
-      const halfH0 = BLOB.halfH * sizeK * 1.012 + FLOAT_PX;
+      // does. All four sides use the same tight, slightly-negative margin (0.96x) so the cube
+      // runs a hair past the true edge rather than stopping short of it — including the top,
+      // which uses the rotation-aware extent (read from last frame, one frame of lag,
+      // imperceptible) so it still never pokes up into the nav bar's own row (About/Works/
+      // Process), just the thin rule beneath it.
       const edgeHalfW = BLOB.halfW * sizeK * 0.96;
       const edgeHalfH = BLOB.halfH * sizeK * 0.96 + FLOAT_PX;
       const cosZ = Math.abs(Math.cos(mesh.rotation.z));
       const sinZ = Math.abs(Math.sin(mesh.rotation.z));
-      const halfCubeTop = halfW0 * sinZ + halfH0 * cosZ;
+      const halfCubeTop = edgeHalfW * sinZ + edgeHalfH * cosZ;
       const minX = edgeHalfW;
       const maxX = Math.max(minX, region.w - edgeHalfW);
-      const minY = NAV_BOTTOM + NAV_GAP + halfCubeTop;
+      const minY = NAV_BOTTOM + halfCubeTop;
       const maxY = Math.max(minY, region.h - edgeHalfH);
       const baseX = (minX + maxX) / 2;
       const baseY = (minY + maxY) / 2;
