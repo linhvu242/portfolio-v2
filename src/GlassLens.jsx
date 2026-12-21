@@ -312,20 +312,20 @@ export default function GlassLens({onReady, onFail}) {
       // reached equally. BLOB is only where it rests before the pointer arrives.
       // The cube keeps spinning (mesh.rotation.z), so its own axis-aligned footprint grows
       // and shrinks as it turns: a corner swinging up needs more clearance than a flat face
-      // does. Read last frame's rotation (one frame of lag, imperceptible) and rotate the
-      // base half-extents into screen space so the bounds always match what's on screen —
-      // otherwise the cube stops short of the edges on some spins and pokes past the nav
-      // bar's edge on others.
+      // does. Left / right / bottom have nothing to run into, so they always use the full,
+      // non-rotated half-extents and reach all the way to those edges every time, instead of
+      // pulsing in and out with the spin. Only the top needs the rotation-aware (safe, read
+      // from last frame, one frame of lag, imperceptible) half-extent, so the cube never
+      // pokes past the nav bar no matter which way it's currently facing.
       const halfW0 = BLOB.halfW * sizeK * 1.012;
       const halfH0 = BLOB.halfH * sizeK * 1.012 + FLOAT_PX;
       const cosZ = Math.abs(Math.cos(mesh.rotation.z));
       const sinZ = Math.abs(Math.sin(mesh.rotation.z));
-      const halfCubeW = halfW0 * cosZ + halfH0 * sinZ;
-      const halfCubeH = halfW0 * sinZ + halfH0 * cosZ;
-      const minX = halfCubeW;
-      const maxX = Math.max(minX, region.w - halfCubeW);
-      const minY = NAV_BOTTOM + NAV_GAP + halfCubeH;
-      const maxY = Math.max(minY, region.h - halfCubeH);
+      const halfCubeTop = halfW0 * sinZ + halfH0 * cosZ;
+      const minX = halfW0;
+      const maxX = Math.max(minX, region.w - halfW0);
+      const minY = NAV_BOTTOM + NAV_GAP + halfCubeTop;
+      const maxY = Math.max(minY, region.h - halfH0);
       const baseX = (minX + maxX) / 2;
       const baseY = (minY + maxY) / 2;
       const reachX = st.follow / 100 * (maxX - minX) / 2;
