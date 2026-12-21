@@ -4,15 +4,15 @@
  * "Copy" in the panel exports JSON that can be pasted back into GLASS_DEFAULTS.
  */
 
-export const SHOW_GLASS_SETTINGS = true; // set to false to hide the settings button for visitors
+export const SHOW_GLASS_SETTINGS = false; // set to false to hide the settings button for visitors
 
 export const GLASS_DEFAULTS = {
-  spin: 9, drag: true, inertia: 0.81,
+  spin: 21, drag: true, inertia: 0.81,
   follow: 100, ease: 0.23, mouseRot: 8,
-  size: 79,
-  strength: 0.55, edge: 0.8, dispersion: 0, frost: 2.9,
-  solid: 0.42, screen: 1, tint: 0.4, opacity: 100,
-  brightness: 0.69, saturation: 0.92
+  size: 54,
+  strength: 0.7, edge: 0.55, dispersion: 0.45, frost: 3.3,
+  solid: 0.37, screen: 0.75, tint: 0.4, opacity: 100,
+  brightness: 1.04, saturation: 1.01
 };
 
 export const GLASS_SCHEMA = [
