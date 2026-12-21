@@ -1,5 +1,6 @@
 import React, {useEffect, useRef} from 'react';
 import * as THREE from 'three';
+import {getGlass, subscribeGlass} from './glassSettings';
 
 /*
  * Hero glass-cube lens.
@@ -19,20 +20,19 @@ import * as THREE from 'three';
 const GLASS_URL = '/media/hero-glass-cube.webp';
 const GLASS = {x: 250, y: -62, size: 1023};           // square artboard box that holds the cube artwork
 const GLASS_CENTER = {x: GLASS.x + GLASS.size / 2, y: GLASS.y + GLASS.size / 2};
-const BLOB = {x: GLASS_CENTER.x, y: GLASS_CENTER.y, halfW: 313, halfH: 319}; // visible silhouette of the artwork
+const BASE_SCALE = 1.36;                              // artwork scale when the "size" setting is BASE_SIZE
+const BASE_SIZE = 79;
+const BLOB = {x: GLASS_CENTER.x, y: GLASS_CENTER.y, halfW: 313, halfH: 319}; // artwork silhouette at scale 1
+const cubeScale = () => BASE_SCALE * getGlass().size / BASE_SIZE;
 const ARTBOARD_WIDTH = 1440;
 const CAMERA_DISTANCE = 900;
 const DEG = Math.PI / 180;
 
 // Motion tuning (artboard px / degrees / 1-per-second).
-const FLOAT_PX = 10;
-const BREATHE = 0.012;
-const TILT_X = 3.2;
-const TILT_Y = 4.2;
-const SPIN_DEG_PER_S = 14;     // constant spin of the cube (negative = counter-clockwise)
-const MOUSE_ROT = 8;           // extra degrees of roll that follow the pointer
-const FOLLOW_SPEED = 3.2;      // how fast the glass chases the pointer (higher = tighter)
-const CORNER_REACH = 0;        // px the cube CENTRE may go past each Hero edge (0 = it can sit on an edge/corner)
+const FLOAT_PX = 0;
+const BREATHE = 0;
+const TILT_X = 0;
+const TILT_Y = 0;
 
 const VERTEX = /* glsl */`
   varying vec2 vUv;
@@ -53,16 +53,9 @@ const FRAGMENT = /* glsl */`
   uniform float uMix;        // 0 = nothing refracted yet, 1 = full scene
   varying vec2 vUv;
 
-  // Look settings (from the tuner).
-  const float STRENGTH = 1.0;     // bend that follows the facets
-  const float EDGE = 1.2;         // bend close to the rim (inside the body)
-  const float DISPERSION = 0.55;  // red / green / blue split
-  const float SOLID = 0.12;       // 0 = fully clear, 1 = artwork opaque
-  const float TINT = 0.3;         // slight darkening inside the glass
-  const float BRIGHTNESS = 1.0;
-  const float SATURATION = 1.1;
-  const float BEND_PX = 175.0;    // artboard px of displacement at full gradient
-  const float MAX_PX = 56.0;      // upper limit of the displacement
+  // Look settings (live, from the settings panel).
+  uniform float uStrength, uEdge, uDisp, uFrost, uSolid, uScreen, uTint, uBright, uSat, uOpacity;
+  uniform float uBendPx, uMaxPx;  // artboard px of displacement at full gradient / upper limit
 
   float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
@@ -82,14 +75,14 @@ const FRAGMENT = /* glsl */`
       textureLod(uGlass, vUv + vec2(ea, 0.0), 4.0).a - textureLod(uGlass, vUv - vec2(ea, 0.0), 4.0).a,
       textureLod(uGlass, vUv + vec2(0.0, ea), 4.0).a - textureLod(uGlass, vUv - vec2(0.0, ea), 4.0).a
     );
-    vec2 grad = gradL * STRENGTH + gradA * EDGE;
+    vec2 grad = gradL * uStrength + gradA * uEdge;
     float cr = cos(uRot), sr = sin(uRot);
     vec2 gs = vec2(cr * grad.x - sr * grad.y, sr * grad.x + cr * grad.y);
 
     // Refraction only inside the body: it fades to zero towards the outline.
     float interior = smoothstep(0.72, 0.97, textureLod(uGlass, vUv, 4.5).a);
-    vec2 offsetPx = gs * BEND_PX * interior;
-    offsetPx *= min(1.0, MAX_PX / max(length(offsetPx), 1e-3));
+    vec2 offsetPx = gs * uBendPx * interior;
+    offsetPx *= min(1.0, uMaxPx / max(length(offsetPx), 1e-3));
     vec2 off = offsetPx / uRegion;
 
     vec2 screenUv = gl_FragCoord.xy / uBuffer;
@@ -98,31 +91,37 @@ const FRAGMENT = /* glsl */`
     vec3 color = vec3(0.0);
     vec3 cover = vec3(0.0);
     vec3 wsum = vec3(0.0);
-    for (int i = 0; i < 8; i++) {
-      float t = float(i) / 7.0;
-      vec3 w = vec3(smoothstep(0.55, 0.0, t), 1.0 - abs(2.0 * t - 1.0) * 0.9, smoothstep(0.45, 1.0, t));
-      vec2 uv = screenUv + off * (1.0 + DISPERSION * (t - 0.5) * 2.0);
-      vec4 s = texture2D(uText, uv);
-      color += s.rgb * w;
-      cover += s.a * w;
-      wsum += w;
+    if (uDisp < 0.001) {
+      vec4 s = textureLod(uText, screenUv + off, uFrost);
+      color = s.rgb * uMix;
+      cover = vec3(s.a) * uMix;
+    } else {
+      for (int i = 0; i < 8; i++) {
+        float t = float(i) / 7.0;
+        vec3 w = vec3(smoothstep(0.55, 0.0, t), 1.0 - abs(2.0 * t - 1.0) * 0.9, smoothstep(0.45, 1.0, t));
+        vec2 uv = screenUv + off * (1.0 + uDisp * (t - 0.5) * 2.0);
+        vec4 s = textureLod(uText, uv, uFrost);
+        color += s.rgb * w;
+        cover += s.a * w;
+        wsum += w;
+      }
+      color = color / wsum * uMix;
+      cover = cover / wsum * uMix;
     }
-    color = color / wsum * uMix;
-    cover = cover / wsum * uMix;
 
     // The scene behind the glass over the page background, a touch darker inside.
     vec3 scene = vec3(0.0039) * (1.0 - cover) + color;
-    vec3 inner = scene * (1.0 - TINT * interior);
+    vec3 inner = scene * (1.0 - uTint * interior);
 
     // Artwork colour (un-premultiplied), screened over the refracted scene so its
     // dark areas stay see-through and its prismatic edges keep their colour.
-    vec3 art = g.rgb / max(g.a, 0.001) * BRIGHTNESS;
-    art = max(mix(vec3(luma(art)), art, SATURATION), 0.0);
-    vec3 screened = 1.0 - (1.0 - inner) * (1.0 - clamp(art, 0.0, 1.0));
+    vec3 art = g.rgb / max(g.a, 0.001) * uBright;
+    art = max(mix(vec3(luma(art)), art, uSat), 0.0);
+    vec3 screened = 1.0 - (1.0 - inner) * (1.0 - clamp(art * uScreen, 0.0, 1.0));
     vec3 solid = mix(inner, art, g.a);
-    vec3 rgb = mix(screened, solid, SOLID);
+    vec3 rgb = mix(screened, solid, uSolid);
 
-    gl_FragColor = vec4(rgb * g.a, g.a) * uMix;
+    gl_FragColor = vec4(rgb * g.a, g.a) * uMix * uOpacity;
   }
 `;
 
@@ -214,9 +213,9 @@ export default function GlassLens({onReady, onFail}) {
 
     const textCanvas = document.createElement('canvas');
     const textTexture = new THREE.CanvasTexture(textCanvas);
-    textTexture.minFilter = THREE.LinearFilter;
+    textTexture.minFilter = THREE.LinearMipmapLinearFilter;
     textTexture.magFilter = THREE.LinearFilter;
-    textTexture.generateMipmaps = false;
+    textTexture.generateMipmaps = true;
     textTexture.premultiplyAlpha = true;
 
     const glassTexture = new THREE.Texture();
@@ -232,6 +231,9 @@ export default function GlassLens({onReady, onFail}) {
       uRegion: {value: new THREE.Vector2(region.w, region.h)},
       uTime: {value: 0},
       uRot: {value: 0},
+      uStrength: {value: 0}, uEdge: {value: 0}, uDisp: {value: 0}, uFrost: {value: 0},
+      uSolid: {value: 0}, uScreen: {value: 1}, uTint: {value: 0}, uBright: {value: 1},
+      uSat: {value: 1}, uOpacity: {value: 1}, uBendPx: {value: 250}, uMaxPx: {value: 80},
       uMix: {value: 0}
     };
     const material = new THREE.ShaderMaterial({
@@ -260,6 +262,7 @@ export default function GlassLens({onReady, onFail}) {
     const follow = {x: BLOB.x, y: BLOB.y}; // where the centre of the glass currently is
     const buffer = new THREE.Vector2();
     let spin = 0;                          // accumulated spin, degrees clockwise
+    const drag = {active: false, vel: 0, last: 0, t: 0};   // drag-to-spin (deg, deg/s)
 
     const applySize = () => {
       const box = artboard.getBoundingClientRect();
@@ -298,24 +301,41 @@ export default function GlassLens({onReady, onFail}) {
       const delta = Math.min((time - lastTime) / 1000 || 0.016, 0.05);
       lastTime = time;
       const moving = !reduced.matches;
+      const st = getGlass();
+      const sizeK = cubeScale();
+      // Symmetric travel: the pointer maps across the WHOLE Hero around its centre, so the
+      // cube reaches left/right and up/down equally (100% = its centre can touch each edge,
+      // nav bar and all four corners). BLOB is only where it rests before the pointer arrives.
+      const reachX = st.follow / 100 * 0.5 * region.w;
+      const reachY = st.follow / 100 * 0.5 * region.h;
+      const restX = BLOB.x;
+      const restY = BLOB.y;
+      const midX = region.w / 2;
+      const midY = region.h / 2;
+      const blend = Math.min(Math.abs(st.follow) / 100, 1);
+      const baseX = restX + (midX - restX) * blend;
+      const baseY = restY + (midY - restY) * blend;
+      uniforms.uStrength.value = st.strength; uniforms.uEdge.value = st.edge;
+      uniforms.uDisp.value = st.dispersion; uniforms.uFrost.value = st.frost;
+      uniforms.uSolid.value = st.solid; uniforms.uScreen.value = st.screen;
+      uniforms.uTint.value = st.tint; uniforms.uBright.value = st.brightness;
+      uniforms.uSat.value = st.saturation; uniforms.uOpacity.value = st.opacity / 100;
+      uniforms.uBendPx.value = 187 * sizeK; uniforms.uMaxPx.value = 58.7 * sizeK;
       const damping = moving ? 1 - Math.exp(-delta * 7) : 1;
       current.x += (target.x - current.x) * damping;
       current.y += (target.y - current.y) * damping;
 
-      // The glass chases the pointer (in artboard px), clamped to the Hero rectangle so it can reach every edge and corner.
-      let goalX = BLOB.x;
-      let goalY = BLOB.y;
+      // The glass drifts towards the pointer (up to FOLLOW_REACH px), eased like the tuner.
+      let goalX = restX;
+      let goalY = restY;
       if (moving && pointer.active) {
         const box = artboard.getBoundingClientRect();
-        const scale = box.width / ARTBOARD_WIDTH || 1;
-        goalX = (pointer.x - box.left) / scale;
-        goalY = (pointer.y - box.top) / scale;
-        // No size-based padding: the centre can travel over the whole Hero (nav bar and all
-        // four corners), whatever the cube's size is.
-        goalX = THREE.MathUtils.clamp(goalX, -CORNER_REACH, region.w + CORNER_REACH);
-        goalY = THREE.MathUtils.clamp(goalY, -CORNER_REACH, region.h + CORNER_REACH);
+        const nx = THREE.MathUtils.clamp((pointer.x - box.left) / box.width * 2 - 1, -1, 1);
+        const ny = THREE.MathUtils.clamp((pointer.y - box.top) / box.height * 2 - 1, -1, 1);
+        goalX = baseX + nx * reachX;
+        goalY = baseY + ny * reachY;
       }
-      const followDamping = moving ? 1 - Math.exp(-delta * FOLLOW_SPEED) : 1;
+      const followDamping = moving ? 1 - Math.pow(1 - st.ease, delta * 60) : 1;
       follow.x += (goalX - follow.x) * followDamping;
       follow.y += (goalY - follow.y) * followDamping;
 
@@ -324,11 +344,16 @@ export default function GlassLens({onReady, onFail}) {
       const centerX = GLASS_CENTER.x + (follow.x - BLOB.x);
       const centerY = GLASS_CENTER.y + (follow.y - BLOB.y) + floatY;
       mesh.position.set(centerX - region.w / 2, -(centerY - region.h / 2), 0);
-      mesh.scale.setScalar(breathing * (0.985 + 0.015 * uniforms.uMix.value));
-      if (moving) spin += SPIN_DEG_PER_S * delta;
+      mesh.scale.setScalar(sizeK * breathing * (0.985 + 0.015 * uniforms.uMix.value));
+      const fxn = reachX ? (follow.x - baseX) / reachX : 0;
+      if (moving && !drag.active) {
+        spin += (st.spin + drag.vel) * delta;
+        drag.vel *= Math.pow(st.inertia, delta * 60);
+        if (Math.abs(drag.vel) < 0.01) drag.vel = 0;
+      }
       mesh.rotation.x = moving ? current.y * TILT_X * DEG : 0;
       mesh.rotation.y = moving ? current.x * TILT_Y * DEG : 0;
-      mesh.rotation.z = moving ? -(spin + current.x * MOUSE_ROT) * DEG : 0;
+      mesh.rotation.z = moving ? -(spin + fxn * st.mouseRot) * DEG : 0;
       uniforms.uRot.value = mesh.rotation.z;
 
       const sinceReveal = revealStart === null ? -1 : time / 1000 - revealStart;
@@ -381,6 +406,44 @@ export default function GlassLens({onReady, onFail}) {
       target.y = 0;
     };
 
+    // Drag the cube to spin it. Only a mouse press that lands on the cube (and not on a link or
+    // button) starts a drag, so the rest of the page keeps working.
+    const cubeScreen = () => {
+      const box = artboard.getBoundingClientRect();
+      const scale = box.width / ARTBOARD_WIDTH || 1;
+      return {
+        x: box.left + (GLASS_CENTER.x + follow.x - BLOB.x) * scale,
+        y: box.top + (GLASS_CENTER.y + follow.y - BLOB.y) * scale,
+        r: BLOB.halfW * cubeScale() * scale * 0.85
+      };
+    };
+    const angleTo = (c, e) => Math.atan2(e.clientY - c.y, e.clientX - c.x) / DEG;
+    const onDragStart = event => {
+      if (event.pointerType !== 'mouse' || event.button !== 0 || reduced.matches || !ready || !getGlass().drag) return;
+      if (event.target.closest?.('a, button, input, textarea, select, label, [role="button"], .glass-settings')) return;
+      const c = cubeScreen();
+      if (Math.hypot(event.clientX - c.x, event.clientY - c.y) > c.r) return;
+      drag.active = true;
+      drag.vel = 0;
+      drag.last = angleTo(c, event);
+      drag.t = performance.now();
+      event.preventDefault();
+    };
+    const onDragMove = event => {
+      if (!drag.active) return;
+      const c = cubeScreen();
+      const a = angleTo(c, event);
+      let d = a - drag.last;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      const now = performance.now();
+      spin += d;
+      drag.vel = THREE.MathUtils.clamp(d / (Math.max(1, now - drag.t) / 1000), -900, 900);
+      drag.last = a;
+      drag.t = now;
+    };
+    const onDragEnd = () => { drag.active = false; };
+
     let resizeTimer = 0;
     const onResize = () => {
       clearTimeout(resizeTimer);
@@ -410,7 +473,12 @@ export default function GlassLens({onReady, onFail}) {
     });
     observer.observe(artboard);
 
+    const unsubscribe = subscribeGlass(() => { if (!frame) renderOnce(); });
     window.addEventListener('pointermove', updatePointer, {passive: true});
+    window.addEventListener('pointerdown', onDragStart);
+    window.addEventListener('pointermove', onDragMove, {passive: true});
+    window.addEventListener('pointerup', onDragEnd);
+    window.addEventListener('pointercancel', onDragEnd);
     document.documentElement.addEventListener('mouseleave', resetPointer);
     window.addEventListener('blur', resetPointer);
     window.addEventListener('resize', onResize);
@@ -443,7 +511,12 @@ export default function GlassLens({onReady, onFail}) {
       clearTimeout(resizeTimer);
       clearInterval(refresh);
       observer.disconnect();
+      unsubscribe();
       window.removeEventListener('pointermove', updatePointer);
+      window.removeEventListener('pointerdown', onDragStart);
+      window.removeEventListener('pointermove', onDragMove);
+      window.removeEventListener('pointerup', onDragEnd);
+      window.removeEventListener('pointercancel', onDragEnd);
       document.documentElement.removeEventListener('mouseleave', resetPointer);
       window.removeEventListener('blur', resetPointer);
       window.removeEventListener('resize', onResize);
