@@ -82,8 +82,14 @@ export default function WorkSelection({scale,onAction}) {
       });
       if(info.current){
         const panelHeight=info.current.offsetHeight;
-        const top=Math.max(374,Math.min(1600-panelHeight,(window.innerHeight-rect.top)/scale-panelHeight-24));
+        const imageBottom=y-24;
+        const top=Math.max(374,Math.min(imageBottom-panelHeight,(window.innerHeight-rect.top)/scale-panelHeight-24));
         info.current.style.top=top+'px';
+      }
+      if(window.innerWidth>700){
+        root.current.style.height=(y+24)*scale+'px';
+        const rule=root.current.querySelector('.work-design-rule-bottom');
+        if(rule)rule.style.top=y+'px';
       }
       if(waves.current)waves.current.setAttribute('baseFrequency',(.008+.001*Math.sin(t*.0008))+' '+(.014+.002*Math.cos(t*.0007)));
       raf=requestAnimationFrame(tick);
@@ -95,7 +101,7 @@ export default function WorkSelection({scale,onAction}) {
   return <div ref={root} className="work-design-wrap" style={{height:1650*scale}}>
     <style>{`
       .work-design-image img{object-fit:contain!important}
-      .work-design-info{bottom:auto;transition:none;box-sizing:border-box;min-height:220px}
+      .work-design-info{bottom:auto;transition:none;box-sizing:border-box;min-height:220px;padding-bottom:0}
       @media(max-width:700px){.work-design-image{top:auto!important;height:auto!important;width:100%!important;margin:0 0 12px}.work-design-info{top:auto!important}}
     `}</style>
     <svg width="0" height="0" style={{position:'absolute'}} aria-hidden="true"><defs>
