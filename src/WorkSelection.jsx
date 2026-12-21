@@ -63,6 +63,7 @@ export default function WorkSelection({scale,onAction}) {
     function tick(t){
       if(!root.current)return;
       const rect=root.current.getBoundingClientRect();
+      if(rect.top>=window.innerHeight || rect.bottom<=0 || document.hidden){raf=requestAnimationFrame(tick);return;}
       const target=Math.max(0,Math.min(2,(window.innerHeight*.5-rect.top-650*scale)/(560*scale)));
       p=reduced?target:p+(target-p)*.12;
       const a=Math.round(p);
