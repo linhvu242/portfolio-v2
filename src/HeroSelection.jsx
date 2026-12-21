@@ -4,6 +4,7 @@ import textLayers from './figma-text.json';
 import '@fontsource-variable/arimo';
 import '@fontsource-variable/google-sans-flex';
 import GlassLens from './GlassLens';
+import GlassSettingsPanel from './GlassSettingsPanel';
 import './hero.css';
 
 
@@ -17,6 +18,7 @@ function LiquidGlassHero() {
   return <>
     {!lensFailed && <GlassLens onReady={() => setLensReady(true)} onFail={() => setLensFailed(true)} />}
     {(!lensReady || lensFailed) && <LiquidGlassImage />}
+    {!lensFailed && <GlassSettingsPanel />}
   </>;
 }
 
