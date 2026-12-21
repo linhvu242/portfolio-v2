@@ -87,9 +87,9 @@ export default function WorkSelection({scale,onAction}) {
         info.current.style.top=top+'px';
       }
       if(window.innerWidth>700){
-        root.current.style.height=(y+24)*scale+'px';
+        root.current.style.height=(y-23)*scale+'px';
         const rule=root.current.querySelector('.work-design-rule-bottom');
-        if(rule)rule.style.top=y+'px';
+        if(rule)rule.style.top=(y-24)+'px';
       }
       if(waves.current)waves.current.setAttribute('baseFrequency',(.008+.001*Math.sin(t*.0008))+' '+(.014+.002*Math.cos(t*.0007)));
       raf=requestAnimationFrame(tick);
@@ -98,11 +98,12 @@ export default function WorkSelection({scale,onAction}) {
     return()=>cancelAnimationFrame(raf);
   },[scale]);
   const project=projects[[1,0,2][active]];
+  const descriptions=['A mobile product experience focused on clear navigation, intuitive interactions and a cohesive visual language, bringing everyday tasks together in a simple and accessible interface.','A web dashboard focused on organizing complex information into a clear, accessible workspace, with a cohesive visual language that supports navigation and everyday tasks.','A mobile vehicle rental experience focused on clear navigation, intuitive interactions and accessible information, bringing the rental journey together in a cohesive digital interface.'];
   return <div ref={root} className="work-design-wrap" style={{height:1650*scale}}>
     <style>{`
       .work-design-image img{object-fit:contain!important}
-      .work-design-info{bottom:auto;transition:none;box-sizing:border-box;min-height:220px;padding-bottom:0}
-      @media(max-width:700px){.work-design-image{top:auto!important;height:auto!important;width:100%!important;margin:0 0 12px}.work-design-info{top:auto!important}}
+      .work-design-info{bottom:auto;transition:none;box-sizing:border-box;min-height:0;padding-bottom:0}
+      .work-design-info p{height:5.2em;flex:none}\n      @media(max-width:700px){.work-design-info p{height:auto;min-height:5.2em}.work-design-image{top:auto!important;height:auto!important;width:100%!important;margin:0 0 12px}.work-design-info{top:auto!important}}
     `}</style>
     <svg width="0" height="0" style={{position:'absolute'}} aria-hidden="true"><defs>
       <filter id="work-silk-wave" x="-3%" y="-3%" width="106%" height="106%" colorInterpolationFilters="sRGB">
@@ -114,7 +115,7 @@ export default function WorkSelection({scale,onAction}) {
       <h2 className="work-design-title">Works</h2><span className="work-design-count">(03)</span><span className="work-design-index">[B]</span>
       <div className="work-design-rule work-design-rule-top"/>
       {workImages.map((image,i)=><button key={image.src} ref={el=>images.current[i]=el} type="button" className={`work-design-image work-design-image-${i+1}`} onClick={()=>onAction(image.action)} aria-label={`Open ${image.label} project`}><img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/></button>)}
-      <article ref={info} className="work-design-info" style={{top:1396}}><h3>{project.title}</h3><p>{project.description}</p><dl>{[['RELEASE','2025'],['INDUSTRY',project.tags[1]],['SERVICE',project.tags[0]],['TYPE',project.tags[1]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></article>
+      <article ref={info} className="work-design-info" style={{top:1396}}><h3>{project.title}</h3><p>{descriptions[active]}</p><dl>{[['RELEASE','2025'],['INDUSTRY',project.tags[1]],['SERVICE',project.tags[0]],['TYPE',project.tags[1]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></article>
       <div className="work-design-rule work-design-rule-bottom" style={{top:1600}}/>
     </div>
   </div>;
