@@ -175,7 +175,7 @@ export default function WorkSelection({scale,onAction}) {
       <div className="work-design-rule work-design-rule-top"/>
       {workImages.map((image,i)=><button key={image.src} ref={el=>images.current[i]=el} type="button" className={`work-design-image work-design-image-${i+1}`} onClick={()=>onAction(image.action)} aria-label={`Open ${image.label} project`}><img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/><Cloth src={image.src} settingsRef={settingsRef} progressRef={progressRef} index={i} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/></button>)}
       <article ref={info} className="work-design-info" style={{top:1396}}><h3>{project.title}</h3><p>{descriptions[active]}</p><dl>{[['RELEASE','2025'],['INDUSTRY',project.tags[1]],['SERVICE',project.tags[0]],['TYPE',project.tags[1]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></article>
-      <div className="work-design-rule work-design-rule-bottom" style={{top:1600}}/>
+      
     </div>
   </div>;
 }
