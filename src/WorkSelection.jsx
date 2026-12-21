@@ -64,7 +64,7 @@ export default function WorkSelection({scale,onAction}) {
       if(!root.current)return;
       const rect=root.current.getBoundingClientRect();
       if(rect.top>=window.innerHeight || rect.bottom<=0 || document.hidden){raf=requestAnimationFrame(tick);return;}
-      const target=Math.max(0,Math.min(2,(window.innerHeight*.68-rect.top-374*scale)/(420*scale)));
+      const target=Math.max(0,Math.min(2,(window.innerHeight*.68-rect.top-374*scale)/(540*scale)));
       p=reduced?target:p+(target-p)*.12;
       const a=Math.round(p);
       if(a!==last){last=a;setActive(a);}
@@ -72,7 +72,7 @@ export default function WorkSelection({scale,onAction}) {
       images.current.forEach((el,i)=>{
         if(!el)return;
         const d=Math.abs(i-p);
-        const maxWidth=Math.min(720,window.innerHeight*.56/scale/(workImages[i].height/workImages[i].width));
+        const maxWidth=936;
         const w=maxWidth*(d<=1?1-.20*d:.80-.34*Math.min(1,d-1));
         const h=w*workImages[i].height/workImages[i].width;
         Object.assign(el.style,{top:y+'px',width:w+'px',height:h+'px'});
