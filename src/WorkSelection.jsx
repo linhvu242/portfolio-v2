@@ -57,8 +57,14 @@ const workDetails = [
 export default function WorkSelection({scale,onAction}) {
   const root=useRef(null), images=useRef([]), info=useRef(null), waves=useRef(null);
   const [active,setActive]=useState(0);
+  const defaults={enabled:true,strength:3,speed:1,frequencyX:.008,frequencyY:.014,variation:.15};
+  const [settings,setSettings]=useState(()=>{try{return {...defaults,...JSON.parse(localStorage.getItem('work-silk-settings')||'{}')}}catch{return defaults}});
+  const settingsRef=useRef(settings), displacement=useRef(null);
+  const [panel,setPanel]=useState(false), [visible,setVisible]=useState(false);
+  useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));if(root.current)observer.observe(root.current);return()=>observer.disconnect()},[]);
+  useEffect(()=>{settingsRef.current=settings;try{localStorage.setItem('work-silk-settings',JSON.stringify(settings))}catch{}},[settings]);
   useEffect(()=>{
-    let raf, p=0, last=-1;
+    let raf, p=0, last=-1, phase=0, previous=0;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function tick(t){
       if(!root.current)return;
@@ -67,6 +73,8 @@ export default function WorkSelection({scale,onAction}) {
       const target=Math.max(0,Math.min(2,(window.innerHeight*.68-rect.top-374*scale)/(540*scale)));
       p=reduced?target:p+(target-p)*.12;
       const a=Math.round(p);
+      const s=settingsRef.current;
+      phase+=Math.min(50,previous?t-previous:0)*.001*s.speed;previous=t;
       if(a!==last){last=a;setActive(a);}
       let y=374;
       images.current.forEach((el,i)=>{
@@ -76,7 +84,7 @@ export default function WorkSelection({scale,onAction}) {
         const w=maxWidth*(d<=1?1-.20*d:.80-.34*Math.min(1,d-1));
         const h=w*workImages[i].height/workImages[i].width;
         Object.assign(el.style,{top:y+'px',width:w+'px',height:h+'px'});
-        el.firstElementChild.style.filter=!reduced&&i===a?'url(#work-silk-wave)':'none';
+        el.firstElementChild.style.filter=!reduced&&s.enabled&&i===a?'url(#work-silk-wave)':'none';
         
         y+=h+24;
       });
@@ -91,7 +99,8 @@ export default function WorkSelection({scale,onAction}) {
         const rule=root.current.querySelector('.work-design-rule-bottom');
         if(rule)rule.style.top=y+'px';
       }
-      if(waves.current)waves.current.setAttribute('baseFrequency',(.008+.001*Math.sin(t*.0008))+' '+(.014+.002*Math.cos(t*.0007)));
+      if(waves.current)waves.current.setAttribute('baseFrequency',(s.frequencyX*(1+s.variation*Math.sin(phase)))+' '+(s.frequencyY*(1+s.variation*Math.cos(phase*.87))));
+      if(displacement.current)displacement.current.setAttribute('scale',s.strength);
       raf=requestAnimationFrame(tick);
     }
     raf=requestAnimationFrame(tick);
@@ -108,9 +117,15 @@ export default function WorkSelection({scale,onAction}) {
     <svg width="0" height="0" style={{position:'absolute'}} aria-hidden="true"><defs>
       <filter id="work-silk-wave" x="-3%" y="-3%" width="106%" height="106%" colorInterpolationFilters="sRGB">
         <feTurbulence ref={waves} type="fractalNoise" baseFrequency=".008 .014" numOctaves="2" seed="4" result="noise"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+        <feDisplacementMap ref={displacement} in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
     </defs></svg>
+    <aside data-lenis-prevent style={{position:'fixed',right:16,top:80,zIndex:10000,width:panel?260:'auto',maxHeight:'75vh',overflow:'auto',background:'#171717',color:'#fff',border:'1px solid #444',borderRadius:8,padding:10,font:'12px Arial',display:visible?'flex':'none',flexDirection:'column',gap:10}}>
+      <button type="button" onClick={()=>setPanel(v=>!v)} style={{color:'white',background:'#333',padding:8,border:0,borderRadius:4}}>Silk Motion {panel?'−':'+'}</button>
+      {panel&&<><span>Active: {project.title}</span><label><input type="checkbox" checked={settings.enabled} onChange={e=>setSettings(s=>({...s,enabled:e.target.checked}))}/> Enable ripple</label>
+      {[['strength','Strength',0,30,.1],['speed','Speed',0,4,.05],['frequencyX','Wave frequency X',.001,.04,.001],['frequencyY','Wave frequency Y',.001,.04,.001],['variation','Wave variation',0,.8,.01]].map(([key,label,min,max,step])=><label key={key} style={{display:'grid',gap:4}}><span>{label}: {settings[key]}</span><input type="range" min={min} max={max} step={step} value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:Number(e.target.value)}))}/></label>)}
+      <button type="button" onClick={()=>setSettings(defaults)}>Reset defaults</button><button type="button" onClick={()=>navigator.clipboard.writeText(JSON.stringify(settings,null,2))}>Copy settings</button><small>Saved locally in this browser.</small></>}
+    </aside>
     <div className="work-design-board" style={{transform:`scale(${scale})`}}>
       <h2 className="work-design-title">Works</h2><span className="work-design-count">(03)</span><span className="work-design-index">[B]</span>
       <div className="work-design-rule work-design-rule-top"/>
