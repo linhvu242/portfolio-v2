@@ -317,15 +317,22 @@ export default function GlassLens({onReady, onFail}) {
       // pulsing in and out with the spin. Only the top needs the rotation-aware (safe, read
       // from last frame, one frame of lag, imperceptible) half-extent, so the cube never
       // pokes past the nav bar no matter which way it's currently facing.
+      // halfW0/halfH0 keep a small margin (1.012x) so the rotation-aware top bound stays
+      // safely clear of the nav bar at every spin angle. left/right/bottom have nothing to
+      // clear, so they use a tighter, slightly smaller edgeHalfW/H (0.96x) instead: the cube
+      // now runs a hair past the true edge rather than stopping a hair short of it, so it
+      // unmistakably touches every side.
       const halfW0 = BLOB.halfW * sizeK * 1.012;
       const halfH0 = BLOB.halfH * sizeK * 1.012 + FLOAT_PX;
+      const edgeHalfW = BLOB.halfW * sizeK * 0.96;
+      const edgeHalfH = BLOB.halfH * sizeK * 0.96 + FLOAT_PX;
       const cosZ = Math.abs(Math.cos(mesh.rotation.z));
       const sinZ = Math.abs(Math.sin(mesh.rotation.z));
       const halfCubeTop = halfW0 * sinZ + halfH0 * cosZ;
-      const minX = halfW0;
-      const maxX = Math.max(minX, region.w - halfW0);
+      const minX = edgeHalfW;
+      const maxX = Math.max(minX, region.w - edgeHalfW);
       const minY = NAV_BOTTOM + NAV_GAP + halfCubeTop;
-      const maxY = Math.max(minY, region.h - halfH0);
+      const maxY = Math.max(minY, region.h - edgeHalfH);
       const baseX = (minX + maxX) / 2;
       const baseY = (minY + maxY) / 2;
       const reachX = st.follow / 100 * (maxX - minX) / 2;
