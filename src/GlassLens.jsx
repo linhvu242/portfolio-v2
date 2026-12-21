@@ -310,8 +310,18 @@ export default function GlassLens({onReady, onFail}) {
       // stays inside it: it touches the left / right / bottom edges and stops NAV_GAP under
       // the nav bar, and the pointer maps evenly across the area so all four corners are
       // reached equally. BLOB is only where it rests before the pointer arrives.
-      const halfCubeW = BLOB.halfW * sizeK * 1.012;
-      const halfCubeH = BLOB.halfH * sizeK * 1.012 + FLOAT_PX;
+      // The cube keeps spinning (mesh.rotation.z), so its own axis-aligned footprint grows
+      // and shrinks as it turns: a corner swinging up needs more clearance than a flat face
+      // does. Read last frame's rotation (one frame of lag, imperceptible) and rotate the
+      // base half-extents into screen space so the bounds always match what's on screen —
+      // otherwise the cube stops short of the edges on some spins and pokes past the nav
+      // bar's edge on others.
+      const halfW0 = BLOB.halfW * sizeK * 1.012;
+      const halfH0 = BLOB.halfH * sizeK * 1.012 + FLOAT_PX;
+      const cosZ = Math.abs(Math.cos(mesh.rotation.z));
+      const sinZ = Math.abs(Math.sin(mesh.rotation.z));
+      const halfCubeW = halfW0 * cosZ + halfH0 * sinZ;
+      const halfCubeH = halfW0 * sinZ + halfH0 * cosZ;
       const minX = halfCubeW;
       const maxX = Math.max(minX, region.w - halfCubeW);
       const minY = NAV_BOTTOM + NAV_GAP + halfCubeH;
