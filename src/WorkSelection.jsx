@@ -64,7 +64,7 @@ export default function WorkSelection({scale,onAction}) {
       if(!root.current)return;
       const rect=root.current.getBoundingClientRect();
       if(rect.top>=window.innerHeight || rect.bottom<=0 || document.hidden){raf=requestAnimationFrame(tick);return;}
-      const target=Math.max(0,Math.min(2,(window.innerHeight*.5-rect.top-650*scale)/(560*scale)));
+      const target=Math.max(0,Math.min(2,(window.innerHeight*.68-rect.top-374*scale)/(420*scale)));
       p=reduced?target:p+(target-p)*.12;
       const a=Math.round(p);
       if(a!==last){last=a;setActive(a);}
@@ -72,7 +72,8 @@ export default function WorkSelection({scale,onAction}) {
       images.current.forEach((el,i)=>{
         if(!el)return;
         const d=Math.abs(i-p);
-        const w=d<=1?943-117*d:826-358*Math.min(1,d-1);
+        const maxWidth=Math.min(720,window.innerHeight*.56/scale/(workImages[i].height/workImages[i].width));
+        const w=maxWidth*(d<=1?1-.20*d:.80-.34*Math.min(1,d-1));
         const h=w*workImages[i].height/workImages[i].width;
         Object.assign(el.style,{top:y+'px',width:w+'px',height:h+'px'});
         el.firstElementChild.style.filter=!reduced&&i===a?'url(#work-silk-wave)':'none';
@@ -81,7 +82,7 @@ export default function WorkSelection({scale,onAction}) {
       });
       if(info.current){
         const panelHeight=info.current.offsetHeight;
-        const top=Math.max(374,Math.min(2200-panelHeight,(window.innerHeight-rect.top)/scale-panelHeight-24));
+        const top=Math.max(374,Math.min(1600-panelHeight,(window.innerHeight-rect.top)/scale-panelHeight-24));
         info.current.style.top=top+'px';
       }
       if(waves.current)waves.current.setAttribute('baseFrequency',(.008+.001*Math.sin(t*.0008))+' '+(.014+.002*Math.cos(t*.0007)));
@@ -91,7 +92,7 @@ export default function WorkSelection({scale,onAction}) {
     return()=>cancelAnimationFrame(raf);
   },[scale]);
   const project=projects[[1,0,2][active]];
-  return <div ref={root} className="work-design-wrap" style={{height:2254*scale}}>
+  return <div ref={root} className="work-design-wrap" style={{height:1650*scale}}>
     <style>{`
       .work-design-image img{object-fit:contain!important}
       .work-design-info{bottom:auto;transition:none;box-sizing:border-box;min-height:220px}
@@ -108,7 +109,7 @@ export default function WorkSelection({scale,onAction}) {
       <div className="work-design-rule work-design-rule-top"/>
       {workImages.map((image,i)=><button key={image.src} ref={el=>images.current[i]=el} type="button" className={`work-design-image work-design-image-${i+1}`} onClick={()=>onAction(image.action)} aria-label={`Open ${image.label} project`}><img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/></button>)}
       <article ref={info} className="work-design-info" style={{top:1396}}><h3>{project.title}</h3><p>{project.description}</p><dl>{[['RELEASE','2025'],['INDUSTRY',project.tags[1]],['SERVICE',project.tags[0]],['TYPE',project.tags[1]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></article>
-      <div className="work-design-rule work-design-rule-bottom" style={{top:2200}}/>
+      <div className="work-design-rule work-design-rule-bottom" style={{top:1600}}/>
     </div>
   </div>;
 }
