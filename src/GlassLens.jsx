@@ -353,12 +353,21 @@ export default function GlassLens({onReady, onFail}) {
       current.y += (target.y - current.y) * damping;
 
       // The glass drifts towards the pointer (up to FOLLOW_REACH px), eased like the tuner.
+      // The pointer is mapped through the cube's OWN travel band (minX/maxX, minY/maxY), not
+      // the full window: the cube's centre can only ever sit somewhere in that band (it's what
+      // keeps every edge in bounds), so the pointer reaching the near edge of that band — not
+      // the far edge of the whole screen — is what should mean "fully there". For the top edge
+      // in particular, that band starts right at the nav rule, not at the top of the window, so
+      // hovering just under the nav bar (where someone naturally stops, rather than pushing the
+      // pointer up over the menu text itself) already reads as "all the way up".
       let goalX = restX;
       let goalY = restY;
       if (moving && pointer.active) {
         const box = artboard.getBoundingClientRect();
-        const nx = THREE.MathUtils.clamp((pointer.x - box.left) / box.width * 2 - 1, -1, 1);
-        const ny = THREE.MathUtils.clamp((pointer.y - box.top) / box.height * 2 - 1, -1, 1);
+        const localX = pointer.x - box.left;
+        const localY = pointer.y - box.top;
+        const nx = THREE.MathUtils.clamp((localX - minX) / ((maxX - minX) || 1) * 2 - 1, -1, 1);
+        const ny = THREE.MathUtils.clamp((localY - minY) / ((maxY - minY) || 1) * 2 - 1, -1, 1);
         goalX = baseX + nx * reachX;
         goalY = baseY + ny * reachY;
       }
