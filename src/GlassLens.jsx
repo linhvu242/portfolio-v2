@@ -265,6 +265,7 @@ export default function GlassLens({onReady, onFail}) {
     const buffer = new THREE.Vector2();
     let spin = 0;                          // accumulated spin, degrees clockwise
     const drag = {active: false, vel: 0, last: 0, t: 0};   // drag-to-spin (deg, deg/s)
+    let topReachPx = null;                 // smoothed top clearance, in artboard px (see render)
 
     const applySize = () => {
       const box = artboard.getBoundingClientRect();
@@ -309,21 +310,31 @@ export default function GlassLens({onReady, onFail}) {
       // (its real, current size) stays inside it: it touches the left / right / bottom edges
       // and the top rule, and the pointer maps evenly across the area so all four corners are
       // reached equally. BLOB is only where it rests before the pointer arrives.
-      // The cube keeps spinning (mesh.rotation.z), so its own axis-aligned footprint grows
-      // and shrinks as it turns: a corner swinging up needs more clearance than a flat face
-      // does. All four sides use the same tight, slightly-negative margin (0.96x) so the cube
-      // runs a hair past the true edge rather than stopping short of it — including the top,
-      // which uses the rotation-aware extent (read from last frame, one frame of lag,
-      // imperceptible) so it still never pokes up into the nav bar's own row (About/Works/
-      // Process), just the thin rule beneath it.
+      // Left/right/bottom have nothing to clear, so they use the full, tight, slightly-negative
+      // margin (0.96x): the cube runs a hair past the true edge rather than stopping short of
+      // it, and that margin is a constant so that motion stays perfectly smooth.
+      // The top needs to clear the nav bar's own row (About/Works/Process) at every spin angle,
+      // including the diagonal, where the cube's rotated footprint reaches furthest up — but
+      // reading that true, exact clearance straight off the live rotation every frame made the
+      // follow target itself flinch with every small, fast wheel of the cube (it also tilts a
+      // little extra with left/right pointer position), which read as jitter rather than a
+      // smooth glide. So it's read through a slow low-pass filter instead: it still settles on
+      // the exact right number, just over roughly half a second, which smooths out that flinch
+      // while still easily keeping pace with the cube's actual (much slower, ~20s-per-cycle)
+      // spin — so it stays both smooth and, for all practical purposes, just as tight.
       const edgeHalfW = BLOB.halfW * sizeK * 0.96;
       const edgeHalfH = BLOB.halfH * sizeK * 0.96 + FLOAT_PX;
       const cosZ = Math.abs(Math.cos(mesh.rotation.z));
       const sinZ = Math.abs(Math.sin(mesh.rotation.z));
-      const halfCubeTop = edgeHalfW * sinZ + edgeHalfH * cosZ;
+      const liveTopReach = edgeHalfW * sinZ + edgeHalfH * cosZ;
+      if (topReachPx === null) topReachPx = liveTopReach;
+      topReachPx += (liveTopReach - topReachPx) * (1 - Math.exp(-delta * 2));
+      // Never let the smoothing itself relax the clearance below what this exact instant
+      // truly needs — only let it damp the moments it would otherwise ease back off the rule.
+      const safeTopReach = Math.max(topReachPx, liveTopReach);
       const minX = edgeHalfW;
       const maxX = Math.max(minX, region.w - edgeHalfW);
-      const minY = NAV_BOTTOM + halfCubeTop;
+      const minY = NAV_BOTTOM + safeTopReach;
       const maxY = Math.max(minY, region.h - edgeHalfH);
       const baseX = (minX + maxX) / 2;
       const baseY = (minY + maxY) / 2;
