@@ -20,7 +20,7 @@ export const GLASS_SCHEMA = [
     {k: 'spin', label: 'Tốc độ xoay (âm = ngược chiều)', min: -120, max: 120, step: 1, unit: '°/s'},
     {k: 'drag', label: 'Cho phép kéo chuột để xoay', type: 'check'},
     {k: 'inertia', label: 'Quán tính sau khi thả', min: 0.5, max: 0.99, step: 0.01},
-    {k: 'follow', label: 'Phạm vi di chuyển theo chuột (100% = tới sát 4 mép, âm = ngược hướng)', min: -100, max: 100, step: 1, unit: '%'},
+    {k: 'follow', label: 'Phạm vi di chuyển theo chuột (100% = tới sát 4 mép, trên 100% = vượt mép, âm = ngược hướng)', min: -200, max: 200, step: 1, unit: '%'},
     {k: 'ease', label: 'Độ mượt khi theo chuột (nhỏ = trễ hơn)', min: 0.02, max: 0.4, step: 0.01},
     {k: 'mouseRot', label: 'Nghiêng thêm theo chuột', min: 0, max: 45, step: 1, unit: '°'}
   ]},

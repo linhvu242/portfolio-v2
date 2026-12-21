@@ -364,8 +364,14 @@ export default function GlassLens({onReady, onFail}) {
       let goalY = restY;
       if (moving && pointer.active) {
         const box = artboard.getBoundingClientRect();
-        const localX = pointer.x - box.left;
-        const localY = pointer.y - box.top;
+        // The artboard is a fixed-size (region.w x region.h) box that CSS uniformly scales up
+        // with `transform: scale(...)` to fill the real viewport — so getBoundingClientRect()
+        // (real screen px) and region.w/region.h (its own unscaled, logical px) disagree by
+        // that same scale factor on BOTH axes. minX/maxX/minY/maxY are all in that logical
+        // space, so a real pointer position has to be converted into logical px first, on
+        // both axes, before comparing against them.
+        const localX = (pointer.x - box.left) * (region.w / box.width);
+        const localY = (pointer.y - box.top) * (region.h / box.height);
         const nx = THREE.MathUtils.clamp((localX - minX) / ((maxX - minX) || 1) * 2 - 1, -1, 1);
         const ny = THREE.MathUtils.clamp((localY - minY) / ((maxY - minY) || 1) * 2 - 1, -1, 1);
         goalX = baseX + nx * reachX;
@@ -441,6 +447,19 @@ export default function GlassLens({onReady, onFail}) {
       target.x = 0;
       target.y = 0;
     };
+    // `mouseleave` on <html> is meant to catch the pointer leaving the browser window entirely
+    // (switching apps, moving to another monitor) so the cube doesn't stay stuck wherever the
+    // pointer last was — but Chrome can also fire it for a single frame during a fast swipe
+    // toward the screen edge, even though the pointer never actually left the window. Since that
+    // happens right when someone is swiping the cube out to an edge or corner, treating it the
+    // same as a real "pointer left" reset made the cube flinch back to its resting position
+    // instead of reaching the edge. event.clientX/Y double-check whether the pointer is really
+    // outside the window before resetting.
+    const handleDocumentMouseLeave = event => {
+      const reallyLeft = event.clientY <= 0 || event.clientX <= 0
+        || event.clientX >= window.innerWidth || event.clientY >= window.innerHeight;
+      if (reallyLeft) resetPointer();
+    };
 
     // Drag the cube to spin it. Only a mouse press that lands on the cube (and not on a link or
     // button) starts a drag, so the rest of the page keeps working.
@@ -515,7 +534,7 @@ export default function GlassLens({onReady, onFail}) {
     window.addEventListener('pointermove', onDragMove, {passive: true});
     window.addEventListener('pointerup', onDragEnd);
     window.addEventListener('pointercancel', onDragEnd);
-    document.documentElement.addEventListener('mouseleave', resetPointer);
+    document.documentElement.addEventListener('mouseleave', handleDocumentMouseLeave);
     window.addEventListener('blur', resetPointer);
     window.addEventListener('resize', onResize);
     document.fonts?.addEventListener?.('loadingdone', onFonts);
@@ -553,7 +572,7 @@ export default function GlassLens({onReady, onFail}) {
       window.removeEventListener('pointermove', onDragMove);
       window.removeEventListener('pointerup', onDragEnd);
       window.removeEventListener('pointercancel', onDragEnd);
-      document.documentElement.removeEventListener('mouseleave', resetPointer);
+      document.documentElement.removeEventListener('mouseleave', handleDocumentMouseLeave);
       window.removeEventListener('blur', resetPointer);
       window.removeEventListener('resize', onResize);
       document.fonts?.removeEventListener?.('loadingdone', onFonts);
