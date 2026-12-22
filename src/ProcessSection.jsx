@@ -11,15 +11,15 @@ const INTRO = 0.4;   // scroll length before the first step, in viewports
 const HOLD = 0.8;    // scroll length of each step, in viewports
 const ENTER = 0.4;   // the opening starts by itself when the stage has come up to this height
 /* When each part appears after the opening starts, in seconds: [start, length].
-   First the line of light flares open and the domes sink away, then the beam alone lights the text, then the glass. */
-const LINE = [0, 0.8], FLARE = [0.5, 1.8], LEAVE = [1.4, 1.5], SPOT = [1, 1.9], TEXT = [2.4, 1];
+   First the line of light comes down and flares open, then its light lands on the text, then the glass. */
+const LINE = [0, 0.9], FLARE = [0.6, 1.8], LAND = [1, 1.6], TEXT = [1.8, 1];
 /* These wait until the text can be read: they are counted from the moment it is lit, plus READ for each word. */
-const RISE = [0, 1], GLASS = [0.3, 0.9], GROW = [0.1, 2.4], DIM = [0.4, 1.5], RING = [1.5, 1.3], LABELS = [2.2, 0.8];
-const LIT = 3.5, READ = 0.09;
+const RISE = [0, 0.9], LEAVE = [0.1, 1.4], GLASS = [0.8, 1], GROW = [0.7, 2.6], RING = [3.1, 1.3], LABELS = [3.8, 0.8];   // the ring waits for the full glass
+const LIT = 2.9, READ = 0.09;
 const SUBLINE = 0.45; // seconds between the title and the sentence under it
 const SPREAD = 0.5;  // seconds the light takes from the middle of the text to its ends
-const DOOR = 1.9;    // the beam has gone out
-const END = 3;       // everything is in place
+const DOOR = 1.5;    // the light has left the screen
+const END = 4.6;       // everything is in place
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const appear = (time, [start, length]) => { const t = clamp((time - start) / length); return 1 - (1 - t) ** 3; };
@@ -60,7 +60,7 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
     const outer = [...dialRef.current.querySelectorAll('.outer')], inner = [...dialRef.current.querySelectorAll('.inner')];
     const intro = introRef.current, words = [...intro.querySelectorAll('span')];
     const wait = LIT + words.length * READ, done = wait + END;
-    let door = null, frame = 0, visible = false, last = 0, time = -1, target = 0, step = 0, turn = 0, painted = '', delays = [];
+    let door = null, frame = 0, visible = false, last = 0, time = -1, target = 0, step = 0, turn = 0, painted = '', delays = [], foot = 0.4;
     try { door = createProcessDoor(canvas); } catch (error) { canvas.hidden = true; }
 
     const paint = () => {
@@ -105,8 +105,8 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
       if (door) {
         canvas.style.visibility = covered ? 'visible' : 'hidden';
         if (covered) door.draw({
-          line: glide(time, LINE), flare: glide(time, FLARE), leave: glide(time, LEAVE),
-          spot: glide(time, SPOT) * (1 - glide(after, DIM)), time: Math.max(0, time)
+          line: glide(time, LINE), flare: glide(time, FLARE), land: glide(time, LAND),
+          leave: glide(after, LEAVE), foot, time: Math.max(0, time)
         });
       }
       if (visible && !still && ((time >= 0 && time < done) || turn !== goal)) wake();
@@ -117,7 +117,9 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
     const layout = () => {
       const middle = stage.clientWidth / 2;
       delays = words.map(word => Math.abs(intro.offsetLeft + word.offsetLeft + word.offsetWidth / 2 - middle) / middle * SPREAD);
-      stage.style.setProperty('--center', `${(0.55 * stage.clientHeight - intro.offsetHeight / 2).toFixed(1)}px`);
+      const height = stage.clientHeight, top = 0.64 * height - intro.offsetHeight / 2;
+      foot = 1 - top / height - 0.012;
+      stage.style.setProperty('--center', `${top.toFixed(1)}px`);
     };
     const resize = () => {
       door?.resize(stage.clientWidth, stage.clientHeight, Math.min(1.5, window.devicePixelRatio || 1));
