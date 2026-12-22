@@ -15,7 +15,7 @@
  */
 
 export const MORPH_DEFAULTS = {
-  fall: 0.8, scatter: 1.7, merge: 1.3, flow: 1.7, morph: 1.4, color: 0.8, shatter: 0.7,
+  fall: 0.45, scatter: 1.05, merge: 0.85, flow: 0.55, morph: 0.8, color: 0.5, shatter: 0.5,
   volume: 1.4, spread: 1, stir: 1, folds: 1, push: 0.3,
   neck: 1, organic: 1,
   float: 10, sway: 14, spin: 0,
@@ -31,7 +31,7 @@ export const MORPH_SCHEMA = [
     {k: 'fall', label: 'Giọt rơi', min: 0.3, max: 3, step: 0.05, unit: 's'},
     {k: 'scatter', label: 'Loang ra và xé', min: 0.5, max: 5, step: 0.05, unit: 's'},
     {k: 'merge', label: 'Hút lại với nhau', min: 0.7, max: 3, step: 0.05, unit: 's'},
-    {k: 'flow', label: 'Kính uốn lượn', min: 0.5, max: 6, step: 0.05, unit: 's'},
+    {k: 'flow', label: 'Kính uốn lượn', min: 0.2, max: 6, step: 0.05, unit: 's'},
     {k: 'morph', label: 'Thành hình vuông', min: 0.5, max: 5, step: 0.05, unit: 's'},
     {k: 'color', label: 'Kết tinh và chuyển sắc', min: 0.3, max: 4, step: 0.05, unit: 's'},
     {k: 'shatter', label: 'Tan thành thủy ngân khi chạm', min: 0.3, max: 2, step: 0.05, unit: 's'}
@@ -127,6 +127,8 @@ export function placeLobes(t, s, p, m, out) {
   }
 }
 
+/** Before the splash there is only a small falling drop: nothing to hold yet. */
+export const canHold = (t, s) => t >= phasesOf(s).scatter;
 /** The cube can be touched once its edges have formed. */
 export const canBreak = (t, s) => t >= phasesOf(s).color + s.color * 0.5;
 /** Where the timeline jumps to when the cube is touched. */
@@ -171,7 +173,7 @@ export function stateAt(t, s, {still = false, balls, touch = null}) {
   }
 
   // Technology arrives as one decisive move: edges tighten quickly, then settle without a bounce.
-  const lead = s.morph * 0.3;
+  const lead = s.morph * 0.5;
   const x = clamp01((t - p.color + lead) / (s.color + lead));
   const crystal = smooth(0, 1, 1 - Math.pow(1 - x, 2.2));
   const sweep = clamp01((t - p.color) / s.color);
@@ -199,6 +201,6 @@ export function stateAt(t, s, {still = false, balls, touch = null}) {
     // The liquid already carries the colours of the finished cube.
     blue: s.blue, orange: s.orange, pink: s.pink,
     // The page under the glass is revealed together with the real Hero text.
-    scene: still || touch ? 1 : smooth(1.95, 2.7, t)
+    scene: still || touch ? 1 : smooth(0.85, 1.25, t)
   };
 }
