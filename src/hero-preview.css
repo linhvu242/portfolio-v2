@@ -1,6 +1,9 @@
 body { overflow: hidden; }
 .hero-preview { position: fixed; inset: 0; overflow: hidden; background: #010101; }
 
+/* The glass may travel past the artboard on very wide windows; .hero-preview still clips it. */
+.hero-preview .hero-artboard { overflow: visible; }
+
 /* Lies over the cube; MorphGlass moves it and enables it once the cube has formed. */
 .morph-touch {
   position: absolute;
@@ -14,14 +17,14 @@ body { overflow: hidden; }
   border-radius: 50%;
   clip-path: circle(47%);
   pointer-events: auto;
-  cursor: grab;
+  cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;   /* a finger on the cube moves it instead of scrolling */
   -webkit-tap-highlight-color: transparent;
 }
 .morph-touch.is-dragging { cursor: grabbing; }
-.morph-touch:disabled { pointer-events: none; }
+.morph-touch:disabled, .morph-touch.lets-through { pointer-events: none; }
 .morph-touch:focus-visible { outline: 2px solid #fff; outline-offset: -22px; }
 
 /* Playground controls. They sit outside the artboard, so the Hero itself is untouched. */

@@ -23,7 +23,7 @@ export const MORPH_DEFAULTS = {
   chrome: 1, iris: 1,
   refraction: 0.8, dispersion: 1, clear: 0.75, frost: 0.7, light: 1, sweep: 1,
   blue: 1, orange: 1, pink: 1,
-  follow: 0.12, tilt: 9
+  follow: 1, tilt: 9
 };
 
 export const MORPH_SCHEMA = [
@@ -66,7 +66,7 @@ export const MORPH_SCHEMA = [
     {k: 'float', label: 'Biên độ lơ lửng', min: 0, max: 30, step: 0.5, unit: 'px'},
     {k: 'sway', label: 'Đung đưa', min: 0, max: 45, step: 0.5, unit: '°'},
     {k: 'spin', label: 'Xoay liên tục', min: -40, max: 40, step: 0.5, unit: '°/s'},
-    {k: 'follow', label: 'Di chuyển theo chuột', min: 0, max: 0.6, step: 0.01},
+    {k: 'follow', label: 'Bám theo chuột', min: 0, max: 1, step: 0.01},
     {k: 'tilt', label: 'Nghiêng theo chuột', min: 0, max: 30, step: 0.5, unit: '°'}
   ]}
 ];

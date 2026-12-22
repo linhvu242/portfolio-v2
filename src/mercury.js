@@ -449,8 +449,8 @@ export function createMercury(renderer, shared) {
 
   return {
     compile() { renderer.compile(dotsScene, camera); renderer.compile(sheetScene, camera); },
-    resize(region) {
-      const w = Math.round(region.w * FIELD_SCALE), h = Math.round(region.h * FIELD_SCALE);
+    resize(width, height) {
+      const w = Math.round(width * FIELD_SCALE), h = Math.round(height * FIELD_SCALE);
       target.setSize(w, h);
       own.uTexel.value.set(1 / w, 1 / h);
     },

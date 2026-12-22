@@ -6,7 +6,7 @@ import {MORPH_DEFAULTS, MORPH_SCHEMA, canBreak, phasesOf} from './morphTimeline'
 import './style.css';
 import './hero-preview.css';
 
-const STORAGE_KEY = 'hero-morph-settings-v7';
+const STORAGE_KEY = 'hero-morph-settings-v8';
 const SPEEDS = [0.25, 0.5, 1];
 const PAGE_PACE = 2.2;   // the Hero text enters this much faster than on the site, so there is something to read at once
 const HURRY = 3;         // speed while the visitor skips ahead to the cube
