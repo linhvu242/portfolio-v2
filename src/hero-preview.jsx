@@ -6,7 +6,7 @@ import {MORPH_DEFAULTS, MORPH_SCHEMA, phasesOf} from './morphTimeline';
 import './style.css';
 import './hero-preview.css';
 
-const STORAGE_KEY = 'hero-morph-settings-v2';
+const STORAGE_KEY = 'hero-morph-settings-v3';
 const SPEEDS = [0.25, 0.5, 1];
 
 function loadSettings() {
@@ -143,7 +143,15 @@ function App() {
 
   const play = value => { clock.set({playing: value}); setPlaying(value); };
   const seek = t => { clock.set({t, playing: false}); setPlaying(false); };
-  const replay = () => { setCurrent(false); clock.set({t: 0, playing: true}); setPlaying(true); };
+  const replay = () => {
+    if (!current) { clock.set({t: 0, playing: true}); setPlaying(true); return; }
+    clock.set({t: 0, playing: false});   // the glass has to be rebuilt first; onReady starts both together
+    setCurrent(false);
+  };
+  const fail = message => { seek(phasesOf(live.current).idle); setError(message); };
+
+  // Hold the CSS entrance until the glass is compiled, so text and glass always start together.
+  useLayoutEffect(() => clock.syncPage(), [clock]);
   // The current cube waits for the entrance to finish, so finish it before switching.
   const toggleCurrent = () => {
     if (!current) seek(phasesOf(settings).idle);
@@ -169,7 +177,7 @@ function App() {
   });
 
   const showCurrent = current || Boolean(error);
-  const glass = showCurrent ? undefined : <MorphGlass clock={clock} settings={live} onFail={setError}
+  const glass = showCurrent ? undefined : <MorphGlass clock={clock} settings={live} onFail={fail}
     onReady={() => { if (startPaused || clock.t > 0) clock.syncPage(); else play(true); }}/>;
 
   return <main ref={stage} className="hero-preview">

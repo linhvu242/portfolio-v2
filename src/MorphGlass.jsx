@@ -2,7 +2,7 @@ import React, {useEffect, useRef} from 'react';
 import * as THREE from 'three';
 import {paintScene} from './GlassLens';
 import {MORPH_FRAGMENT, MORPH_VERTEX} from './morphShader';
-import {stateAt} from './morphTimeline';
+import {MAX_BALLS, stateAt} from './morphTimeline';
 
 const REST = {x: 761, y: 449};   // centre of the current Hero cube on the 1440 x 900 artboard
 const UNIT = 322;                // artboard px per shader unit; gives the current cube's outline size
@@ -61,10 +61,11 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
     const uniforms = {
       uPage: {value: pageTexture},
       uBuffer: {value: new THREE.Vector2()}, uRegion: {value: new THREE.Vector2()}, uCenter: {value: new THREE.Vector2()},
-      uRotation: {value: new THREE.Matrix3()}
+      uRotation: {value: new THREE.Matrix3()},
+      uBalls: {value: new Float32Array(MAX_BALLS * 4)}, uCount: {value: 0}
     };
-    for (const name of ['Unit', 'Time', 'Morph', 'Stretch', 'Taper', 'Ripple', 'Round', 'Scene',
-      'Refraction', 'Dispersion', 'Frost', 'Light', 'Dawn', 'Blue', 'Orange', 'Crystal', 'Sweep', 'SweepAt']) uniforms[`u${name}`] = {value: 0};
+    for (const name of ['Unit', 'Time', 'Neck', 'Stretch', 'Glass', 'Morph', 'Ripple', 'Round', 'Scene', 'Chrome', 'Iris',
+      'Refraction', 'Dispersion', 'Frost', 'Light', 'Blue', 'Orange', 'Crystal', 'Sweep', 'SweepAt']) uniforms[`u${name}`] = {value: 0};
 
     const material = new THREE.ShaderMaterial({
       vertexShader: MORPH_VERTEX, fragmentShader: MORPH_FRAGMENT, uniforms,
@@ -124,8 +125,10 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
     const draw = delta => {
       const s = settings.current;
       const still = reduced.matches;
-      const st = stateAt(clock.t, s, {still});
       const unit = UNIT * s.size;
+      const restY = REST.y * region.h / 900;
+      const st = stateAt(clock.t, s, {still, top: restY / unit + 0.7, balls: uniforms.uBalls.value});
+      uniforms.uCount.value = st.count;
 
       if (pointer.active && !still) {
         const box = artboard.getBoundingClientRect();
@@ -146,11 +149,9 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
       drawn = frameKey;
       drawnSettings = s;
 
-      const restY = REST.y * region.h / 900;
-      const startY = -unit * (0.8 + s.stretch);
       uniforms.uCenter.value.set(
         REST.x + lag.x * s.follow * st.morph,
-        startY + (restY - startY) * st.drop + st.floatPx + lag.y * s.follow * st.morph
+        restY + st.floatPx + lag.y * s.follow * st.morph
       );
       euler.set(
         st.pitch + lag.y / region.h * 2 * s.tilt * DEG * st.morph,
@@ -160,10 +161,10 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
       uniforms.uRotation.value.setFromMatrix4(rotation);
 
       const values = {
-        Unit: unit, Time: clock.t, Morph: st.morph, Stretch: st.stretch, Taper: st.taper, Ripple: st.ripple,
-        Round: st.round, Scene: st.scene, Refraction: s.refraction, Dispersion: s.dispersion,
-        Frost: s.frost, Light: s.light, Dawn: st.dawn, Blue: st.blue, Orange: st.orange,
-        Crystal: st.crystal, Sweep: st.sweep, SweepAt: st.sweepAt
+        Unit: unit, Time: clock.t, Neck: st.neck, Stretch: st.stretch, Glass: st.glass, Morph: st.morph,
+        Ripple: st.ripple, Round: st.round, Scene: st.scene, Chrome: s.chrome, Iris: s.iris,
+        Refraction: s.refraction, Dispersion: s.dispersion, Frost: s.frost, Light: s.light,
+        Blue: st.blue, Orange: st.orange, Crystal: st.crystal, Sweep: st.sweep, SweepAt: st.sweepAt
       };
       for (const name in values) uniforms[`u${name}`].value = values[name];
       renderer.render(scene, camera);
