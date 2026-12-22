@@ -7,21 +7,23 @@ const ProcessGlass = lazy(() => import('./ProcessGlass'));
 const STEPS = ['Discover', 'Design', 'Build', 'Validation'];
 export const LONG_COPY = 'My process connects research, strategy and design. I start by understanding the problem, define a clear direction, prototype ideas and validate them with feedback.';
 export const SHORT_COPY = 'I start with the problem, set a clear direction, then build and test it with feedback.';
-const INTRO = 0.7;   // scroll length in which the text leaves and the dial takes the middle, in viewports
+const INTRO = 0.4;   // scroll length before the first step, in viewports
 const HOLD = 0.8;    // scroll length of each step, in viewports
 const ENTER = 0.4;   // the opening starts by itself when the stage has come up to this height
 /* When each part appears after the opening starts, in seconds: [start, length].
    First the line of light flares open, then the text is lit, then the glass. */
-const LINE = [0, 0.7], FLARE = [0.5, 1.5], SPOT = [1.4, 1], TEXT = [1.8, 0.9];
-const RISE = [3.6, 1.2], GLASS = [3.9, 1.1], LEAVE = [3.8, 1.3], RING = [4.6, 1.2], LABELS = [5.2, 0.8];
+const LINE = [0, 0.8], FLARE = [0.5, 1.9], SPOT = [0.9, 1.8], TEXT = [1.9, 1];
+/* These wait until the text can be read: they are counted from the moment it is lit, plus READ for each word. */
+const RISE = [0, 1], GLASS = [0.3, 0.9], GROW = [0.1, 2.4], LEAVE = [0.3, 1.9], RING = [1.5, 1.3], LABELS = [2.2, 0.8];
+const LIT = 3, READ = 0.09;
 const SUBLINE = 0.45; // seconds between the title and the sentence under it
 const SPREAD = 0.5;  // seconds the light takes from the middle of the text to its ends
-const DOOR = 5.1;    // the domes have left the screen
-const DONE = 6;      // everything is in place
+const DOOR = 2.2;    // the domes have left the screen
+const END = 3;       // everything is in place
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const appear = (time, [start, length]) => { const t = clamp((time - start) / length); return 1 - (1 - t) ** 3; };
-const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * (3 - 2 * t); };
+const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
 
 /* Grey level of the dial at an angle measured from the start of the active quarter. */
 function level(angle) {
@@ -57,11 +59,12 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const outer = [...dialRef.current.querySelectorAll('.outer')], inner = [...dialRef.current.querySelectorAll('.inner')];
     const intro = introRef.current, words = [...intro.querySelectorAll('span')];
-    let door = null, frame = 0, visible = false, last = 0, time = -1, target = 0, moved = -1, step = 0, turn = 0, painted = '', delays = [];
+    const wait = LIT + words.length * READ, done = wait + END;
+    let door = null, frame = 0, visible = false, last = 0, time = -1, target = 0, step = 0, turn = 0, painted = '', delays = [];
     try { door = createProcessDoor(canvas); } catch (error) { canvas.hidden = true; }
 
     const paint = () => {
-      const ring = appear(time, RING), state = `${turn} ${ring}`;
+      const ring = appear(time - wait, RING), state = `${turn} ${ring}`;
       if (painted === state) return;
       painted = state;
       TICKS.forEach((tick, i) => {
@@ -84,9 +87,9 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
       const delta = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       const still = reduced.matches, goal = step * 90;
-      if (time >= 0) time = still ? DONE : Math.min(DONE, time + delta * (target > 0.05 ? 2.5 : 1));   // hurry when the reader scrolls on
-      moved = moved < 0 || still || Math.abs(target - moved) < 0.0004 ? target : moved + (target - moved) * (1 - Math.exp(-delta * 9));
+      if (time >= 0) time = still ? (target < 0.5 ? wait : done) : Math.min(done, time + delta * (target > 0.1 ? 2.5 : 1));   // hurry when the reader scrolls on
       turn = still || Math.abs(goal - turn) < 0.05 ? goal : turn + (goal - turn) * (1 - Math.exp(-delta * 4.5));
+      const after = time - wait;
       paint();
       words.forEach((word, i) => {
         const shown = appear(time, [TEXT[0] + SUBLINE + delays[i], TEXT[1]]);
@@ -94,19 +97,19 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
         word.style.translate = shown < 1 ? `0 ${((1 - shown) * 0.18).toFixed(3)}em` : 'none';
       });
       stage.style.setProperty('--title', glide(time, [TEXT[0], 1.2]).toFixed(4));
-      stage.style.setProperty('--rise', glide(time, RISE).toFixed(4));
-      stage.style.setProperty('--glass', appear(time, GLASS).toFixed(4));
-      stage.style.setProperty('--labels', appear(time, LABELS).toFixed(4));
-      stage.style.setProperty('--moved', moved.toFixed(4));
-      const covered = time < DOOR;
+      stage.style.setProperty('--rise', glide(after, RISE).toFixed(4));
+      stage.style.setProperty('--grow', glide(after, GROW).toFixed(4));
+      stage.style.setProperty('--glass', glide(after, GLASS).toFixed(4));
+      stage.style.setProperty('--labels', glide(after, LABELS).toFixed(4));
+      const covered = after < DOOR;
       if (door) {
         canvas.style.visibility = covered ? 'visible' : 'hidden';
         if (covered) door.draw({
-          line: glide(time, LINE), flare: glide(time, FLARE), leave: glide(time, LEAVE),
-          spot: glide(time, SPOT) * (1 - glide(time, RISE)), time: Math.max(0, time)
+          line: glide(time, LINE), flare: glide(time, FLARE), leave: glide(after, LEAVE),
+          spot: glide(time, SPOT) * (1 - glide(after, RISE)), time: Math.max(0, time)
         });
       }
-      if (visible && !still && ((time >= 0 && time < DONE) || moved !== target || turn !== goal)) wake();
+      if (visible && !still && ((time >= 0 && time < done) || turn !== goal)) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };
@@ -114,11 +117,7 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
     const layout = () => {
       const middle = stage.clientWidth / 2;
       delays = words.map(word => Math.abs(intro.offsetLeft + word.offsetLeft + word.offsetWidth / 2 - middle) / middle * SPREAD);
-      stage.style.setProperty('--center', `${(0.53 * stage.clientHeight - intro.offsetTop - intro.offsetHeight / 2).toFixed(1)}px`);
-      // At first the dial stands under the text, as far down as the whole glass still shows.
-      const height = stage.clientHeight, size = dialRef.current.offsetWidth, rest = (height - size) / 2;
-      const under = intro.offsetTop + intro.offsetHeight - rest, lowest = height - 0.735 * size - rest;
-      stage.style.setProperty('--drop', `${Math.max(0, Math.min(under, lowest)).toFixed(1)}px`);
+      stage.style.setProperty('--center', `${(0.55 * stage.clientHeight - intro.offsetHeight / 2).toFixed(1)}px`);
     };
     const resize = () => {
       door?.resize(stage.clientWidth, stage.clientHeight, Math.min(1.5, window.devicePixelRatio || 1));

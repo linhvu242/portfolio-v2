@@ -54,16 +54,19 @@ void main(){
   light*=fade;
 
   // Light from above, falling through the opening onto the text.
-  float cone=.072+.115*down+.09*down*down;
-  float blur=.018+.115*down;
-  float beam=1.-smoothstep(cone-blur*2.1,cone+blur,x);
-  float shaft=beam*exp(-pow(down/mix(.12,.50,uSpot),2.1))*(.60-.12*smoothstep(0.,.3,down));
-  shaft+=exp(-pow(x/(.12+.34*down),2.))*exp(-pow(down/.75,2.))*.045;
-  shaft*=uSpot*smoothstep(.02,-.06,away);
-  light+=mix(vec3(.96,.965,1.),vec3(.72,.80,1.),max(1.-beam*beam,smoothstep(.35,.8,down)*.8))*shaft;
+  // It starts as thin as the line and widens with the opening. Every border is a bell curve, so none shows.
+  float width=(.085+.15*down+.10*down*down)*mix(.06,1.,uSpot);
+  float side=x/width;
+  float beam=exp(-pow(side,2.3));
+  float fall=down/mix(.30,.56,uSpot);
+  float shaft=beam*(.62*exp(-fall*fall*1.15)+.05*exp(-down*1.6));
+  shaft+=exp(-pow(x/(.16+.42*down),2.))*exp(-pow(down/.8,2.))*.05;
+  float pool=exp(-pow(x/.42,2.)-pow((down-.55)/.13,2.))*.05;   // where the light lands, around the text
+  shaft=(shaft+pool)*uSpot*smoothstep(.05,-.12,away-.05*(1.-uSpot));
+  light+=mix(vec3(.95,.96,1.),vec3(.66,.76,1.),clamp(side*side*.55+down*.45,0.,1.))*shaft;
 
   float level=max(light.r,max(light.g,light.b));
-  light*=1.+(hash(gl_FragCoord.xy+floor(uTime*14.)*17.)-.5)*mix(.30,.08,uSpot)*(1.-band);
+  light*=1.+(hash(gl_FragCoord.xy+floor(uTime*14.)*17.)-.5)*mix(.22,.03,uSpot)*(1.-band);
   light+=(hash(gl_FragCoord.yx+3.)-.5)/255.;
 
   // The domes cover what lies behind; in the opening the light is only added to it.

@@ -1,12 +1,12 @@
 .process-section{position:relative;background:#010101;color:#fff}
-.process-intro{position:absolute;z-index:3;left:20px;right:20px;top:clamp(20px,3.6vh,44px);text-align:center;font-family:"Neue Montreal","Helvetica Neue",Arimo,Arial,sans-serif;transform:translateY(calc((1 - var(--rise))*var(--center) - var(--moved)*60vh));opacity:calc(1 - 1.6*var(--moved))}
+.process-intro{position:absolute;z-index:3;left:20px;right:20px;top:0;text-align:center;font-family:"Neue Montreal","Helvetica Neue",Arimo,Arial,sans-serif;transform:translateY(calc(var(--center) - var(--rise)*16vh));opacity:calc(1 - 1.25*var(--rise))}
 .process-intro h2{--reach:calc(12% + 46%*var(--title));--end:calc(.12*var(--title) + .88*var(--rise));display:table;margin:0 auto;padding:0 .1em .12em;font:500 clamp(44px,min(8vw,9.6vh),104px)/1 "Neue Montreal","Helvetica Neue",Arimo,Arial,sans-serif;letter-spacing:-.03em;opacity:var(--title);
   -webkit-mask-image:radial-gradient(ellipse var(--reach) 180% at 50% 30%,#000 30%,rgb(0 0 0/var(--end)) 100%);mask-image:radial-gradient(ellipse var(--reach) 180% at 50% 30%,#000 30%,rgb(0 0 0/var(--end)) 100%)}
 .process-intro p{max-width:46em;margin:.5em auto 0;color:#b4b5ba;font-size:clamp(15px,min(1.5vw,2.5vh),22px);line-height:1.35;letter-spacing:-.005em;text-wrap:balance}
 .process-intro span{display:inline-block;opacity:0}
 .process-track{position:relative;height:calc(var(--length)*100vh);height:calc(var(--length)*100svh)}
-.process-stage{--glass:0;--labels:0;--title:0;--rise:0;--center:0px;--moved:0;--drop:0px;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
-.process-dial{position:relative;width:min(96vw,96vh);width:min(96vw,96svh);aspect-ratio:1;container-type:inline-size;transform:translateY(calc((1 - var(--moved))*var(--drop))) scale(calc(.94 + .06*var(--glass)))}
+.process-stage{--glass:0;--labels:0;--title:0;--rise:0;--grow:0;--center:0px;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+.process-dial{position:relative;flex:none;width:min(103vw,103vh);width:min(103vw,103svh);aspect-ratio:1;container-type:inline-size;transform:scale(calc(.3 + .7*var(--grow)))}
 .process-dial svg{position:absolute;inset:0;width:100%;height:100%}
 .process-dial line{stroke:#4d4d4d}
 .process-object{position:absolute;left:9.1%;top:9.24%;width:78.4%;aspect-ratio:616/542;opacity:var(--glass)}
