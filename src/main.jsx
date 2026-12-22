@@ -61,6 +61,7 @@ function CursorLineTrail() {
   />;
 }
 
+const ProcessGlass=lazy(()=>import('./ProcessGlass'));
 const processArtwork=['assembled','separated','expanded','closed'];
 const sections=[
   {id:'top',label:'Hero',y:0,h:900},
@@ -80,6 +81,7 @@ const processScrollStops=[0,.333333,.666667,1];
 
 function ProcessSteps(){
  const [active,setActive]=useState(0);
+ const [glassFailed,setGlassFailed]=useState(false);   // no WebGL: the still images take over
  const trackRef=useRef(null);
  useEffect(()=>{
    const track=trackRef.current.closest('.process-scroll-track');
@@ -119,7 +121,7 @@ function ProcessSteps(){
    onPointerEnter={event=>{
      if(event.pointerType==='mouse') selectStep((active+1)%steps.length);
    }}>
-   <div key={active} className="process-artwork"
+   {glassFailed ? <div key={active} className="process-artwork"
      onPointerMove={event=>{
        if(event.pointerType!=='mouse')return;
        const panel=event.currentTarget;
@@ -137,6 +139,7 @@ function ProcessSteps(){
       <img src={`/media/process-${processArtwork[active]}.webp`} alt=""/>
      </div>
    </div>
+   : <Suspense fallback={null}><ProcessGlass step={active} onFail={()=>setGlassFailed(true)}/></Suspense>}
   </div>
  </>;
 }
