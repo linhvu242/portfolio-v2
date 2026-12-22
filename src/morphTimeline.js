@@ -81,7 +81,8 @@ const smoother = x => { const c = clamp01(x); return c * c * c * (c * (c * 6 - 1
 
 export const LOBES = 5;   // balls that carry the glass body
 
-const HANDOVER = 0.3;     // seconds in which the mercury hands over to the ray marched body
+export const END_ZOOM = 1.2;    // size at which the mercury meets that body
+const HANDOVER = 0.4;     // seconds in which the mercury hands over to the ray marched body
 
 export function phasesOf(s) {
   const scatter = s.fall;
@@ -105,19 +106,24 @@ export function phasesOf(s) {
   };
 }
 
-/** Writes x, y, z, radius of every lobe into `out`. They ring after the pieces meet, then orbit each other. */
-function placeLobes(t, s, p, m, out) {
-  const hit = Math.max(0, t - p.flow + HANDOVER);
-  const ring = Math.exp(-hit * 2.6) * Math.sin(hit * 9) * 0.10 * smooth(0, 0.3, hit);
-  const alive = s.organic * smooth(p.flow - HANDOVER, p.flow + 0.6, t) * (1 - m);
+/**
+ * Writes x, y, z, radius of every lobe into `out`. The lobes never stop orbiting each other, so the
+ * mercury (which gathers into this same shape) closes into a lopsided, living body, not into a ball.
+ */
+export function placeLobes(t, s, p, m, out) {
+  // The impact of the last pieces runs through the body as a slowly fading wobble.
+  const hit = Math.max(0, t - p.flow + s.merge * 0.45);
+  const wobble = 0.13 * Math.exp(-hit * 1.5) * smooth(0, 0.3, hit) * s.organic;
+  const grown = smooth(p.flow - HANDOVER, p.flow + s.flow * 0.6, t);
   const w = t * 1.25;
-  const amp = 0.36 * alive;
+  const amp = 0.36 * s.organic * (1 - m);
   for (let i = 0; i < LOBES; i++) {
     const a = i * 2.513;
-    out[i * 4] = amp * (Math.cos(a + w * 0.9) + 0.45 * Math.sin(w * 1.3 + i * 1.9)) + ring * Math.cos(a);
-    out[i * 4 + 1] = amp * (Math.sin(a * 1.3 + w * 0.7) * 0.95 + 0.35 * Math.cos(w * 1.1 + i)) - ring * Math.sin(a);
-    out[i * 4 + 2] = amp * 0.7 * Math.sin(a * 0.7 + w * 0.8);
-    out[i * 4 + 3] = mix(0.44, 0.50, m) * (1 + 0.16 * alive * Math.sin(w * 1.2 + i * 2.4));
+    const swing = wobble * Math.sin(hit * 7.5 + i * 1.7) * (1 - m);
+    out[i * 4] = amp * (Math.cos(a + w * 0.9) + 0.45 * Math.sin(w * 1.3 + i * 1.9)) + swing * Math.cos(a);
+    out[i * 4 + 1] = amp * (Math.sin(a * 1.3 + w * 0.7) * 0.95 + 0.35 * Math.cos(w * 1.1 + i)) + swing * Math.sin(a);
+    out[i * 4 + 2] = amp * 0.7 * Math.sin(a * 0.7 + w * 0.8) * grown;
+    out[i * 4 + 3] = mix(mix(0.34, 0.44, grown), 0.50, m) * (1 + 0.16 * s.organic * (1 - m) * Math.sin(w * 1.2 + i * 2.4));
   }
 }
 
@@ -131,7 +137,7 @@ function mercuryAt(t, s, p, broken) {
   const wave = broken === null ? 1 : smooth(0.86, 1, broken);
   return {
     opacity: wave * (1 - smooth(p.flow - HANDOVER, p.flow, t)),
-    zoom: 1 + 0.2 * smooth(p.scatter, p.flow - HANDOVER, t) + (s.volume - 1) * smooth(p.scatter, p.scatter + s.scatter * 0.7, t) * (1 - smooth(p.merge, p.flow - HANDOVER, t)),
+    zoom: 1 + (END_ZOOM - 1) * smooth(p.scatter, p.flow - HANDOVER, t) + (s.volume - 1) * smooth(p.scatter, p.scatter + s.scatter * 0.7, t) * (1 - smooth(p.merge, p.flow - HANDOVER, t)),
     push: smooth(p.scatter, p.scatter + 0.3, t) * (1 - smooth(p.merge + s.merge * 0.3, p.flow - HANDOVER, t))
   };
 }

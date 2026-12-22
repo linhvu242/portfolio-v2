@@ -14,9 +14,11 @@ body { overflow: hidden; }
   border-radius: 50%;
   clip-path: circle(47%);
   pointer-events: auto;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;   /* a finger on the cube moves it instead of scrolling */
   -webkit-tap-highlight-color: transparent;
 }
+.morph-touch.is-dragging { cursor: grabbing; }
 .morph-touch:disabled { pointer-events: none; }
 .morph-touch:focus-visible { outline: 2px solid #fff; outline-offset: -22px; }
 

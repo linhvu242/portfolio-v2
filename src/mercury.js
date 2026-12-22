@@ -10,7 +10,7 @@
  */
 import * as THREE from 'three';
 import {MERCURY} from './morphShader';
-import {phasesOf} from './morphTimeline';
+import {END_ZOOM, LOBES, phasesOf, placeLobes} from './morphTimeline';
 
 export const COUNT = 300;
 const DROP = 30;              // particles in the falling drop; the rest wells up from it
@@ -18,6 +18,7 @@ const STEP = 1 / 60;
 const REACH = 0.125;          // distance at which particles feel each other
 const REST_DENSITY = 3.2;
 const SPACING = 0.056;
+const SKIN = 0.078;           // the visible outline lies this far outside the outermost particles
 const FIELD_SCALE = 0.75;     // field px per artboard px
 const GOLDEN = 2.39996;
 
@@ -41,9 +42,81 @@ export function createSimulation(s, touch, top) {
   const birth = new Float32Array(COUNT);
   const frames = [];
 
+  // The body the liquid gathers into, seen from the front, in the scale of the particles.
+  const lobes = new Float32Array(LOBES * 4);
+  const body = {nx: 0, ny: 0};             // direction away from the nearest lobe
+  const blend = 0.34 * s.neck / END_ZOOM;  // the same smooth joints as in the shader
+  const outside = (qx, qy) => {
+    let d = 1e3, nearest = 1e3;
+    for (let k = 0; k < LOBES; k++) {
+      const dx = qx - lobes[k * 4] / END_ZOOM, dy = qy - lobes[k * 4 + 1] / END_ZOOM;
+      const length = Math.hypot(dx, dy) + 1e-4;
+      const e = length - lobes[k * 4 + 3] / END_ZOOM + SKIN;
+      if (e < nearest) { nearest = e; body.nx = dx / length; body.ny = dy / length; }
+      const h = Math.max(blend - Math.abs(d - e), 0) / blend;
+      d = Math.min(d, e) - h * h * blend * 0.25;
+    }
+    return d;
+  };
+
+  /*
+   * Every particle gets a seat in the body: an angle around its middle and a share of the distance to
+   * its outline. The liquid therefore fills the outline of the ray marched body while that keeps
+   * moving, and the handover between the two cannot be seen.
+   */
+  const ANGLES = 72;
+  const rim = new Float32Array(ANGLES + 1);
+  const middle = {x: 0, y: 0};
+  const seats = new Float32Array(COUNT * 2);   // angle in steps of the table, share
+  let seated = false;
+  const measureRim = () => {
+    middle.x = middle.y = 0;
+    for (let k = 0; k < LOBES; k++) {
+      middle.x += lobes[k * 4] / END_ZOOM / LOBES;
+      middle.y += lobes[k * 4 + 1] / END_ZOOM / LOBES;
+    }
+    for (let k = 0; k < ANGLES; k++) {
+      const cos = Math.cos(k / ANGLES * 2 * Math.PI), sin = Math.sin(k / ANGLES * 2 * Math.PI);
+      let radius = 1.4;
+      for (let n = 0; n < 24; n++) {
+        const d = outside(middle.x + cos * radius, middle.y + sin * radius);
+        if (d < 0.002 || radius < 0.05) break;
+        radius -= d;
+      }
+      rim[k] = Math.max(0.05, radius);
+    }
+    rim[ANGLES] = rim[0];
+  };
+  const seatAt = (step, share) => {
+    const k = Math.floor(step), radius = (rim[k] + (rim[k + 1] - rim[k]) * (step - k)) * share;
+    const angle = step / ANGLES * 2 * Math.PI;
+    return [middle.x + radius * Math.cos(angle), middle.y + radius * Math.sin(angle)];
+  };
+  // Seats spread evenly over the body, from the middle outwards.
+  const seat = n => [(n * GOLDEN / (2 * Math.PI) % 1) * ANGLES, Math.sqrt((n + 0.5) / COUNT)];
+  const takeSeats = () => {
+    seated = true;
+    const taken = new Uint8Array(COUNT);
+    // Outermost seats choose first, otherwise the last ones left over would be far away.
+    for (let n = COUNT - 1; n >= 0; n--) {
+      const [step, share] = seat(n);
+      const [qx, qy] = seatAt(step, share);
+      let best = -1, distance = 1e9;
+      for (let i = 0; i < COUNT; i++) {
+        const d = (x[i] - qx) ** 2 + (y[i] - qy) ** 2;
+        if (!taken[i] && d < distance) { best = i; distance = d; }
+      }
+      taken[best] = 1;
+      seats[best * 2] = step;
+      seats[best * 2 + 1] = share;
+    }
+  };
+  placeLobes(start, s, p, 0, lobes);
+
+  measureRim();
   for (let i = 0; i < COUNT; i++) {
     if (touch) {
-      [x[i], y[i]] = disc(i);
+      [x[i], y[i]] = seatAt(...seat(i));
       size[i] = 1;
       birth[i] = -1;
     } else {
@@ -138,9 +211,9 @@ export function createSimulation(s, touch, top) {
       const i = active++;
       if (size[i] === 0) {
         const angle = i * GOLDEN + t * 3;
-        const spot = 0.02 + 0.11 * random(i + 60);
-        x[i] = spot * Math.cos(angle) + x[0] * 0.4;
-        y[i] = spot * Math.sin(angle) + y[0] * 0.4;
+        const from = 0.02 + 0.11 * random(i + 60);
+        x[i] = from * Math.cos(angle) + x[0] * 0.4;
+        y[i] = from * Math.sin(angle) + y[0] * 0.4;
         const speed = 0.5 * s.spread;
         vx[i] = Math.cos(angle) * speed;
         vy[i] = Math.sin(angle) * speed;
@@ -150,7 +223,13 @@ export function createSimulation(s, touch, top) {
 
     if (!burst && t >= burstAt && active === COUNT) splash();
     const wild = 0.3 * s.stir * smooth(0.45, 0.8, u) * (1 - smooth(0, 0.55, g));
-    const pull = (burst ? 1.6 : 4.2) + 68 * Math.pow(g, 1.7);
+    const pull = burst ? 1.6 * (1 - g) : 4.2;
+    const gather = 95 * Math.pow(g, 1.5);
+    if (g > 0) placeLobes(t, s, p, 0, lobes);
+    if (g > 0.4) {
+      measureRim();
+      if (!seated) takeSeats();
+    }
     const drag = Math.exp(-STEP * (1.9 + 9 * g));
     // An invisible finger travels through the sheet and opens it up.
     const path = 2.4 + (t - p.scatter) * 2.1;
@@ -163,7 +242,14 @@ export function createSimulation(s, touch, top) {
 
     for (let i = 0; i < active; i++) {
       const dust = isDust(i) && g < 0.25;
-      let ax = -x[i] * pull * (dust ? 0.6 : 1) - cx * 14, ay = -y[i] * pull * (dust ? 0.6 : 1) - cy * 14 ;
+      let ax = -x[i] * pull * (dust ? 0.6 : 1) - cx * 14 * (1 - g), ay = -y[i] * pull * (dust ? 0.6 : 1) - cy * 14 * (1 - g) ;
+      if (g > 0) {
+        // Pulled to the nearest part of the body, not to its centre: pieces dock where they arrive.
+        const d = outside(x[i], y[i]);
+        const force = gather * Math.max(0, d) + 0.05 * gather;
+        ax -= body.nx * force;
+        ay -= body.ny * force;
+      }
       if (jet[i] === jet[i] && g < 1) {
         // Surface tension along the whole jet: keeps it narrow while it stretches.
         const nx = -Math.sin(jet[i]), ny = Math.cos(jet[i]);
@@ -191,6 +277,14 @@ export function createSimulation(s, touch, top) {
       y[i] += vy[i] * STEP;
     }
     relax(active, burst && g < 0.3);
+    if (seated) {
+      const hold = 0.3 * Math.pow(smooth(0.4, 0.85, g), 1.5);
+      for (let i = 0; i < active; i++) {
+        const [qx, qy] = seatAt(seats[i * 2], seats[i * 2 + 1]);
+        x[i] += (qx - x[i]) * hold;
+        y[i] += (qy - y[i]) * hold;
+      }
+    }
     for (let i = 0; i < active; i++) {
       vx[i] = (x[i] - px[i]) / STEP;
       vy[i] = (y[i] - py[i]) / STEP;
@@ -363,7 +457,7 @@ export function createMercury(renderer, shared) {
     /** Draws over whatever is already on the canvas. */
     draw(t, s, {zoom, opacity, pointer, touch, top}) {
       // Only these settings change the movement; the others just change how it is drawn.
-      const next = [s.fall, s.scatter, s.merge, s.spread, s.stir, touch?.x, touch?.y, top.toFixed(2)].join();
+      const next = [s.fall, s.scatter, s.merge, s.flow, s.spread, s.stir, s.organic, s.neck, touch?.x, touch?.y, top.toFixed(2)].join();
       if (next !== key) {
         simulation = createSimulation(s, touch, top);
         key = next;

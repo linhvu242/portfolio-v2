@@ -7,6 +7,8 @@ import {LOBES, breakStart, canBreak, stateAt} from './morphTimeline';
 
 const REST = {x: 761, y: 449};   // centre of the current Hero cube on the 1440 x 900 artboard
 const UNIT = 322;                // artboard px per shader unit; gives the current cube's outline size
+const HALF = 0.6;                 // cube half edge, same as in the shader
+const GAP = 16;                  // artboard px kept free between the cube and the nav line or the screen edges
 const BASE_DPR = 2;
 const DEG = Math.PI / 180;
 
@@ -51,6 +53,9 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
     const pointer = {x: 0, y: 0, active: false};
     const shown = {yaw: 0, floatPx: 0};   // last drawn pose: the break starts from it
     const lag = {x: 0, y: 0, tx: 0, ty: 0, near: 0};   // near: 0..1, how present the pointer is
+    const drag = {on: false, moved: false, id: 0, x: 0, y: 0, startX: 0, startY: 0, vx: 0, vy: 0, time: 0, free: 1};
+    const reach = {x: 0, y: 0};           // half size of the turned cube on screen, artboard px
+    const navLine = artboard.querySelector('.hero-rule-top')?.offsetTop ?? 53;
     const hole = {x: 0, y: 0, push: 0};
     const rotation = new THREE.Matrix4();
     const euler = new THREE.Euler(0, 0, 0, 'XYZ');
@@ -132,49 +137,76 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       }
     };
 
+    // Nearest centre at which the whole cube is on screen and below the nav line.
+    const keepInside = (x, y) => ({
+      x: Math.max(reach.x + GAP, Math.min(region.w - reach.x - GAP, x)),
+      y: Math.max(navLine + GAP + reach.y, Math.min(region.h - reach.y - GAP, y))
+    });
+    const moveTo = (x, y) => {
+      const kept = keepInside(x, y);
+      clock.place.toX = kept.x - REST.x;
+      clock.place.toY = kept.y - REST.y * region.h / 900;
+    };
+
     const draw = delta => {
       const s = settings.current;
       const still = reduced.matches;
-      const unit = UNIT * s.size;
+      // On short screens the cube shrinks, so it always fits between the nav line and the bottom.
+      const unit = Math.min(UNIT * s.size, (region.h - navLine - 2 * GAP) / (2 * HALF * Math.sqrt(3)));
       const restY = REST.y * region.h / 900;
       const st = stateAt(clock.t, s, {still, balls: uniforms.uBalls.value, touch: clock.touch});
 
+      const {place} = clock;
       if (pointer.active && !still) {
         const box = artboard.getBoundingClientRect();
         lag.tx = (pointer.x - box.left) * region.w / box.width - REST.x;
         lag.ty = (pointer.y - box.top) * region.h / box.height - REST.y;
       } else {
-        lag.tx = 0;
-        lag.ty = 0;
+        lag.tx = place.x;
+        lag.ty = place.y;
       }
       const damping = 1 - Math.exp(-delta * 4);
       lag.x += (lag.tx - lag.x) * damping;
       lag.y += (lag.ty - lag.y) * damping;
       lag.near += ((pointer.active && !still ? 1 : 0) - lag.near) * damping;
 
+      // Where the cube was dragged to. It trails the hand a little and leans into the movement.
+      const chase = 1 - Math.exp(-delta * 16);
+      place.x += (place.toX - place.x) * chase;
+      place.y += (place.toY - place.y) * chase;
+      drag.free += ((drag.on ? 0 : 1) - drag.free) * damping;
+      const follow = s.follow * st.grip * drag.free;
+      const leanX = still ? 0 : Math.max(-1, Math.min(1, (place.toX - place.x) / 160)) * 16 * st.grip;
+      const leanY = still ? 0 : Math.max(-1, Math.min(1, (place.toY - place.y) / 160)) * 16 * st.grip;
+
       // Paused and settled: keep the last frame instead of redrawing the same one.
-      const frameKey = `${clock.t} ${lag.x.toFixed(1)} ${lag.y.toFixed(1)} ${lag.near.toFixed(2)} ${still}`;
+      const frameKey = `${clock.t} ${lag.x.toFixed(1)} ${lag.y.toFixed(1)} ${lag.near.toFixed(2)} ${place.x.toFixed(1)} ${place.y.toFixed(1)} ${drag.free.toFixed(2)} ${still}`;
       if (!dirty && frameKey === drawn && s === drawnSettings) return;
       dirty = false;
       drawn = frameKey;
       drawnSettings = s;
 
-      uniforms.uCenter.value.set(
-        REST.x + lag.x * s.follow * st.grip,
-        restY + st.floatPx + lag.y * s.follow * st.grip
-      );
       euler.set(
-        st.pitch + lag.y / region.h * 2 * s.tilt * DEG * st.grip,
-        st.yaw + lag.x / region.w * 2 * s.tilt * DEG * st.grip, st.roll
+        st.pitch + ((lag.y - place.y) / region.h * 2 * s.tilt * st.grip + leanY) * DEG,
+        st.yaw + ((lag.x - place.x) / region.w * 2 * s.tilt * st.grip + leanX) * DEG, st.roll
       );
       rotation.makeRotationFromEuler(euler).transpose();
       uniforms.uRotation.value.setFromMatrix4(rotation);
 
+      // The turned cube is measured every frame, so not even a corner of it crosses the limits.
+      const e = rotation.elements;
+      reach.x = HALF * unit * (Math.abs(e[0]) + Math.abs(e[1]) + Math.abs(e[2]));
+      reach.y = HALF * unit * (Math.abs(e[4]) + Math.abs(e[5]) + Math.abs(e[6]));
+      const freeX = REST.x + place.x + (lag.x - place.x) * follow;
+      const freeY = restY + place.y + st.floatPx * (0.4 + 0.6 * drag.free) + (lag.y - place.y) * follow;
+      const kept = keepInside(freeX, freeY);
+      uniforms.uCenter.value.set(freeX + (kept.x - freeX) * st.grip, freeY + (kept.y - freeY) * st.grip);
+
       if (st.touch) uniforms.uTouch.value.set(st.touch.x, st.touch.y, st.touch.radius, Math.max(st.touch.on, 1e-4));
       else uniforms.uTouch.value.set(0, 0, 0, 0);
 
-      // The button lies over the cube and only exists for the pointer while there is a cube to break.
-      const ready = !still && canBreak(clock.t, s);
+      // The button lies over the cube and only takes the pointer while there is a cube to move or break.
+      const ready = still || canBreak(clock.t, s);
       if (button.disabled === ready) button.disabled = !ready;
       const {x: cx, y: cy} = uniforms.uCenter.value;
       button.style.transform = `translate(${cx}px, ${cy}px) scale(${unit / UNIT})`;
@@ -218,6 +250,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
 
     const onBreak = event => {
       const s = settings.current;
+      if (drag.moved) { drag.moved = false; return; }   // the end of a drag is not a tap
       if (reduced.matches || !canBreak(clock.t, s)) return;
       const box = artboard.getBoundingClientRect();
       const {x: cx, y: cy} = uniforms.uCenter.value;
@@ -228,6 +261,48 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       const y = keyboard ? 0 : (cy - (event.clientY - box.top) * region.h / box.height) / unit;
       onTouch(breakStart(s), {x, y, ...shown});
     };
+    const toArtboard = event => {
+      const box = artboard.getBoundingClientRect();
+      return {x: (event.clientX - box.left) * region.w / box.width, y: (event.clientY - box.top) * region.h / box.height};
+    };
+    const onGrab = event => {
+      if (event.button !== 0 || drag.on) return;
+      const at = toArtboard(event);
+      Object.assign(drag, {on: true, moved: false, id: event.pointerId, startX: event.clientX, startY: event.clientY,
+        x: at.x - REST.x - clock.place.x, y: at.y - REST.y * region.h / 900 - clock.place.y, vx: 0, vy: 0, time: event.timeStamp});
+      button.setPointerCapture(event.pointerId);
+    };
+    const onDrag = event => {
+      if (!drag.on || event.pointerId !== drag.id) return;
+      if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6) return;
+      drag.moved = true;
+      button.classList.add('is-dragging');
+      const at = toArtboard(event);
+      const {toX, toY} = clock.place;
+      moveTo(at.x - drag.x, at.y - drag.y);
+      const span = Math.max(8, event.timeStamp - drag.time);
+      drag.vx = 0.6 * drag.vx + 0.4 * (clock.place.toX - toX) / span;
+      drag.vy = 0.6 * drag.vy + 0.4 * (clock.place.toY - toY) / span;
+      drag.time = event.timeStamp;
+    };
+    const onDrop = event => {
+      if (!drag.on || event.pointerId !== drag.id) return;
+      drag.on = false;
+      button.classList.remove('is-dragging');
+      if (event.type === 'pointercancel') { drag.moved = false; return; }
+      // Let go while moving: it glides on a little.
+      if (drag.moved && !reduced.matches && event.timeStamp - drag.time < 60) {
+        const rest = REST.y * region.h / 900;
+        moveTo(REST.x + clock.place.toX + drag.vx * 140, rest + clock.place.toY + drag.vy * 140);
+      }
+    };
+    const onArrow = event => {
+      const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];
+      if (!step) return;
+      event.preventDefault();
+      moveTo(REST.x + clock.place.toX + step[0] * 48, REST.y * region.h / 900 + clock.place.toY + step[1] * 48);
+    };
+    const handlers = {click: onBreak, pointerdown: onGrab, pointermove: onDrag, pointerup: onDrop, pointercancel: onDrop, keydown: onArrow};
     const onPointer = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.active = true; };
     const onLeave = () => { pointer.active = false; };
     let resizeTimer = 0;
@@ -249,7 +324,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
         return;
       }
       host.prepend(canvas);
-      button.addEventListener('click', onBreak);
+      for (const type in handlers) button.addEventListener(type, handlers[type]);
       observer.observe(artboard);
       window.addEventListener('resize', onWindowResize);
       window.addEventListener('pointermove', onPointer, {passive: true});
@@ -266,7 +341,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       clearInterval(refresh);
       clearTimeout(resizeTimer);
       observer.disconnect();
-      button.removeEventListener('click', onBreak);
+      for (const type in handlers) button.removeEventListener(type, handlers[type]);
       window.removeEventListener('resize', onWindowResize);
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('blur', onLeave);
@@ -284,6 +359,6 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
   }, [clock, settings]);
 
   return <div ref={hostRef} className="hero-lens-host">
-    <button ref={buttonRef} type="button" className="morph-touch" aria-label="Tách khối kính thành giọt thủy ngân" disabled/>
+    <button ref={buttonRef} type="button" className="morph-touch" aria-label="Khối kính: kéo hoặc dùng phím mũi tên để di chuyển, bấm để tách thành thủy ngân" disabled/>
   </div>;
 }

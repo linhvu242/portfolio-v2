@@ -30,6 +30,7 @@ function createClock(getArtboard) {
     playing: false,
     speed: 1,
     touch: null,   // set once the cube has been touched; the Hero text then stays in place
+    place: {x: 0, y: 0, toX: 0, toY: 0},   // where the cube was dragged to, artboard px from its resting point
     onTick: null,
     tick(delta) {
       if (clock.playing) clock.t += delta * clock.speed;
@@ -147,6 +148,7 @@ function App() {
   const seek = t => { clock.set({t, playing: false, touch: null}); setPlaying(false); };
   const touchCube = (t, touch) => { clock.set({t, touch, playing: true}); setPlaying(true); };
   const replay = () => {
+    Object.assign(clock.place, {x: 0, y: 0, toX: 0, toY: 0});
     if (!current) { clock.set({t: 0, playing: true, touch: null}); setPlaying(true); return; }
     clock.set({t: 0, playing: false, touch: null});   // the glass has to be rebuilt first; onReady starts both together
     setCurrent(false);
