@@ -1,6 +1,6 @@
 /*
- * The four shapes of the Process section: three blocks above each other - clear glass, dark satin,
- * clear glass - of which each one is either a small cube or a wide slab. From step to step the
+ * The four shapes of the Process section: three blocks of glass above each other,
+ * of which each one is either a small cube or a wide slab. From step to step the
  * stack makes a quarter turn while the blocks grow or shrink. The blocks turn one after the other.
  *
  * Unit: half the width of a slab. Order everywhere: top, middle, bottom.
@@ -9,6 +9,7 @@ export const BLOCKS = 3;
 const DEG = Math.PI / 180;
 const CUBE = 0.27, SLAB = 1;   // half widths
 const HEIGHT = 0.25;           // half height of every block
+const ROUND_CUBE = 0.045, ROUND_SLAB = 0.065;   // of the edges
 const STEP = 0.64;             // from the middle of one block to the next
 const VIEW = 42.3 * DEG;       // how far the camera looks down
 
@@ -43,6 +44,8 @@ export function createMotion(first = 0) {
   const positions = new Float32Array(BLOCKS * 3);
   const sizes = new Float32Array(BLOCKS * 3);
   const glints = new Float32Array(2 * 3);
+  const rounds = new Float32Array(BLOCKS);
+  const reaches = new Float32Array(BLOCKS * 2);   // half width and half height on screen, turned corner first
 
   const advance = (s, dt) => {
     s.soft += (s.goal - s.soft) * (1 - Math.exp(-dt * 7));
@@ -51,7 +54,7 @@ export function createMotion(first = 0) {
   };
 
   return {
-    rotations, positions, sizes, glints,
+    rotations, positions, sizes, rounds, reaches, glints,
     get step() { return step; },
     get time() { return time; },
     go(next, immediate = false) {
@@ -101,9 +104,12 @@ export function createMotion(first = 0) {
         const m = multiply(view, aroundY(turns[i].at));
         rotations.set(m, i * 9);   // rows here = columns for the shader: view -> block
         for (let r = 0; r < 3; r++) positions[i * 3 + r] = up[r] * y;
-        sizes.set([widths[i].at, HEIGHT, widths[i].at], i * 3);
+        const width = widths[i].at, corner = width * Math.SQRT2;
+        sizes.set([width, HEIGHT, width], i * 3);
+        rounds[i] = ROUND_CUBE + (ROUND_SLAB - ROUND_CUBE) * (width - CUBE) / (SLAB - CUBE);
+        reaches.set([corner, corner * Math.sin(VIEW) + HEIGHT * Math.cos(VIEW)], i * 2);
       }
-      // Where light flares: the left corner of the satin block and the right corner of the lowest one.
+      // Where light flares: the left corner of the middle block and the right corner of the lowest one.
       [[1, -1, 1], [2, 1, -1]].forEach(([i, side, top], k) => {
         let best = null;
         for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {

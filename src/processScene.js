@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {PROCESS_FRAGMENT, PROCESS_VERTEX} from './processShader';
-import {createMotion} from './processShapes';
+import {BLOCKS, createMotion} from './processShapes';
 
 export const ARTWORK_UNIT = 150;   // artboard px per unit
 
@@ -10,10 +10,14 @@ export function createProcessScene(canvas, first = 0) {
   renderer.setClearColor(0x000000, 0);
   const motion = createMotion(first);
   const uniforms = {
-    uBuffer: {value: new THREE.Vector2()}, uUnit: {value: 1},
-    uTurn: {value: motion.rotations}, uPlace: {value: motion.positions}, uSize: {value: motion.sizes},
-    uGlint: {value: motion.glints}
+    uBehind: {value: null}, uBuffer: {value: new THREE.Vector2()}, uUnit: {value: 1},
+    uTurn: {value: new THREE.Matrix3()}, uPlace: {value: new THREE.Vector3()}, uSize: {value: new THREE.Vector3()},
+    uReach: {value: new THREE.Vector2()}, uRound: {value: 0},
+    uAboveTurn: {value: new THREE.Matrix3()}, uAbovePlace: {value: new THREE.Vector3()}, uAboveSize: {value: new THREE.Vector3()},
+    uAboveReach: {value: new THREE.Vector2(1, 1)}, uGlint: {value: null}
   };
+  // What lies behind a block while it is drawn: nothing, the lowest block, the lowest two.
+  const layers = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(1, 1, {depthBuffer: false}));
   const material = new THREE.ShaderMaterial({
     vertexShader: PROCESS_VERTEX, fragmentShader: PROCESS_FRAGMENT, uniforms,
     transparent: true, blending: THREE.NoBlending, depthTest: false, depthWrite: false
@@ -24,6 +28,13 @@ export function createProcessScene(canvas, first = 0) {
   const scene = new THREE.Scene();
   scene.add(mesh);
   const camera = new THREE.Camera();
+  const noGlints = new Float32Array(6);
+  const load = (which, i) => {
+    uniforms[`u${which}Turn`].value.fromArray(motion.rotations, i * 9);
+    uniforms[`u${which}Place`].value.fromArray(motion.positions, i * 3);
+    uniforms[`u${which}Size`].value.fromArray(motion.sizes, i * 3);
+    uniforms[`u${which}Reach`].value.fromArray(motion.reaches, i * 2);
+  };
   let failed = false;
   renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
     failed = true;
@@ -39,14 +50,27 @@ export function createProcessScene(canvas, first = 0) {
       renderer.setSize(Math.round(width * ratio), Math.round(height * ratio), false);
       renderer.getDrawingBufferSize(uniforms.uBuffer.value);
       uniforms.uUnit.value = ARTWORK_UNIT * ratio;
+      layers.slice(1).forEach(layer => layer.setSize(uniforms.uBuffer.value.x, uniforms.uBuffer.value.y));
     },
     draw(leanX = 0, leanY = 0, still = false) {
       motion.pose(leanX, leanY, still);
-      renderer.render(scene, camera);
+      for (let i = BLOCKS - 1; i >= 0; i--) {
+        const drawn = BLOCKS - 1 - i;
+        uniforms.uBehind.value = layers[drawn].texture;
+        load('', i);
+        if (i) load('Above', i - 1);
+        else uniforms.uAboveSize.value.setScalar(0);
+        // The flares lie over everything, so only the last pass adds them.
+        uniforms.uGlint.value = i ? noGlints : motion.glints;
+        uniforms.uRound.value = motion.rounds[i];
+        renderer.setRenderTarget(i ? layers[drawn + 1] : null);
+        renderer.render(scene, camera);
+      }
     },
     dispose() {
       geometry.dispose();
       material.dispose();
+      layers.forEach(layer => layer.dispose());
       renderer.dispose();
     }
   };

@@ -1,254 +1,261 @@
 /*
- * Glass blocks for the Process section, in the colours of the Hero cube: black clear glass, white
- * light that breaks into a spectrum at its borders, blue from below, magenta at the side and a red
- * glow at the top.
+ * Glass blocks for the Process section, made of the same glass as the cube of the Hero: see
+ * crystal(), pools() and beams() in morphShader.js. The numbers of the light and of the edges are
+ * those of the cube; they are laid over each block so that a wide slab is lit like the cube.
  *
- * The blocks are real boxes. Every ray is followed through them - refracted, reflected inside, out
- * again - once per wavelength, until it reaches one of the light panels that stand around the set.
+ * One pass draws one block, from the lowest to the highest. A block reads what was drawn before it
+ * from a texture, bent and split, the way the cube reads the Hero text behind it.
  */
-import {BLOCKS} from './processShapes';
-
 export const PROCESS_VERTEX = /* glsl */`
   void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
 `;
 
 export const PROCESS_FRAGMENT = /* glsl */`
   precision highp float;
-  uniform vec2 uBuffer;               // drawing buffer, px
-  uniform float uUnit;                // buffer px per unit
-  uniform mat3 uTurn[${BLOCKS}];      // view -> block
-  uniform vec3 uPlace[${BLOCKS}];
-  uniform vec3 uSize[${BLOCKS}];      // half sizes
-  uniform vec3 uGlint[2];             // xy, strength
+  uniform sampler2D uBehind;     // the blocks below this one, premultiplied
+  uniform vec2 uBuffer;          // drawing buffer, px
+  uniform float uUnit;           // buffer px per unit
+  uniform mat3 uTurn;            // view -> block
+  uniform vec3 uPlace;
+  uniform vec3 uSize;            // half sizes, rounding included
+  uniform vec2 uReach;           // half width and half height of the block as seen on screen
+  uniform float uRound;
+  uniform mat3 uAboveTurn;       // the block above, which this one mirrors; no size = none
+  uniform vec3 uAbovePlace, uAboveSize;
+  uniform vec2 uAboveReach;
+  uniform vec3 uGlint[2];        // xy, strength
 
-  const float BEVEL = 0.020;
-  const vec3 SPREAD = vec3(1.613, 0.952, 1.613);   // makes the eight wavelengths add up to white
-  const vec3 WHITE = vec3(0.93, 0.96, 1.0);
-  const vec3 BLUE = vec3(0.07, 0.24, 0.62);
-  const vec3 PINK = vec3(0.74, 0.17, 0.52);
-  const vec3 RED = vec3(0.95, 0.19, 0.07);
+  const float IOR = 1.2;         // as the cube: low enough that the far edges stay readable
+  const float CUBE_ROUND = 0.055;
+  // The cube shows its underside, the blocks show their top. This matrix lays the visible corner of a
+  // resting block over the visible corner of the cube, so the lines along its edges are the same.
+  const mat3 AS_CUBE = mat3(0.9924, -0.0959, 0.0771, -0.0959, -0.9954, -0.0030, -0.0770, 0.0044, 0.9970);
+  const vec2 CUBE_REACH = vec2(0.86, 0.96);
 
-  struct Hit { float t; int id; vec3 n; float edge; };   // edge: distance to the nearest edge of the face
-
-  // Light panel at c, facing the middle of the set. Rays reach it at different places, which gives the gradients.
-  float panel(vec3 p, vec3 d, vec3 c, vec2 size, float soft) {
-    vec3 f = normalize(c);
-    float along = dot(d, f);
-    if (along <= 0.02) return 0.0;
-    vec3 q = p + d * (dot(c - p, f) / along) - c;
-    vec3 u = normalize(cross(vec3(0.02, 1.0, 0.0), f));
-    vec2 a = abs(vec2(dot(q, u), dot(q, cross(f, u)))) - size;
-    return smoothstep(soft, -soft, a.x) * smoothstep(soft, -soft, a.y);
+  float sd(vec3 q) {
+    vec3 b = abs(q) - (uSize - uRound);
+    return length(max(b, 0.0)) + min(max(b.x, max(b.y, b.z)), 0.0) - uRound;
   }
 
-  // Where a point of a block lies among the coloured lights. Small blocks reach for more of them,
-  // so a cube is as rich in colour as a slab.
-  vec3 among(vec3 p, int i) {
-    return (p - uPlace[i]) * mix(1.0, 0.8 / uSize[i].x, 0.6) + uPlace[i] * 0.55;
+  // soft > 0 lets the normal roll over a little before the edge, which keeps the far edges calm.
+  vec3 normalAt(vec3 q, float soft) {
+    vec3 b = max(abs(q) - (uSize - uRound - soft), 0.0);
+    if (dot(b, b) < 1e-9) {
+      vec3 a = abs(q) - uSize;
+      b = step(vec3(max(a.x, max(a.y, a.z))), a);
+    }
+    return normalize(b * (step(vec3(0.0), q) * 2.0 - 1.0));
   }
 
-  vec3 room(vec3 p, vec3 d, float blur) {
-    vec3 c = WHITE * 1.25 * panel(p, d, vec3(-3.0, 0.5, -0.5), vec2(0.42, 1.7), 0.10 + blur);
-    c += WHITE * 1.15 * panel(p, d, vec3(2.9, -0.3, -1.1), vec2(0.30, 1.5), 0.08 + blur);
-    c += WHITE * 0.85 * panel(p, d, vec3(-0.9, -1.9, -2.4), vec2(0.20, 1.5), 0.08 + blur);
-    c += WHITE * 0.75 * panel(p, d, vec3(1.0, 2.7, -1.0), vec2(1.3, 0.22), 0.10 + blur);
-    // Wide soft panels low at both sides fill the facets with grey gradients.
-    c += WHITE * 0.55 * panel(p, d, vec3(-2.5, -1.1, -1.7), vec2(0.7, 0.9), 0.55 + blur);
-    c += WHITE * 0.55 * panel(p, d, vec3(2.6, -1.2, -1.2), vec2(0.6, 0.9), 0.55 + blur);
-    c += BLUE * 1.25 * panel(p, d, vec3(-1.4, -2.7, -0.6), vec2(1.6, 1.0), 0.9 + blur);
-    c += BLUE * 0.90 * panel(p, d, vec3(-2.4, 1.1, -1.9), vec2(0.7, 0.8), 0.8 + blur);
-    c += PINK * 1.15 * panel(p, d, vec3(2.2, -1.5, -1.7), vec2(0.7, 0.9), 0.7 + blur);
-    c += RED * 1.20 * panel(p, d, vec3(1.3, 1.8, -2.2), vec2(0.6, 0.5), 0.6 + blur);
+  // 0 on a face, 1 on the edge itself. Measured in roundings, so every block has the edges of the cube.
+  float edge(vec3 q) {
+    vec3 a = uSize - abs(q);
+    float next = max(min(a.x, a.y), min(max(a.x, a.y), a.z));
+    return 1.0 - next / (0.6 * uRound / CUBE_ROUND);
+  }
+
+  vec3 safe(vec3 d) { return d + 1e-5 * (step(vec3(0.0), d) * 2.0 - 1.0); }
+
+  // From inside to the far side: the plain box first, then back onto its rounded skin.
+  vec3 leave(vec3 q, vec3 d) {
+    vec3 t = (uSize * sign(safe(d)) - q) / safe(d);
+    float s = min(t.x, min(t.y, t.z));
+    for (int i = 0; i < 5; i++) s -= max(sd(q + d * s), 0.0);
+    return q + d * max(s, 0.0);
+  }
+
+  float gauss(vec3 p, vec3 c, float s) { vec3 v = p - c; return exp(-dot(v, v) / (s * s)); }
+
+  // Soft-edged rectangular light, seen in direction d.
+  float window(vec3 d, vec3 dir, vec2 size, float soft) {
+    vec3 f = normalize(dir);
+    float facing = dot(d, f);
+    if (facing <= 0.0) return 0.0;
+    vec3 u = normalize(cross(vec3(0.0, 1.0, 0.0), f));
+    vec2 q = abs(vec2(dot(d, u), dot(d, cross(f, u))) / facing) - size;
+    return smoothstep(soft, -soft, max(q.x, q.y));
+  }
+
+  // From here on q is a point of the block in the space of the cube.
+  vec3 pools(vec3 q, vec3 n) {
+    const vec3 blue = vec3(0.06, 0.19, 0.42), ice = vec3(0.66, 0.78, 0.95);
+    const vec3 red = vec3(0.86, 0.17, 0.07), pink = vec3(0.66, 0.17, 0.46);
+    float side = 0.35 + 0.65 * abs(dot(n, normalize(vec3(0.62, 0.38, -0.68))));
+    float under = 0.3 + 0.7 * abs(dot(n, normalize(vec3(-0.2, -0.8, -0.55))));
+    vec2 low = vec2(dot(q.xy, vec2(-0.55, -0.835)), dot(q.xy, vec2(0.60, -0.80)));
+    vec3 c = blue * 1.5 * (smoothstep(0.30, 0.86, low.x) + smoothstep(0.36, 0.90, low.y)) * under;
+    c += ice * (smoothstep(0.62, 0.95, low.x) + 0.7 * smoothstep(0.68, 0.98, low.y));
+    c += red * 1.15 * gauss(q, vec3(0.26, 0.56, -0.35), 0.21) * side;
+    c += red * 0.45 * gauss(q, vec3(-0.36, 0.20, -0.7), 0.22);
+    c += pink * 1.15 * smoothstep(0.50, 0.74, q.x - q.y * 0.10) * smoothstep(0.75, 0.25, abs(q.y + 0.02));
+    c += pink * 0.75 * gauss(q, vec3(0.22, -0.36, -0.6), 0.23) * under;
+    c += blue * 0.9 * gauss(q, vec3(-0.50, 0.42, -0.3), 0.26);
     return c;
   }
 
-  // A wedge of white light crossing the set, as in the Hero cube. Each wavelength sits a little beside
-  // the others, so only its borders break into colour.
   float beam(vec2 q, vec2 a, float at, float width, float grow, float soft, float shift) {
     float w = width + grow * dot(q, vec2(-a.y, a.x));
     return smoothstep(w, w - soft, abs(dot(q, a) - at + shift)) * smoothstep(0.0, 0.05, w);
   }
 
-  float beams(vec3 p, float shift, float blur) {
-    vec2 q = p.xy + vec2(0.25, -0.20) * p.z;
-    float c = 1.00 * beam(q, vec2(0.93, 0.37), -0.80, 0.110, -0.10, 0.05 + blur, shift * 1.3) * smoothstep(0.55, -0.1, q.y);
-    c += 0.95 * beam(q, vec2(0.90, -0.43), 0.92, 0.080, -0.06, 0.04 + blur, shift);
-    c += 0.80 * beam(q, vec2(0.84, -0.54), 0.36, 0.045, -0.07, 0.05 + blur, shift * 1.4);
-    c += 0.75 * beam(q, vec2(0.66, 0.75), 0.80, 0.060, 0.05, 0.04 + blur, shift * 1.1);
-    c += 0.70 * beam(q, vec2(-0.74, 0.67), 0.16, 0.040, 0.05, 0.05 + blur, shift * 1.2);
+  // Wedges of white light. Each wavelength is moved sideways, so only their borders break into colour.
+  float beams(vec2 q, float shift) {
+    float c = 1.05 * beam(q, vec2(0.985, 0.17), -0.74, 0.115, -0.17, 0.035, shift * 1.2) * smoothstep(0.34, 0.05, q.y);
+    c += 0.95 * beam(q, vec2(0.96, -0.28), 0.70, 0.045, -0.10, 0.03, shift) * smoothstep(0.32, 0.02, q.y);
+    c += 0.60 * beam(q, vec2(0.80, -0.60), 0.52, 0.035, -0.10, 0.04, shift * 1.3) * smoothstep(-0.18, -0.42, q.y);
+    c += 0.55 * beam(q, vec2(0.52, 0.854), 0.36, 0.022, 0.05, 0.03, shift * 1.1) * smoothstep(0.10, 0.3, q.y);
+    c += 0.50 * beam(q, vec2(-0.62, 0.785), 0.44, 0.022, 0.03, 0.03, shift * 1.1) * smoothstep(0.12, 0.34, q.y);
     return c;
-  }
-
-  float gauss(vec2 p, vec2 c, float s) { vec2 v = p - c; return exp(-dot(v, v) / (s * s)); }
-
-  // Colour held in the dark glass. Between the pools it is black.
-  vec3 pools(vec3 p) {
-    vec2 q = p.xy;
-    vec3 c = BLUE * 1.1 * (smoothstep(0.15, 1.3, dot(q, vec2(-0.62, -0.78))) + 0.8 * smoothstep(0.35, 1.3, dot(q, vec2(0.50, -0.87))));
-    c += RED * 0.80 * gauss(q, vec2(0.34, 0.72), 0.30) + RED * 0.45 * gauss(q, vec2(-0.55, 0.02), 0.26);
-    c += PINK * 1.0 * gauss(q, vec2(0.95, -0.12), 0.38) + PINK * 0.55 * gauss(q, vec2(0.14, -0.86), 0.30);
-    c += BLUE * 0.9 * gauss(q, vec2(-0.75, 0.42), 0.42);
-    return c;
-  }
-
-  // Slabs test in the space of the block. inside: look for the way out instead of the way in.
-  bool box(int i, vec3 ro, vec3 rd, bool inside, inout Hit hit) {
-    vec3 size = uSize[i];
-    vec3 o = uTurn[i] * (ro - uPlace[i]);
-    vec3 d = uTurn[i] * rd;
-    d += vec3(1e-5) * (step(vec3(0.0), d) * 2.0 - 1.0);
-    vec3 a = -o / d, b = abs(size / d);
-    vec3 enter = a - b, leave = a + b;
-    float t0 = max(enter.x, max(enter.y, enter.z)), t1 = min(leave.x, min(leave.y, leave.z));
-    if (t1 < t0 || t1 < 1e-4) return false;
-    float t = inside ? t1 : t0;
-    if (t < 1e-4 || t > hit.t) return false;
-    vec3 p = o + d * t;
-    vec3 face = inside ? step(leave, vec3(t1)) : step(vec3(t0), enter);
-    vec3 away = size - abs(p) + face * 9.0;          // distance to the sides that border this face
-    vec3 side = step(vec3(0.0), p) * 2.0 - 1.0;
-    // Polished edges: the normal rolls over to the next face within the bevel.
-    vec3 roll = 1.0 - smoothstep(0.0, BEVEL, away);
-    vec3 n = normalize(side * (face + roll * roll * 0.9));
-    hit.t = t;
-    hit.id = i;
-    hit.n = n * uTurn[i];
-    hit.edge = min(away.x, min(away.y, away.z));
-    return true;
-  }
-
-  Hit scene(vec3 ro, vec3 rd, int skip) {
-    Hit hit = Hit(1e3, -1, vec3(0.0), 1.0);
-    for (int i = 0; i < ${BLOCKS}; i++) if (i != skip) box(i, ro, rd, false, hit);
-    return hit;
-  }
-
-  float fresnel(float c) { return 0.04 + 0.96 * pow(1.0 - clamp(c, 0.0, 1.0), 5.0); }
-
-  // Fine light along a polished edge.
-  float thread(float edge) { return exp(-edge * edge / 0.00011); }
-
-  // Dark satin: the lights of the room, spread out wide over its faces.
-  vec3 satin(vec3 p, vec3 n, vec3 rd, float edge) {
-    vec3 r = reflect(rd, n);
-    vec3 c = vec3(0.010, 0.011, 0.015), q = among(p, 1);
-    float left = max(dot(n, vec3(-0.80, 0.05, 0.60)), 0.0), right = max(dot(n, vec3(0.86, -0.12, 0.50)), 0.0);
-    // Each side brightens towards its outer end, silver first and then in colour.
-    float a = smoothstep(0.35, -1.10, q.x + q.y * 0.35), b = smoothstep(0.10, 1.20, q.x - q.y * 0.3);
-    c += left * left * (WHITE * 0.40 * a * a * a + BLUE * 0.34 * (0.15 + a));
-    c += right * right * (WHITE * 0.15 * b * b * b + PINK * 0.36 * b * b + BLUE * 0.08);
-    c += (pools(q) * 0.20 + vec3(beams(q, -0.035, 0.05), beams(q, 0.0, 0.05), beams(q, 0.035, 0.05)) * 0.36) * (0.35 + left + right);
-    c += room(p, r, 0.9) * 0.14;
-    c += WHITE * thread(edge) * (0.22 + 0.75 * left + 0.35 * right);
-    return c;
-  }
-
-  // What a mirror sees of another block: enough detail for a reflection.
-  vec3 glimpse(vec3 p, vec3 rd, Hit h) {
-    if (h.id == 1) return satin(p, h.n, rd, h.edge);
-    vec3 r = reflect(rd, h.n);
-    return room(p, r, 0.5) * 0.35 + room(p, rd, 0.4) * 0.5 + WHITE * thread(h.edge) * 0.5;
-  }
-
-  vec3 mirrored(vec3 p, vec3 n, vec3 rd, int id, float blur) {
-    vec3 r = reflect(rd, n);
-    Hit h = scene(p + n * 1e-3, r, id);
-    if (h.id < 0) return room(p, r, blur);
-    return glimpse(p + r * h.t, r, h) * 2.2 * exp(-h.t * 0.9);
   }
 
   vec3 spectrum(float w) {
     return vec3(smoothstep(0.62, 0.0, w), 1.0 - abs(2.0 * w - 1.0) * 0.95, smoothstep(0.38, 1.0, w));
   }
 
-  // Follows one wavelength from the surface of a glass block to the lights.
-  vec3 follow(vec3 p, vec3 n, vec3 rd, int id, float w) {
-    float ior = 1.47 + (w - 0.5) * 0.11;
-    vec3 c = vec3(0.0);
-    float left = 1.0;
-    int inside = id;
-    vec3 d = refract(rd, n, 1.0 / ior);
-    for (int i = 0; i < 9; i++) {
-      Hit h = Hit(1e3, -1, vec3(0.0), 1.0);
-      if (inside >= 0) {
-        if (!box(inside, p, d, true, h)) break;
-        p += d * h.t;
-        c += WHITE * left * thread(h.edge) * 0.34;       // the far edges, seen through the glass
-        vec3 q = among(p, inside);
-        if (i < 3) c += left * (vec3(beams(q, (w - 0.5) * 0.085, 0.0)) * 0.62 + pools(q) * 0.40) * (0.35 + 0.65 * abs(h.n.x + h.n.z * 0.4));
-        vec3 e = refract(d, -h.n, ior);
-        if (dot(e, e) < 0.01) {                          // total reflection: stays inside
-          d = reflect(d, h.n);
-          p -= h.n * 1e-4;
-          left *= 0.93;
-        } else {
-          left *= 1.0 - fresnel(dot(e, h.n));
-          d = e;
-          p += h.n * 1e-3;
-          inside = -1;
-        }
-      } else {
-        h = scene(p, d, -1);
-        if (h.id < 0) return c + left * room(p, d, 0.0);
-        p += d * h.t;
-        if (h.id == 1) return c + left * satin(p, h.n, d, h.edge);
-        c += WHITE * left * thread(h.edge) * 0.4;
-        left *= 1.0 - fresnel(-dot(d, h.n));
-        d = refract(d, h.n, 1.0 / ior);
-        p -= h.n * 1e-3;
-        inside = h.id;
-      }
-    }
-    return c + left * room(p, d, 0.5) * 0.5;
+  vec3 behind(vec2 xy) {
+    vec2 uv = (xy * uUnit) / uBuffer + 0.5, h = 0.004 * uUnit / uBuffer;
+    return 0.25 * (texture2D(uBehind, uv + h).rgb + texture2D(uBehind, uv - h).rgb
+      + texture2D(uBehind, uv + vec2(h.x, -h.y)).rgb + texture2D(uBehind, uv + vec2(-h.x, h.y)).rgb);
   }
 
-  void main() {
-    vec2 centre = 0.5 * uBuffer;
-    vec3 rd = vec3(0.0, 0.0, -1.0);   // all rays are parallel
-    vec3 sum = vec3(0.0);
-    float alpha = 0.0;
+  // The block above, as a faint image in the polished top. p and r in the space of the camera.
+  vec3 mirrored(vec3 p, vec3 r) {
+    if (uAboveSize.x <= 0.0) return vec3(0.0);
+    vec3 o = uAboveTurn * (p - uAbovePlace), d = safe(uAboveTurn * r);
+    vec3 a = -o / d, b = abs(uAboveSize / d);
+    vec3 enter = a - b, exit = a + b;
+    float t = max(enter.x, max(enter.y, enter.z)), end = min(exit.x, min(exit.y, exit.z));
+    if (t < 0.0 || t > end) return vec3(0.0);
+    vec3 near = o + d * t, far = o + d * end;
+    vec3 away = abs(uAboveSize - abs(near));
+    float next = max(min(away.x, away.y), min(max(away.x, away.y), away.z));
+    vec2 at = (far * uAboveTurn).xy * vec2(1.0, -1.0) * CUBE_REACH / uAboveReach;
+    vec3 c = pools(vec3(at, -0.35), vec3(0.0, 0.0, 1.0));
+    c += vec3(beams(at, -0.03), beams(at, 0.0), beams(at, 0.03));
+    c = c * 0.45 + vec3(0.80, 0.86, 0.90) * 0.6 * smoothstep(0.03, 0.0, next);
+    return c * smoothstep(0.0, 0.05, end - t) * exp(-t * 1.6);
+  }
 
-    // Four rays per pixel. Each carries two wavelengths, together they cover the spectrum.
-    for (int s = 0; s < 4; s++) {
-      vec2 jitter = vec2(s == 0 ? -0.125 : s == 1 ? 0.375 : s == 2 ? 0.125 : -0.375, float(s) * 0.25 - 0.375);
-      vec3 ro = vec3((gl_FragCoord.xy + jitter - centre) / uUnit, 4.0);
-      Hit h = scene(ro, rd, -1);
-      if (h.id < 0) continue;
-      alpha += 0.25;
-      vec3 p = ro + rd * h.t;
-      float facing = max(-dot(rd, h.n), 0.0);
-      vec3 c;
-      if (h.id == 1) {
-        c = satin(p, h.n, rd, h.edge) + mirrored(p, h.n, rd, 1, 0.6) * (0.10 + 0.75 * fresnel(facing)) * 1.6;
-      } else {
-        vec3 light = vec3(0.0);
-        for (int k = 0; k < 2; k++) {
-          float w = (float(s) + float(k) * 4.0 + 0.5) / 8.0;
-          vec3 band = spectrum(w);
-          light += follow(p - h.n * 1e-3, h.n, rd, h.id, w) * band;
-        }
-        c = light * SPREAD;
-        c += mirrored(p, h.n, rd, h.id, 0.5) * (fresnel(facing) + 0.05);
-        // The nearest edges catch most light: more towards the lights at the left and the right.
-        c += WHITE * thread(h.edge) * (0.38 + 0.45 * smoothstep(0.2, 0.9, abs(p.x)));
+  // Each edge is a black band (alpha) holding thin white lines that split at their borders. The lines
+  // are thinner than a pixel on small screens, so they are read at four places within it.
+  vec4 edges(vec3 p, vec3 n, vec3 rd) {
+    float pixel = 1.0 / uUnit, soft = 0.09 + 0.5 * pixel / uRound;
+    if (edge(p) < 0.88 - pixel * 2.0 / uRound) return vec4(0.0);
+    vec4 sum = vec4(0.0);
+    for (int i = 0; i < 4; i++) {
+      vec2 o = vec2(i == 0 ? -0.125 : i == 1 ? 0.375 : i == 2 ? 0.125 : -0.375, float(i) * 0.25 - 0.375) * pixel;
+      vec3 shift = uTurn * vec3(o, 0.0);
+      vec3 q = p + shift - rd * dot(shift, n) / min(dot(rd, n), -0.25);
+      vec3 up = normalAt(q, 0.0) * uTurn;
+      vec3 r = reflect(vec3(0.0, 0.0, -1.0), AS_CUBE * up);
+      float bevel = smoothstep(0.88, 0.97, edge(q));
+      vec3 lines;
+      for (int k = 0; k < 3; k++) {
+        vec3 s = r + vec3(0.7, 0.5, 0.0) * float(k - 1) * 0.10;
+        lines[k] = window(s, vec3(-0.75, 0.5, 0.35), vec2(0.26, 0.9), soft)
+          + window(s, vec3(0.85, 0.35, 0.2), vec2(0.20, 0.9), soft)
+          + window(s, vec3(0.1, -0.9, 0.3), vec2(0.8, 0.20), soft) * 0.8;
       }
-      sum += c * 0.25;
+      // The outline is brightest at the top right and the bottom corner.
+      float outline = smoothstep(0.55, 0.25, up.z) * (0.25 + 0.75 * max(smoothstep(0.2, 0.9, dot(up.xy, vec2(0.6, 0.8))), smoothstep(0.5, 1.0, -up.y)));
+      sum += vec4(min(lines + vec3(0.95, 0.97, 1.0) * outline, 1.2), 1.0) * bevel * 0.25;
     }
+    return sum;
+  }
 
-    // Flares where a corner throws the light straight at the camera.
-    vec2 xy = (gl_FragCoord.xy - centre) / uUnit;
+  // p, n: surface in the space of the block.
+  vec3 crystal(vec3 p, vec3 n, vec3 rd) {
+    vec3 fit = vec3(CUBE_REACH / uReach, 0.0);
+    fit.z = 0.5 * (fit.x + fit.y);
+    vec3 drift = vec3(0.13, 0.0, 0.0) * uPlace.y;   // the light crosses the stack at a slight angle
+    vec3 sum = vec3(0.0), weight = vec3(0.0), ghost = vec3(0.0), seen = vec3(0.0);
+    vec3 start = p - n * 0.004;
+    for (int i = 0; i < 6; i++) {
+      float w = float(i) / 5.0;
+      vec3 d = refract(rd, n, 1.0 / (IOR + (w - 0.5) * 0.12));
+      vec3 far = leave(start, d);
+      vec3 m = normalAt(far, 0.01);
+      vec3 q = far * uTurn;               // back to the camera, seen from the middle of the block
+      float e = edge(far);
+      vec3 lit = q * fit + drift;
+      vec3 c = pools(lit, m * uTurn);
+      c *= 1.0 - 0.7 * smoothstep(0.76, 0.9, e);
+      c += vec3(0.80, 0.86, 0.90) * 0.42 * smoothstep(0.91, 0.985, e);
+      if (i == 3) {
+        vec3 r = reflect(d, m);
+        vec3 last = leave(far - m * 0.006, r);
+        ghost = pools((last * uTurn) * fit + drift, normalAt(last, 0.01) * uTurn) * 0.22 + 0.14 * smoothstep(0.9, 0.99, edge(last));
+      }
+      if (i >= 2 && i <= 4) {
+        vec2 at = q.xy + uPlace.xy + (d * uTurn).xy * 0.12;
+        seen[i - 2] = behind(at)[i - 2] * (1.0 - 0.6 * smoothstep(0.88, 0.96, e));
+      }
+      // The light needs finer steps than the paths do.
+      for (int j = -1; j <= 1; j++) {
+        float v = clamp(w + float(j) / 15.0, 0.0, 1.0);
+        vec3 band = spectrum(v);
+        sum += (c + beams(lit.xy, (v - 0.5) * 0.075)) * band;
+        weight += band;
+      }
+    }
+    vec3 rgb = sum / weight + ghost;
+    rgb = max(mix(vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))), rgb, 1.1), 0.0);
+    rgb *= smoothstep(-0.06, 0.40, max(rgb.r, max(rgb.g, rgb.b)));   // black between the lights
+    rgb += seen * 0.75 * (1.0 - 0.6 * min(max(rgb.r, max(rgb.g, rgb.b)), 1.0));
+
+    rgb += mirrored(p * uTurn + uPlace, reflect(vec3(0.0, 0.0, -1.0), n * uTurn)) * 0.5;
+
+    vec4 front = edges(p, n, rd);
+    rgb = rgb * (1.0 - 0.8 * front.a) + front.rgb;
+    return rgb + vec3(0.45, 0.55, 0.75) * 0.018 * (1.0 - front.a);
+  }
+
+  // Flares where a corner throws the light straight at the camera.
+  vec3 flares(vec2 xy) {
+    vec3 sum = vec3(0.0);
     for (int i = 0; i < 2; i++) {
       vec2 q = xy - uGlint[i].xy;
       vec2 axis = vec2(0.80, -0.60);
       float along = dot(q, axis), across = abs(dot(q, vec2(-axis.y, axis.x)));
       float ray = exp(-abs(along) / 0.13) * exp(-across / (0.006 + 0.03 * exp(-abs(along) / 0.05)));
-      vec3 tint = mix(WHITE, 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + along * 2.2 + 0.1)), smoothstep(0.03, 0.25, abs(along)) * 0.8);
-      sum += tint * ray * uGlint[i].z * 0.85;
+      vec3 tint = mix(vec3(0.95, 0.97, 1.0), 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + along * 2.2 + 0.1)), smoothstep(0.03, 0.25, abs(along)) * 0.8);
+      sum += tint * ray * uGlint[i].z * 0.7;
     }
+    return sum;
+  }
 
-    float peak = max(sum.r, max(sum.g, sum.b));
-    sum /= 1.0 + max(peak - 0.85, 0.0);
-    sum += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
-    gl_FragColor = vec4(max(sum, 0.0), alpha);
+  void main() {
+    vec4 below = texture2D(uBehind, gl_FragCoord.xy / uBuffer);
+    vec2 xy = (gl_FragCoord.xy - 0.5 * uBuffer) / uUnit;
+    below.rgb += flares(xy);
+    gl_FragColor = below;
+    float pixel = 1.0 / uUnit;
+
+    // All rays are parallel. The plain box, a pixel larger, tells where the march can start.
+    vec3 rd = uTurn * vec3(0.0, 0.0, -1.0);
+    vec3 ro = uTurn * (vec3(xy, 4.0) - uPlace);
+    vec3 a = -ro / safe(rd), b = abs((uSize + pixel * 1.5) / safe(rd));
+    vec3 enter = a - b, exit = a + b;
+    float z = max(enter.x, max(enter.y, enter.z)), end = min(exit.x, min(exit.y, exit.z));
+    if (z > end) return;
+
+    // The closest approach gives a smooth outline.
+    float near = 1e3, nearZ = z;
+    for (int i = 0; i < 40; i++) {
+      float d = sd(ro + rd * z);
+      if (d < near) { near = d; nearZ = z; }
+      if (d < 0.0004 || z > end) break;
+      z += max(d, 0.0004);
+    }
+    float alpha = 1.0 - smoothstep(0.0004, pixel * 1.2, near);
+    if (alpha <= 0.0) return;
+
+    vec3 p = ro + rd * nearZ;
+    vec3 n = normalAt(p, 0.0);
+    if (dot(n, rd) > -0.02) n = normalize(n - rd * (dot(n, rd) + 0.02));
+    vec3 rgb = crystal(p, n, rd);
+    rgb = rgb / (1.0 + max(max(rgb.r, max(rgb.g, rgb.b)) - 0.8, 0.0));   // soft highlight shoulder
+    rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+    gl_FragColor = vec4((max(rgb, 0.0) + flares(xy)) * alpha + below.rgb * (1.0 - alpha), alpha + below.a * (1.0 - alpha));
   }
 `;
