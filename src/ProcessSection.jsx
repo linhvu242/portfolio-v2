@@ -11,12 +11,13 @@ const INTRO = 0.7;   // scroll length in which the text leaves and the dial take
 const HOLD = 0.8;    // scroll length of each step, in viewports
 const ENTER = 0.4;   // the opening starts by itself when the stage has come up to this height
 /* When each part appears after the opening starts, in seconds: [start, length].
-   First the light, then the text in it, then the beam opens on the glass. */
-const SPOT = [0, 1.2], TEXT = [0.8, 0.9], PART = [2.7, 1.2], RISE = [2.6, 1.3], GLASS = [3, 1.1], LEAVE = [3.6, 1.1], RING = [4.1, 1.2], LABELS = [4.7, 0.8];
+   First the line of light flares open, then the text is lit, then the glass. */
+const LINE = [0, 0.7], FLARE = [0.5, 1.5], SPOT = [1.4, 1], TEXT = [1.8, 0.9];
+const RISE = [3.6, 1.2], GLASS = [3.9, 1.1], LEAVE = [3.8, 1.3], RING = [4.6, 1.2], LABELS = [5.2, 0.8];
 const SUBLINE = 0.45; // seconds between the title and the sentence under it
 const SPREAD = 0.5;  // seconds the light takes from the middle of the text to its ends
-const DOOR = 4.7;    // the edges of light have left the screen
-const DONE = 5.5;    // everything is in place
+const DOOR = 5.1;    // the domes have left the screen
+const DONE = 6;      // everything is in place
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const appear = (time, [start, length]) => { const t = clamp((time - start) / length); return 1 - (1 - t) ** 3; };
@@ -100,7 +101,10 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
       const covered = time < DOOR;
       if (door) {
         canvas.style.visibility = covered ? 'visible' : 'hidden';
-        if (covered) door.draw(glide(time, SPOT), glide(time, PART), clamp((time - LEAVE[0]) / LEAVE[1]) ** 1.7, Math.max(0, time));
+        if (covered) door.draw({
+          line: glide(time, LINE), flare: glide(time, FLARE), leave: glide(time, LEAVE),
+          spot: glide(time, SPOT) * (1 - glide(time, RISE)), time: Math.max(0, time)
+        });
       }
       if (visible && !still && ((time >= 0 && time < DONE) || moved !== target || turn !== goal)) wake();
       else last = 0;

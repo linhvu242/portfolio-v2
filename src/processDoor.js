@@ -1,11 +1,11 @@
-/* The opening of the Process section: a beam falls from above, its borders bend into two curved edges,
-   and what lies behind the canvas shows between them. */
+/* The opening of the Process section: a line of light flares upwards and outwards between two dark domes,
+   light falls into the opening, and what lies behind the canvas shows there. */
 const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 
 const FRAGMENT = `
 precision highp float;
 uniform vec2 uSize;
-uniform float uSpot, uPart, uLeave, uTime;
+uniform float uLine, uFlare, uLeave, uSpot, uTime;
 
 float hash(vec2 p){
   vec3 q=fract(vec3(p.xyx)*.1031);
@@ -14,62 +14,62 @@ float hash(vec2 p){
 }
 
 void main(){
-  // Heights of the viewport; x from the middle, d downwards from the point where the edges meet.
+  // In heights of the viewport: x from the middle, up from the bottom, down from the top.
   float x=abs(gl_FragCoord.x-.5*uSize.x)/uSize.y;
   float aspect=uSize.x/uSize.y;
-  float down=1.-gl_FragCoord.y/uSize.y;
-  float below=max(down+.9*uLeave,0.);
+  float up=gl_FragCoord.y/uSize.y, down=1.-up;
 
-  // The beam from above: a cone with a border that softens on the way down.
-  float cone=.072+.115*down+.09*down*down;
-  float blur=.018+.115*down;
-  float beam=1.-smoothstep(cone-blur*2.1,cone+blur,x);
-  float far=down/mix(.12,.50,uSpot);
-  float shaft=beam*exp(-pow(far,2.1))*(.60-.12*smoothstep(0.,.3,down));
-  shaft+=exp(-pow(x/(.12+.34*down),2.))*exp(-pow(down/.75,2.))*.045;
-  shaft*=uSpot*(1.-uPart)*(1.-uPart*.6);
-  float rim=1.-beam*beam;   // the border is cooler than the middle
+  // Each dome is a quarter of an ellipse. Very tall at first, so its side is the straight line in the middle.
+  float wide=.5*aspect+.12;
+  float tall=exp(mix(log(14.),log(.46),uFlare))*(1.-.999*uLeave);
+  float stem=mix(.0006,.095*min(aspect,1.4),uFlare*uFlare)+.3*uLeave;
+  vec2 q=vec2(min(x-stem-wide,0.)/wide,up/tall);
+  float size=max(length(q),1e-4);
+  float away=(1.-size)*size/max(length(q/vec2(wide,tall)),1e-4);   // above zero in the dome
 
-  // Its borders bend into the two edges of light, which then leave the screen.
-  float bend=mix(1.85,1.25,uLeave);
-  float reach=mix(.62,.62+.75*aspect,uLeave);
-  float edge=mix(cone,reach*pow(below,bend),uPart)+uLeave*uLeave*.12*aspect;
-  float slope=mix(.2,reach*bend*pow(max(below,1e-3),bend-1.),uPart);
-  float away=(x-edge)/sqrt(1.+slope*slope);   // below zero between the edges
-
-  // The edge is a thread at the top and a band of light lower down.
-  float grow=smoothstep(.02,.95,below);
-  float thick=mix(.0007,.0095,grow*grow)*mix(.35,1.,smoothstep(0.,.25,uPart));
+  // The edge is a thread at the bottom and a band of light further up.
+  float along=clamp(up/min(tall,1.),0.,1.);
+  float grow=smoothstep(.02,.95,along);
+  float thick=mix(.0007,.0095,grow*grow)*mix(.35,1.,smoothstep(0.,.5,uFlare));
   float soft=1.3/uSize.y+thick*.3;
   // Crisp towards the opening, melting into the dark on the outer side.
   float band=away<0.?1.-smoothstep(thick*.6-soft*.5,thick*.6+soft,-away)
     :exp(-pow(away/(thick*1.25+soft),2.)*1.4);
-  float shine=mix(.28,1.,smoothstep(.08,.55,below))*smoothstep(0.,.1,below);
+  float shine=mix(.4,1.,smoothstep(.05,.5,along));
+  float drawn=smoothstep(0.,.25,uLine*1.3-down);          // the line runs down from the top
   float glow=exp(-abs(away)/(.004+.012*grow))*.34;
 
   float inside=max(-away,0.), outside=max(away,0.);
-  float spread=.03+.17*below*min(1.,uPart*1.6);
-  float haze=away<0.?exp(-inside/spread)*.40*mix(.35,1.,grow)*smoothstep(0.,.3,uPart):0.;
-  float gap=.012+.045*below;
-  float echo=away>0.?exp(-pow((outside-gap)/(gap*.62),2.))*.15*smoothstep(.0,.3,below)*(1.-.5*grow):0.;
+  float spread=mix(.03,.17,uFlare)*(.5+.5*along);
+  float haze=away<0.?exp(-inside/spread)*.42*smoothstep(0.,.3,uFlare):0.;
+  haze*=1.+.9*exp(-up/.22);                               // the narrow foot of the opening holds more light
+  float gap=.012+.045*along;
+  float echo=away>0.?exp(-pow((outside-gap)/(gap*.62),2.))*.15*smoothstep(0.,.3,along)*(1.-.5*grow):0.;
 
-  float fade=smoothstep(.12,.75,uPart)*(1.-smoothstep(.72,1.,uLeave));
-  vec3 light=mix(vec3(.62,.60,.82),vec3(.97,.97,1.),band*band)*band*shine*mix(1.,.86,smoothstep(.5,1.,below));
+  float fade=drawn*(1.-smoothstep(.55,1.,uLeave));
+  vec3 light=mix(vec3(.62,.60,.82),vec3(.97,.97,1.),band*band)*band*shine;
   light+=vec3(.62,.66,.95)*glow*shine;
-  light+=vec3(.40,.45,.68)*haze;
+  light+=vec3(.36,.44,.80)*haze;
   light+=vec3(.42,.38,.72)*echo;
   light*=fade;
-  light+=mix(vec3(.96,.965,1.),vec3(.72,.80,1.),max(rim,smoothstep(.35,.8,1.-gl_FragCoord.y/uSize.y)*.8))*shaft;
+
+  // Light from above, falling through the opening onto the text.
+  float cone=.072+.115*down+.09*down*down;
+  float blur=.018+.115*down;
+  float beam=1.-smoothstep(cone-blur*2.1,cone+blur,x);
+  float shaft=beam*exp(-pow(down/mix(.12,.50,uSpot),2.1))*(.60-.12*smoothstep(0.,.3,down));
+  shaft+=exp(-pow(x/(.12+.34*down),2.))*exp(-pow(down/.75,2.))*.045;
+  shaft*=uSpot*smoothstep(.02,-.06,away);
+  light+=mix(vec3(.96,.965,1.),vec3(.72,.80,1.),max(1.-beam*beam,smoothstep(.35,.8,down)*.8))*shaft;
+
   float level=max(light.r,max(light.g,light.b));
-  light*=1.+(hash(gl_FragCoord.xy+floor(uTime*14.)*17.)-.5)*mix(.08,.34,smoothstep(.1,.6,uPart))*(1.-band);
+  light*=1.+(hash(gl_FragCoord.xy+floor(uTime*14.)*17.)-.5)*mix(.30,.08,uSpot)*(1.-band);
   light+=(hash(gl_FragCoord.yx+3.)-.5)/255.;
 
-  // Outside the edges the dark covers everything; between them only the light is added.
-  float border=mix(.06,soft,smoothstep(0.,.6,uPart));
-  float cover=smoothstep(-border,border,away);
-  float open=smoothstep(.02,.45,uPart);
-  float alpha=max(mix(1.,cover*(1.-smoothstep(.9,1.,uLeave)),open),clamp(level*.6+band*shine*fade,0.,1.));
-  gl_FragColor=vec4(max(light,0.)+vec3(.004)*alpha*cover*(1.-uLeave),alpha);
+  // The domes cover what lies behind; in the opening the light is only added to it.
+  float cover=smoothstep(-soft,soft,away)*(1.-smoothstep(.8,1.,uLeave));
+  float alpha=max(max(cover,1.-smoothstep(0.,.05,uFlare)),clamp(level*.6+band*shine*fade,0.,1.));
+  gl_FragColor=vec4(max(light,0.),alpha);
 }`;
 
 export function createProcessDoor(canvas) {
@@ -93,7 +93,7 @@ export function createProcessDoor(canvas) {
   const corner = gl.getAttribLocation(program, 'p');
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-  const at = Object.fromEntries(['uSize', 'uSpot', 'uPart', 'uLeave', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
+  const at = Object.fromEntries(['uSize', 'uLine', 'uFlare', 'uLeave', 'uSpot', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
 
   return {
     resize(width, height, ratio) {
@@ -102,11 +102,12 @@ export function createProcessDoor(canvas) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(at.uSize, canvas.width, canvas.height);
     },
-    /* All three run 0..1: the beam appears, its borders part, the edges leave the screen. */
-    draw(spot, part, leave, time = 0) {
-      gl.uniform1f(at.uSpot, spot);
-      gl.uniform1f(at.uPart, part);
+    /* All run 0..1: the line appears, it flares into the opening, the domes sink away, light falls from above. */
+    draw({line, flare, leave, spot, time}) {
+      gl.uniform1f(at.uLine, line);
+      gl.uniform1f(at.uFlare, flare);
       gl.uniform1f(at.uLeave, leave);
+      gl.uniform1f(at.uSpot, spot);
       gl.uniform1f(at.uTime, time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
