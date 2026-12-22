@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {PROCESS_FRAGMENT, PROCESS_VERTEX} from './processShader';
 import {createMotion} from './processShapes';
 
-export const ARTWORK_UNIT = 204;   // artboard px per world unit
+export const ARTWORK_UNIT = 150;   // artboard px per unit
 
 /* Renderer of the Process glass. It draws only when told to; the component owns the frame loop. */
 export function createProcessScene(canvas, first = 0) {
@@ -10,9 +10,9 @@ export function createProcessScene(canvas, first = 0) {
   renderer.setClearColor(0x000000, 0);
   const motion = createMotion(first);
   const uniforms = {
-    uBuffer: {value: new THREE.Vector2()}, uUnit: {value: 1}, uTime: {value: 0}, uLiquid: {value: 0},
-    uTurn: {value: motion.rotations}, uPlace: {value: motion.positions}, uCorners: {value: motion.corners},
-    uBow: {value: motion.bows}, uForm: {value: motion.forms}
+    uBuffer: {value: new THREE.Vector2()}, uUnit: {value: 1},
+    uTurn: {value: motion.rotations}, uPlace: {value: motion.positions}, uSize: {value: motion.sizes},
+    uGlint: {value: motion.glints}
   };
   const material = new THREE.ShaderMaterial({
     vertexShader: PROCESS_VERTEX, fragmentShader: PROCESS_FRAGMENT, uniforms,
@@ -42,8 +42,6 @@ export function createProcessScene(canvas, first = 0) {
     },
     draw(leanX = 0, leanY = 0, still = false) {
       motion.pose(leanX, leanY, still);
-      uniforms.uTime.value = motion.time;
-      uniforms.uLiquid.value = motion.liquid;
       renderer.render(scene, camera);
     },
     dispose() {
