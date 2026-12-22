@@ -58,7 +58,7 @@
 .work-design-media { position:relative; display:block; width:798px; height:568px; }
 .work-design-media img { display:block; width:100%; height:100%; object-fit:fill; border:0; }
 .work-design-card:focus-visible { outline:2px solid #fff; outline-offset:-4px; }
-@media (max-width:700px) {
+@media (max-width:480px) {
   .work-design-wrap { height:auto !important; overflow:clip; }
   .work-design-stage { position:relative; top:auto; height:auto; overflow:visible; }
   .work-design-board { position:relative; width:100%; height:auto; transform:none !important; padding:28px 0 24px; }

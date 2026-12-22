@@ -120,7 +120,7 @@ export default function WorkSelection({scale,onAction}) {
     function tick(){
       if(!root.current || !track.current)return;
       const rect=root.current.getBoundingClientRect();
-      if(window.innerWidth>700){
+      if(window.innerWidth>480){
         const stageHeight=1050*scale;
         const stickyTop=Math.min(0,window.innerHeight-stageHeight);
         const travel=Math.max(1,rect.height-stageHeight-stickyTop);
@@ -137,7 +137,7 @@ export default function WorkSelection({scale,onAction}) {
     return()=>cancelAnimationFrame(raf);
   },[scale]);
   const handleGalleryScroll=event=>{
-    if(window.innerWidth>700)return;
+    if(window.innerWidth>480)return;
     const el=event.currentTarget;
     const step=el.firstElementChild?.getBoundingClientRect().width||1;
     const p=Math.max(0,Math.min(2,el.scrollLeft/step));
