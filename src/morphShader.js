@@ -2,7 +2,7 @@
  * Floating Morph material. A signed distance field (metaballs -> cube) is ray marched with
  * parallel rays and shaded by three materials that hand over to each other:
  *
- *   chrome():  liquid metal - soft boxes above, black below, a thin bright rim.
+ *   chrome():  liquid metal, shared with the mercury of the opening.
  *   liquid():  dark iridescent glass - black body, window reflections, and light that disperses
  *              into colour bands wherever the shape is thick or folded.
  *   crystal(): cube of the same dark glass - wedges of white light with spectral borders, blue
@@ -11,10 +11,46 @@
  * Touching the cube sends a wave out from the finger (uTouch) that turns it back into metal.
  */
 
-import {MAX_BALLS} from './morphTimeline';
+import {LOBES} from './morphTimeline';
 
 export const MORPH_VERTEX = /* glsl */`
   void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
+`;
+
+/* Polished liquid metal. Used by the ray marched body and by the mercury (mercury.js). */
+export const CHROME = /* glsl */`
+  // Soft-edged rectangular light, seen in direction d.
+  float window(vec3 d, vec3 dir, vec2 size, float soft) {
+    vec3 f = normalize(dir);
+    float facing = dot(d, f);
+    if (facing <= 0.0) return 0.0;
+    vec3 u = normalize(cross(vec3(0.0, 1.0, 0.0), f));
+    vec2 q = abs(vec2(dot(d, u), dot(d, cross(f, u))) / facing) - size;
+    return smoothstep(soft, -soft, max(q.x, q.y));
+  }
+
+  vec3 chrome(vec3 p, vec3 n, vec3 rd) {
+    vec3 r = reflect(rd, n);
+    float c = max(0.0, -dot(n, rd));
+    vec3 white = vec3(1.75, 1.76, 1.80);
+    vec3 navy = vec3(0.10, 0.11, 0.17);
+
+    // Studio: one huge soft light overhead with a dark gap in it, and a pitch-black floor. The hard
+    // step between the two is what makes it read as metal.
+    float sky = smoothstep(0.10, 0.34, r.y - r.x * 0.16);
+    vec3 rgb = white * sky * (1.0 - 0.80 * smoothstep(0.80, 0.97, r.y));
+    float gap = smoothstep(0.30, 0.10, abs(r.x - 0.24 - r.y * 0.15));
+    rgb = mix(rgb, navy + vec3(0.16, 0.18, 0.26) * r.y, gap * 0.85 * sky);
+    rgb += navy * 0.35 * smoothstep(-0.25, 0.12, r.y);
+    rgb += white * 0.75 * window(r, vec3(-0.85, -0.10, 0.35), vec2(0.16, 0.45), 0.14);
+    rgb += navy * 1.6 * window(r, vec3(0.35, -0.80, 0.45), vec2(0.8, 0.10), 0.12);
+    // Light from behind wraps into a thin line, with a dark line just inside it.
+    float outline = smoothstep(0.36, 0.22, c) * smoothstep(0.02, 0.10, c);
+    rgb *= 1.0 - 0.8 * smoothstep(0.52, 0.38, c) * smoothstep(0.20, 0.32, c);
+    vec3 film = 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + c * 3.0 + p.y * 0.3 + p.x * 0.2));
+    rgb += mix(vec3(1.0), film * 1.25, min(0.16 * uIris, 1.0)) * outline * (0.80 + 0.2 * n.y);
+    return rgb * uChrome;
+  }
 `;
 
 export const MORPH_FRAGMENT = /* glsl */`
@@ -25,9 +61,9 @@ export const MORPH_FRAGMENT = /* glsl */`
   uniform vec2 uCenter;        // glass centre, artboard px, y down
   uniform float uUnit;         // artboard px per world unit
   uniform mat3 uRotation;      // world -> cube
-  uniform vec4 uBalls[${MAX_BALLS}];   // xyz, radius
+  uniform vec4 uBalls[${LOBES}];   // xyz, radius
   uniform int uCount;
-  uniform float uNeck, uStretch;       // how far balls reach for each other; vertical stretch
+  uniform float uNeck;         // how far balls reach for each other
   uniform float uTime, uGlass, uMorph, uRipple, uRound, uScene, uChrome, uIris;
   uniform float uRefraction, uDispersion, uFrost, uLight, uBlue, uOrange, uPink;
   uniform float uCrystal, uSweep, uSweepAt;   // uCrystal: 0 = organic, 1 = precise cube
@@ -39,7 +75,7 @@ export const MORPH_FRAGMENT = /* glsl */`
   const float BOUND = 1.25;
 
   // Balls this pixel can touch. Rays are parallel, so far-away droplets are skipped entirely.
-  int gNear[${MAX_BALLS}];
+  int gNear[${LOBES}];
   int gCount = 0;
 
   float map(vec3 p) {
@@ -48,7 +84,6 @@ export const MORPH_FRAGMENT = /* glsl */`
       for (int i = 0; i < gCount; i++) {
         vec4 b = uBalls[gNear[i]];
         vec3 q = p - b.xyz;
-        q.y /= uStretch;
         float e = length(q) - b.w;
         float h = max(uNeck - abs(d - e), 0.0) / uNeck;
         d = min(d, e) - h * h * uNeck * 0.25;
@@ -83,16 +118,7 @@ export const MORPH_FRAGMENT = /* glsl */`
 
   float gauss(vec3 p, vec3 c, float s) { vec3 v = p - c; return exp(-dot(v, v) / (s * s)); }
 
-  // Soft-edged rectangular light, seen in direction d.
-  float window(vec3 d, vec3 dir, vec2 size, float soft) {
-    vec3 f = normalize(dir);
-    float facing = dot(d, f);
-    if (facing <= 0.0) return 0.0;
-    vec3 u = normalize(cross(vec3(0.0, 1.0, 0.0), f));
-    vec2 q = abs(vec2(dot(d, u), dot(d, cross(f, u))) / facing) - size;
-    return smoothstep(soft, -soft, max(q.x, q.y));
-  }
-
+  ${CHROME}
   vec3 page(vec2 xy, float blur) {
     vec2 px = uCenter + vec2(1.0, -1.0) * xy * uUnit;
     vec2 uv = vec2(px.x, uRegion.y - px.y) / uRegion;
@@ -226,25 +252,6 @@ export const MORPH_FRAGMENT = /* glsl */`
     return rgb;
   }
 
-  vec3 chrome(vec3 p, vec3 n, vec3 rd) {
-    vec3 r = reflect(rd, n);
-    float c = max(0.0, -dot(n, rd));
-    vec3 white = vec3(0.97, 0.98, 1.0);
-    vec3 steel = vec3(0.30, 0.33, 0.42);
-
-    // Studio: grey-blue sky fading to a hard black floor, one large and one narrow soft box.
-    vec3 rgb = steel * 0.95 * smoothstep(-0.05, 0.75, r.y + r.x * 0.12);
-    rgb += white * 1.05 * window(r, vec3(-0.46, 0.66, 0.60), vec2(0.60, 0.50), 0.24);
-    rgb += white * 0.90 * window(r, vec3(0.80, 0.50, 0.34), vec2(0.30, 0.62), 0.16);
-    rgb += steel * 0.35 * window(r, vec3(0.2, -0.85, 0.5), vec2(0.7, 0.10), 0.10);
-    // Light from behind wraps into a thin line, with a dark line just inside it.
-    float outline = smoothstep(0.40, 0.24, c) * smoothstep(0.02, 0.14, c);
-    rgb *= 1.0 - 0.75 * smoothstep(0.52, 0.40, c) * smoothstep(0.24, 0.36, c);
-    vec3 film = 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + c * 3.0 + p.y * 0.3 + p.x * 0.2));
-    rgb += mix(white, film * 1.25, min(0.45 * uIris, 1.0)) * outline * (0.80 + 0.25 * n.y);
-    return rgb * uChrome;
-  }
-
   // Light strips around the dark set. Only rays bent far off axis reach them, and because each
   // strip has two borders the spectrum opens on both sides: blue-violet on one, yellow-red on the other.
   float strip(vec3 d, vec3 dir, float from, float to, float soft) {
@@ -314,7 +321,6 @@ export const MORPH_FRAGMENT = /* glsl */`
     for (int i = 0; i < uCount; i++) {
       vec4 b = uBalls[i];
       vec2 q = xy - b.xy;
-      q.y /= uStretch;
       if (b.w > 0.001 && length(q) < b.w + uNeck + 0.05) gNear[gCount++] = i;
     }
     bool inCube = uMorph > 0.0 && dot(xy, xy) < BOUND * BOUND;

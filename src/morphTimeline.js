@@ -1,22 +1,23 @@
 /*
  * Floating Morph timeline.
  *
- * Concept: Nature -> Technology. A liquid-metal drop falls, bursts into droplets and pulls itself
- * back together, clears into iridescent glass that flows like a living thing, and finally
- * settles into a precise cube.
+ * Concept: Nature -> Technology. A drop of mercury falls, wells up into a large sheet that tears
+ * and folds, and pulls itself back together. It clears into dark iridescent glass that flows like
+ * a living thing, and finally settles into a precise cube.
  *
- *   fall -> scatter -> merge -> flow (metal turns to glass) -> morph -> crystallise -> idle
+ *   fall -> scatter -> merge (mercury.js) -> flow (metal turns to glass) -> morph -> crystallise -> idle
  *
- * Touching the cube turns it back into metal droplets. The break ends exactly where "merge"
- * starts, so from there the same timeline builds the cube again.
+ * Touching the cube sends a wave through it that turns it back into metal. The wave ends exactly
+ * where "scatter" starts, so from there the same timeline builds the cube again.
  *
- * Everything the shader needs is derived from one number, the time in seconds, so the
+ * Everything the shaders need is derived from one number, the time in seconds, so the
  * motion can be paused, scrubbed and replayed and always looks the same at a given time.
  */
 
 export const MORPH_DEFAULTS = {
-  fall: 0.75, scatter: 0.95, merge: 1.05, flow: 1.7, morph: 1.4, color: 0.8, shatter: 1.1,
-  drops: 15, spread: 1, neck: 1, stretch: 0.5, organic: 1,
+  fall: 0.8, scatter: 1.7, merge: 1.3, flow: 1.7, morph: 1.4, color: 0.8, shatter: 0.7,
+  volume: 1.4, spread: 1, stir: 1, folds: 1, push: 0.3,
+  neck: 1, organic: 1,
   float: 10, sway: 14, spin: 0,
   size: 1, round: 0.055,
   chrome: 1, iris: 1,
@@ -28,21 +29,23 @@ export const MORPH_DEFAULTS = {
 export const MORPH_SCHEMA = [
   {group: 'Thời gian', items: [
     {k: 'fall', label: 'Giọt rơi', min: 0.3, max: 3, step: 0.05, unit: 's'},
-    {k: 'scatter', label: 'Vỡ thành nhiều giọt', min: 0.3, max: 3, step: 0.05, unit: 's'},
-    {k: 'merge', label: 'Hút lại với nhau', min: 0.4, max: 3, step: 0.05, unit: 's'},
+    {k: 'scatter', label: 'Loang ra và xé', min: 0.5, max: 5, step: 0.05, unit: 's'},
+    {k: 'merge', label: 'Hút lại với nhau', min: 0.7, max: 3, step: 0.05, unit: 's'},
     {k: 'flow', label: 'Kính uốn lượn', min: 0.5, max: 6, step: 0.05, unit: 's'},
     {k: 'morph', label: 'Thành hình vuông', min: 0.5, max: 5, step: 0.05, unit: 's'},
     {k: 'color', label: 'Kết tinh và chuyển sắc', min: 0.3, max: 4, step: 0.05, unit: 's'},
-    {k: 'shatter', label: 'Tách ra khi chạm', min: 0.5, max: 3, step: 0.05, unit: 's'}
+    {k: 'shatter', label: 'Tan thành thủy ngân khi chạm', min: 0.3, max: 2, step: 0.05, unit: 's'}
   ]},
-  {group: 'Giọt kim loại', items: [
-    {k: 'drops', label: 'Số giọt nhỏ', min: 0, max: 15, step: 1},
-    {k: 'spread', label: 'Độ tỏa rộng', min: 0.3, max: 1.4, step: 0.01, unit: '×'},
-    {k: 'neck', label: 'Độ dính giữa các giọt', min: 0.3, max: 2, step: 0.01},
-    {k: 'stretch', label: 'Kéo dài khi rơi', min: 0, max: 1.2, step: 0.01},
+  {group: 'Thủy ngân', items: [
+    {k: 'volume', label: 'Độ lớn khi loang', min: 1, max: 2, step: 0.01, unit: '×'},
+    {k: 'spread', label: 'Lực bắn ra', min: 0.2, max: 2, step: 0.01, unit: '×'},
+    {k: 'stir', label: 'Độ khuấy và xé', min: 0, max: 2, step: 0.01},
+    {k: 'folds', label: 'Nếp gợn trên mặt', min: 0, max: 2, step: 0.01},
+    {k: 'push', label: 'Rẽ ra theo con trỏ', min: 0, max: 0.6, step: 0.01},
     {k: 'chrome', label: 'Độ sáng kim loại', min: 0.3, max: 1.6, step: 0.01}
   ]},
   {group: 'Kính uốn lượn', items: [
+    {k: 'neck', label: 'Độ dính giữa các thùy', min: 0.3, max: 2, step: 0.01},
     {k: 'organic', label: 'Biên độ uốn lượn', min: 0, max: 1.6, step: 0.01},
     {k: 'iris', label: 'Sắc cầu vồng', min: 0, max: 1.6, step: 0.01}
   ]},
@@ -75,21 +78,9 @@ const smooth = (a, b, v) => { const x = clamp01((v - a) / (b - a)); return x * x
 // Zero velocity and zero acceleration at both ends, so the morph starts and lands softly.
 const smoother = x => { const c = clamp01(x); return c * c * c * (c * (c * 6 - 15) + 10); };
 
-export const LOBES = 5;
-export const MAX_BALLS = LOBES + 15;
+export const LOBES = 5;   // balls that carry the glass body
 
-// Fixed layout: five lobes carry the body, the rest are satellites that get swallowed again.
-// A few sit close to a lobe on purpose, so they stay joined by a neck.
-// x, y = where the burst throws it (shader units), z = depth, r = radius while apart.
-const BALLS = [
-  {x: -0.62, y: -0.30, z: 0.10, r: 0.21}, {x: 0.66, y: 0.24, z: -0.12, r: 0.18},
-  {x: 0.10, y: -0.66, z: 0.18, r: 0.15}, {x: -0.22, y: 0.52, z: -0.18, r: 0.13}, {x: 1.02, y: -0.44, z: 0.0, r: 0.12},
-  {x: -1.30, y: 0.36, z: 0.1, r: 0.062}, {x: 1.46, y: 0.44, z: -0.2, r: 0.055}, {x: -1.02, y: -0.72, z: 0.2, r: 0.07},
-  {x: 0.52, y: 0.78, z: 0.0, r: 0.048}, {x: 1.62, y: -0.26, z: 0.1, r: 0.06}, {x: -0.66, y: 0.86, z: -0.1, r: 0.042},
-  {x: 0.30, y: -0.74, z: 0.16, r: 0.085}, {x: -1.72, y: -0.22, z: 0.0, r: 0.045}, {x: -0.30, y: -1.02, z: -0.1, r: 0.04},
-  {x: 1.22, y: 0.86, z: 0.2, r: 0.036}, {x: -1.48, y: 0.84, z: 0.1, r: 0.034}, {x: 1.30, y: -0.90, z: -0.2, r: 0.042},
-  {x: 0.86, y: 0.42, z: -0.1, r: 0.075}, {x: -0.86, y: -0.20, z: 0.1, r: 0.08}, {x: 1.94, y: 0.12, z: 0.0, r: 0.034}
-];
+const HANDOVER = 0.3;     // seconds in which the mercury hands over to the ray marched body
 
 export function phasesOf(s) {
   const scatter = s.fall;
@@ -101,7 +92,7 @@ export function phasesOf(s) {
   return {
     marks: [
       {id: 'fall', label: 'Rơi', start: 0},
-      {id: 'scatter', label: 'Vỡ', start: scatter},
+      {id: 'scatter', label: 'Loang', start: scatter},
       {id: 'merge', label: 'Hợp', start: merge},
       {id: 'flow', label: 'Uốn lượn', start: flow},
       {id: 'morph', label: 'Thành khối', start: morph},
@@ -113,88 +104,60 @@ export function phasesOf(s) {
   };
 }
 
-/** Writes x, y, z, radius of every ball into `out` and returns how many are in use. */
-function placeBalls(t, s, p, top, m, out, broken) {
-  const gatherAll = smooth(p.merge + s.merge * 0.25, p.flow + 0.15, t);
-  // Decelerating fall: the drop is already moving when it enters and slows into the burst.
-  const f = clamp01(t / (s.fall + s.scatter * 0.35));
-  const y0 = broken === null ? top * Math.pow(1 - f, 2.3) : 0;
-  // Critically damped burst: droplets part slowly, stay joined by a neck, then let go.
-  const since = Math.max(0, t - s.fall * 0.82) / s.scatter;
-  const opened = x => 1 - Math.exp(-6.5 * x) * (1 + 6.5 * x);
-  // After a touch the body has to melt first; `settled` makes both bursts end on the same value.
-  const settled = opened(since);
-  const burst = broken === null ? settled
-    : mix(opened(Math.max(0, broken - 0.22) * 1.15), settled, smooth(0.7, 1, broken));
-  // After the pieces collide the body rings, then its lobes keep orbiting each other.
-  const hit = Math.max(0, t - p.flow + s.merge * 0.12);
-  const ring = Math.exp(-hit * 2.6) * Math.sin(hit * 9) * 0.16 * smooth(0, 0.12, hit);
-  const alive = broken === null ? s.organic * smooth(p.flow - s.merge * 0.3, p.flow + 0.5, t) * (1 - m) : 0;
-  const count = gatherAll >= 1 ? LOBES : LOBES + Math.round(s.drops);
-
-  for (let i = 0; i < count; i++) {
-    const b = BALLS[i];
-    const lobe = i < LOBES;
-    // Near pieces arrive first. Each one starts slowly and is pulled in faster and faster.
-    const reach = Math.min(1, Math.hypot(b.x, b.y) / 1.9);
-    const start = p.merge + s.merge * 0.3 * reach;
-    const g = Math.pow(smooth(start, start + s.merge * (lobe ? 0.72 : 0.62), t), 1.35);
-    const away = burst * (1 - g) * s.spread;
-    const turn = g * 1.1;                              // spiral in rather than fly straight
-    const drift = 0.05 * away;
-    let x = (b.x * Math.cos(turn) - b.y * Math.sin(turn)) * away + drift * Math.sin(t * 1.7 + i * 2.1);
-    let y = (b.x * Math.sin(turn) + b.y * Math.cos(turn)) * away + drift * Math.cos(t * 1.4 + i * 1.3) + y0;
-    let z = b.z * away;
-    let r;
-    if (lobe) {
-      const a = i * 2.513;
-      const w = t * 1.25;
-      const amp = 0.36 * alive;
-      x += amp * (Math.cos(a + w * 0.9) + 0.45 * Math.sin(w * 1.3 + i * 1.9)) + ring * Math.cos(a);
-      y += amp * (Math.sin(a * 1.3 + w * 0.7) * 0.95 + 0.35 * Math.cos(w * 1.1 + i)) - ring * Math.sin(a);
-      z += amp * 0.7 * Math.sin(a * 0.7 + w * 0.8);
-      const apart = mix(broken === null ? 0.27 : 0.50, b.r, burst);
-      const joined = mix(0.44, 0.50, m) * (1 + 0.16 * alive * Math.sin(w * 1.2 + i * 2.4));
-      r = mix(apart, joined, gatherAll);
-    } else {
-      r = b.r * (1 - smooth(0.93, 1, g)) * smooth(0, 0.35, burst);
-    }
-    out[i * 4] = x;
-    out[i * 4 + 1] = y;
-    out[i * 4 + 2] = z;
-    out[i * 4 + 3] = r;
+/** Writes x, y, z, radius of every lobe into `out`. They ring after the pieces meet, then orbit each other. */
+function placeLobes(t, s, p, m, out) {
+  const hit = Math.max(0, t - p.flow + HANDOVER);
+  const ring = Math.exp(-hit * 2.6) * Math.sin(hit * 9) * 0.10 * smooth(0, 0.3, hit);
+  const alive = s.organic * smooth(p.flow - HANDOVER, p.flow + 0.6, t) * (1 - m);
+  const w = t * 1.25;
+  const amp = 0.36 * alive;
+  for (let i = 0; i < LOBES; i++) {
+    const a = i * 2.513;
+    out[i * 4] = amp * (Math.cos(a + w * 0.9) + 0.45 * Math.sin(w * 1.3 + i * 1.9)) + ring * Math.cos(a);
+    out[i * 4 + 1] = amp * (Math.sin(a * 1.3 + w * 0.7) * 0.95 + 0.35 * Math.cos(w * 1.1 + i)) - ring * Math.sin(a);
+    out[i * 4 + 2] = amp * 0.7 * Math.sin(a * 0.7 + w * 0.8);
+    out[i * 4 + 3] = mix(0.44, 0.50, m) * (1 + 0.16 * alive * Math.sin(w * 1.2 + i * 2.4));
   }
-  return {count, neck: mix(broken === null ? 0.13 : mix(0.34, 0.13, burst), 0.34, gatherAll) * s.neck,
-    speed: broken === null ? Math.pow(1 - f, 1.3) : 0};
 }
 
 /** The cube can be touched once its edges have formed. */
 export const canBreak = (t, s) => t >= phasesOf(s).color + s.color * 0.5;
 /** Where the timeline jumps to when the cube is touched. */
-export const breakStart = s => phasesOf(s).merge - s.shatter;
+export const breakStart = s => phasesOf(s).scatter - s.shatter;
+
+/** How the mercury is drawn at time t: overall size and opacity, 0 while the glass body stands alone. */
+function mercuryAt(t, s, p, broken) {
+  const wave = broken === null ? 1 : smooth(0.86, 1, broken);
+  return {
+    opacity: wave * (1 - smooth(p.flow - HANDOVER, p.flow, t)),
+    zoom: 1 + 0.2 * smooth(p.scatter, p.flow - HANDOVER, t) + (s.volume - 1) * smooth(p.scatter, p.scatter + s.scatter * 0.7, t) * (1 - smooth(p.merge, p.flow - HANDOVER, t)),
+    push: smooth(p.scatter, p.scatter + 0.3, t) * (1 - smooth(p.merge + s.merge * 0.3, p.flow - HANDOVER, t))
+  };
+}
 
 /**
  * `touch` = {x, y, yaw, floatPx} of the touch that started this round, or null on the first one.
  * `still` = reduced motion: the finished cube without spin, float or flow.
- * `top` = distance from the resting point to just above the artboard, in shader units.
  */
-export function stateAt(t, s, {still = false, top = 2.2, balls, touch = null}) {
+export function stateAt(t, s, {still = false, balls, touch = null}) {
   const p = phasesOf(s);
   if (still) t = p.idle;
 
   // 0..1 while the touched cube breaks apart, otherwise null.
-  const broken = touch && t < p.merge ? clamp01((t - breakStart(s)) / s.shatter) : null;
+  const broken = touch && t < p.scatter ? clamp01((t - breakStart(s)) / s.shatter) : null;
   const m = smoother((t - p.morph) / s.morph);
-  const body = placeBalls(t, s, p, top, m, balls, broken);
+  placeLobes(t, s, p, m, balls);
+  const mercury = mercuryAt(t, s, p, broken);
+  const neck = 0.34 * s.neck;
   if (broken !== null) {
     const grip = 1 - smooth(0.1, 0.9, broken);   // lets go of the pointer and of the idle float
     return {
-      count: body.count, neck: body.neck, stretch: 1,
+      neck, mercury,
       floatPx: touch.floatPx * grip, grip,
-      glass: 1, morph: broken < 0.6 ? 0.9999 : 0, ripple: 0, crystal: 1, round: s.round,
-      touch: broken < 0.6 ? {x: touch.x, y: touch.y, radius: -0.25 + 3.4 * Math.pow(broken / 0.6, 1.5),
-        on: smooth(0, 0.08, broken) * (1 - smooth(0.4, 0.6, broken))} : null,
-      metal: broken >= 0.6,
+      glass: 1, morph: broken < 1 ? 0.9999 : 0, ripple: 0, crystal: 1, round: s.round,
+      touch: broken < 1 ? {x: touch.x, y: touch.y, radius: -0.25 + 3.4 * Math.pow(broken, 1.5),
+        on: smooth(0, 0.08, broken) * (1 - smooth(0.65, 1, broken))} : null,
+      metal: broken >= 1,
       sweepAt: 0, sweep: 0, yaw: touch.yaw, pitch: -35.26 * DEG, roll: -10 * DEG,
       blue: s.blue, orange: s.orange, pink: s.pink, scene: 1
     };
@@ -212,13 +175,11 @@ export function stateAt(t, s, {still = false, top = 2.2, balls, touch = null}) {
   const swayed = still ? 0 : s.sway * Math.sin(after * 0.45) * smooth(0, 3, after);
 
   return {
-    count: body.count,
-    neck: body.neck,
-    stretch: 1 + body.speed * s.stretch,
+    neck, mercury,
     floatPx: still ? 0 : Math.sin((t - p.merge) * 1.15) * s.float * smooth(p.merge, p.flow + 0.6, t),
     // Metal clears into glass right after the pieces have joined.
     grip: m, touch: null, metal: false,
-    glass: smooth(p.flow - s.merge * 0.12, p.flow + s.flow * 0.55, t),
+    glass: smooth(p.flow, p.flow + s.flow * 0.55, t),
     morph: m,
     ripple: still ? 0 : 0.012 * s.organic * smooth(p.flow, p.flow + 0.6, t) * (1 - m),
     crystal,

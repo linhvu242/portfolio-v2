@@ -1,8 +1,9 @@
 import React, {useEffect, useRef} from 'react';
 import * as THREE from 'three';
 import {paintScene} from './GlassLens';
+import {createMercury} from './mercury';
 import {MORPH_FRAGMENT, MORPH_VERTEX} from './morphShader';
-import {MAX_BALLS, breakStart, canBreak, stateAt} from './morphTimeline';
+import {LOBES, breakStart, canBreak, stateAt} from './morphTimeline';
 
 const REST = {x: 761, y: 449};   // centre of the current Hero cube on the 1440 x 900 artboard
 const UNIT = 322;                // artboard px per shader unit; gives the current cube's outline size
@@ -49,7 +50,8 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
     const region = {w: 1440, h: artboard.offsetHeight || 900};
     const pointer = {x: 0, y: 0, active: false};
     const shown = {yaw: 0, floatPx: 0};   // last drawn pose: the break starts from it
-    const lag = {x: 0, y: 0, tx: 0, ty: 0};
+    const lag = {x: 0, y: 0, tx: 0, ty: 0, near: 0};   // near: 0..1, how present the pointer is
+    const hole = {x: 0, y: 0, push: 0};
     const rotation = new THREE.Matrix4();
     const euler = new THREE.Euler(0, 0, 0, 'XYZ');
 
@@ -66,16 +68,18 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       uPage: {value: pageTexture},
       uBuffer: {value: new THREE.Vector2()}, uRegion: {value: new THREE.Vector2()}, uCenter: {value: new THREE.Vector2()},
       uRotation: {value: new THREE.Matrix3()},
-      uBalls: {value: new Float32Array(MAX_BALLS * 4)}, uCount: {value: 0},
+      uBalls: {value: new Float32Array(LOBES * 4)}, uCount: {value: LOBES},
       uTouch: {value: new THREE.Vector4()}
     };
-    for (const name of ['Unit', 'Time', 'Neck', 'Stretch', 'Glass', 'Morph', 'Ripple', 'Round', 'Scene', 'Chrome', 'Iris',
+    for (const name of ['Unit', 'Time', 'Neck', 'Glass', 'Morph', 'Ripple', 'Round', 'Scene', 'Chrome', 'Iris',
       'Refraction', 'Dispersion', 'Frost', 'Light', 'Blue', 'Orange', 'Pink', 'Crystal', 'Sweep', 'SweepAt']) uniforms[`u${name}`] = {value: 0};
 
     const material = new THREE.ShaderMaterial({
       vertexShader: MORPH_VERTEX, fragmentShader: MORPH_FRAGMENT, uniforms,
       transparent: true, blending: THREE.NoBlending, depthTest: false, depthWrite: false
     });
+    renderer.autoClear = false;
+    const mercury = createMercury(renderer, uniforms);
     const geometry = new THREE.PlaneGeometry(2, 2);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false;
@@ -98,6 +102,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       renderer.setSize(Math.round(region.w * ratio), Math.round(region.h * ratio), false);
       renderer.getDrawingBufferSize(uniforms.uBuffer.value);
       uniforms.uRegion.value.set(region.w, region.h);
+      mercury.resize(region);
       dirty = true;
     };
 
@@ -132,8 +137,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       const still = reduced.matches;
       const unit = UNIT * s.size;
       const restY = REST.y * region.h / 900;
-      const st = stateAt(clock.t, s, {still, top: restY / unit + 0.7, balls: uniforms.uBalls.value, touch: clock.touch});
-      uniforms.uCount.value = st.count;
+      const st = stateAt(clock.t, s, {still, balls: uniforms.uBalls.value, touch: clock.touch});
 
       if (pointer.active && !still) {
         const box = artboard.getBoundingClientRect();
@@ -146,9 +150,10 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       const damping = 1 - Math.exp(-delta * 4);
       lag.x += (lag.tx - lag.x) * damping;
       lag.y += (lag.ty - lag.y) * damping;
+      lag.near += ((pointer.active && !still ? 1 : 0) - lag.near) * damping;
 
       // Paused and settled: keep the last frame instead of redrawing the same one.
-      const frameKey = `${clock.t} ${lag.x.toFixed(1)} ${lag.y.toFixed(1)} ${still}`;
+      const frameKey = `${clock.t} ${lag.x.toFixed(1)} ${lag.y.toFixed(1)} ${lag.near.toFixed(2)} ${still}`;
       if (!dirty && frameKey === drawn && s === drawnSettings) return;
       dirty = false;
       drawn = frameKey;
@@ -177,13 +182,21 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       shown.floatPx = st.floatPx;
 
       const values = {
-        Unit: unit, Time: clock.t, Neck: st.neck, Stretch: st.stretch, Glass: st.metal ? 0 : st.glass, Morph: st.morph,
+        Unit: unit, Time: clock.t, Neck: st.neck, Glass: st.metal ? 0 : st.glass, Morph: st.morph,
         Ripple: st.ripple, Round: st.round, Scene: st.scene, Chrome: s.chrome, Iris: s.iris,
         Refraction: s.refraction, Dispersion: s.dispersion, Frost: s.frost, Light: s.light,
         Blue: st.blue, Orange: st.orange, Pink: st.pink, Crystal: st.crystal, Sweep: st.sweep, SweepAt: st.sweepAt
       };
       for (const name in values) uniforms[`u${name}`].value = values[name];
-      renderer.render(scene, camera);
+      renderer.clear();
+      const {opacity, zoom, push} = st.mercury;
+      if (opacity < 1 || still) renderer.render(scene, camera);
+      if (opacity > 0 && !still) {
+        hole.x = (REST.x + lag.x - uniforms.uCenter.value.x) / unit;
+        hole.y = (uniforms.uCenter.value.y - REST.y - lag.y) / unit;
+        hole.push = push * s.push * lag.near;
+        mercury.draw(clock.t, s, {zoom, opacity, pointer: hole, touch: clock.touch, top: restY / unit + 0.4});
+      }
     };
 
     const loop = now => {
@@ -229,6 +242,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
     resize();
     raster().finally(() => {
       if (disposed) return;
+      mercury.compile();
       draw(0);
       if (failed) {
         onFail?.('Shader không chạy được trên GPU này, đang hiển thị khối kính hiện tại.');
@@ -257,6 +271,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('blur', onLeave);
       document.documentElement.removeEventListener('mouseleave', onLeave);
+      mercury.dispose();
       geometry.dispose();
       material.dispose();
       pageTexture.dispose();
