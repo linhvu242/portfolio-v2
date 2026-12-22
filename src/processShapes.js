@@ -1,10 +1,7 @@
 /*
  * The four shapes of the Process section. Every shape is made of the same four glass tiles, so one
  * can always flow into the next. Tile 0 is described here and the others are the same tile turned
- * by 90, 180 and 270 degrees around the axis of the group.
- *
- * A flat tile is given by the four corners of its front face as seen on screen (x right, y up, 1 =
- * half the height of the artwork), in the order apex, inner left, inner right, outer right.
+ * by 90, 180 and 270 degrees around the axis of the group, with small differences of its own.
  */
 export const TILES = 4;
 const DEG = Math.PI / 180;
@@ -30,34 +27,45 @@ const multiply = (m, n) => {
   return out;
 };
 
-/* `scatter`: one [dx, dy, dz, rx, ry, rz] per tile, for a shape that is not perfectly regular. */
-function flat({corners, turned, bow, thick, bend, spin, drift = 0, scatter}) {
-  const angles = turned.map(value => value * DEG);
-  const m = turn(angles);
-  const middle = [0, 1].map(k => corners.reduce((sum, corner) => sum + corner[k], 0) / 4);
-  const det = m[0] * m[4] - m[1] * m[3];
-  // Undo the foreshortening of the tilt, so the tile covers exactly these corners on screen.
-  const local = corners.flatMap(([x, y]) => {
-    const dx = x - middle[0], dy = y - middle[1];
-    return [(dx * m[4] - dy * m[1]) / det, (dy * m[0] - dx * m[3]) / det];
+/*
+ * A flat shape, traced from the design. For each tile in the order top, right, bottom, left:
+ * [apex, B, C, D, back, bow]. The corners are the outline of its front face in pixels of the tracing
+ * (y down), `back` is how far the back face sits from it on screen, and `bow` how far each edge
+ * bulges (AB, BC, CD, DA).
+ */
+const TRACE = 640;   // tracing pixels per world unit
+export const EDGE = 0.012;   // how much lower the rim of the front face is than its middle
+
+function flat({centre, slots, thick, bend = 0, spin, drift = 0}) {
+  const depth = 2 * (thick - EDGE);
+  const tiles = Array.from({length: TILES}, (_, i) => {
+    const angle = spin * DEG - i * 90 * DEG;   // where the group puts this tile
+    const [A, B, C, D, back, bow] = slots[(((i - spin / 90) % TILES) + TILES) % TILES];
+    const unturn = (x, y) => [x * Math.cos(angle) + y * Math.sin(angle), y * Math.cos(angle) - x * Math.sin(angle)];
+    const corners = [A, B, C, D].map(([x, y]) => unturn((x - centre[0]) / TRACE, (centre[1] - y) / TRACE));
+    // The tile leans just enough to show its side as far as in the design.
+    const [ex, ey] = unturn(back[0] / TRACE, -back[1] / TRACE);
+    const ry = Math.asin(-ex / depth);
+    const rx = Math.asin(ey / depth / Math.cos(ry));
+    const m = turn([rx, ry, 0]);
+    const middle = [0, 1].map(k => corners.reduce((sum, corner) => sum + corner[k], 0) / 4);
+    const det = m[0] * m[4] - m[1] * m[3];
+    // Undo the foreshortening, so the tile covers exactly these corners on screen.
+    const local = corners.flatMap(([x, y]) => {
+      const dx = x - middle[0], dy = y - middle[1];
+      return [(dx * m[4] - dy * m[1]) / det, (dy * m[0] - dx * m[3]) / det];
+    });
+    return [middle[0] + ex / 2, middle[1] + ey / 2, 0, rx, ry, 0, ...local, ...bow, thick, 0, bend];
   });
-  const front = [m[2], m[5], m[8]].map(value => value * thick);   // corners are on the front face
-  const tile = [middle[0] - front[0], middle[1] - front[1], 0, ...angles, ...local, ...bow, thick, 0, bend];
-  return {
-    group: [spin * DEG, 0, drift],
-    tiles: Array.from({length: TILES}, (_, i) => {
-      const copy = [...tile];
-      scatter?.[i].forEach((value, k) => { copy[k] += k < 3 ? value : value * DEG; });
-      return copy;
-    })
-  };
+  return {group: [spin * DEG, 0, drift], tiles};
 }
 
-function cube({half, height, thick, spin, tilt, bow}) {
-  // A tile folded back by 90 degrees is a wall: its thickness points outwards.
-  const tile = [0, half - thick, 0, -90 * DEG, 0, 0,
-    -half, height, -half, -height, half, -height, half, height, 0, bow, 0, bow, thick, 1, 0];
-  return {group: [spin * DEG, tilt * DEG, 0], tiles: Array.from({length: TILES}, () => [...tile])};
+/* `back`: depth of the two far walls. They are shorter, which opens the view through the cube as in the design. */
+function cube({half, height, back, taper, thick, spin, tilt, bow}) {
+  // A tile folded back by a little over 90 degrees is a wall: its thickness points outwards.
+  const wall = depth => [0, half - thick - taper / 2, 0, (-90 - Math.atan(taper / height / 2) / DEG) * DEG, 0, 0,
+    -half + taper * depth, 2 * height * depth - height, -half, -height, half, -height, half - taper * depth, 2 * height * depth - height, 0, bow, 0, bow, thick, 1, 0];
+  return {group: [spin * DEG, tilt * DEG, 0], tiles: [wall(1), wall(1), wall(back), wall(back)]};
 }
 
 /*
@@ -67,21 +75,32 @@ function cube({half, height, thick, spin, tilt, bow}) {
 export const SHAPES = [
   // 01 Discover: loose pieces.
   flat({
-    corners: [[-0.03, 1.06], [-0.22, 0.60], [0.29, 0.14], [0.575, 0.57]],
-    turned: [10, 27, 0], bow: [0.03, 0.06, -0.02, -0.06], thick: 0.115, bend: 0.12, spin: 0, drift: 1,
-    scatter: [[0, 0, 0.1, 0, 0, 0], [-0.02, 0, -0.05, -8, -14, 7], [0.02, 0.02, 0.05, -4, 6, -4], [0.03, 0.02, -0.05, 6, -12, 5]]
+    centre: [800, 765], thick: 0.13, spin: 0, drift: 1, slots: [
+      [[785, 68], [680, 360], [1022, 652], [1180, 385], [-48, 28], [0.055, 0.055, -0.015, -0.05]],
+      [[1510, 598], [1280, 550], [918, 888], [1200, 1030], [24, 58], [0.03, 0.065, 0, -0.05]],
+      [[890, 1462], [985, 1155], [615, 852], [447, 1113], [40, -14], [0.045, 0.06, 0, -0.05]],
+      [[50, 628], [230, 876], [688, 642], [485, 390], [2, 62], [-0.03, 0.04, -0.01, -0.005]]
+    ]
   }),
   // 02 Design: the pieces lean on each other.
   flat({
-    corners: [[0.05, 1.01], [-0.135, 0.56], [0.375, 0.05], [0.93, 0.115]],
-    turned: [8, 28, 0], bow: [0.05, 0.075, 0, -0.045], thick: 0.13, bend: 0.10, spin: -90
+    centre: [805, 748], thick: 0.14, spin: -90, slots: [
+      [[840, 85], [716, 372], [1045, 705], [1352, 604], [-90, 20], [0.055, 0.055, 0, -0.05]],
+      [[1455, 730], [1165, 642], [882, 975], [942, 1296], [-22, -64], [0.05, 0.05, 0, -0.03]],
+      [[790, 1410], [893, 1125], [602, 812], [292, 922], [68, -24], [0.055, 0.05, 0, -0.03]],
+      [[155, 770], [425, 850], [740, 598], [612, 318], [22, 64], [0.05, 0.05, 0, -0.01]]
+    ]
   }),
   // 03 Build: a precise volume.
-  cube({half: 0.65, height: 0.51, thick: 0.08, spin: -135, tilt: -48.5, bow: -0.018}),
+  cube({half: 0.624, height: 0.50, back: 0.52, taper: 0.03, thick: 0.078, spin: -135, tilt: -47.3, bow: -0.014}),
   // 04 Validation: everything interlocks.
   flat({
-    corners: [[-0.025, 1.04], [-0.24, 0.625], [0.345, 0.04], [0.665, 0.33]],
-    turned: [6, 27, 0], bow: [0, 0.03, 0, -0.025], thick: 0.13, bend: 0.06, spin: -180
+    centre: [790, 745], thick: 0.14, spin: -180, slots: [
+      [[772, 75], [625, 335], [1035, 720], [1238, 545], [-100, 14], [0, 0.022, 0, -0.03]],
+      [[1488, 708], [1268, 565], [852, 970], [1000, 1168], [-48, -12], [-0.01, 0.022, 0, -0.02]],
+      [[770, 1418], [950, 1192], [600, 790], [345, 945], [38, -18], [0, 0.012, 0, -0.012]],
+      [[180, 775], [385, 912], [755, 560], [612, 360], [-88, 0], [0, 0.018, -0.01, -0.015]]
+    ]
   })
 ];
 
@@ -139,7 +158,7 @@ export function createMotion(first = 0) {
           energy += speed[k] * speed[k];
         }
         const melt = Math.min(1, Math.sqrt(energy) / 5);
-        liquid += (melt - liquid) * (1 - Math.exp(-dt * (melt > liquid ? 9 : 5)));
+        liquid += (melt - liquid) * (1 - Math.exp(-dt * (melt > liquid ? 9 : 7.5)));
       }
       if (liquid < 0.002) liquid = 0;
     },

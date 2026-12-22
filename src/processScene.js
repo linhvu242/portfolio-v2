@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {PROCESS_FRAGMENT, PROCESS_VERTEX} from './processShader';
 import {createMotion} from './processShapes';
 
-export const ARTWORK_UNIT = 214;   // artboard px per world unit
+export const ARTWORK_UNIT = 204;   // artboard px per world unit
 
 /* Renderer of the Process glass. It draws only when told to; the component owns the frame loop. */
 export function createProcessScene(canvas, first = 0) {
