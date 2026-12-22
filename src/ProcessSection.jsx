@@ -13,6 +13,7 @@ const ENTER = 0.4;   // the opening starts by itself when the stage has come up 
 /* When each part appears after the opening starts, in seconds: [start, length].
    First the light, then the text in it, then the beam opens on the glass. */
 const SPOT = [0, 1.2], TEXT = [0.8, 0.9], PART = [2.7, 1.2], RISE = [2.6, 1.3], GLASS = [3, 1.1], LEAVE = [3.6, 1.1], RING = [4.1, 1.2], LABELS = [4.7, 0.8];
+const SUBLINE = 0.45; // seconds between the title and the sentence under it
 const SPREAD = 0.5;  // seconds the light takes from the middle of the text to its ends
 const DOOR = 4.7;    // the edges of light have left the screen
 const DONE = 5.5;    // everything is in place
@@ -40,7 +41,7 @@ const TICKS = Array.from({length: 120}, (_, i) => {
   return {angle, major, outer: line(670.16, major ? 39.06 : 24.66), inner: line(major ? 620.8 : 635.2, 16.45)};
 });
 
-export default function ProcessSection({copy = SHORT_COPY}) {
+export default function ProcessSection({title = 'My process', copy = SHORT_COPY}) {
   const trackRef = useRef(null);
   const stageRef = useRef(null);
   const doorRef = useRef(null);
@@ -87,10 +88,11 @@ export default function ProcessSection({copy = SHORT_COPY}) {
       turn = still || Math.abs(goal - turn) < 0.05 ? goal : turn + (goal - turn) * (1 - Math.exp(-delta * 4.5));
       paint();
       words.forEach((word, i) => {
-        const shown = appear(time, [TEXT[0] + delays[i], TEXT[1]]);
+        const shown = appear(time, [TEXT[0] + SUBLINE + delays[i], TEXT[1]]);
         word.style.opacity = shown;
         word.style.translate = shown < 1 ? `0 ${((1 - shown) * 0.18).toFixed(3)}em` : 'none';
       });
+      stage.style.setProperty('--title', glide(time, [TEXT[0], 1.2]).toFixed(4));
       stage.style.setProperty('--rise', glide(time, RISE).toFixed(4));
       stage.style.setProperty('--glass', appear(time, GLASS).toFixed(4));
       stage.style.setProperty('--labels', appear(time, LABELS).toFixed(4));
@@ -157,7 +159,7 @@ export default function ProcessSection({copy = SHORT_COPY}) {
   return <section className="process-section" aria-label="Process">
     <div ref={trackRef} className="process-track" style={{'--length': 1 + INTRO + HOLD * STEPS.length}}>
       <div ref={stageRef} className="process-stage">
-        <p ref={introRef} className="process-intro">{copy.split(' ').map((word, i) => <React.Fragment key={i}><span>{word}</span>{' '}</React.Fragment>)}</p>
+        <div ref={introRef} className="process-intro"><h2>{title}</h2><p>{copy.split(' ').map((word, i) => <React.Fragment key={i}><span>{word}</span>{' '}</React.Fragment>)}</p></div>
         <div ref={dialRef} className="process-dial">
           <div className="process-light" aria-hidden="true"/>
           <svg viewBox="0 0 1439 1439" aria-hidden="true">

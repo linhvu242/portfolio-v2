@@ -21,14 +21,14 @@ void main(){
   float below=max(down+.9*uLeave,0.);
 
   // The beam from above: a cone with a border that softens on the way down.
-  float cone=.042+.20*down;
-  float blur=.022+.10*down;
-  float beam=1.-smoothstep(cone-blur,cone+blur,x);
-  beam*=beam;
-  float far=down/mix(.08,.39,uSpot);
-  float shaft=beam*exp(-pow(far,1.5))*(.72+.28*exp(-x*x/.0016))*.68;
-  shaft+=exp(-pow(x/(.10+.30*down),2.))*exp(-down*2.2)*.055;
+  float cone=.072+.115*down+.09*down*down;
+  float blur=.018+.115*down;
+  float beam=1.-smoothstep(cone-blur*2.1,cone+blur,x);
+  float far=down/mix(.12,.50,uSpot);
+  float shaft=beam*exp(-pow(far,2.1))*(.60-.12*smoothstep(0.,.3,down));
+  shaft+=exp(-pow(x/(.12+.34*down),2.))*exp(-pow(down/.75,2.))*.045;
   shaft*=uSpot*(1.-uPart)*(1.-uPart*.6);
+  float rim=1.-beam*beam;   // the border is cooler than the middle
 
   // Its borders bend into the two edges of light, which then leave the screen.
   float bend=mix(1.85,1.25,uLeave);
@@ -59,9 +59,9 @@ void main(){
   light+=vec3(.40,.45,.68)*haze;
   light+=vec3(.42,.38,.72)*echo;
   light*=fade;
-  light+=mix(vec3(.62,.70,.80),vec3(.86,.94,.98),shaft)*shaft;
+  light+=mix(vec3(.96,.965,1.),vec3(.72,.80,1.),max(rim,smoothstep(.35,.8,1.-gl_FragCoord.y/uSize.y)*.8))*shaft;
   float level=max(light.r,max(light.g,light.b));
-  light*=1.+(hash(gl_FragCoord.xy+floor(uTime*14.)*17.)-.5)*.34*(1.-band);
+  light*=1.+(hash(gl_FragCoord.xy+floor(uTime*14.)*17.)-.5)*mix(.08,.34,smoothstep(.1,.6,uPart))*(1.-band);
   light+=(hash(gl_FragCoord.yx+3.)-.5)/255.;
 
   // Outside the edges the dark covers everything; between them only the light is added.
