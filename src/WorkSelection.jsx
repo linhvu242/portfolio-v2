@@ -6,13 +6,13 @@ export const projects = [{
   title:'Lotus Expert',
   description:'A web dashboard designed to organize complex information into a clear, accessible workspace for everyday',
   tags:['Case Study','Web Dashboard'],
-  image:'/figma/work-2026-02.webp', width:1886, height:1300,
+  image:'/figma/work-2026-01.webp', width:1652, height:1136,
   number:'01',
   total:'04',
   action:'project'
 }, {
   title:'Fimar', description:'Mobile product experience.',
-  tags:['Product Design','Mobile App'], image:'/figma/work-2026-01.webp', width:1652, height:1136,
+  tags:['Product Design','Mobile App'], image:'/figma/work-2026-02.webp', width:1886, height:1300,
   number:'02', total:'04'
 }, {
   title:'OOTD', description:'Mobile experience for vehicle rental.',
@@ -42,8 +42,8 @@ export function WorkProject({onAction, index=0}) {
 
 
 const workImages = [
-  {src:'/figma/work-2026-02.webp', width:1886, height:1300, action:'work-0', label:'Lotus Expert'},
-  {src:'/figma/work-2026-01.webp', width:1652, height:1136, action:'work-1', label:'Fimar'},
+  {src:'/figma/work-2026-01.webp', width:1652, height:1136, action:'work-0', label:'Lotus Expert'},
+  {src:'/figma/work-2026-02.webp', width:1886, height:1300, action:'work-1', label:'Fimar'},
   {src:'/figma/work-2026-03.webp', width:936, height:644, action:'work-2', label:'OOTD'}
 ];
 
@@ -127,7 +127,7 @@ export default function WorkSelection({scale,onAction}) {
         const target=Math.max(0,Math.min(2,2*(stickyTop-rect.top)/travel));
         p=reduced?target:p+(target-p)*.12;
         progressRef.current=p;
-        track.current.style.transform='translate3d('+(-822*p)+'px,0,0)';
+        track.current.style.transform='translate3d('+(-826*p)+'px,0,0)';
         const next=Math.round(p);
         if(next!==last){last=next;setActive(next);}
       }
@@ -139,7 +139,7 @@ export default function WorkSelection({scale,onAction}) {
   const handleGalleryScroll=event=>{
     if(window.innerWidth>480)return;
     const el=event.currentTarget;
-    const step=el.firstElementChild?.getBoundingClientRect().width||1;
+    const step=el.querySelector('.work-design-card:not(.work-design-preview)')?.getBoundingClientRect().width||1;
     const p=Math.max(0,Math.min(2,el.scrollLeft/step));
     progressRef.current=p;
     setActive(Math.round(p));
@@ -171,10 +171,10 @@ export default function WorkSelection({scale,onAction}) {
       </article>
       <div className="work-design-gallery" onScroll={handleGalleryScroll}>
         <div className="work-design-track" ref={track}>
-          {workImages.map((image,i)=><button key={image.src} type="button" className="work-design-card" onClick={()=>onAction(image.action)} aria-label={'Open '+image.label+' project'}>
+          {[workImages[1],...workImages].map((image,i)=><button key={i} type="button" className={"work-design-card"+(i===0?" work-design-preview":"")} tabIndex={i===0?-1:undefined} aria-hidden={i===0?true:undefined} onClick={()=>onAction(image.action)} aria-label={'Open '+image.label+' project'}>
             <span className="work-design-media">
               <img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/>
-              <Cloth src={image.src} settingsRef={settingsRef} progressRef={progressRef} index={i} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
+              <Cloth src={image.src} settingsRef={settingsRef} progressRef={progressRef} index={i-1} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
             </span>
           </button>)}
         </div>

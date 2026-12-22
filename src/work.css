@@ -35,8 +35,8 @@
 .work-design-rule-top { top:374px; }
 .work-design-rule-bottom { top:990px; }
 .work-design-info {
-  position:absolute; left:0; top:374px; width:472px; height:616px;
-  border-right:1px solid #343434;
+  position:absolute; left:944px; top:374px; width:496px; height:616px;
+  border-left:1px solid #343434;
   font-family:"Google Sans Flex Variable",Arial,sans-serif;
 }
 .work-design-corners { position:absolute; top:24px; left:24px; right:24px; display:flex; justify-content:space-between; }
@@ -48,10 +48,10 @@
 .work-design-info dl div { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .work-design-info dt { color:#9a9a9d; }
 .work-design-info dd { margin:0; color:#fff; text-align:right; }
-.work-design-gallery { position:absolute; left:476px; right:0; top:374px; height:616px; overflow:clip; }
-.work-design-track { display:flex; width:max-content; height:100%; will-change:transform; }
+.work-design-gallery { position:absolute; left:0; width:944px; top:374px; height:616px; overflow:clip; }
+.work-design-track { position:absolute; left:-728px; top:0; display:flex; width:max-content; height:100%; will-change:transform; }
 .work-design-card {
-  position:relative; flex:0 0 822px; width:822px; height:616px;
+  position:relative; flex:0 0 826px; width:826px; height:616px;
   display:block; padding:24px 0 24px 24px; border:0; background:none;
   cursor:pointer; appearance:none; text-align:left;
 }
@@ -73,7 +73,8 @@
   .work-design-info dl { gap:10px; }
   .work-design-gallery { position:relative; top:auto; left:auto; right:auto; width:100%; height:auto; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .work-design-gallery::-webkit-scrollbar { display:none; }
-  .work-design-track { transform:none !important; height:auto; padding-right:15vw; }
+  .work-design-track { position:relative; left:0; transform:none !important; height:auto; padding-right:15vw; }
+  .work-design-preview { display:none; }
   .work-design-card { flex:0 0 85vw; width:85vw; height:auto; padding:0 8px; scroll-snap-align:start; }
   .work-design-media { width:100%; height:auto; aspect-ratio:798 / 568; }
   .work-design-rule-bottom { top:auto; bottom:0; }
