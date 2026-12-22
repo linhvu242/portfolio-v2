@@ -1,12 +1,15 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {Suspense, lazy, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './closing.css';
 import HeroSelection from './HeroSelection';
+import HeroMotion from './HeroMotion';
 import FooterKeychain, {KeychainEditor} from './FooterKeychain';
 import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
 import './style.css';
 import MotionPlayground from './MotionPlayground';
+
+const HeroPreview = lazy(() => import('./hero-preview'));
 
 
 const CURSOR_SQUARE_SIZE = 8;
@@ -186,7 +189,7 @@ function Stage({section,onAction}) {
  const {scale,heroHeight}=layout;
  const isHero=section.id==='top';
  if(isHero)return <section ref={ref} id="top" className="viewport hero-viewport" aria-label="Hero">
-   <HeroSelection scale={scale} height={heroHeight} onAction={onAction}/>
+   <HeroSelection scale={scale} height={heroHeight} onAction={onAction} glass={<HeroMotion/>}/>
  </section>;
  if(section.id==='work')return <section ref={ref} id="work" className="viewport work-viewport" aria-label="Selected works">
    <WorkSelection scale={scale} onAction={onAction}/>
@@ -225,7 +228,8 @@ function App(){
    if(modal&&!d.open){lastFocus.current=document.activeElement;d.showModal()}
    if(!modal&&d.open){d.close();lastFocus.current?.focus()}
  },[modal]);
- return <>\n   <CursorLineTrail/>
+ return <>
+    <CursorLineTrail/>
    <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label="Close">×</button>
@@ -246,4 +250,4 @@ const view = new URLSearchParams(window.location.search).get('view');
 const standaloneWork = view === 'work-867';
 createRoot(document.getElementById('root')).render(standaloneWork
   ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>
-  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : <App/>);
+  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : <App/>);

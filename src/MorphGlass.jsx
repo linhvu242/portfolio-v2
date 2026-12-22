@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import * as THREE from 'three';
 import {paintScene} from './GlassLens';
+import './morph-glass.css';
 import {createMercury} from './mercury';
 import {MORPH_FRAGMENT, MORPH_VERTEX} from './morphShader';
 import {LOBES, breakStart, canBreak, canHold, phasesOf, stateAt} from './morphTimeline';
@@ -18,7 +19,7 @@ const DEG = Math.PI / 180;
  * Draws the morph inside the Hero artboard, above the text. `clock` owns the time
  * ({t, tick(delta)}), `settings` is a ref so sliders never rebuild the scene.
  */
-export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) {
+export default function MorphGlass({clock, settings, onReady, onFail, onTouch, onVisible}) {
   const hostRef = useRef(null);
   const buttonRef = useRef(null);
 
@@ -47,6 +48,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
     let quality = 1;             // lowered when the GPU cannot keep up
     let slow = 0;
     let rasterId = 0;
+    let visible = true;          // the Hero is on screen
     let dirty = true;            // something other than time or pointer changed
     let drawn = '';
     let drawnSettings = null;
@@ -176,8 +178,9 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       const p = phasesOf(s);
       const led = still ? 0 : Math.min(1, Math.max(0, (clock.t - p.flow) / 0.9));
       if (led > 0 && !drag.on) {
-        if (pointer.active) {
-          const at = toArtboard({clientX: pointer.x, clientY: pointer.y});
+        // Checked every frame: scrolling moves the Hero away from under a mouse that stands still.
+        const at = toArtboard({clientX: pointer.x, clientY: pointer.y});
+        if (pointer.active && at.y >= 0 && at.y <= region.h) {
           moveTo(REST.x + (at.x - REST.x) * s.follow, restY + (at.y - restY) * s.follow);
           pointer.led = true;
         } else if (pointer.led) {
@@ -277,9 +280,9 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       last = now;
       const delta = Math.min(Math.max(elapsed, 0), 0.05);
       clock.tick(delta);
-      draw(delta);
+      if (visible) draw(delta);
       // Sustained frames under ~40 fps: render the glass at a lower resolution.
-      if (elapsed < 0.5) slow = elapsed > 0.025 ? slow + 1 : Math.max(0, slow - 1);
+      if (visible && elapsed < 0.5) slow = elapsed > 0.025 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 40 && quality > 0.5) {
         quality = Math.max(0.5, quality - 0.17);
         slow = 0;
@@ -348,12 +351,18 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       const target = event.target instanceof Element ? event.target : null;
       pointer.x = event.clientX;
       pointer.y = event.clientY;
-      // Over the playground controls the cube goes home, so it is not in the way while settings change.
-      pointer.active = !target?.closest('.morph-ui');
-      // The cube is always under the mouse now: let links and buttons of the Hero through.
+      // Over the settings the cube goes home, so it is not in the way while they change.
+      pointer.active = !target?.closest('.morph-ui, .glass-settings, dialog');
+      // The cube is always under the mouse: links stay clickable and text stays selectable through it.
       const below = document.elementsFromPoint(event.clientX, event.clientY)
-        .some(el => el !== button && el.matches('a, button, a *, button *'));
+        .some(el => el !== button && el.matches('a, button, a *, button *, .hero-text, .hero-text *'));
       button.classList.toggle('lets-through', below);
+    };
+    // A plain click on text under the cube still belongs to the cube.
+    const onStageClick = event => {
+      if (event.target.closest('a, button') || window.getSelection()?.toString()) return;
+      const at = toArtboard(event);
+      if (Math.hypot(at.x - centre.x, at.y - centre.y) < Math.min(reach.x, reach.y) && !button.disabled) onBreak(event);
     };
     const onLeave = () => { pointer.active = false; };
     let resizeTimer = 0;
@@ -363,7 +372,12 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       resizeTimer = setTimeout(raster, 150);
     });
     const onWindowResize = () => { resize(); clearTimeout(resizeTimer); resizeTimer = setTimeout(raster, 150); };
-    const refresh = setInterval(raster, 10000);   // keeps the live clock current under the glass
+    const sight = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      onVisible?.(visible);
+      if (visible) raster();
+    }, {rootMargin: '-1px'});   // sections that only touch the edge of the window are not on screen
+    const refresh = setInterval(() => { if (visible) raster(); }, 10000);   // keeps the live clock current under the glass
 
     resize();
     raster().finally(() => {
@@ -377,6 +391,8 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       host.prepend(canvas);
       for (const type in handlers) button.addEventListener(type, handlers[type]);
       observer.observe(artboard);
+      sight.observe(artboard.parentElement);
+      artboard.addEventListener('click', onStageClick);
       window.addEventListener('resize', onWindowResize);
       window.addEventListener('pointermove', onPointer, {passive: true});
       window.addEventListener('blur', onLeave);
@@ -392,6 +408,8 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       clearInterval(refresh);
       clearTimeout(resizeTimer);
       observer.disconnect();
+      sight.disconnect();
+      artboard.removeEventListener('click', onStageClick);
       for (const type in handlers) button.removeEventListener(type, handlers[type]);
       window.removeEventListener('resize', onWindowResize);
       window.removeEventListener('pointermove', onPointer);

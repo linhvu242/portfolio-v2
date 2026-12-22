@@ -1,71 +1,16 @@
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {createRoot} from 'react-dom/client';
 import HeroSelection from './HeroSelection';
 import MorphGlass from './MorphGlass';
-import {MORPH_DEFAULTS, MORPH_SCHEMA, canBreak, phasesOf} from './morphTimeline';
+import {createClock, loadSettings, saveSettings} from './morphClock';
+import {MORPH_DEFAULTS, MORPH_SCHEMA, phasesOf} from './morphTimeline';
 import './style.css';
 import './hero-preview.css';
 
-const STORAGE_KEY = 'hero-morph-settings-v8';
 const SPEEDS = [0.25, 0.5, 1];
-const PAGE_PACE = 2.2;   // the Hero text enters this much faster than on the site, so there is something to read at once
-const HURRY = 3;         // speed while the visitor skips ahead to the cube
-
-function loadSettings() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    const known = Object.entries(saved).filter(([k, v]) => k in MORPH_DEFAULTS && Number.isFinite(v));
-    return {...MORPH_DEFAULTS, ...Object.fromEntries(known)};
-  } catch (error) {
-    return {...MORPH_DEFAULTS};
-  }
-}
 
 // ?t=3.2 opens the page paused at that second, so one exact frame can be shared or compared.
 const requestedTime = parseFloat(new URLSearchParams(window.location.search).get('t'));
 const startPaused = Number.isFinite(requestedTime);
-
-/** One clock drives the glass and the CSS entrance of the Hero text and grid. */
-function createClock(getArtboard, getSettings) {
-  const clock = {
-    t: startPaused ? Math.max(0, requestedTime) : 0,
-    playing: false,
-    speed: 1,
-    touch: null,   // set once the cube has been touched; the Hero text then stays in place
-    hurried: false,
-    /** The visitor does not want to wait: run on to the finished cube instead of jumping there. */
-    hurry() {
-      if (clock.playing && !clock.hurried && !canBreak(clock.t, getSettings())) clock.set({hurried: true});
-    },
-    place: {x: 0, y: 0, wantX: 0, wantY: 0},   // where the cube was dragged to, artboard px from its resting point
-    onTick: null,
-    tick(delta) {
-      if (clock.playing) clock.t += delta * clock.speed * (clock.hurried ? HURRY : 1);
-      if (clock.hurried && canBreak(clock.t, getSettings())) clock.set({hurried: false});
-      clock.onTick?.(clock.t);
-    },
-    syncPage() {
-      getArtboard()?.getAnimations({subtree: true}).forEach(animation => {
-        if (animation instanceof CSSTransition) return;
-        const {endTime} = animation.effect.getComputedTiming();
-        const pace = endTime === Infinity ? 1 : PAGE_PACE;
-        animation.playbackRate = clock.speed * pace * (clock.hurried ? HURRY : 1);
-        if (clock.touch && endTime === Infinity) return;   // loops simply keep running
-        const time = clock.touch ? endTime : clock.t * 1000 * pace;
-        // finish() rather than pause at the end: the current cube waits for `finished`.
-        if (time >= endTime) { animation.finish(); return; }
-        animation.pause();
-        animation.currentTime = time;
-        if (clock.playing) animation.play();
-      });
-    },
-    set(patch) {
-      Object.assign(clock, patch);
-      clock.syncPage();
-    }
-  };
-  return clock;
-}
 
 function useHeroLayout(ref) {
   const [layout, setLayout] = useState({scale: 1, height: 900});
@@ -139,13 +84,14 @@ function Settings({settings, onChange, onReset}) {
   </aside>;
 }
 
-function App() {
+/* Development view of the Hero motion with a timeline: open the site with ?view=hero-motion. */
+export default function HeroPreview() {
   const stage = useRef(null);
   const {scale, height} = useHeroLayout(stage);
   const [settings, setSettings] = useState(loadSettings);
   const live = useRef(settings);
   live.current = settings;
-  const [clock] = useState(() => createClock(() => stage.current?.querySelector('.hero-artboard'), () => live.current));
+  const [clock] = useState(() => createClock(() => stage.current?.querySelector('.hero-artboard'), () => live.current, startPaused ? Math.max(0, requestedTime) : 0));
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [panel, setPanel] = useState(false);
@@ -157,9 +103,8 @@ function App() {
   const seek = t => { clock.set({t, playing: false, touch: null, hurried: false}); setPlaying(false); };
   const touchCube = (t, touch) => { clock.set({t, touch, playing: true, hurried: false}); setPlaying(true); };
   const replay = () => {
-    Object.assign(clock.place, {x: 0, y: 0, wantX: 0, wantY: 0});
-    if (!current) { clock.set({t: 0, playing: true, touch: null, hurried: false}); setPlaying(true); return; }
-    clock.set({t: 0, playing: false, touch: null, hurried: false});   // the glass has to be rebuilt first; onReady starts both together
+    if (!current) { clock.rewind(true); setPlaying(true); return; }
+    clock.rewind(false);   // the glass has to be rebuilt first; onReady starts both together
     setCurrent(false);
   };
   const fail = message => { seek(phasesOf(live.current).idle); setError(message); };
@@ -173,9 +118,7 @@ function App() {
   };
   const changeSpeed = value => { clock.set({speed: value}); setSpeed(value); };
 
-  useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (e) { /* storage unavailable */ }
-  }, [settings]);
+  useEffect(() => saveSettings(settings), [settings]);
 
   useEffect(() => {
     const onKey = event => {
@@ -214,5 +157,3 @@ function App() {
     </div>}
   </main>;
 }
-
-createRoot(document.getElementById('root')).render(<App/>);

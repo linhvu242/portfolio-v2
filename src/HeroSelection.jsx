@@ -12,7 +12,7 @@ const LIQUID_GLASS_IMAGE = '/media/hero-glass-cube.webp';
 
 /* WebGL lens: refracts the text under the glass. The static image below is the
    fallback (and the placeholder until the lens has rendered its first frame). */
-function LiquidGlassHero() {
+export function LiquidGlassHero() {
   const [lensReady, setLensReady] = useState(false);
   const [lensFailed, setLensFailed] = useState(false);
   return <>

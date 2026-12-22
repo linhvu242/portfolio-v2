@@ -1,0 +1,25 @@
+/* The glass may travel past the artboard on very wide windows; the section around it still clips it. */
+.hero-artboard:has(.morph-touch) { overflow: visible; }
+
+/* Lies over the cube; MorphGlass moves it and enables it once there is something to hold. */
+.morph-touch {
+  position: absolute;
+  top: -300px;
+  left: -300px;
+  width: 600px;
+  height: 600px;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  clip-path: circle(47%);
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;   /* sideways moves the cube, up and down still scrolls the page */
+  -webkit-tap-highlight-color: transparent;
+}
+.morph-touch.is-dragging { cursor: grabbing; }
+.morph-touch:disabled, .morph-touch.lets-through { pointer-events: none; }
+.morph-touch:focus-visible { outline: 2px solid #fff; outline-offset: -22px; }

@@ -112,7 +112,7 @@ export default function WorkSelection({scale,onAction}) {
   const [settings,setSettings]=useState(()=>{try{return {...defaults,...JSON.parse(localStorage.getItem('work-cloth-settings-v2')||'{}')}}catch{return defaults}});
   const settingsRef=useRef(settings), displacement=useRef(null);
   const [panel,setPanel]=useState(false), [visible,setVisible]=useState(false);
-  useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));if(root.current)observer.observe(root.current);return()=>observer.disconnect()},[]);
+  useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{rootMargin:"-1px"});if(root.current)observer.observe(root.current);return()=>observer.disconnect()},[]);
   useEffect(()=>{settingsRef.current=settings;try{localStorage.setItem('work-cloth-settings-v2',JSON.stringify(settings))}catch{}},[settings]);
   useEffect(()=>{
     let raf, p=0, last=-1, phase=0, previous=0;
