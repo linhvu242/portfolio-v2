@@ -1,0 +1,116 @@
+import React, {useEffect, useRef} from 'react';
+import {createProcessScene} from './processScene';
+
+const WIDTH = 616, HEIGHT = 542;   // the artwork area on the 1440 artboard
+const LEAN = 0.38;                 // how far the glass turns towards the mouse, radians
+
+/* The glass shapes of the Process section. `step` is 0..3; changing it starts the transition. */
+export default function ProcessGlass({step, onFail}) {
+  const hostRef = useRef(null);
+  const sceneRef = useRef(null);
+  const wakeRef = useRef(null);
+  const stepRef = useRef(step);
+  stepRef.current = step;
+
+  useEffect(() => {
+    const host = hostRef.current;
+    // A new canvas each time: a disposed WebGL context cannot be used again.
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+    let scene;
+    try {
+      scene = createProcessScene(canvas, stepRef.current);
+    } catch (error) {
+      onFail?.();
+      return undefined;
+    }
+    host.append(canvas);
+    sceneRef.current = scene;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const lean = {x: 0, y: 0, toX: 0, toY: 0};
+    let frame = 0, last = 0, visible = false, ready = false, disposed = false;
+    let quality = 1, slow = 0;
+
+    const resize = () => {
+      const scale = host.getBoundingClientRect().width / WIDTH || 1;
+      scene.resize(WIDTH, HEIGHT, Math.min(2, (window.devicePixelRatio || 1) * scale) * quality);
+      wake();
+    };
+    const render = now => {
+      frame = 0;
+      if (!visible || !ready || disposed) return;
+      const real = last ? (now - last) / 1000 : 1 / 60;
+      const delta = Math.min(real, 0.05);
+      last = now;
+      const still = reduced.matches;
+      scene.motion.go(stepRef.current, still);
+      if (!still) scene.motion.tick(delta);
+      const ease = 1 - Math.exp(-delta * 5);
+      lean.x += (lean.toX - lean.x) * ease;
+      lean.y += (lean.toY - lean.y) * ease;
+      // A slow sway keeps the light moving over the glass while a step is being read.
+      const time = scene.motion.time;
+      scene.draw(still ? 0 : lean.x + 0.045 * Math.sin(time * 0.6), still ? 0 : lean.y + 0.06 * Math.sin(time * 0.45), still);
+      if (still) return;
+      slow = real > 0.026 && real < 0.5 ? slow + 1 : Math.max(0, slow - 2);
+      if (slow > 40 && quality > 0.45) {   // this GPU cannot keep up: draw fewer pixels
+        quality = Math.max(0.45, quality - 0.18);
+        slow = 0;
+        resize();
+      }
+      wake();
+    };
+    const wake = () => { if (!frame && visible && ready && !disposed) frame = requestAnimationFrame(render); };
+    wakeRef.current = wake;
+
+    const move = event => {
+      if (event.pointerType !== 'mouse') return;
+      const box = host.getBoundingClientRect();
+      lean.toX = ((event.clientY - box.top) / box.height - 0.5) * LEAN * 2;
+      lean.toY = ((event.clientX - box.left) / box.width - 0.5) * LEAN * 2;
+    };
+    const leave = () => { lean.toX = lean.toY = 0; };
+    const lost = event => { event.preventDefault(); onFail?.(); };
+    host.addEventListener('pointermove', move);
+    host.addEventListener('pointerleave', leave);
+    canvas.addEventListener('webglcontextlost', lost);
+    reduced.addEventListener('change', wake);
+    const sizes = new ResizeObserver(resize);
+    sizes.observe(host);
+    window.addEventListener('resize', resize);
+    const views = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      last = 0;
+      wake();
+    });
+    views.observe(host);
+
+    scene.draw();
+    scene.compile().then(() => {
+      if (disposed) return;
+      if (scene.failed) { onFail?.(); return; }
+      ready = true;
+      wake();
+    }, () => onFail?.());
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      host.removeEventListener('pointermove', move);
+      host.removeEventListener('pointerleave', leave);
+      canvas.removeEventListener('webglcontextlost', lost);
+      reduced.removeEventListener('change', wake);
+      window.removeEventListener('resize', resize);
+      sizes.disconnect();
+      views.disconnect();
+      scene.dispose();
+      canvas.remove();
+      sceneRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => wakeRef.current?.(), [step]);
+  return <div ref={hostRef} className="process-glass" style={{position: 'absolute', inset: 0}}/>;
+}
