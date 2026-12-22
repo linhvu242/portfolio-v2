@@ -5,7 +5,7 @@ const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAGMENT = `
 precision highp float;
 uniform vec2 uSize;
-uniform float uLine, uFlare, uLand, uLeave, uFoot, uTime;
+uniform float uLine, uFlare, uLand, uDrift, uLeave, uFoot, uTime;
 
 float hash(vec2 p){
   vec3 q=fract(vec3(p.xyx)*.1031);
@@ -23,7 +23,7 @@ void main(){
   // Each edge is a quarter of an ellipse. Very tall at first, so it is the straight line in the middle.
   float wide=.5*aspect+.12;
   float tall=exp(mix(log(14.),log(high*1.04),uFlare))*mix(1.,.6,uLeave);
-  float stem=mix(.0006,.034*min(aspect,1.4),uFlare*uFlare)+(.5*aspect+.1)*uLeave*uLeave;
+  float stem=mix(.0006,.034*min(aspect,1.4),uFlare*uFlare)+.13*aspect*uDrift+(.5*aspect+.1)*uLeave*uLeave;
   vec2 q=vec2(min(x-stem-wide,0.)/wide,max(up,0.)/tall);
   float size=max(length(q),1e-4);
   float away=(1.-size)*size/max(length(q/vec2(wide,tall)),1e-4);   // below zero in the light
@@ -50,7 +50,7 @@ void main(){
 
   // The light gathers on its way down the funnel and spreads again where it lands.
   float throat=stem+.035+.30*max(up,0.)*max(up,0.)/high;
-  float core=exp(-pow(x/throat,2.))*mix(.50,.16,smoothstep(0.,high,up))*smoothstep(-.10,.10,up);
+  float core=exp(-pow(x/throat,2.))*mix(.50,.16,smoothstep(0.,high,up))*smoothstep(-.10,.10,up)*mix(1.,.5,uDrift);
   float drop=max(-up+.05,0.);
   float fan=.05+stem+1.75*drop*(1.-.35*min(drop/.3,1.));
   float spill=exp(-pow(x/fan,2.))*exp(-pow(drop/.21,2.))*(.62*.09/(.05+fan)+.07)*smoothstep(.16,-.04,up);
@@ -91,7 +91,7 @@ export function createProcessDoor(canvas) {
   const corner = gl.getAttribLocation(program, 'p');
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-  const at = Object.fromEntries(['uSize', 'uLine', 'uFlare', 'uLand', 'uLeave', 'uFoot', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
+  const at = Object.fromEntries(['uSize', 'uLine', 'uFlare', 'uLand', 'uDrift', 'uLeave', 'uFoot', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
 
   return {
     resize(width, height, ratio) {
@@ -101,11 +101,12 @@ export function createProcessDoor(canvas) {
       gl.uniform2f(at.uSize, canvas.width, canvas.height);
     },
     /* foot: where the light ends, in viewport heights from the bottom. The others run 0..1:
-       the line comes down, it flares open, its light lands on the text, the edges leave. */
-    draw({line, flare, land, leave, foot, time}) {
+       the line comes down, it flares open, its light lands on the text, the edges draw slowly apart, then they leave. */
+    draw({line, flare, land, drift, leave, foot, time}) {
       gl.uniform1f(at.uLine, line);
       gl.uniform1f(at.uFlare, flare);
       gl.uniform1f(at.uLand, land);
+      gl.uniform1f(at.uDrift, drift);
       gl.uniform1f(at.uLeave, leave);
       gl.uniform1f(at.uFoot, foot);
       gl.uniform1f(at.uTime, time);
