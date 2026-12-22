@@ -16,41 +16,65 @@
 .work-intro .work-artboard { top:0; left:0; transform-origin:top left; }
 
 
-/* Static layout for the Work frame, based on Figma 1021:10470. */
-.work-design-wrap { position:relative; width:100%; overflow:hidden; background:#010101; }
-.work-design-board { position:absolute; top:0; left:0; width:1440px; height:2254px; transform-origin:top left; color:#fff; }
+/* Work Selection — horizontal gallery and fixed information column. */
+.viewport.work-viewport { position:relative; width:100%; height:auto; overflow:clip; }
+.work-design-wrap { position:relative; width:100%; overflow:clip; background:#010101; }
+.work-design-stage {
+  position:sticky;
+  top:min(0px, calc(100vh - 1050px * var(--work-scale)));
+  width:100%;
+  height:calc(1050px * var(--work-scale));
+  overflow:clip;
+}
+.work-design-board { position:absolute; top:0; left:0; width:1440px; height:1050px; transform-origin:top left; color:#fff; }
 .work-design-title, .work-design-count, .work-design-index { position:absolute; margin:0; white-space:nowrap; }
 .work-design-title { top:60px; left:24px; font-family:"Arimo Variable",Arial,sans-serif; font-size:322px; font-weight:700; line-height:1; letter-spacing:-6px; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
-.work-design-count { top:98px; left:calc(66.67% + 8px); font:700 80px/0.91 "Arimo Variable",Arial,sans-serif; }
-.work-design-index { top:264px; left:calc(91.67% + 78px); font:400 14px/1.3 "Google Sans Flex Variable",Arial,sans-serif; }
+.work-design-count { top:98px; left:968px; font:700 80px/.91 "Arimo Variable",Arial,sans-serif; }
+.work-design-index { top:264px; right:24px; font:400 14px/1.3 "Google Sans Flex Variable",Arial,sans-serif; }
 .work-design-rule { position:absolute; left:0; width:100%; height:1px; background:#343434; pointer-events:none; }
-.work-design-rule-top { top:350px; }
-.work-design-rule-bottom { top:1986px; }
-.work-design-image { position:absolute; left:0; display:block; padding:0; border:0; background:none; cursor:pointer; }
-.work-design-image img { display:block; width:100%; height:100%; object-fit:cover; }
-.work-design-image:focus-visible { outline:2px solid white; outline-offset:-4px; }
-.work-design-image-1 { top:374px; width:826px; height:568px; }
-.work-design-image-2 { top:966px; width:943px; height:650px; }
-.work-design-image-3 { top:1640px; width:468px; height:322px; }
-.work-design-info { position:absolute; left:943px; bottom:638px; width:497px; display:flex; flex-direction:column; gap:16px; padding:24px; font-family:"Google Sans Flex Variable",Arial,sans-serif; }
-.work-design-info h3 { margin:0; font:650 30px/1 "Arimo Variable",Arial,sans-serif; }
+.work-design-rule-top { top:374px; }
+.work-design-rule-bottom { top:990px; }
+.work-design-info {
+  position:absolute; left:0; top:374px; width:472px; height:616px;
+  border-right:1px solid #343434;
+  font-family:"Google Sans Flex Variable",Arial,sans-serif;
+}
+.work-design-corners { position:absolute; top:24px; left:24px; right:24px; display:flex; justify-content:space-between; }
+.work-design-corners i { width:10px; height:10px; background:#fff; }
+.work-design-info-content { position:absolute; left:24px; right:24px; bottom:24px; display:flex; flex-direction:column; gap:16px; }
+.work-design-info h3 { margin:0; font:700 40px/1.12 "Arimo Variable",Arial,sans-serif; }
 .work-design-info p { margin:0; color:#9a9a9d; font-size:14px; line-height:1.3; }
-.work-design-info dl { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:0; font-size:12px; line-height:1; }
-.work-design-info dl div { display:flex; flex-direction:column; gap:6px; }
+.work-design-info dl { display:flex; flex-direction:column; gap:23px; margin:0; font-size:12px; line-height:1; }
+.work-design-info dl div { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .work-design-info dt { color:#9a9a9d; }
-.work-design-info dd { margin:0; color:white; }
+.work-design-info dd { margin:0; color:#fff; text-align:right; }
+.work-design-gallery { position:absolute; left:476px; right:0; top:374px; height:616px; overflow:clip; }
+.work-design-track { display:flex; width:max-content; height:100%; will-change:transform; }
+.work-design-card {
+  position:relative; flex:0 0 822px; width:822px; height:616px;
+  display:block; padding:24px 0 24px 24px; border:0; background:none;
+  cursor:pointer; appearance:none; text-align:left;
+}
+.work-design-media { position:relative; display:block; width:798px; height:568px; }
+.work-design-media img { display:block; width:100%; height:100%; object-fit:fill; border:0; }
+.work-design-card:focus-visible { outline:2px solid #fff; outline-offset:-4px; }
 @media (max-width:700px) {
-  .work-design-wrap { height:auto !important; overflow:visible; }
-  .work-design-board { position:relative; width:100%; height:auto; transform:none !important; padding:28px 0 15vh; }
-  .work-design-title { position:relative; top:auto; left:16px; font-size:21vw; letter-spacing:-0.4vw; display:inline-block; }
+  .work-design-wrap { height:auto !important; overflow:clip; }
+  .work-design-stage { position:relative; top:auto; height:auto; overflow:visible; }
+  .work-design-board { position:relative; width:100%; height:auto; transform:none !important; padding:28px 0 24px; }
+  .work-design-title { position:relative; top:auto; left:16px; display:inline-block; font-size:21vw; letter-spacing:-.4vw; }
   .work-design-count { top:35px; left:68%; font-size:5.5vw; }
-  .work-design-index { top:18vw; left:auto; right:16px; font-size:11px; }
-  .work-design-rule { position:relative; top:auto; margin:18px 0; }
-  .work-design-image { position:relative; top:auto; left:auto; height:auto; margin:0 0 12px; }
-  .work-design-image img { height:auto; }
-  .work-design-image-1 { width:57.36%; }
-  .work-design-image-2 { width:100%; margin-bottom:0; }
-  .work-design-image-3 { width:32.5%; }
-  .work-design-info { position:relative; left:auto; bottom:auto; width:100%; padding:20px 16px; gap:12px; }
+  .work-design-index { top:18vw; right:16px; font-size:11px; }
+  .work-design-rule-top { position:relative; top:auto; margin-top:20px; }
+  .work-design-info { position:relative; top:auto; left:auto; width:100%; height:auto; border:0; padding:20px 16px; }
+  .work-design-corners { display:none; }
+  .work-design-info-content { position:static; gap:12px; }
   .work-design-info h3 { font-size:24px; }
+  .work-design-info dl { gap:10px; }
+  .work-design-gallery { position:relative; top:auto; left:auto; right:auto; width:100%; height:auto; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .work-design-gallery::-webkit-scrollbar { display:none; }
+  .work-design-track { transform:none !important; height:auto; padding-right:15vw; }
+  .work-design-card { flex:0 0 85vw; width:85vw; height:auto; padding:0 8px; scroll-snap-align:start; }
+  .work-design-media { width:100%; height:auto; aspect-ratio:798 / 568; }
+  .work-design-rule-bottom { top:auto; bottom:0; }
 }

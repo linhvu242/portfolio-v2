@@ -42,8 +42,8 @@ export function WorkProject({onAction, index=0}) {
 
 
 const workImages = [
-  {src:'/figma/work-2026-01.webp', width:1652, height:1136, action:'work-1', label:'Fimar'},
   {src:'/figma/work-2026-02.webp', width:1886, height:1300, action:'work-0', label:'Lotus Expert'},
+  {src:'/figma/work-2026-01.webp', width:1652, height:1136, action:'work-1', label:'Fimar'},
   {src:'/figma/work-2026-03.webp', width:936, height:644, action:'work-2', label:'OOTD'}
 ];
 
@@ -106,7 +106,7 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
 }
 
 export default function WorkSelection({scale,onAction}) {
-  const root=useRef(null), images=useRef([]), info=useRef(null), waves=useRef(null);
+  const root=useRef(null), track=useRef(null);
   const [active,setActive]=useState(0);const progressRef=useRef(0);
   const defaults={enabled:true,amplitude:.035,speed:1,frequency:2,direction:35,light:.25,shadow:.25,edge:0,perspective:.15,grain:.03,roughness:.65,specular:.15,contrast:1,ambient:1,angle:45,exposure:1,idleStrength:.18,idleSpeed:.55,blendMs:220};
   const [settings,setSettings]=useState(()=>{try{return {...defaults,...JSON.parse(localStorage.getItem('work-cloth-settings-v2')||'{}')}}catch{return defaults}});
@@ -115,67 +115,73 @@ export default function WorkSelection({scale,onAction}) {
   useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));if(root.current)observer.observe(root.current);return()=>observer.disconnect()},[]);
   useEffect(()=>{settingsRef.current=settings;try{localStorage.setItem('work-cloth-settings-v2',JSON.stringify(settings))}catch{}},[settings]);
   useEffect(()=>{
-    let raf, p=0, last=-1, phase=0, previous=0;
+    let raf, p=0, last=-1;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function tick(t){
-      if(!root.current)return;
+    function tick(){
+      if(!root.current || !track.current)return;
       const rect=root.current.getBoundingClientRect();
-      if(rect.top>=window.innerHeight || rect.bottom<=0 || document.hidden){raf=requestAnimationFrame(tick);return;}
-      const target=Math.max(0,Math.min(2,(window.innerHeight*.68-rect.top-374*scale)/(540*scale)));
-      p=reduced?target:p+(target-p)*.12;
-      progressRef.current=p;const a=Math.round(p);
-      const s=settingsRef.current;
-      phase+=Math.min(50,previous?t-previous:0)*.001*s.speed;previous=t;
-      if(a!==last){last=a;setActive(a);}
-      let y=374;
-      images.current.forEach((el,i)=>{
-        if(!el)return;
-        const d=Math.abs(i-p);
-        const maxWidth=936;
-        const w=maxWidth*(d<=1?1-.20*d:.80-.34*Math.min(1,d-1));
-        const h=w*workImages[i].height/workImages[i].width;
-        Object.assign(el.style,{top:y+'px',width:w+'px',height:h+'px'});
-        
-        
-        y+=h+24;
-      });
-      if(info.current){
-        const panelHeight=info.current.offsetHeight;
-        const imageBottom=y-24;
-        const top=Math.max(374,Math.min(imageBottom-panelHeight,(window.innerHeight-rect.top)/scale-panelHeight-24));
-        info.current.style.top=top+'px';
-      }
       if(window.innerWidth>700){
-        root.current.style.height=(y+1)*scale+'px';
-        const rule=root.current.querySelector('.work-design-rule-bottom');
-        if(rule)rule.style.top=y+'px';
+        const stageHeight=1050*scale;
+        const stickyTop=Math.min(0,window.innerHeight-stageHeight);
+        const travel=Math.max(1,rect.height-stageHeight-stickyTop);
+        const target=Math.max(0,Math.min(2,2*(stickyTop-rect.top)/travel));
+        p=reduced?target:p+(target-p)*.12;
+        progressRef.current=p;
+        track.current.style.transform='translate3d('+(-822*p)+'px,0,0)';
+        const next=Math.round(p);
+        if(next!==last){last=next;setActive(next);}
       }
       raf=requestAnimationFrame(tick);
     }
     raf=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(raf);
   },[scale]);
-  const project=projects[[1,0,2][active]];
-  const descriptions=['A mobile product experience focused on clear navigation, intuitive interactions and a cohesive visual language, bringing everyday tasks together in a simple and accessible interface.','A web dashboard focused on organizing complex information into a clear, accessible workspace, with a cohesive visual language that supports navigation and everyday tasks.','A mobile vehicle rental experience focused on clear navigation, intuitive interactions and accessible information, bringing the rental journey together in a cohesive digital interface.'];
-  return <div ref={root} className="work-design-wrap" style={{height:1650*scale}}>
-    <style>{`
-      .work-design-image{border:0!important;box-shadow:none!important;background:transparent!important;overflow:visible!important}.work-design-image:not(:focus-visible){outline:none!important}.work-design-image img{object-fit:contain!important;border:0!important;box-shadow:none!important;outline:none!important}
-      .work-design-info{bottom:auto;transition:none;box-sizing:border-box;min-height:0;padding-bottom:0}
-      .work-design-info p{height:5.2em;flex:none}\n      @media(max-width:700px){.work-design-info p{height:auto;min-height:5.2em}.work-design-image{top:auto!important;height:auto!important;width:100%!important;margin:0 0 12px}.work-design-info{top:auto!important}}
-    `}</style>
-
+  const handleGalleryScroll=event=>{
+    if(window.innerWidth>700)return;
+    const el=event.currentTarget;
+    const step=el.firstElementChild?.getBoundingClientRect().width||1;
+    const p=Math.max(0,Math.min(2,el.scrollLeft/step));
+    progressRef.current=p;
+    setActive(Math.round(p));
+  };
+  const project=projects[[0,1,2][active]];
+  const descriptions=[
+    'A web dashboard focused on organizing complex information into a clear, accessible workspace, with a cohesive visual language that supports navigation and everyday tasks.',
+    'A mobile product experience focused on clear navigation, intuitive interactions and a cohesive visual language, bringing everyday tasks together in a simple and accessible interface.',
+    'A mobile vehicle rental experience focused on clear navigation, intuitive interactions and accessible information, bringing the rental journey together in a cohesive digital interface.'
+  ];
+  return <div ref={root} className="work-design-wrap" style={{height:2254*scale,'--work-scale':scale}}>
     <aside data-lenis-prevent style={{position:'fixed',right:16,top:80,zIndex:10000,width:panel?260:'auto',maxHeight:'75vh',overflow:'auto',background:'#171717',color:'#fff',border:'1px solid #444',borderRadius:8,padding:10,font:'12px Arial',display:visible?'flex':'none',flexDirection:'column',gap:10}}>
       <button type="button" onClick={()=>setPanel(v=>!v)} style={{color:'white',background:'#333',padding:8,border:0,borderRadius:4}}>Silk Motion {panel?'−':'+'}</button>
       {panel&&<><span>Active: {project.title}</span><label><input type="checkbox" checked={settings.enabled} onChange={e=>setSettings(s=>({...s,enabled:e.target.checked}))}/> Enable ripple</label>
       {[['Geometry & Motion',[['amplitude','Amplitude',0,.15,.001],['speed','Speed',0,4,.05],['frequency','Frequency',.5,6,.1],['direction','Direction',0,360,1],['perspective','Perspective',0,1,.01],['edge','Edge lock',0,1,.01],['idleStrength','Idle wave strength',0,1,.01],['idleSpeed','Idle wave speed',0,1,.01],['blendMs','Focus blend (ms)',50,1000,10]]],['Material & Texture',[['grain','Grain',0,.2,.005],['roughness','Roughness',0,1,.01],['specular','Specular',0,1,.01],['contrast','Texture contrast',.5,1.5,.01]]],['Lighting & Shadow',[['ambient','Ambient light',.3,1.5,.01],['light','Directional light',0,2,.01],['angle','Light angle',0,360,1],['shadow','Shadow',0,2,.01],['exposure','Exposure',.5,1.5,.01]]]].map(([group,controls])=><details key={group} open><summary style={{fontWeight:700,cursor:'pointer',marginBottom:8}}>{group}</summary>{controls.map(([key,label,min,max,step])=><label key={key} style={{display:'grid',gap:4,marginBottom:8}}><span>{label}: {settings[key]}</span><input type="range" min={min} max={max} step={step} value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:Number(e.target.value)}))}/></label>)}</details>)}
       <button type="button" onClick={()=>setSettings(defaults)}>Reset defaults</button><button type="button" onClick={()=>navigator.clipboard.writeText(JSON.stringify(settings,null,2))}>Copy settings</button><small>Saved locally in this browser.</small></>}
     </aside>
-    <div className="work-design-board" style={{transform:`scale(${scale})`}}>
-      <h2 className="work-design-title">Works</h2><span className="work-design-count">(03)</span><span className="work-design-index">[B]</span>
+    <div className="work-design-stage">
+    <div className="work-design-board" style={{transform:'scale('+scale+')'}}>
+      <h2 className="work-design-title">Works</h2>
+      <span className="work-design-count">(03)</span><span className="work-design-index">[B]</span>
       <div className="work-design-rule work-design-rule-top"/>
-      {workImages.map((image,i)=><button key={image.src} ref={el=>images.current[i]=el} type="button" className={`work-design-image work-design-image-${i+1}`} onClick={()=>onAction(image.action)} aria-label={`Open ${image.label} project`}><img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/><Cloth src={image.src} settingsRef={settingsRef} progressRef={progressRef} index={i} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/></button>)}
-      <article ref={info} className="work-design-info" style={{top:1396}}><h3>{project.title}</h3><p>{descriptions[active]}</p><dl>{[['RELEASE','2025'],['INDUSTRY',project.tags[1]],['SERVICE',project.tags[0]],['TYPE',project.tags[1]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></article>
-      
+      <article className="work-design-info">
+        <div className="work-design-corners" aria-hidden="true"><i/><i/></div>
+        <div className="work-design-info-content">
+          <h3>{project.title}</h3><p>{descriptions[active]}</p>
+          <dl>{[['RELEASE','2025'],['INDUSTRY',project.tags[1]],['SERVICE',project.tags[0]],['TYPE',project.tags[1]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        </div>
+      </article>
+      <div className="work-design-gallery" onScroll={handleGalleryScroll}>
+        <div className="work-design-track" ref={track}>
+          {workImages.map((image,i)=><button key={image.src} type="button" className="work-design-card" onClick={()=>onAction(image.action)} aria-label={'Open '+image.label+' project'}>
+            <span className="work-design-media">
+              <img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/>
+              <Cloth src={image.src} settingsRef={settingsRef} progressRef={progressRef} index={i} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
+            </span>
+          </button>)}
+        </div>
+      </div>
+      <div className="work-design-rule work-design-rule-bottom"/>
+
+    </div>
     </div>
   </div>;
 }
