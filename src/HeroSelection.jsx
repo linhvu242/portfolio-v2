@@ -197,7 +197,8 @@ function HeroText({layer, height, onAction, textMode='block'}) {
   return <div className={classes} style={style}>{contentWithMarkers}</div>;
 }
 
-export default function HeroSelection({scale,height,onAction,motionConfig,motionKey}) {
+/* `glass` swaps the centrepiece (the motion playground passes its own); the site uses the default. */
+export default function HeroSelection({scale,height,onAction,motionConfig,motionKey,glass=<LiquidGlassHero />}) {
   const motionStyle = motionConfig ? {
     '--hero-line-duration': `${motionConfig.lineDuration}s`,
     '--hero-line-delay': `${motionConfig.lineDelay}s`,
@@ -215,7 +216,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     <img className="hero-graphic" src="/figma/789-1273.svg" alt="" style={{left:36.5,top:16,width:4,height:3}}/>
     <img className="hero-graphic" src="/figma/789-1239.svg" alt="" style={{left:382,top:383,width:16,height:15}}/>
 
-    <LiquidGlassHero />
+    {glass}
     <h1 className="sr-only">LINGG VU</h1>
     {heroOrder.map(id=>{
       const layer=find(id);

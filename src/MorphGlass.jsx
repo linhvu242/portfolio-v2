@@ -1,0 +1,228 @@
+import React, {useEffect, useRef} from 'react';
+import * as THREE from 'three';
+import {paintScene} from './GlassLens';
+import {MORPH_FRAGMENT, MORPH_VERTEX} from './morphShader';
+import {stateAt} from './morphTimeline';
+
+const REST = {x: 761, y: 449};   // centre of the current Hero cube on the 1440 x 900 artboard
+const UNIT = 336;                // artboard px per shader unit; gives the current cube's outline size
+const BASE_DPR = 2;
+const DEG = Math.PI / 180;
+
+/*
+ * Draws the morph inside the Hero artboard, above the text. `clock` owns the time
+ * ({t, tick(delta)}), `settings` is a ref so sliders never rebuild the scene.
+ */
+export default function MorphGlass({clock, settings, onReady, onFail}) {
+  const hostRef = useRef(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    const artboard = host?.parentElement;
+    if (!host || !artboard) return undefined;
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hero-lens-canvas';
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: false, premultipliedAlpha: true});
+    } catch (error) {
+      onFail?.('Trình duyệt này không bật WebGL, đang hiển thị khối kính hiện tại.');
+      return undefined;
+    }
+    renderer.setClearColor(0x000000, 0);
+
+    let disposed = false;
+    let failed = false;
+    let frame = 0;
+    let last = 0;
+    let quality = 1;             // lowered when the GPU cannot keep up
+    let slow = 0;
+    let rasterId = 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const region = {w: 1440, h: artboard.offsetHeight || 900};
+    const pointer = {x: 0, y: 0, active: false};
+    const lag = {x: 0, y: 0, tx: 0, ty: 0};
+    const rotation = new THREE.Matrix4();
+    const euler = new THREE.Euler(0, 0, 0, 'XYZ');
+
+    const page = document.createElement('canvas');
+    const makePageTexture = () => {
+      const texture = new THREE.CanvasTexture(page);
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.premultiplyAlpha = true;
+      return texture;
+    };
+    let pageTexture = makePageTexture();
+
+    const uniforms = {
+      uPage: {value: pageTexture},
+      uBuffer: {value: new THREE.Vector2()}, uRegion: {value: new THREE.Vector2()}, uCenter: {value: new THREE.Vector2()},
+      uRotation: {value: new THREE.Matrix3()}
+    };
+    for (const name of ['Unit', 'Time', 'Morph', 'Stretch', 'Taper', 'Ripple', 'Round', 'Scene',
+      'Refraction', 'Dispersion', 'Frost', 'Light', 'Blue', 'Orange']) uniforms[`u${name}`] = {value: 0};
+
+    const material = new THREE.ShaderMaterial({
+      vertexShader: MORPH_VERTEX, fragmentShader: MORPH_FRAGMENT, uniforms,
+      transparent: true, blending: THREE.NoBlending, depthTest: false, depthWrite: false
+    });
+    const geometry = new THREE.PlaneGeometry(2, 2);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    const scene = new THREE.Scene();
+    scene.add(mesh);
+    const camera = new THREE.Camera();
+
+    renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+      failed = true;
+      console.error('Morph shader failed', gl.getShaderInfoLog(fragment) || gl.getProgramInfoLog(program));
+    };
+
+    const pixelRatio = () => {
+      const scale = artboard.getBoundingClientRect().width / region.w || 1;
+      return Math.min(BASE_DPR, (window.devicePixelRatio || 1) * scale);
+    };
+    const resize = () => {
+      region.h = artboard.offsetHeight || region.h;
+      const ratio = pixelRatio() * quality;
+      renderer.setSize(Math.round(region.w * ratio), Math.round(region.h * ratio), false);
+      renderer.getDrawingBufferSize(uniforms.uBuffer.value);
+      uniforms.uRegion.value.set(region.w, region.h);
+    };
+
+    const raster = async () => {
+      const id = ++rasterId;
+      try {
+        await document.fonts.ready;
+        // Paint off screen first: an await inside paintScene must never expose a half-drawn page.
+        const next = document.createElement('canvas');
+        await paintScene(next, artboard, Math.max(1, pixelRatio()), region);
+        if (disposed || id !== rasterId) return;
+        if (page.width !== next.width || page.height !== next.height) {
+          page.width = next.width;
+          page.height = next.height;
+          // WebGL texture storage has a fixed size, so a resized page needs a new texture.
+          pageTexture.dispose();
+          pageTexture = makePageTexture();
+          uniforms.uPage.value = pageTexture;
+        }
+        const ctx = page.getContext('2d');
+        ctx.clearRect(0, 0, page.width, page.height);
+        ctx.drawImage(next, 0, 0);
+        pageTexture.needsUpdate = true;
+      } catch (error) {
+        console.warn('Morph page raster failed', error);
+      }
+    };
+
+    const draw = delta => {
+      const s = settings.current;
+      const still = reduced.matches;
+      const st = stateAt(clock.t, s, {still});
+      const unit = UNIT * s.size;
+
+      if (pointer.active && !still) {
+        const box = artboard.getBoundingClientRect();
+        lag.tx = (pointer.x - box.left) * region.w / box.width - REST.x;
+        lag.ty = (pointer.y - box.top) * region.h / box.height - REST.y;
+      } else {
+        lag.tx = 0;
+        lag.ty = 0;
+      }
+      const damping = 1 - Math.exp(-delta * 4);
+      lag.x += (lag.tx - lag.x) * damping;
+      lag.y += (lag.ty - lag.y) * damping;
+
+      const restY = REST.y * region.h / 900;
+      const startY = -unit * (0.8 + s.stretch);
+      uniforms.uCenter.value.set(
+        REST.x + lag.x * s.follow * st.morph,
+        startY + (restY - startY) * st.drop + st.floatPx + lag.y * s.follow * st.morph
+      );
+      euler.set(
+        st.pitch + lag.y / region.h * 2 * s.tilt * DEG * st.morph,
+        st.yaw + lag.x / region.w * 2 * s.tilt * DEG * st.morph, 0
+      );
+      rotation.makeRotationFromEuler(euler).transpose();
+      uniforms.uRotation.value.setFromMatrix4(rotation);
+
+      const values = {
+        Unit: unit, Time: clock.t, Morph: st.morph, Stretch: st.stretch, Taper: st.taper, Ripple: st.ripple,
+        Round: s.round, Scene: st.scene, Refraction: s.refraction, Dispersion: s.dispersion,
+        Frost: s.frost, Light: s.light, Blue: st.blue, Orange: st.orange
+      };
+      for (const name in values) uniforms[`u${name}`].value = values[name];
+      renderer.render(scene, camera);
+    };
+
+    const loop = now => {
+      if (disposed) return;
+      const elapsed = (now - last) / 1000;
+      last = now;
+      const delta = Math.min(Math.max(elapsed, 0), 0.05);
+      clock.tick(delta);
+      draw(delta);
+      // Sustained frames under ~40 fps: render the glass at a lower resolution.
+      if (elapsed < 0.5) slow = elapsed > 0.025 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 40 && quality > 0.5) {
+        quality = Math.max(0.5, quality - 0.17);
+        slow = 0;
+        resize();
+      }
+      frame = requestAnimationFrame(loop);
+    };
+
+    const onPointer = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.active = true; };
+    const onLeave = () => { pointer.active = false; };
+    let resizeTimer = 0;
+    const observer = new ResizeObserver(() => {
+      resize();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(raster, 150);
+    });
+    const onWindowResize = () => { resize(); clearTimeout(resizeTimer); resizeTimer = setTimeout(raster, 150); };
+    const refresh = setInterval(raster, 10000);   // keeps the live clock current under the glass
+
+    resize();
+    raster().finally(() => {
+      if (disposed) return;
+      draw(0);
+      if (failed) {
+        onFail?.('Shader không chạy được trên GPU này, đang hiển thị khối kính hiện tại.');
+        return;
+      }
+      host.appendChild(canvas);
+      observer.observe(artboard);
+      window.addEventListener('resize', onWindowResize);
+      window.addEventListener('pointermove', onPointer, {passive: true});
+      window.addEventListener('blur', onLeave);
+      document.documentElement.addEventListener('mouseleave', onLeave);
+      onReady?.();
+      last = performance.now();
+      frame = requestAnimationFrame(loop);
+    });
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      clearInterval(refresh);
+      clearTimeout(resizeTimer);
+      observer.disconnect();
+      window.removeEventListener('resize', onWindowResize);
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('blur', onLeave);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+      geometry.dispose();
+      material.dispose();
+      pageTexture.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    };
+    // The callbacks are only used while mounting.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clock, settings]);
+
+  return <div ref={hostRef} className="hero-lens-host" aria-hidden="true"/>;
+}

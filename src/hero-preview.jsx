@@ -1,19 +1,196 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import HeroSelection from './HeroSelection';
+import MorphGlass from './MorphGlass';
+import {MORPH_DEFAULTS, MORPH_SCHEMA, phasesOf} from './morphTimeline';
 import './style.css';
 import './hero-preview.css';
-const defaults={fall:1.5,morph:2.7,color:2,round:.18,size:1,spin:.22,fluid:.12,light:1,dispersion:.65,follow:.18};
-const ranges={fall:[.5,3],morph:[.5,5],color:[.2,5],round:[.05,.4],size:[.5,1.4],spin:[0,1],fluid:[0,.3],light:[.2,2],dispersion:[0,1],follow:[0,.5]};
-const fragment=`precision highp float;
-uniform vec2 res,mouse;uniform float t,fall,morph,color,roundness,size,spin,fluid,light,dispersion,follow;
-float m,tm;mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
-float shape(vec3 p){p.xz=rot(tm*spin*m+.3*m)*p.xz;p.yz=rot(.32*m+mouse.y*.15*m)*p.yz;vec3 q=p;q.xz*=1.+.35*clamp(q.y,-.7,.7);q.y*=.82;float drop=length(q)-.66+fluid*(1.-m)*sin(p.x*5.+t*2.)*sin(p.y*5.-t);vec3 b=abs(p)-vec3(.69-roundness);return mix(drop,length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-roundness,m);}
-vec3 normal(vec3 p){vec2 e=vec2(.002,0.);return normalize(vec3(shape(p+e.xyy)-shape(p-e.xyy),shape(p+e.yxy)-shape(p-e.yxy),shape(p+e.yyx)-shape(p-e.yyx)));}
-vec3 env(vec3 d,float col){float a=pow(max(0.,dot(d,normalize(vec3(-.7,.8,.5)))),12.);float b=pow(max(0.,dot(d,normalize(vec3(.8,-.3,.6)))),18.);return vec3(.025)+a*mix(vec3(1.),vec3(.57,.8,1.),col)*1.5+b*mix(vec3(.9),vec3(1.,.56,.27),col)*1.7+pow(max(0.,1.-abs(d.x+.25)*5.),4.)*.5;}
-void main(){float f=1.-pow(1.-clamp(t/fall,0.,1.),3.);tm=max(0.,t-fall);m=smoothstep(0.,1.,tm/morph);float col=smoothstep(0.,1.,(tm-morph)/color)*dispersion;vec2 uv=(gl_FragCoord.xy-res*.5)/res.y*3.4;uv.x-=.15;uv.y-=2.7*(1.-f)+sin(t*1.4)*.025*f;uv-=mouse*follow*m;uv/=size;vec3 ro=vec3(uv,4.),rd=vec3(0.,0.,-1.);float z=0.;bool hit=false;for(int i=0;i<85;i++){float d=shape(ro+rd*z);if(d<.0015){hit=true;break;}z+=max(d*.65,.001);if(z>7.)break;}if(!hit){gl_FragColor=vec4(0.);return;}vec3 p=ro+rd*z,n=normal(p);float fres=pow(1.-max(0.,dot(n,-rd)),3.);vec3 r=refract(rd,n,1./1.45);vec3 inside=p+r*.015;float travel=0.;for(int j=0;j<60;j++){float d=-shape(inside+r*travel);if(d<.001&&travel>.02)break;travel+=max(.003,d*.65);if(travel>3.)break;}vec3 exitN=normal(inside+r*travel);vec3 outR=refract(r,-exitN,1.45);if(length(outR)<.01)outR=reflect(r,-exitN);vec3 rgb=(env(reflect(rd,n),col)*(.25+.75*fres)+env(outR,col)*.75)*light+vec3(.12)*pow(fres,2.);gl_FragColor=vec4(rgb,.22+.65*max(fres,clamp(length(rgb)*.7,0.,1.)));}`;
-function App(){const [settings,setSettings]=useState(defaults),[key,setKey]=useState(0),[open,setOpen]=useState(false),[error,setError]=useState(''),[scale,setScale]=useState(Math.min(innerWidth/1440,innerHeight/900));const canvas=useRef(null),values=useRef(settings);values.current=settings;
-useEffect(()=>{const resize=()=>setScale(Math.min(innerWidth/1440,innerHeight/900));window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize)},[]);
-useEffect(()=>{let frame=0;const c=canvas.current,g=c.getContext('webgl',{alpha:true,premultipliedAlpha:false});if(!g){setError('WebGL unavailable');return}let target=[0,0],mouse=[0,0];const pointer=e=>target=[(e.clientX/innerWidth-.5)*2,(.5-e.clientY/innerHeight)*2];const start=performance.now();try{const shader=(type,src)=>{let sh=g.createShader(type);g.shaderSource(sh,src);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));return sh};const p=g.createProgram();g.attachShader(p,shader(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));g.attachShader(p,shader(g.FRAGMENT_SHADER,fragment));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));g.useProgram(p);const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const a=g.getAttribLocation(p,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);const loc=n=>g.getUniformLocation(p,n);const draw=now=>{let w=Math.min(1440,Math.round(c.clientWidth*devicePixelRatio)),h=Math.round(w*900/1440);if(c.width!==w||c.height!==h){c.width=w;c.height=h;g.viewport(0,0,w,h)}mouse=mouse.map((v,i)=>v+(target[i]-v)*.045);g.uniform2f(loc('res'),w,h);g.uniform2f(loc('mouse'),...mouse);g.uniform1f(loc('t'),(now-start)/1000);for(const [k,v] of Object.entries(values.current))g.uniform1f(loc(k==='round'?'roundness':k),v);g.drawArrays(g.TRIANGLE_STRIP,0,4);frame=requestAnimationFrame(draw)};window.addEventListener('pointermove',pointer);frame=requestAnimationFrame(draw);return()=>{cancelAnimationFrame(frame);window.removeEventListener('pointermove',pointer);g.deleteProgram(p);g.deleteBuffer(b)}}catch(e){setError(e.message)}},[key]);
-return <main className="hero-preview"><HeroSelection scale={scale} height={900} onAction={()=>{}} motionKey={key}/><canvas ref={canvas} className="morph-canvas" style={{width:1440*scale,height:900*scale}}/><div className="preview-controls"><button onClick={()=>setKey(k=>k+1)}>Replay intro</button><button onClick={()=>setOpen(o=>!o)}>Settings</button></div>{open&&<aside className="preview-settings">{Object.entries(ranges).map(([k,[min,max]])=><label key={k}>{k} <output>{settings[k]}</output><input type="range" min={min} max={max} step=".01" value={settings[k]} onChange={e=>setSettings(s=>({...s,[k]:+e.target.value}))}/></label>)}<button onClick={()=>setSettings(defaults)}>Reset</button></aside>}{error&&<div className="preview-error">{error}</div>}</main>}
+
+const STORAGE_KEY = 'hero-morph-settings-v1';
+const SPEEDS = [0.25, 0.5, 1];
+
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const known = Object.entries(saved).filter(([k, v]) => k in MORPH_DEFAULTS && Number.isFinite(v));
+    return {...MORPH_DEFAULTS, ...Object.fromEntries(known)};
+  } catch (error) {
+    return {...MORPH_DEFAULTS};
+  }
+}
+
+// ?t=3.2 opens the page paused at that second, so one exact frame can be shared or compared.
+const requestedTime = parseFloat(new URLSearchParams(window.location.search).get('t'));
+const startPaused = Number.isFinite(requestedTime);
+
+/** One clock drives the glass and the CSS entrance of the Hero text and grid. */
+function createClock(getArtboard) {
+  const clock = {
+    t: startPaused ? Math.max(0, requestedTime) : 0,
+    playing: false,
+    speed: 1,
+    onTick: null,
+    tick(delta) {
+      if (clock.playing) clock.t += delta * clock.speed;
+      clock.onTick?.(clock.t);
+    },
+    syncPage() {
+      getArtboard()?.getAnimations({subtree: true}).forEach(animation => {
+        if (animation instanceof CSSTransition) return;
+        const {endTime} = animation.effect.getComputedTiming();
+        const time = clock.t * 1000;
+        animation.playbackRate = clock.speed;
+        // finish() rather than pause at the end: the current cube waits for `finished`.
+        if (time >= endTime) { animation.finish(); return; }
+        animation.pause();
+        animation.currentTime = time;
+        if (clock.playing) animation.play();
+      });
+    },
+    set(patch) {
+      Object.assign(clock, patch);
+      clock.syncPage();
+    }
+  };
+  return clock;
+}
+
+function useHeroLayout(ref) {
+  const [layout, setLayout] = useState({scale: 1, height: 900});
+  useLayoutEffect(() => {
+    // Same rule as the Hero stage in main.jsx, so the preview matches the real page.
+    const resize = () => {
+      const {clientWidth: width, clientHeight: height} = ref.current;
+      if (!width || !height) return;
+      const scale = Math.min(width / 1440, height / 620);
+      setLayout({scale, height: height / scale});
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [ref]);
+  return layout;
+}
+
+function Timeline({clock, settings, playing, onPlay, onSeek}) {
+  const input = useRef(null);
+  const output = useRef(null);
+  const phases = useMemo(() => phasesOf(settings), [settings]);
+  useEffect(() => {
+    clock.onTick = t => {
+      if (!input.current) return;
+      input.current.value = Math.min(t, phases.end);
+      output.current.textContent = `${t.toFixed(2)}s`;
+    };
+    return () => { clock.onTick = null; };
+  }, [clock, phases]);
+  const {marks, end} = phases;
+  return <div className="morph-timeline">
+    <button type="button" onClick={onPlay}>{playing ? 'Dừng' : 'Phát'}</button>
+    <div className="morph-track">
+      <input ref={input} type="range" min="0" max={end} step="0.01" defaultValue={clock.t}
+        aria-label="Thời gian của motion" onChange={event => onSeek(Number(event.target.value))}/>
+      <div className="morph-marks">
+        {marks.map((mark, i) => <button key={mark.id} type="button" onClick={() => onSeek(mark.start)}
+          style={{width: `${((marks[i + 1]?.start ?? end) - mark.start) / end * 100}%`}}>{mark.label}</button>)}
+      </div>
+    </div>
+    <output ref={output}>0.00s</output>
+  </div>;
+}
+
+function Settings({settings, onChange, onReset}) {
+  const [copied, setCopied] = useState('');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(settings, null, 2));
+      setCopied('Đã sao chép');
+    } catch (error) {
+      setCopied('Không sao chép được');
+    }
+    setTimeout(() => setCopied(''), 1800);
+  };
+  return <aside className="morph-settings" aria-label="Cài đặt motion">
+    {MORPH_SCHEMA.map(({group, items}) => <fieldset key={group}>
+      <legend>{group}</legend>
+      {items.map(({k, label, min, max, step, unit = ''}) => <label key={k}>
+        <span>{label}<b>{Number(settings[k].toFixed(3))}{unit}</b></span>
+        <input type="range" min={min} max={max} step={step} value={settings[k]}
+          onChange={event => onChange(k, Number(event.target.value))}/>
+      </label>)}
+    </fieldset>)}
+    <div className="morph-settings-actions">
+      <button type="button" onClick={copy}>{copied || 'Sao chép JSON'}</button>
+      <button type="button" onClick={onReset}>Về mặc định</button>
+    </div>
+  </aside>;
+}
+
+function App() {
+  const stage = useRef(null);
+  const {scale, height} = useHeroLayout(stage);
+  const [settings, setSettings] = useState(loadSettings);
+  const live = useRef(settings);
+  live.current = settings;
+  const [clock] = useState(() => createClock(() => stage.current?.querySelector('.hero-artboard')));
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [panel, setPanel] = useState(false);
+  const [chrome, setChrome] = useState(true);
+  const [current, setCurrent] = useState(false);   // true = show the glass cube the site uses today
+  const [error, setError] = useState('');
+
+  const play = value => { clock.set({playing: value}); setPlaying(value); };
+  const seek = t => { clock.set({t, playing: false}); setPlaying(false); };
+  const replay = () => { setCurrent(false); clock.set({t: 0, playing: true}); setPlaying(true); };
+  // The current cube waits for the entrance to finish, so finish it before switching.
+  const toggleCurrent = () => {
+    if (!current) seek(phasesOf(settings).idle);
+    setCurrent(!current);
+  };
+  const changeSpeed = value => { clock.set({speed: value}); setSpeed(value); };
+
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (e) { /* storage unavailable */ }
+  }, [settings]);
+
+  useEffect(() => {
+    const onKey = event => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.target.closest?.('input, a, .hero-artboard button')) return;
+      const key = event.key.toLowerCase();
+      if (key === 'h') setChrome(value => !value);
+      else if (key === 'r') replay();
+      else if (key === ' ' && !event.target.closest?.('button')) { event.preventDefault(); play(!clock.playing); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const showCurrent = current || Boolean(error);
+  const glass = showCurrent ? undefined : <MorphGlass clock={clock} settings={live} onFail={setError}
+    onReady={() => { if (startPaused || clock.t > 0) clock.syncPage(); else play(true); }}/>;
+
+  return <main ref={stage} className="hero-preview">
+    <HeroSelection scale={scale} height={height} onAction={() => {}} glass={glass}/>
+    {error && <p className="morph-error" role="alert">{error}</p>}
+    {chrome && <div className="morph-ui">
+      {panel && !showCurrent && <Settings settings={settings}
+        onChange={(k, v) => setSettings(s => ({...s, [k]: v}))} onReset={() => setSettings({...MORPH_DEFAULTS})}/>}
+      <div className="morph-bar">
+        <button type="button" onClick={replay} disabled={Boolean(error)}>Phát lại</button>
+        {!showCurrent && <Timeline clock={clock} settings={settings} playing={playing} onPlay={() => play(!playing)} onSeek={seek}/>}
+        {!showCurrent && <select value={speed} aria-label="Tốc độ phát" onChange={event => changeSpeed(Number(event.target.value))}>
+          {SPEEDS.map(value => <option key={value} value={value}>{value}×</option>)}
+        </select>}
+        <button type="button" aria-pressed={current} disabled={Boolean(error)} onClick={toggleCurrent}>
+          {current ? 'Xem Floating Morph' : 'So với bản hiện tại'}</button>
+        <button type="button" aria-expanded={panel} disabled={showCurrent} onClick={() => setPanel(value => !value)}>Cài đặt</button>
+        <button type="button" title="Nhấn H để hiện lại" onClick={() => setChrome(false)}>Ẩn (H)</button>
+      </div>
+    </div>}
+  </main>;
+}
+
 createRoot(document.getElementById('root')).render(<App/>);

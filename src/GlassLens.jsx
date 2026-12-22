@@ -128,7 +128,7 @@ const FRAGMENT = /* glsl */`
 `;
 
 /** Draws everything that sits under the glass (rules, images, glyphs) into `canvas`. */
-async function paintScene(canvas, artboard, texScale, region) {
+export async function paintScene(canvas, artboard, texScale, region) {
   canvas.width = Math.max(1, Math.round(region.w * texScale));
   canvas.height = Math.max(1, Math.round(region.h * texScale));
   const ctx = canvas.getContext('2d');
