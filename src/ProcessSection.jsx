@@ -11,14 +11,14 @@ const INTRO = 0.4;   // scroll length before the first step, in viewports
 const HOLD = 0.8;    // scroll length of each step, in viewports
 const ENTER = 0.4;   // the opening starts by itself when the stage has come up to this height
 /* When each part appears after the opening starts, in seconds: [start, length].
-   First the line of light flares open, then the text is lit, then the glass. */
-const LINE = [0, 0.8], FLARE = [0.5, 1.9], SPOT = [0.9, 1.8], TEXT = [1.9, 1];
+   First the line of light flares open and the domes sink away, then the beam alone lights the text, then the glass. */
+const LINE = [0, 0.8], FLARE = [0.5, 1.8], LEAVE = [1.4, 1.5], SPOT = [1, 1.9], TEXT = [2.4, 1];
 /* These wait until the text can be read: they are counted from the moment it is lit, plus READ for each word. */
-const RISE = [0, 1], GLASS = [0.3, 0.9], GROW = [0.1, 2.4], LEAVE = [0.3, 1.9], RING = [1.5, 1.3], LABELS = [2.2, 0.8];
-const LIT = 3, READ = 0.09;
+const RISE = [0, 1], GLASS = [0.3, 0.9], GROW = [0.1, 2.4], DIM = [0.4, 1.5], RING = [1.5, 1.3], LABELS = [2.2, 0.8];
+const LIT = 3.5, READ = 0.09;
 const SUBLINE = 0.45; // seconds between the title and the sentence under it
 const SPREAD = 0.5;  // seconds the light takes from the middle of the text to its ends
-const DOOR = 2.2;    // the domes have left the screen
+const DOOR = 1.9;    // the beam has gone out
 const END = 3;       // everything is in place
 
 const clamp = value => Math.min(1, Math.max(0, value));
@@ -105,8 +105,8 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
       if (door) {
         canvas.style.visibility = covered ? 'visible' : 'hidden';
         if (covered) door.draw({
-          line: glide(time, LINE), flare: glide(time, FLARE), leave: glide(after, LEAVE),
-          spot: glide(time, SPOT) * (1 - glide(after, RISE)), time: Math.max(0, time)
+          line: glide(time, LINE), flare: glide(time, FLARE), leave: glide(time, LEAVE),
+          spot: glide(time, SPOT) * (1 - glide(after, DIM)), time: Math.max(0, time)
         });
       }
       if (visible && !still && ((time >= 0 && time < done) || turn !== goal)) wake();
