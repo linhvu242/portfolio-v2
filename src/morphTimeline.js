@@ -1,8 +1,8 @@
 /*
  * Floating Morph timeline.
  *
- * Concept: Nature -> Technology. A drop of mercury falls, wells up into a large sheet that tears
- * and folds, and pulls itself back together. It clears into dark iridescent glass that flows like
+ * Concept: Nature -> Technology. A drop of mercury falls, wells up, splashes towards the four
+ * corners and pulls itself back together. It clears into dark iridescent glass that flows like
  * a living thing, and finally settles into a precise cube.
  *
  *   fall -> scatter -> merge (mercury.js) -> flow (metal turns to glass) -> morph -> crystallise -> idle
@@ -21,7 +21,7 @@ export const MORPH_DEFAULTS = {
   float: 10, sway: 14, spin: 0,
   size: 1, round: 0.055,
   chrome: 1, iris: 1,
-  refraction: 0.8, dispersion: 1, frost: 2.4, light: 1, sweep: 1,
+  refraction: 0.8, dispersion: 1, clear: 0.75, frost: 0.7, light: 1, sweep: 1,
   blue: 1, orange: 1, pink: 1,
   follow: 0.12, tilt: 9
 };
@@ -38,7 +38,7 @@ export const MORPH_SCHEMA = [
   ]},
   {group: 'Thủy ngân', items: [
     {k: 'volume', label: 'Độ lớn khi loang', min: 1, max: 2, step: 0.01, unit: '×'},
-    {k: 'spread', label: 'Lực bắn ra', min: 0.2, max: 2, step: 0.01, unit: '×'},
+    {k: 'spread', label: 'Lực bắn về 4 góc', min: 0.2, max: 2, step: 0.01, unit: '×'},
     {k: 'stir', label: 'Độ khuấy và xé', min: 0, max: 2, step: 0.01},
     {k: 'folds', label: 'Nếp gợn trên mặt', min: 0, max: 2, step: 0.01},
     {k: 'push', label: 'Rẽ ra theo con trỏ', min: 0, max: 0.6, step: 0.01},
@@ -52,6 +52,7 @@ export const MORPH_SCHEMA = [
   {group: 'Khối lập phương', items: [
     {k: 'size', label: 'Kích thước', min: 0.5, max: 1.5, step: 0.01, unit: '×'},
     {k: 'round', label: 'Bo góc khi đã kết tinh', min: 0.02, max: 0.4, step: 0.005},
+    {k: 'clear', label: 'Độ trong, nhìn thấy chữ', min: 0, max: 1, step: 0.01},
     {k: 'refraction', label: 'Khúc xạ chữ phía sau', min: 0, max: 1.5, step: 0.01},
     {k: 'dispersion', label: 'Tách màu quang phổ', min: 0, max: 1.5, step: 0.01},
     {k: 'frost', label: 'Làm mờ chữ qua kính', min: 0, max: 5, step: 0.1},

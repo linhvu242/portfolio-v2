@@ -9,7 +9,7 @@
  * can still be paused and scrubbed: the same second always shows the same shape.
  */
 import * as THREE from 'three';
-import {CHROME} from './morphShader';
+import {MERCURY} from './morphShader';
 import {phasesOf} from './morphTimeline';
 
 export const COUNT = 300;
@@ -25,7 +25,10 @@ const clamp01 = v => Math.min(1, Math.max(0, v));
 const smooth = (a, b, v) => { const x = clamp01((v - a) / (b - a)); return x * x * (3 - 2 * x); };
 const random = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const disc = i => { const r = SPACING * 0.56 * Math.sqrt(i + 0.5); return [r * Math.cos(i * GOLDEN), r * Math.sin(i * GOLDEN)]; };
-const isDust = i => i >= DROP && i % 8 === 0;   // small beads that fly on their own
+// The splash throws the liquid along the diagonals, towards the four corners of the stage.
+const CORNER = Math.atan2(0.62, 1);
+const ARMS = [CORNER, Math.PI - CORNER, Math.PI + CORNER, -CORNER];
+const isDust = i => i >= DROP && i % 5 === 0;   // small beads that fly on their own
 
 /** `touch` = null for the opening, or the {x, y} where the finished cube was touched. */
 export function createSimulation(s, touch, top) {
@@ -42,23 +45,19 @@ export function createSimulation(s, touch, top) {
     if (touch) {
       [x[i], y[i]] = disc(i);
       size[i] = 1;
-      // The finger drives the liquid away from where it landed.
-      const dx = x[i] - touch.x * 0.6, dy = y[i] - touch.y * 0.6;
-      const d = Math.hypot(dx, dy) + 0.08;
-      const kick = (1.0 + 0.8 * random(i) + (isDust(i) ? 2.2 : 0)) * s.spread;
-      vx[i] = dx / d * kick;
-      vy[i] = dy / d * kick;
       birth[i] = -1;
     } else {
-      birth[i] = i < DROP ? -1 : p.scatter - s.fall * 0.08 + (i - DROP) / (COUNT - DROP) * s.scatter * 0.55;
+      birth[i] = i < DROP ? -1 : p.scatter - s.fall * 0.08 + (i - DROP) / (COUNT - DROP) * s.scatter * 0.24;
     }
   }
 
-  const relax = active => {
+  // `loose`: the small beads fly free, so the jets do not swallow them on the way out.
+  const relax = (active, loose) => {
     for (let i = 0; i < active; i++) {
+      if (loose && isDust(i)) continue;
       let density = 0, near = 0;
       for (let j = 0; j < active; j++) {
-        if (j === i) continue;
+        if (j === i || (loose && isDust(j))) continue;
         const dx = x[j] - x[i], dy = y[j] - y[i];
         const d2 = dx * dx + dy * dy;
         if (d2 >= REACH * REACH) continue;
@@ -69,7 +68,7 @@ export function createSimulation(s, touch, top) {
       const pressure = 0.0022 * (density - REST_DENSITY), nearPressure = 0.0034 * near;
       let mx = 0, my = 0;
       for (let j = 0; j < active; j++) {
-        if (j === i) continue;
+        if (j === i || (loose && isDust(j))) continue;
         let dx = x[j] - x[i], dy = y[j] - y[i];
         const d2 = dx * dx + dy * dy;
         if (d2 >= REACH * REACH) continue;
@@ -84,6 +83,35 @@ export function createSimulation(s, touch, top) {
       }
       x[i] += mx;
       y[i] += my;
+    }
+  };
+
+  // The opening first wells up into a pool; a touched cube is already full and bursts at once.
+  const burstAt = touch ? p.scatter : p.scatter + s.scatter * 0.26;
+  const jet = new Float32Array(COUNT).fill(NaN);   // direction of the jet a particle belongs to
+  const thin = new Float32Array(COUNT);             // how much thinner a jet gets towards its tip
+  let burst = false;
+  const splash = () => {
+    burst = true;
+    const cx = touch ? touch.x * 0.35 : 0, cy = touch ? touch.y * 0.35 : 0;
+    for (let i = 0; i < COUNT; i++) {
+      const dx = x[i] - cx, dy = y[i] - cy;
+      const angle = Math.atan2(dy, dx);
+      let arm = 0, turn = 9;
+      for (const a of ARMS) {
+        const away = Math.atan2(Math.sin(angle - a), Math.cos(angle - a));
+        if (Math.abs(away) < Math.abs(turn)) { turn = away; arm = a; }
+      }
+      // Each jet is a stream of slow to fast liquid, so it stretches into a tongue, thins out and
+      // lets go of drops at the tip. About a third stays behind as the body it came from.
+      const stays = !isDust(i) && random(i + 21) < 0.38;
+      const pace = random(i + 5);
+      const speed = s.spread * (stays ? 0.25 : isDust(i) ? 1.2 + 3.4 * pace : 0.4 + 2.8 * pace);
+      const direction = arm + turn * (isDust(i) ? 0.6 : 0.12);
+      jet[i] = stays ? NaN : arm;
+      thin[i] = stays || isDust(i) ? 0 : 0.5 * pace;
+      vx[i] = Math.cos(direction) * speed;
+      vy[i] = Math.sin(direction) * speed;
     }
   };
 
@@ -110,22 +138,24 @@ export function createSimulation(s, touch, top) {
       const i = active++;
       if (size[i] === 0) {
         const angle = i * GOLDEN + t * 3;
-        x[i] = 0.12 * Math.cos(angle) + x[0] * 0.4;
-        y[i] = 0.12 * Math.sin(angle) + y[0] * 0.4;
-        const speed = (isDust(i) ? 2.6 + 1.6 * random(i) : 0.5) * s.spread;
+        const spot = 0.02 + 0.11 * random(i + 60);
+        x[i] = spot * Math.cos(angle) + x[0] * 0.4;
+        y[i] = spot * Math.sin(angle) + y[0] * 0.4;
+        const speed = 0.5 * s.spread;
         vx[i] = Math.cos(angle) * speed;
         vy[i] = Math.sin(angle) * speed;
       }
       size[i] = Math.min(1, size[i] + STEP * 7);
     }
 
-    const wild = s.stir * smooth(0.02, 0.25, u) * (1 - smooth(0, 0.55, g));
-    const pull = 4.2 + 68 * Math.pow(g, 1.7);
+    if (!burst && t >= burstAt && active === COUNT) splash();
+    const wild = 0.3 * s.stir * smooth(0.45, 0.8, u) * (1 - smooth(0, 0.55, g));
+    const pull = (burst ? 1.6 : 4.2) + 68 * Math.pow(g, 1.7);
     const drag = Math.exp(-STEP * (1.9 + 9 * g));
     // An invisible finger travels through the sheet and opens it up.
     const path = 2.4 + (t - p.scatter) * 2.1;
     const fx = 0.30 * Math.cos(path), fy = 0.24 * Math.sin(path * 1.3);
-    const finger = 17 * wild * smooth(0.25, 0.5, u);
+    const finger = 17 * wild * smooth(0.5, 0.8, u);
 
     // Keeps the liquid around the middle of the stage while it is being stirred.
     let cx = 0, cy = 0;
@@ -133,7 +163,14 @@ export function createSimulation(s, touch, top) {
 
     for (let i = 0; i < active; i++) {
       const dust = isDust(i) && g < 0.25;
-      let ax = -x[i] * pull * (dust ? 0.6 : 1) - cx * 14, ay = -y[i] * pull * (dust ? 0.6 : 1) - cy * 14 - y[i] * 2.2 * (1 - g);
+      let ax = -x[i] * pull * (dust ? 0.6 : 1) - cx * 14, ay = -y[i] * pull * (dust ? 0.6 : 1) - cy * 14 ;
+      if (jet[i] === jet[i] && g < 1) {
+        // Surface tension along the whole jet: keeps it narrow while it stretches.
+        const nx = -Math.sin(jet[i]), ny = Math.cos(jet[i]);
+        const off = (x[i] * nx + y[i] * ny) * (dust ? 3 : 26) * (1 - g);
+        ax -= nx * off;
+        ay -= ny * off;
+      }
       if (wild > 0) {
         // Divergence-free swirl: it folds and stretches the liquid without thinning it out.
         const k = 3.1;
@@ -153,7 +190,7 @@ export function createSimulation(s, touch, top) {
       x[i] += vx[i] * STEP;
       y[i] += vy[i] * STEP;
     }
-    relax(active);
+    relax(active, burst && g < 0.3);
     for (let i = 0; i < active; i++) {
       vx[i] = (x[i] - px[i]) / STEP;
       vy[i] = (y[i] - py[i]) / STEP;
@@ -168,11 +205,13 @@ export function createSimulation(s, touch, top) {
       const index = Math.floor(at);
       while (frames.length < index + 2) {
         const active = advance(start + frames.length * STEP);
+        const now = start + frames.length * STEP;
+        const flight = smooth(burstAt, burstAt + 0.35, now) * (1 - smooth(p.merge, p.merge + s.merge * 0.6, now));
         const frame = new Float32Array(active * 3);
         for (let i = 0; i < active; i++) {
           frame[i * 3] = x[i];
           frame[i * 3 + 1] = y[i];
-          frame[i * 3 + 2] = size[i] * (isDust(i) ? 0.62 + 0.3 * random(i + 9) : 1);
+          frame[i * 3 + 2] = size[i] * (isDust(i) ? 0.5 + 0.45 * random(i + 9) : 1 - thin[i] * flight);
         }
         frames.push(frame);
       }
@@ -215,19 +254,23 @@ const DOTS_FRAGMENT = /* glsl */`
     float d2 = dot(q, q);
     if (d2 > 1.0) discard;
     float wide = 1.0 - d2;
-    float tight = max(1.0 - d2 / (0.27 * vSize * vSize + 1e-4), 0.0);
+    // New liquid fades in at a fixed size: a very small dot would be a spike in the surface.
+    float wideness = max(vSize, 0.5);
+    float tight = max(1.0 - d2 / (0.27 * wideness * wideness), 0.0);
     float fold = max(1.0 - d2 / 0.55, 0.0);
-    gl_FragColor = vec4(tight * tight, wide * wide * vSize, fold * fold * vSeed * vSize, 1.0);
+    gl_FragColor = vec4(tight * tight * smoothstep(0.0, 0.5, vSize), wide * wide * vSize, fold * fold * vSeed * vSize, 1.0);
   }
 `;
 
 const METAL_FRAGMENT = /* glsl */`
   precision highp float;
   uniform sampler2D uField;
+  uniform sampler2D uPage;
   uniform vec2 uBuffer, uRegion, uCenter, uTexel;
-  uniform float uUnit, uZoom, uTime, uChrome, uIris, uLight, uFolds, uOpacity;
+  uniform float uUnit, uZoom, uChrome, uIris, uLight, uFolds, uOpacity;
+  uniform float uScene, uRefraction, uClear, uBlue, uOrange, uPink;
   const float EDGE = 0.42;
-  ${CHROME}
+  ${MERCURY}
 
   // Cubic filtering: the field is small, and plain filtering would show as facets in the reflections.
   vec3 field(vec2 uv) {
@@ -259,13 +302,13 @@ const METAL_FRAGMENT = /* glsl */`
 
     // Height of the liquid: round at every border, bulging where there is more of it, folded inside.
     // The first term levels off away from the border, so a thick sheet does not turn into a cone.
-    float deep = exp(-inside / 3.2);
-    vec2 rise = 0.20 * deep / 3.2 * slope[0] / (2.0 * sqrt(max(1.0 - deep, 0.002)));
+    float deep = exp(-inside / 2.4);
+    vec2 rise = 0.20 * deep / 2.4 * slope[0] / (2.0 * sqrt(max(1.0 - deep, 0.002)));
     rise += 0.16 * slope[1] / (f.g + 4.0);
-    rise += 0.42 * uFolds * (slope[2] * f.g - f.b * slope[1]) / (f.g * f.g + 1.0);
+    rise += 0.32 * uFolds * (slope[2] * f.g - f.b * slope[1]) / (f.g * f.g + 1.0);
     vec3 n = normalize(vec3(-rise, 1.0));
     vec2 xy = (vec2(uv.x, 1.0 - uv.y) * uRegion - uCenter) * vec2(1.0, -1.0) / uUnit;
-    vec3 rgb = chrome(vec3(xy, 0.0), n, vec3(0.0, 0.0, -1.0)) * uLight;
+    vec3 rgb = mercury(vec3(xy, 0.0), n, vec3(0.0, 0.0, -1.0)) * uLight;
     rgb = rgb / (1.0 + max(max(rgb.r, max(rgb.g, rgb.b)) - 0.8, 0.0));
     alpha *= uOpacity;
     gl_FragColor = vec4(max(rgb, 0.0) * alpha, alpha);

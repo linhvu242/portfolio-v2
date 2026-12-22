@@ -2,7 +2,7 @@
  * Floating Morph material. A signed distance field (metaballs -> cube) is ray marched with
  * parallel rays and shaded by three materials that hand over to each other:
  *
- *   chrome():  liquid metal, shared with the mercury of the opening.
+ *   mercury(): liquid metal, shared with the mercury of the opening.
  *   liquid():  dark iridescent glass - black body, window reflections, and light that disperses
  *              into colour bands wherever the shape is thick or folded.
  *   crystal(): cube of the same dark glass - wedges of white light with spectral borders, blue
@@ -17,8 +17,13 @@ export const MORPH_VERTEX = /* glsl */`
   void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }
 `;
 
-/* Polished liquid metal. Used by the ray marched body and by the mercury (mercury.js). */
-export const CHROME = /* glsl */`
+/*
+ * Liquid mercury in the colours of the glass. Used by the ray marched body and by mercury.js.
+ * The hard black and white of metal stays, but the body lets the page through and every light
+ * has spectral borders. Needs the uniforms uPage, uRegion, uCenter, uUnit, uScene, uChrome, uIris,
+ * uRefraction, uClear, uBlue, uOrange, uPink.
+ */
+export const MERCURY = /* glsl */`
   // Soft-edged rectangular light, seen in direction d.
   float window(vec3 d, vec3 dir, vec2 size, float soft) {
     vec3 f = normalize(dir);
@@ -29,26 +34,43 @@ export const CHROME = /* glsl */`
     return smoothstep(soft, -soft, max(q.x, q.y));
   }
 
-  vec3 chrome(vec3 p, vec3 n, vec3 rd) {
+  vec3 page(vec2 xy, float blur) {
+    vec2 px = uCenter + vec2(1.0, -1.0) * xy * uUnit;
+    vec2 uv = vec2(px.x, uRegion.y - px.y) / uRegion;
+    vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
+    return textureLod(uPage, uv, blur).rgb * inside.x * inside.y * uScene;
+  }
+
+  vec3 mercury(vec3 p, vec3 n, vec3 rd) {
     vec3 r = reflect(rd, n);
     float c = max(0.0, -dot(n, rd));
-    vec3 white = vec3(1.75, 1.76, 1.80);
-    vec3 navy = vec3(0.10, 0.11, 0.17);
+    vec3 rgb;
+    // One pass per colour channel: light and page are bent a little differently for each.
+    for (int k = 0; k < 3; k++) {
+      float shift = float(k - 1) * 0.038 * uIris;
+      float y = r.y - r.x * 0.16 + shift;
+      // A broad light overhead and a thinner one below, with black between them.
+      float light = smoothstep(0.30, 0.40, y) * smoothstep(0.80, 0.62, y);
+      light *= 1.0 - 0.9 * smoothstep(0.24, 0.12, abs(r.x - 0.24 - r.y * 0.15 + shift));
+      light += 0.75 * smoothstep(-0.62, -0.70, y) * smoothstep(-0.90, -0.80, y);
+      light += 0.8 * smoothstep(0.10, 0.05, abs(r.x + 0.72 + shift)) * smoothstep(0.45, 0.2, abs(r.y + 0.05));
+      vec2 bend = -n.xy * (0.26 + float(k - 1) * 0.035 * uIris) * uRefraction;
+      rgb[k] = light * 1.5 + page(p.xy + bend, 0.5)[k] * uClear * 0.85 * smoothstep(0.15, 0.6, c);
+    }
 
-    // Studio: one huge soft light overhead with a dark gap in it, and a pitch-black floor. The hard
-    // step between the two is what makes it read as metal.
-    float sky = smoothstep(0.10, 0.34, r.y - r.x * 0.16);
-    vec3 rgb = white * sky * (1.0 - 0.80 * smoothstep(0.80, 0.97, r.y));
-    float gap = smoothstep(0.30, 0.10, abs(r.x - 0.24 - r.y * 0.15));
-    rgb = mix(rgb, navy + vec3(0.16, 0.18, 0.26) * r.y, gap * 0.85 * sky);
-    rgb += navy * 0.35 * smoothstep(-0.25, 0.12, r.y);
-    rgb += white * 0.75 * window(r, vec3(-0.85, -0.10, 0.35), vec2(0.16, 0.45), 0.14);
-    rgb += navy * 1.6 * window(r, vec3(0.35, -0.80, 0.45), vec2(0.8, 0.10), 0.12);
+    // The same coloured lights as in the cube: blue below, magenta at the side, red at the top. They
+    // hang in the room, so a piece only lights up while it passes one and stays black elsewhere.
+    float drift = p.x * 2.1 + p.y * 1.3;
+    vec3 glow = mix(vec3(0.25), vec3(0.05, 0.22, 0.56), uBlue) * smoothstep(0.35, 0.9, -r.y - r.x * 0.35) * (0.6 + 0.5 * sin(drift));
+    glow += mix(vec3(0.2), vec3(0.66, 0.15, 0.46), uPink) * smoothstep(0.55, 0.95, r.x) * (0.5 + 0.5 * sin(drift * 0.8 + 1.4));
+    glow += mix(vec3(0.2), vec3(0.80, 0.17, 0.07), uOrange) * smoothstep(0.72, 0.98, r.y) * (0.35 + 0.35 * sin(drift * 0.9 + 3.6));
+    rgb += glow * min(uIris, 1.5);
+
     // Light from behind wraps into a thin line, with a dark line just inside it.
-    float outline = smoothstep(0.36, 0.22, c) * smoothstep(0.02, 0.10, c);
-    rgb *= 1.0 - 0.8 * smoothstep(0.52, 0.38, c) * smoothstep(0.20, 0.32, c);
-    vec3 film = 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + c * 3.0 + p.y * 0.3 + p.x * 0.2));
-    rgb += mix(vec3(1.0), film * 1.25, min(0.16 * uIris, 1.0)) * outline * (0.80 + 0.2 * n.y);
+    float outline = smoothstep(0.40, 0.22, c) * smoothstep(0.02, 0.10, c);
+    rgb *= 1.0 - 0.7 * smoothstep(0.54, 0.40, c) * smoothstep(0.22, 0.34, c);
+    vec3 film = 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + c * 2.2 + p.y * 0.45 + p.x * 0.3));
+    rgb += mix(vec3(1.0), film * 1.3, min(0.38 * uIris, 1.0)) * outline;
     return rgb * uChrome;
   }
 `;
@@ -65,7 +87,7 @@ export const MORPH_FRAGMENT = /* glsl */`
   uniform int uCount;
   uniform float uNeck;         // how far balls reach for each other
   uniform float uTime, uGlass, uMorph, uRipple, uRound, uScene, uChrome, uIris;
-  uniform float uRefraction, uDispersion, uFrost, uLight, uBlue, uOrange, uPink;
+  uniform float uRefraction, uDispersion, uFrost, uLight, uBlue, uOrange, uPink, uClear;   // uClear: how well the page shows through
   uniform float uCrystal, uSweep, uSweepAt;   // uCrystal: 0 = organic, 1 = precise cube
 
   uniform vec4 uTouch;         // break: xy of the touch, radius of the wave, 1 while breaking
@@ -118,14 +140,7 @@ export const MORPH_FRAGMENT = /* glsl */`
 
   float gauss(vec3 p, vec3 c, float s) { vec3 v = p - c; return exp(-dot(v, v) / (s * s)); }
 
-  ${CHROME}
-  vec3 page(vec2 xy, float blur) {
-    vec2 px = uCenter + vec2(1.0, -1.0) * xy * uUnit;
-    vec2 uv = vec2(px.x, uRegion.y - px.y) / uRegion;
-    vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
-    return textureLod(uPage, uv, blur).rgb * inside.x * inside.y * uScene;
-  }
-
+  ${MERCURY}
   // A mip level looks blocky when enlarged; four taps half a texel apart smooth it out.
   vec3 frosted(vec2 xy, float lod) {
     float h = 0.6 * exp2(lod) * uRegion.x / float(textureSize(uPage, 0).x) / uUnit;
@@ -196,7 +211,8 @@ export const MORPH_FRAGMENT = /* glsl */`
 
   vec3 crystal(vec3 p, vec3 n, vec3 rd) {
     vec3 sum = vec3(0.0), weight = vec3(0.0);
-    vec3 ghost = vec3(0.0);
+    vec3 ghost = vec3(0.0), seen = vec3(0.0);
+    vec2 through = vec2(0.0);
     vec3 start = p - n * 0.008;
     for (int i = 0; i < 6; i++) {
       float w = float(i) / 5.0;
@@ -215,6 +231,14 @@ export const MORPH_FRAGMENT = /* glsl */`
         vec3 q2 = s + r * cross_glass(s, r);
         ghost = pools(q2, normalAt(q2, 0.02)) * 0.22 + 0.14 * smoothstep(0.9, 0.99, edge(q2)) * uCrystal;
       }
+      // The page is read where red, green and blue leave the block, so the text bends and its
+      // borders split. Halving the distance between them keeps it readable.
+      if (i >= 2 && i <= 4) {
+        vec2 exit = q.xy + d.xy * uRefraction * 0.35;
+        if (i == 2) through = exit;
+        seen[i - 2] = frosted(mix(through, exit, 0.5), uFrost)[i - 2] * (1.0 - 0.6 * smoothstep(0.88, 0.96, e) * uCrystal);
+      }
+
       // Tracing is the costly part, so the beams get three finer wavelengths per traced path.
       for (int j = -1; j <= 1; j++) {
         float v = clamp(w + float(j) / 15.0, 0.0, 1.0);
@@ -229,9 +253,8 @@ export const MORPH_FRAGMENT = /* glsl */`
     rgb = max(mix(vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))), rgb, 1.0 + 0.10 * uIris), 0.0);
     rgb *= smoothstep(-0.06, 0.40, max(rgb.r, max(rgb.g, rgb.b)));
 
-    // The Hero text stays a quiet, frosted presence: it must not compete with the light.
-    vec3 mid = refract(rd, n, 1.0 / INNER_IOR);
-    rgb += frosted(p.xy + mid.xy * uRefraction * 1.5, uFrost + 0.6) * 0.09 * (1.0 - smoothstep(0.8, 0.95, edge(p)));
+    // The Hero text is plainly visible through the block; the lights stay on top of it.
+    rgb += seen * uClear * (1.0 - 0.6 * min(max(rgb.r, max(rgb.g, rgb.b)), 1.0));
 
     // Front surface: each bevel is a black band holding thin white lines that split at their borders.
     vec3 r = reflect(rd, n);
@@ -297,8 +320,11 @@ export const MORPH_FRAGMENT = /* glsl */`
     rgb = max(mix(vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))), rgb, 1.0 + 0.35 * uIris), 0.0);
     rgb *= smoothstep(-0.05, 0.36, max(rgb.r, max(rgb.g, rgb.b)));
 
-    // The Hero text drifts through the clear body.
-    rgb += frosted(p.xy + (q.xy - p.xy + d.xy * 0.5) * uRefraction, uFrost + 0.8) * 0.10 * smoothstep(0.1, 0.6, c);
+    // The Hero text shows through the clear body, bent by it and split a little at the borders.
+    vec2 way = (q.xy - p.xy + d.xy * 0.5) * uRefraction;
+    vec3 seen = vec3(frosted(p.xy + way * (1.0 - 0.08 * uIris), uFrost).r, frosted(p.xy + way, uFrost).g,
+      frosted(p.xy + way * (1.0 + 0.08 * uIris), uFrost).b);
+    rgb += seen * uClear * smoothstep(0.1, 0.6, c);
 
     // A daylight window with bars, bent by the surface.
     vec3 facing = vec3(-0.50, 0.42, 0.75);
@@ -360,7 +386,7 @@ export const MORPH_FRAGMENT = /* glsl */`
     }
     float solid = smoothstep(0.05, 0.75, uCrystal);
     vec3 rgb = vec3(0.0);
-    if (clear < 1.0) rgb += chrome(p, n, rd) * (1.0 - clear);
+    if (clear < 1.0) rgb += mercury(p, n, rd) * (1.0 - clear);
     if (clear > 0.0 && solid < 1.0) rgb += liquid(p, n, rd) * clear * (1.0 - solid);
     if (solid > 0.0) rgb += crystal(p, n, rd) * clear * solid;
     vec3 fringe = 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + front * 1.2));

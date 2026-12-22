@@ -72,7 +72,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
       uTouch: {value: new THREE.Vector4()}
     };
     for (const name of ['Unit', 'Time', 'Neck', 'Glass', 'Morph', 'Ripple', 'Round', 'Scene', 'Chrome', 'Iris',
-      'Refraction', 'Dispersion', 'Frost', 'Light', 'Blue', 'Orange', 'Pink', 'Crystal', 'Sweep', 'SweepAt']) uniforms[`u${name}`] = {value: 0};
+      'Refraction', 'Dispersion', 'Frost', 'Light', 'Blue', 'Orange', 'Pink', 'Clear', 'Crystal', 'Sweep', 'SweepAt']) uniforms[`u${name}`] = {value: 0};
 
     const material = new THREE.ShaderMaterial({
       vertexShader: MORPH_VERTEX, fragmentShader: MORPH_FRAGMENT, uniforms,
@@ -185,7 +185,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) 
         Unit: unit, Time: clock.t, Neck: st.neck, Glass: st.metal ? 0 : st.glass, Morph: st.morph,
         Ripple: st.ripple, Round: st.round, Scene: st.scene, Chrome: s.chrome, Iris: s.iris,
         Refraction: s.refraction, Dispersion: s.dispersion, Frost: s.frost, Light: s.light,
-        Blue: st.blue, Orange: st.orange, Pink: st.pink, Crystal: st.crystal, Sweep: st.sweep, SweepAt: st.sweepAt
+        Blue: st.blue, Orange: st.orange, Pink: st.pink, Clear: s.clear, Crystal: st.crystal, Sweep: st.sweep, SweepAt: st.sweepAt
       };
       for (const name in values) uniforms[`u${name}`].value = values[name];
       renderer.clear();
