@@ -10,16 +10,16 @@ export const SHORT_COPY = 'I start with the problem, set a clear direction, then
 const INTRO = 0.7;   // scroll length in which the text leaves and the dial takes the middle, in viewports
 const HOLD = 0.8;    // scroll length of each step, in viewports
 const ENTER = 0.4;   // the opening starts by itself when the stage has come up to this height
-const DOOR = 3.1;    // seconds until the edges of light have left the screen
-const DONE = 4.4;    // seconds until everything is in place
-/* When each part appears after the opening starts, in seconds: [start, length] */
-const TEXT = [0.3, 0.8], GLASS = [1.65, 1.1], RING = [2.7, 1.2], LABELS = [3.4, 0.8];
-const SPREAD = 0.45; // seconds the light takes from the middle of the text to its ends
-/* The line of light appears with the text and waits while it is read, then the edges part. */
-const opening = time => time < 1.2 ? 0.2 * clamp(time / 0.7) : 0.2 + 0.8 * clamp((time - 1.2) / (DOOR - 1.2));
+/* When each part appears after the opening starts, in seconds: [start, length].
+   First the light, then the text in it, then the beam opens on the glass. */
+const SPOT = [0, 1.2], TEXT = [0.8, 0.9], PART = [2.7, 1.2], RISE = [2.6, 1.3], GLASS = [3, 1.1], LEAVE = [3.6, 1.1], RING = [4.1, 1.2], LABELS = [4.7, 0.8];
+const SPREAD = 0.5;  // seconds the light takes from the middle of the text to its ends
+const DOOR = 4.7;    // the edges of light have left the screen
+const DONE = 5.5;    // everything is in place
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const appear = (time, [start, length]) => { const t = clamp((time - start) / length); return 1 - (1 - t) ** 3; };
+const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * (3 - 2 * t); };
 
 /* Grey level of the dial at an angle measured from the start of the active quarter. */
 function level(angle) {
@@ -55,7 +55,7 @@ export default function ProcessSection({copy = SHORT_COPY}) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const outer = [...dialRef.current.querySelectorAll('.outer')], inner = [...dialRef.current.querySelectorAll('.inner')];
     const intro = introRef.current, words = [...intro.querySelectorAll('span')];
-    let door = null, frame = 0, visible = false, last = 0, time = -1, target = 0, moved = -1, step = 0, turn = 0, painted = '', delays = [], meet = 0.06;
+    let door = null, frame = 0, visible = false, last = 0, time = -1, target = 0, moved = -1, step = 0, turn = 0, painted = '', delays = [];
     try { door = createProcessDoor(canvas); } catch (error) { canvas.hidden = true; }
 
     const paint = () => {
@@ -82,7 +82,7 @@ export default function ProcessSection({copy = SHORT_COPY}) {
       const delta = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       const still = reduced.matches, goal = step * 90;
-      if (time >= 0) time = still ? DONE : Math.min(DONE, time + delta);
+      if (time >= 0) time = still ? DONE : Math.min(DONE, time + delta * (target > 0.05 ? 2.5 : 1));   // hurry when the reader scrolls on
       moved = moved < 0 || still || Math.abs(target - moved) < 0.0004 ? target : moved + (target - moved) * (1 - Math.exp(-delta * 9));
       turn = still || Math.abs(goal - turn) < 0.05 ? goal : turn + (goal - turn) * (1 - Math.exp(-delta * 4.5));
       paint();
@@ -91,13 +91,14 @@ export default function ProcessSection({copy = SHORT_COPY}) {
         word.style.opacity = shown;
         word.style.translate = shown < 1 ? `0 ${((1 - shown) * 0.18).toFixed(3)}em` : 'none';
       });
+      stage.style.setProperty('--rise', glide(time, RISE).toFixed(4));
       stage.style.setProperty('--glass', appear(time, GLASS).toFixed(4));
       stage.style.setProperty('--labels', appear(time, LABELS).toFixed(4));
       stage.style.setProperty('--moved', moved.toFixed(4));
       const covered = time < DOOR;
       if (door) {
         canvas.style.visibility = covered ? 'visible' : 'hidden';
-        if (covered) door.draw(opening(Math.max(0, time)), Math.max(0, time), meet);
+        if (covered) door.draw(glide(time, SPOT), glide(time, PART), clamp((time - LEAVE[0]) / LEAVE[1]) ** 1.7, Math.max(0, time));
       }
       if (visible && !still && ((time >= 0 && time < DONE) || moved !== target || turn !== goal)) wake();
       else last = 0;
@@ -107,7 +108,7 @@ export default function ProcessSection({copy = SHORT_COPY}) {
     const layout = () => {
       const middle = stage.clientWidth / 2;
       delays = words.map(word => Math.abs(intro.offsetLeft + word.offsetLeft + word.offsetWidth / 2 - middle) / middle * SPREAD);
-      meet = (intro.offsetTop + intro.offsetHeight) / stage.clientHeight + 0.01;   // the light starts under the text
+      stage.style.setProperty('--center', `${(0.53 * stage.clientHeight - intro.offsetTop - intro.offsetHeight / 2).toFixed(1)}px`);
       // At first the dial stands under the text, as far down as the whole glass still shows.
       const height = stage.clientHeight, size = dialRef.current.offsetWidth, rest = (height - size) / 2;
       const under = intro.offsetTop + intro.offsetHeight - rest, lowest = height - 0.735 * size - rest;
@@ -156,7 +157,7 @@ export default function ProcessSection({copy = SHORT_COPY}) {
   return <section className="process-section" aria-label="Process">
     <div ref={trackRef} className="process-track" style={{'--length': 1 + INTRO + HOLD * STEPS.length}}>
       <div ref={stageRef} className="process-stage">
-        <p ref={introRef} className="process-intro"><i aria-hidden="true"/>{copy.split(' ').map((word, i) => <React.Fragment key={i}><span>{word}</span>{' '}</React.Fragment>)}</p>
+        <p ref={introRef} className="process-intro">{copy.split(' ').map((word, i) => <React.Fragment key={i}><span>{word}</span>{' '}</React.Fragment>)}</p>
         <div ref={dialRef} className="process-dial">
           <div className="process-light" aria-hidden="true"/>
           <svg viewBox="0 0 1439 1439" aria-hidden="true">

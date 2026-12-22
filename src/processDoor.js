@@ -1,11 +1,11 @@
-/* The opening of the Process section: a line of light in the dark parts into two curved edges,
+/* The opening of the Process section: a beam falls from above, its borders bend into two curved edges,
    and what lies behind the canvas shows between them. */
 const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 
 const FRAGMENT = `
 precision highp float;
 uniform vec2 uSize;
-uniform float uLight, uPart, uLeave, uTop, uTime;
+uniform float uSpot, uPart, uLeave, uTime;
 
 float hash(vec2 p){
   vec3 q=fract(vec3(p.xyx)*.1031);
@@ -17,14 +17,24 @@ void main(){
   // Heights of the viewport; x from the middle, d downwards from the point where the edges meet.
   float x=abs(gl_FragCoord.x-.5*uSize.x)/uSize.y;
   float aspect=uSize.x/uSize.y;
-  float top=mix(uTop,-.9,uLeave);
-  float d=1.-gl_FragCoord.y/uSize.y-top;
-  float below=max(d,0.);
+  float down=1.-gl_FragCoord.y/uSize.y;
+  float below=max(down+.9*uLeave,0.);
 
+  // The beam from above: a cone with a border that softens on the way down.
+  float cone=.042+.20*down;
+  float blur=.022+.10*down;
+  float beam=1.-smoothstep(cone-blur,cone+blur,x);
+  beam*=beam;
+  float far=down/mix(.08,.39,uSpot);
+  float shaft=beam*exp(-pow(far,1.5))*(.72+.28*exp(-x*x/.0016))*.68;
+  shaft+=exp(-pow(x/(.10+.30*down),2.))*exp(-down*2.2)*.055;
+  shaft*=uSpot*(1.-uPart)*(1.-uPart*.6);
+
+  // Its borders bend into the two edges of light, which then leave the screen.
   float bend=mix(1.85,1.25,uLeave);
-  float reach=uPart*mix(.62,.62+.75*aspect,uLeave);
-  float edge=reach*pow(below,bend)+uLeave*uLeave*.12*aspect;
-  float slope=reach*bend*pow(max(below,1e-3),bend-1.);
+  float reach=mix(.62,.62+.75*aspect,uLeave);
+  float edge=mix(cone,reach*pow(below,bend),uPart)+uLeave*uLeave*.12*aspect;
+  float slope=mix(.2,reach*bend*pow(max(below,1e-3),bend-1.),uPart);
   float away=(x-edge)/sqrt(1.+slope*slope);   // below zero between the edges
 
   // The edge is a thread at the top and a band of light lower down.
@@ -35,7 +45,6 @@ void main(){
   float band=away<0.?1.-smoothstep(thick*.6-soft*.5,thick*.6+soft,-away)
     :exp(-pow(away/(thick*1.25+soft),2.)*1.4);
   float shine=mix(.28,1.,smoothstep(.08,.55,below))*smoothstep(0.,.1,below);
-  float drawn=smoothstep(0.,.18,uLight*1.25-below);          // the line runs down from the top
   float glow=exp(-abs(away)/(.004+.012*grow))*.34;
 
   float inside=max(-away,0.), outside=max(away,0.);
@@ -44,32 +53,24 @@ void main(){
   float gap=.012+.045*below;
   float echo=away>0.?exp(-pow((outside-gap)/(gap*.62),2.))*.15*smoothstep(.0,.3,below)*(1.-.5*grow):0.;
 
-  float fade=drawn*(1.-smoothstep(.72,1.,uLeave));
+  float fade=smoothstep(.12,.75,uPart)*(1.-smoothstep(.72,1.,uLeave));
   vec3 light=mix(vec3(.62,.60,.82),vec3(.97,.97,1.),band*band)*band*shine*mix(1.,.86,smoothstep(.5,1.,below));
   light+=vec3(.62,.66,.95)*glow*shine;
   light+=vec3(.40,.45,.68)*haze;
   light+=vec3(.42,.38,.72)*echo;
   light*=fade;
+  light+=mix(vec3(.62,.70,.80),vec3(.86,.94,.98),shaft)*shaft;
   float level=max(light.r,max(light.g,light.b));
   light*=1.+(hash(gl_FragCoord.xy+floor(uTime*14.)*17.)-.5)*.34*(1.-band);
   light+=(hash(gl_FragCoord.yx+3.)-.5)/255.;
 
   // Outside the edges the dark covers everything; between them only the light is added.
-  float cover=smoothstep(-soft,soft,away);
-  float open=smoothstep(0.,.02,uPart);
-  float alpha=max(mix(1.,cover,open),clamp(level*.6+band*shine*fade,0.,1.));
+  float border=mix(.06,soft,smoothstep(0.,.6,uPart));
+  float cover=smoothstep(-border,border,away);
+  float open=smoothstep(.02,.45,uPart);
+  float alpha=max(mix(1.,cover*(1.-smoothstep(.9,1.,uLeave)),open),clamp(level*.6+band*shine*fade,0.,1.));
   gl_FragColor=vec4(max(light,0.)+vec3(.004)*alpha*cover*(1.-uLeave),alpha);
 }`;
-
-const clamp = value => Math.min(1, Math.max(0, value));
-const smooth = value => value * value * (3 - 2 * value);
-
-/* The stages of the opening at progress 0..1: the line appears, the edges part, then they leave the screen. */
-export const doorStages = progress => ({
-  light: smooth(clamp(progress / 0.26)),
-  part: smooth(clamp((progress - 0.2) / 0.42)),
-  leave: Math.pow(clamp((progress - 0.5) / 0.5), 1.7)
-});
 
 export function createProcessDoor(canvas) {
   const gl = canvas.getContext('webgl', {alpha: true, premultipliedAlpha: true, antialias: false, depth: false});
@@ -92,7 +93,7 @@ export function createProcessDoor(canvas) {
   const corner = gl.getAttribLocation(program, 'p');
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-  const at = Object.fromEntries(['uSize', 'uLight', 'uPart', 'uLeave', 'uTop', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
+  const at = Object.fromEntries(['uSize', 'uSpot', 'uPart', 'uLeave', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
 
   return {
     resize(width, height, ratio) {
@@ -101,13 +102,11 @@ export function createProcessDoor(canvas) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(at.uSize, canvas.width, canvas.height);
     },
-    /* top: where the edges meet at first, in viewport heights from the upper side */
-    draw(progress, time = 0, top = 0.06) {
-      const {light, part, leave} = doorStages(progress);
-      gl.uniform1f(at.uLight, light);
+    /* All three run 0..1: the beam appears, its borders part, the edges leave the screen. */
+    draw(spot, part, leave, time = 0) {
+      gl.uniform1f(at.uSpot, spot);
       gl.uniform1f(at.uPart, part);
       gl.uniform1f(at.uLeave, leave);
-      gl.uniform1f(at.uTop, top);
       gl.uniform1f(at.uTime, time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
