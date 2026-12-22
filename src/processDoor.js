@@ -5,7 +5,7 @@ const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAGMENT = `
 precision highp float;
 uniform vec2 uSize;
-uniform float uLight, uPart, uLeave, uTime;
+uniform float uLight, uPart, uLeave, uTop, uTime;
 
 float hash(vec2 p){
   vec3 q=fract(vec3(p.xyx)*.1031);
@@ -17,7 +17,7 @@ void main(){
   // Heights of the viewport; x from the middle, d downwards from the point where the edges meet.
   float x=abs(gl_FragCoord.x-.5*uSize.x)/uSize.y;
   float aspect=uSize.x/uSize.y;
-  float top=mix(.06,-.9,uLeave);
+  float top=mix(uTop,-.9,uLeave);
   float d=1.-gl_FragCoord.y/uSize.y-top;
   float below=max(d,0.);
 
@@ -92,7 +92,7 @@ export function createProcessDoor(canvas) {
   const corner = gl.getAttribLocation(program, 'p');
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-  const at = Object.fromEntries(['uSize', 'uLight', 'uPart', 'uLeave', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
+  const at = Object.fromEntries(['uSize', 'uLight', 'uPart', 'uLeave', 'uTop', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
 
   return {
     resize(width, height, ratio) {
@@ -101,11 +101,13 @@ export function createProcessDoor(canvas) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(at.uSize, canvas.width, canvas.height);
     },
-    draw(progress, time = 0) {
+    /* top: where the edges meet at first, in viewport heights from the upper side */
+    draw(progress, time = 0, top = 0.06) {
       const {light, part, leave} = doorStages(progress);
       gl.uniform1f(at.uLight, light);
       gl.uniform1f(at.uPart, part);
       gl.uniform1f(at.uLeave, leave);
+      gl.uniform1f(at.uTop, top);
       gl.uniform1f(at.uTime, time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },

@@ -5,12 +5,21 @@ import './process.css';
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
 const STEPS = ['Discover', 'Design', 'Build', 'Validation'];
-const COPY = 'My process connects research, strategy and design. I start by understanding the problem, define a clear direction, prototype ideas and validate them with feedback.';
-const DOOR = 1.7;    // scroll length of the opening, in viewports
+export const LONG_COPY = 'My process connects research, strategy and design. I start by understanding the problem, define a clear direction, prototype ideas and validate them with feedback.';
+export const SHORT_COPY = 'I start with the problem, set a clear direction, then build and test it with feedback.';
+const INTRO = 0.7;   // scroll length in which the text leaves and the dial takes the middle, in viewports
 const HOLD = 0.8;    // scroll length of each step, in viewports
-const EARLY = 0.45;  // the line of light appears while the stage is still coming in
+const ENTER = 0.4;   // the opening starts by itself when the stage has come up to this height
+const DOOR = 3.1;    // seconds until the edges of light have left the screen
+const DONE = 4.4;    // seconds until everything is in place
+/* When each part appears after the opening starts, in seconds: [start, length] */
+const TEXT = [0.3, 0.8], GLASS = [1.65, 1.1], RING = [2.7, 1.2], LABELS = [3.4, 0.8];
+const SPREAD = 0.45; // seconds the light takes from the middle of the text to its ends
+/* The line of light appears with the text and waits while it is read, then the edges part. */
+const opening = time => time < 1.2 ? 0.2 * clamp(time / 0.7) : 0.2 + 0.8 * clamp((time - 1.2) / (DOOR - 1.2));
 
 const clamp = value => Math.min(1, Math.max(0, value));
+const appear = (time, [start, length]) => { const t = clamp((time - start) / length); return 1 - (1 - t) ** 3; };
 
 /* Grey level of the dial at an angle measured from the start of the active quarter. */
 function level(angle) {
@@ -31,11 +40,12 @@ const TICKS = Array.from({length: 120}, (_, i) => {
   return {angle, major, outer: line(670.16, major ? 39.06 : 24.66), inner: line(major ? 620.8 : 635.2, 16.45)};
 });
 
-export default function ProcessSection() {
+export default function ProcessSection({copy = SHORT_COPY}) {
   const trackRef = useRef(null);
   const stageRef = useRef(null);
   const doorRef = useRef(null);
   const dialRef = useRef(null);
+  const introRef = useRef(null);
   const [active, setActive] = useState(0);
   const [near, setNear] = useState(false);
   const [glassFailed, setGlassFailed] = useState(false);
@@ -44,53 +54,72 @@ export default function ProcessSection() {
     const track = trackRef.current, stage = stageRef.current, canvas = doorRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const outer = [...dialRef.current.querySelectorAll('.outer')], inner = [...dialRef.current.querySelectorAll('.inner')];
-    let door = null, frame = 0, visible = false, last = 0, start = 0, shown = -1, target = 0, step = 0, turn = 0, painted = null;
+    const intro = introRef.current, words = [...intro.querySelectorAll('span')];
+    let door = null, frame = 0, visible = false, last = 0, time = -1, target = 0, moved = -1, step = 0, turn = 0, painted = '', delays = [], meet = 0.06;
     try { door = createProcessDoor(canvas); } catch (error) { canvas.hidden = true; }
 
     const paint = () => {
-      if (painted === turn) return;
-      painted = turn;
+      const ring = appear(time, RING), state = `${turn} ${ring}`;
+      if (painted === state) return;
+      painted = state;
       TICKS.forEach((tick, i) => {
         const from = tick.angle - turn, a = ((from % 360) + 360) % 360, grey = Math.round(level(from));
-        outer[i].style.stroke = `rgb(${grey} ${grey} ${grey})`;
-        inner[i].style.stroke = outer[i].style.stroke;
-        if (!tick.major) inner[i].style.opacity = a <= 90 ? 1 : a < 93 ? (93 - a) / 3 : a > 357 ? (a - 357) / 3 : 0;
+        const drawn = clamp((ring * 420 - tick.angle) / 60);   // the ring is drawn clockwise from the first step
+        outer[i].style.stroke = inner[i].style.stroke = `rgb(${grey} ${grey} ${grey})`;
+        outer[i].style.opacity = drawn;
+        inner[i].style.opacity = drawn * (tick.major || a <= 90 ? 1 : a < 93 ? (93 - a) / 3 : a > 357 ? (a - 357) / 3 : 0);
       });
     };
     const read = () => {
       const height = stage.offsetHeight, top = -track.getBoundingClientRect().top;
-      target = clamp((top + EARLY * height) / ((DOOR + EARLY) * height));
-      const next = Math.min(STEPS.length - 1, Math.max(0, Math.floor((top - DOOR * height) / (HOLD * height))));
+      if (time < 0 && top > -ENTER * height) time = 0;
+      target = clamp(top / (INTRO * height));
+      const next = Math.min(STEPS.length - 1, Math.max(0, Math.floor((top - INTRO * height) / (HOLD * height))));
       if (next !== step) { step = next; setActive(next); }
     };
     const render = now => {
       frame = 0;
       const delta = last ? Math.min((now - last) / 1000, 0.05) : 0;
-      start ||= now;
       last = now;
-      const still = reduced.matches;
-      const ease = 1 - Math.exp(-delta * 7), goal = step * 90;
-      if (shown < 0 || still) shown = still ? 1 : target;
-      shown = Math.abs(target - shown) < 0.0004 || still ? (still ? 1 : target) : shown + (target - shown) * ease;
+      const still = reduced.matches, goal = step * 90;
+      if (time >= 0) time = still ? DONE : Math.min(DONE, time + delta);
+      moved = moved < 0 || still || Math.abs(target - moved) < 0.0004 ? target : moved + (target - moved) * (1 - Math.exp(-delta * 9));
       turn = still || Math.abs(goal - turn) < 0.05 ? goal : turn + (goal - turn) * (1 - Math.exp(-delta * 4.5));
       paint();
-      const open = clamp((shown - 0.42) / 0.5);
-      stage.style.setProperty('--open', (open * open * (3 - 2 * open)).toFixed(4));
-      const covered = shown < 0.9995;
+      words.forEach((word, i) => {
+        const shown = appear(time, [TEXT[0] + delays[i], TEXT[1]]);
+        word.style.opacity = shown;
+        word.style.translate = shown < 1 ? `0 ${((1 - shown) * 0.18).toFixed(3)}em` : 'none';
+      });
+      stage.style.setProperty('--glass', appear(time, GLASS).toFixed(4));
+      stage.style.setProperty('--labels', appear(time, LABELS).toFixed(4));
+      stage.style.setProperty('--moved', moved.toFixed(4));
+      const covered = time < DOOR;
       if (door) {
         canvas.style.visibility = covered ? 'visible' : 'hidden';
-        if (covered) door.draw(shown, (now - start) / 1000);
+        if (covered) door.draw(opening(Math.max(0, time)), Math.max(0, time), meet);
       }
-      if (visible && !still && ((covered && shown > 0) || shown !== target || turn !== goal)) wake();
+      if (visible && !still && ((time >= 0 && time < DONE) || moved !== target || turn !== goal)) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };
     const onScroll = () => { read(); if (visible) wake(); };
+    const layout = () => {
+      const middle = stage.clientWidth / 2;
+      delays = words.map(word => Math.abs(intro.offsetLeft + word.offsetLeft + word.offsetWidth / 2 - middle) / middle * SPREAD);
+      meet = (intro.offsetTop + intro.offsetHeight) / stage.clientHeight + 0.01;   // the light starts under the text
+      // At first the dial stands under the text, as far down as the whole glass still shows.
+      const height = stage.clientHeight, size = dialRef.current.offsetWidth, rest = (height - size) / 2;
+      const under = intro.offsetTop + intro.offsetHeight - rest, lowest = height - 0.735 * size - rest;
+      stage.style.setProperty('--drop', `${Math.max(0, Math.min(under, lowest)).toFixed(1)}px`);
+    };
     const resize = () => {
       door?.resize(stage.clientWidth, stage.clientHeight, Math.min(1.5, window.devicePixelRatio || 1));
+      layout();
       read();
       wake();
     };
+    document.fonts?.ready.then(() => { layout(); wake(); });
     const lost = event => { event.preventDefault(); door = null; canvas.hidden = true; };
     const sizes = new ResizeObserver(resize);
     sizes.observe(stage);
@@ -120,14 +149,14 @@ export default function ProcessSection() {
 
   const goTo = index => {
     const height = stageRef.current.offsetHeight;
-    const top = window.scrollY + trackRef.current.getBoundingClientRect().top + (DOOR + HOLD * (index + 0.5)) * height;
+    const top = window.scrollY + trackRef.current.getBoundingClientRect().top + (INTRO + HOLD * (index + 0.5)) * height;
     window.scrollTo({top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   };
 
   return <section className="process-section" aria-label="Process">
-    <p className="process-intro"><i aria-hidden="true"/>{COPY}</p>
-    <div ref={trackRef} className="process-track" style={{'--length': 1 + DOOR + HOLD * STEPS.length}}>
+    <div ref={trackRef} className="process-track" style={{'--length': 1 + INTRO + HOLD * STEPS.length}}>
       <div ref={stageRef} className="process-stage">
+        <p ref={introRef} className="process-intro"><i aria-hidden="true"/>{copy.split(' ').map((word, i) => <React.Fragment key={i}><span>{word}</span>{' '}</React.Fragment>)}</p>
         <div ref={dialRef} className="process-dial">
           <div className="process-light" aria-hidden="true"/>
           <svg viewBox="0 0 1439 1439" aria-hidden="true">
