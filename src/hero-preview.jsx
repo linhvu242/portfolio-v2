@@ -6,7 +6,7 @@ import {MORPH_DEFAULTS, MORPH_SCHEMA, phasesOf} from './morphTimeline';
 import './style.css';
 import './hero-preview.css';
 
-const STORAGE_KEY = 'hero-morph-settings-v1';
+const STORAGE_KEY = 'hero-morph-settings-v2';
 const SPEEDS = [0.25, 0.5, 1];
 
 function loadSettings() {

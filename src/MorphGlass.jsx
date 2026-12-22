@@ -5,7 +5,7 @@ import {MORPH_FRAGMENT, MORPH_VERTEX} from './morphShader';
 import {stateAt} from './morphTimeline';
 
 const REST = {x: 761, y: 449};   // centre of the current Hero cube on the 1440 x 900 artboard
-const UNIT = 336;                // artboard px per shader unit; gives the current cube's outline size
+const UNIT = 322;                // artboard px per shader unit; gives the current cube's outline size
 const BASE_DPR = 2;
 const DEG = Math.PI / 180;
 
@@ -39,6 +39,9 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
     let quality = 1;             // lowered when the GPU cannot keep up
     let slow = 0;
     let rasterId = 0;
+    let dirty = true;            // something other than time or pointer changed
+    let drawn = '';
+    let drawnSettings = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const region = {w: 1440, h: artboard.offsetHeight || 900};
     const pointer = {x: 0, y: 0, active: false};
@@ -61,7 +64,7 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
       uRotation: {value: new THREE.Matrix3()}
     };
     for (const name of ['Unit', 'Time', 'Morph', 'Stretch', 'Taper', 'Ripple', 'Round', 'Scene',
-      'Refraction', 'Dispersion', 'Frost', 'Light', 'Blue', 'Orange']) uniforms[`u${name}`] = {value: 0};
+      'Refraction', 'Dispersion', 'Frost', 'Light', 'Dawn', 'Blue', 'Orange', 'Crystal', 'Sweep', 'SweepAt']) uniforms[`u${name}`] = {value: 0};
 
     const material = new THREE.ShaderMaterial({
       vertexShader: MORPH_VERTEX, fragmentShader: MORPH_FRAGMENT, uniforms,
@@ -89,6 +92,7 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
       renderer.setSize(Math.round(region.w * ratio), Math.round(region.h * ratio), false);
       renderer.getDrawingBufferSize(uniforms.uBuffer.value);
       uniforms.uRegion.value.set(region.w, region.h);
+      dirty = true;
     };
 
     const raster = async () => {
@@ -111,6 +115,7 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
         ctx.clearRect(0, 0, page.width, page.height);
         ctx.drawImage(next, 0, 0);
         pageTexture.needsUpdate = true;
+        dirty = true;
       } catch (error) {
         console.warn('Morph page raster failed', error);
       }
@@ -134,6 +139,13 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
       lag.x += (lag.tx - lag.x) * damping;
       lag.y += (lag.ty - lag.y) * damping;
 
+      // Paused and settled: keep the last frame instead of redrawing the same one.
+      const frameKey = `${clock.t} ${lag.x.toFixed(1)} ${lag.y.toFixed(1)} ${still}`;
+      if (!dirty && frameKey === drawn && s === drawnSettings) return;
+      dirty = false;
+      drawn = frameKey;
+      drawnSettings = s;
+
       const restY = REST.y * region.h / 900;
       const startY = -unit * (0.8 + s.stretch);
       uniforms.uCenter.value.set(
@@ -142,15 +154,16 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
       );
       euler.set(
         st.pitch + lag.y / region.h * 2 * s.tilt * DEG * st.morph,
-        st.yaw + lag.x / region.w * 2 * s.tilt * DEG * st.morph, 0
+        st.yaw + lag.x / region.w * 2 * s.tilt * DEG * st.morph, st.roll
       );
       rotation.makeRotationFromEuler(euler).transpose();
       uniforms.uRotation.value.setFromMatrix4(rotation);
 
       const values = {
         Unit: unit, Time: clock.t, Morph: st.morph, Stretch: st.stretch, Taper: st.taper, Ripple: st.ripple,
-        Round: s.round, Scene: st.scene, Refraction: s.refraction, Dispersion: s.dispersion,
-        Frost: s.frost, Light: s.light, Blue: st.blue, Orange: st.orange
+        Round: st.round, Scene: st.scene, Refraction: s.refraction, Dispersion: s.dispersion,
+        Frost: s.frost, Light: s.light, Dawn: st.dawn, Blue: st.blue, Orange: st.orange,
+        Crystal: st.crystal, Sweep: st.sweep, SweepAt: st.sweepAt
       };
       for (const name in values) uniforms[`u${name}`].value = values[name];
       renderer.render(scene, camera);
