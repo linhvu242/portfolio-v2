@@ -7,18 +7,21 @@
  *
  *   fall -> scatter -> merge -> flow (metal turns to glass) -> morph -> crystallise -> idle
  *
+ * Touching the cube turns it back into metal droplets. The break ends exactly where "merge"
+ * starts, so from there the same timeline builds the cube again.
+ *
  * Everything the shader needs is derived from one number, the time in seconds, so the
  * motion can be paused, scrubbed and replayed and always looks the same at a given time.
  */
 
 export const MORPH_DEFAULTS = {
-  fall: 0.75, scatter: 0.95, merge: 1.05, flow: 1.7, morph: 1.4, color: 0.8,
+  fall: 0.75, scatter: 0.95, merge: 1.05, flow: 1.7, morph: 1.4, color: 0.8, shatter: 1.1,
   drops: 15, spread: 1, neck: 1, stretch: 0.5, organic: 1,
   float: 10, sway: 14, spin: 0,
   size: 1, round: 0.055,
   chrome: 1, iris: 1,
-  refraction: 0.8, dispersion: 0.7, frost: 2.4, light: 1, sweep: 1,
-  blue: 1, orange: 0.85,
+  refraction: 0.8, dispersion: 1, frost: 2.4, light: 1, sweep: 1,
+  blue: 1, orange: 1, pink: 1,
   follow: 0.12, tilt: 9
 };
 
@@ -29,7 +32,8 @@ export const MORPH_SCHEMA = [
     {k: 'merge', label: 'Hút lại với nhau', min: 0.4, max: 3, step: 0.05, unit: 's'},
     {k: 'flow', label: 'Kính uốn lượn', min: 0.5, max: 6, step: 0.05, unit: 's'},
     {k: 'morph', label: 'Thành hình vuông', min: 0.5, max: 5, step: 0.05, unit: 's'},
-    {k: 'color', label: 'Kết tinh và chuyển sắc', min: 0.3, max: 4, step: 0.05, unit: 's'}
+    {k: 'color', label: 'Kết tinh và chuyển sắc', min: 0.3, max: 4, step: 0.05, unit: 's'},
+    {k: 'shatter', label: 'Tách ra khi chạm', min: 0.5, max: 3, step: 0.05, unit: 's'}
   ]},
   {group: 'Giọt kim loại', items: [
     {k: 'drops', label: 'Số giọt nhỏ', min: 0, max: 15, step: 1},
@@ -51,7 +55,8 @@ export const MORPH_SCHEMA = [
     {k: 'light', label: 'Cường độ ánh sáng', min: 0.2, max: 2, step: 0.01},
     {k: 'sweep', label: 'Vệt sáng lúc kết tinh', min: 0, max: 2, step: 0.01},
     {k: 'blue', label: 'Sắc xanh', min: 0, max: 1.5, step: 0.01},
-    {k: 'orange', label: 'Sắc cam', min: 0, max: 1.5, step: 0.01}
+    {k: 'orange', label: 'Sắc cam đỏ', min: 0, max: 1.5, step: 0.01},
+    {k: 'pink', label: 'Sắc hồng tím', min: 0, max: 1.5, step: 0.01}
   ]},
   {group: 'Khi nghỉ', items: [
     {k: 'float', label: 'Biên độ lơ lửng', min: 0, max: 30, step: 0.5, unit: 'px'},
@@ -109,18 +114,22 @@ export function phasesOf(s) {
 }
 
 /** Writes x, y, z, radius of every ball into `out` and returns how many are in use. */
-function placeBalls(t, s, p, top, m, out) {
+function placeBalls(t, s, p, top, m, out, broken) {
   const gatherAll = smooth(p.merge + s.merge * 0.25, p.flow + 0.15, t);
   // Decelerating fall: the drop is already moving when it enters and slows into the burst.
   const f = clamp01(t / (s.fall + s.scatter * 0.35));
-  const y0 = top * Math.pow(1 - f, 2.3);
+  const y0 = broken === null ? top * Math.pow(1 - f, 2.3) : 0;
   // Critically damped burst: droplets part slowly, stay joined by a neck, then let go.
   const since = Math.max(0, t - s.fall * 0.82) / s.scatter;
-  const burst = 1 - Math.exp(-6.5 * since) * (1 + 6.5 * since);
+  const opened = x => 1 - Math.exp(-6.5 * x) * (1 + 6.5 * x);
+  // After a touch the body has to melt first; `settled` makes both bursts end on the same value.
+  const settled = opened(since);
+  const burst = broken === null ? settled
+    : mix(opened(Math.max(0, broken - 0.22) * 1.15), settled, smooth(0.7, 1, broken));
   // After the pieces collide the body rings, then its lobes keep orbiting each other.
   const hit = Math.max(0, t - p.flow + s.merge * 0.12);
   const ring = Math.exp(-hit * 2.6) * Math.sin(hit * 9) * 0.16 * smooth(0, 0.12, hit);
-  const alive = s.organic * smooth(p.flow - s.merge * 0.3, p.flow + 0.5, t) * (1 - m);
+  const alive = broken === null ? s.organic * smooth(p.flow - s.merge * 0.3, p.flow + 0.5, t) * (1 - m) : 0;
   const count = gatherAll >= 1 ? LOBES : LOBES + Math.round(s.drops);
 
   for (let i = 0; i < count; i++) {
@@ -144,7 +153,7 @@ function placeBalls(t, s, p, top, m, out) {
       x += amp * (Math.cos(a + w * 0.9) + 0.45 * Math.sin(w * 1.3 + i * 1.9)) + ring * Math.cos(a);
       y += amp * (Math.sin(a * 1.3 + w * 0.7) * 0.95 + 0.35 * Math.cos(w * 1.1 + i)) - ring * Math.sin(a);
       z += amp * 0.7 * Math.sin(a * 0.7 + w * 0.8);
-      const apart = mix(0.27, b.r, burst);
+      const apart = mix(broken === null ? 0.27 : 0.50, b.r, burst);
       const joined = mix(0.44, 0.50, m) * (1 + 0.16 * alive * Math.sin(w * 1.2 + i * 2.4));
       r = mix(apart, joined, gatherAll);
     } else {
@@ -155,19 +164,41 @@ function placeBalls(t, s, p, top, m, out) {
     out[i * 4 + 2] = z;
     out[i * 4 + 3] = r;
   }
-  return {count, neck: mix(0.13, 0.34, gatherAll) * s.neck, speed: Math.pow(1 - f, 1.3)};
+  return {count, neck: mix(broken === null ? 0.13 : mix(0.34, 0.13, burst), 0.34, gatherAll) * s.neck,
+    speed: broken === null ? Math.pow(1 - f, 1.3) : 0};
 }
 
+/** The cube can be touched once its edges have formed. */
+export const canBreak = (t, s) => t >= phasesOf(s).color + s.color * 0.5;
+/** Where the timeline jumps to when the cube is touched. */
+export const breakStart = s => phasesOf(s).merge - s.shatter;
+
 /**
+ * `touch` = {x, y, yaw, floatPx} of the touch that started this round, or null on the first one.
  * `still` = reduced motion: the finished cube without spin, float or flow.
  * `top` = distance from the resting point to just above the artboard, in shader units.
  */
-export function stateAt(t, s, {still = false, top = 2.2, balls}) {
+export function stateAt(t, s, {still = false, top = 2.2, balls, touch = null}) {
   const p = phasesOf(s);
   if (still) t = p.idle;
 
+  // 0..1 while the touched cube breaks apart, otherwise null.
+  const broken = touch && t < p.merge ? clamp01((t - breakStart(s)) / s.shatter) : null;
   const m = smoother((t - p.morph) / s.morph);
-  const body = placeBalls(t, s, p, top, m, balls);
+  const body = placeBalls(t, s, p, top, m, balls, broken);
+  if (broken !== null) {
+    const grip = 1 - smooth(0.1, 0.9, broken);   // lets go of the pointer and of the idle float
+    return {
+      count: body.count, neck: body.neck, stretch: 1,
+      floatPx: touch.floatPx * grip, grip,
+      glass: 1, morph: broken < 0.6 ? 0.9999 : 0, ripple: 0, crystal: 1, round: s.round,
+      touch: broken < 0.6 ? {x: touch.x, y: touch.y, radius: -0.25 + 3.4 * Math.pow(broken / 0.6, 1.5),
+        on: smooth(0, 0.08, broken) * (1 - smooth(0.4, 0.6, broken))} : null,
+      metal: broken >= 0.6,
+      sweepAt: 0, sweep: 0, yaw: touch.yaw, pitch: -35.26 * DEG, roll: -10 * DEG,
+      blue: s.blue, orange: s.orange, pink: s.pink, scene: 1
+    };
+  }
 
   // Technology arrives as one decisive move: edges tighten quickly, then settle without a bounce.
   const lead = s.morph * 0.3;
@@ -186,6 +217,7 @@ export function stateAt(t, s, {still = false, top = 2.2, balls}) {
     stretch: 1 + body.speed * s.stretch,
     floatPx: still ? 0 : Math.sin((t - p.merge) * 1.15) * s.float * smooth(p.merge, p.flow + 0.6, t),
     // Metal clears into glass right after the pieces have joined.
+    grip: m, touch: null, metal: false,
     glass: smooth(p.flow - s.merge * 0.12, p.flow + s.flow * 0.55, t),
     morph: m,
     ripple: still ? 0 : 0.012 * s.organic * smooth(p.flow, p.flow + 0.6, t) * (1 - m),
@@ -196,9 +228,9 @@ export function stateAt(t, s, {still = false, top = 2.2, balls}) {
     yaw: (45 - (1 - m) * 80 + spun + swayed) * DEG,
     pitch: (-35.26 * (0.35 + 0.65 * m)) * DEG,
     roll: -10 * DEG * m,
-    blue: (0.35 * m + 0.65 * crystal) * s.blue,
-    orange: smooth(0.35, 1, crystal) * s.orange,
+    // The liquid already carries the colours of the finished cube.
+    blue: s.blue, orange: s.orange, pink: s.pink,
     // The page under the glass is revealed together with the real Hero text.
-    scene: still ? 1 : smooth(1.95, 2.7, t)
+    scene: still || touch ? 1 : smooth(1.95, 2.7, t)
   };
 }

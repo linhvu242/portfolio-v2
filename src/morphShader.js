@@ -3,10 +3,12 @@
  * parallel rays and shaded by three materials that hand over to each other:
  *
  *   chrome():  liquid metal - soft boxes above, black below, a thin bright rim.
- *   liquid():  dark iridescent glass - clear body, window reflections, and light panels at the
- *              side that disperse into colour bands wherever the shape is thick or folded.
- *   crystal(): cube - every wavelength is traced to the back on its own path, so the far edges
- *              and the colour pools inside split into a real spectrum.
+ *   liquid():  dark iridescent glass - black body, window reflections, and light that disperses
+ *              into colour bands wherever the shape is thick or folded.
+ *   crystal(): cube of the same dark glass - wedges of white light with spectral borders, blue
+ *              along the lower edges, magenta at the side, a red glow at the top.
+ *
+ * Touching the cube sends a wave out from the finger (uTouch) that turns it back into metal.
  */
 
 import {MAX_BALLS} from './morphTimeline';
@@ -27,8 +29,10 @@ export const MORPH_FRAGMENT = /* glsl */`
   uniform int uCount;
   uniform float uNeck, uStretch;       // how far balls reach for each other; vertical stretch
   uniform float uTime, uGlass, uMorph, uRipple, uRound, uScene, uChrome, uIris;
-  uniform float uRefraction, uDispersion, uFrost, uLight, uBlue, uOrange;
+  uniform float uRefraction, uDispersion, uFrost, uLight, uBlue, uOrange, uPink;
   uniform float uCrystal, uSweep, uSweepAt;   // uCrystal: 0 = organic, 1 = precise cube
+
+  uniform vec4 uTouch;         // break: xy of the touch, radius of the wave, 1 while breaking
 
   const float HALF = 0.6;      // cube half edge
   const float INNER_IOR = 1.2;   // low enough that the far edges stay readable through the front
@@ -55,7 +59,14 @@ export const MORPH_FRAGMENT = /* glsl */`
       float cube = length(max(b, 0.0)) + min(max(b.x, max(b.y, b.z)), 0.0) - uRound;
       // The cube grows upwards through the liquid instead of fading in everywhere at once.
       float height = clamp(p.y / 1.8 + 0.5, 0.0, 1.0);
-      d = uMorph >= 1.0 ? cube : mix(d, cube, smoothstep(0.0, 1.0, uMorph * 1.7 - height * 0.7));
+      float solid = smoothstep(0.0, 1.0, uMorph * 1.7 - height * 0.7);
+      // Touched: the cube lets go around the finger first and the wave runs outwards.
+      if (uTouch.w > 0.0) solid *= smoothstep(-0.30, 0.50, distance(p.xy, uTouch.xy) - uTouch.z + 0.35);
+      d = uMorph >= 1.0 ? cube : mix(d, cube, solid);
+    }
+    if (uTouch.w > 0.0) {
+      float wave = distance(p.xy, uTouch.xy) - uTouch.z;
+      d += 0.035 * sin(wave * 13.0) * exp(-wave * wave * 9.0) * uTouch.w;
     }
     if (uRipple > 0.0001) {
       d += uRipple * sin(p.x * 3.1 + uTime * 1.9) * sin(p.y * 3.4 - uTime * 1.5) * sin(p.z * 2.8 + uTime * 1.2 + 1.0);
@@ -114,22 +125,42 @@ export const MORPH_FRAGMENT = /* glsl */`
     return max(min(a.x, a.y), min(max(a.x, a.y), a.z));
   }
 
-  // Pools of light held inside the cube. Each falls off to black, so faces read as gradients.
+  // Colour held inside the dark glass. Everything falls off to black between the pools.
   vec3 pools(vec3 q, vec3 n) {
     vec3 silver = vec3(0.80, 0.86, 0.90);
-    vec3 steel = mix(silver * 0.6, vec3(0.20, 0.41, 0.64), uBlue);
-    vec3 azure = mix(silver * 0.4, vec3(0.09, 0.40, 0.80), uBlue);
-    vec3 orange = mix(silver * 0.5, vec3(1.0, 0.27, 0.05), uOrange);
-    vec3 amber = mix(silver * 0.7, vec3(1.0, 0.66, 0.36), uOrange);
+    vec3 blue = mix(silver * 0.3, vec3(0.06, 0.19, 0.42), uBlue);
+    vec3 ice = mix(silver * 0.6, vec3(0.66, 0.78, 0.95), uBlue);
+    vec3 red = mix(silver * 0.3, vec3(0.86, 0.17, 0.07), uOrange);
+    vec3 pink = mix(silver * 0.3, vec3(0.66, 0.17, 0.46), uPink);
     float side = 0.35 + 0.65 * abs(dot(n, normalize(vec3(0.62, 0.38, -0.68))));
     float under = 0.3 + 0.7 * abs(dot(n, normalize(vec3(-0.2, -0.8, -0.55))));
-    vec3 c = steel * 1.35 * gauss(q, vec3(0.62, 0.72, -0.15), 0.72) * side;
-    c += azure * 0.8 * gauss(q, vec3(-0.22, -0.18, -0.95), 0.34) * under;
-    c += orange * 1.1 * gauss(q, vec3(0.26, -0.42, -0.62), 0.44) * under;
-    c += amber * 0.55 * gauss(q, vec3(0.34, -0.52, -0.55), 0.22) * under;   // hot core, so the orange is not one flat tone
-    c += amber * 1.0 * gauss(q, vec3(0.42, -0.98, 0.1), 0.44) * under;
-    c += silver * 0.85 * gauss(q, vec3(-0.78, -0.5, 0.0), 0.46) * side;
-    c += orange * 0.7 * gauss(q, vec3(-0.55, 0.78, 0.05), 0.24);
+    // Blue light seeps in along the two lower edges and turns icy right at the border.
+    vec2 low = vec2(dot(q.xy, vec2(-0.55, -0.835)), dot(q.xy, vec2(0.60, -0.80)));
+    vec3 c = blue * 1.5 * (smoothstep(0.30, 0.86, low.x) + smoothstep(0.36, 0.90, low.y)) * under;
+    c += ice * 1.0 * (smoothstep(0.62, 0.95, low.x) + 0.7 * smoothstep(0.68, 0.98, low.y));
+    c += red * 1.15 * gauss(q, vec3(0.26, 0.56, -0.35), 0.21) * side;
+    c += red * 0.45 * gauss(q, vec3(-0.36, 0.20, -0.7), 0.22);
+    c += pink * 1.15 * smoothstep(0.50, 0.74, q.x - q.y * 0.10) * smoothstep(0.75, 0.25, abs(q.y + 0.02));
+    c += pink * 0.75 * gauss(q, vec3(0.22, -0.36, -0.6), 0.23) * under;
+    c += blue * 0.9 * gauss(q, vec3(-0.50, 0.42, -0.3), 0.26);
+    return c;
+  }
+
+  // A wedge of white light crossing the block: \`a\` points across it, \`b\` along it. It gets wider by
+  // \`grow\` along b, and each wavelength is moved sideways, so only its borders break into colour.
+  float beam(vec2 q, vec2 a, float at, float width, float grow, float soft, float shift) {
+    vec2 b = vec2(-a.y, a.x);
+    float w = width + grow * dot(q, b);
+    return smoothstep(w, w - soft, abs(dot(q, a) - at + shift)) * smoothstep(0.0, 0.05, w);
+  }
+
+  float beams(vec3 q, float shift) {
+    float c = 1.05 * beam(q.xy, vec2(0.985, 0.17), -0.74, 0.115, -0.17, 0.035, shift * 1.2)
+        * smoothstep(0.34, 0.05, q.y);
+    c += 0.95 * beam(q.xy, vec2(0.96, -0.28), 0.70, 0.045, -0.10, 0.03, shift) * smoothstep(0.32, 0.02, q.y);
+    c += 0.60 * beam(q.xy, vec2(0.80, -0.60), 0.52, 0.035, -0.10, 0.04, shift * 1.3) * smoothstep(-0.18, -0.42, q.y);
+    c += 0.55 * beam(q.xy, vec2(0.52, 0.854), 0.36, 0.022, 0.05, 0.03, shift * 1.1) * smoothstep(0.10, 0.3, q.y);
+    c += 0.50 * beam(q.xy, vec2(-0.62, 0.785), 0.44, 0.022, 0.03, 0.03, shift * 1.1) * smoothstep(0.12, 0.34, q.y);
     return c;
   }
 
@@ -148,40 +179,50 @@ export const MORPH_FRAGMENT = /* glsl */`
       vec3 m = normalAt(q, 0.02);
       float e = edge(q);
       vec3 c = pools(q, m);
-      // Far edges: a soft bright line with a darker shoulder, as in a solid polished block.
-      c *= 1.0 - 0.55 * smoothstep(0.72, 0.9, e) * uCrystal;
-      c += vec3(0.80, 0.86, 0.90) * 0.62 * smoothstep(0.86, 0.985, e) * uCrystal;
+      // Far edges: a dark shoulder and a thin line, as in a solid polished block.
+      c *= 1.0 - 0.7 * smoothstep(0.76, 0.9, e) * uCrystal;
+      c += vec3(0.80, 0.86, 0.90) * 0.42 * smoothstep(0.91, 0.985, e) * uCrystal;
       // One faint internal reflection adds depth behind the first set of edges.
       if (i == 3) {
         vec3 r = reflect(d, m);
         vec3 s = q - m * 0.01;
         vec3 q2 = s + r * cross_glass(s, r);
-        ghost = pools(q2, normalAt(q2, 0.02)) * 0.28 + 0.22 * smoothstep(0.86, 0.99, edge(q2)) * uCrystal;
+        ghost = pools(q2, normalAt(q2, 0.02)) * 0.22 + 0.14 * smoothstep(0.9, 0.99, edge(q2)) * uCrystal;
       }
-      vec3 band = spectrum(w);
-      sum += c * band;
-      weight += band;
+      // Tracing is the costly part, so the beams get three finer wavelengths per traced path.
+      for (int j = -1; j <= 1; j++) {
+        float v = clamp(w + float(j) / 15.0, 0.0, 1.0);
+        vec3 band = spectrum(v);
+        sum += (c + beams(q, (v - 0.5) * 0.075 * uDispersion)) * band;
+        weight += band;
+      }
     }
     vec3 rgb = sum / weight + ghost;
 
-    // A little extra saturation and contrast keeps the darks deep between the pools of light.
-    rgb = max(mix(vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))), rgb, 1.22), 0.0);
-    rgb *= smoothstep(-0.12, 0.42, max(rgb.r, max(rgb.g, rgb.b)));
+    // Extra saturation and contrast keep the body black between the lights.
+    rgb = max(mix(vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))), rgb, 1.0 + 0.10 * uIris), 0.0);
+    rgb *= smoothstep(-0.06, 0.40, max(rgb.r, max(rgb.g, rgb.b)));
 
     // The Hero text stays a quiet, frosted presence: it must not compete with the light.
     vec3 mid = refract(rd, n, 1.0 / INNER_IOR);
-    rgb += frosted(p.xy + mid.xy * uRefraction * 1.5, uFrost + 0.6) * 0.17 * (1.0 - smoothstep(0.8, 0.95, edge(p)));
+    rgb += frosted(p.xy + mid.xy * uRefraction * 1.5, uFrost + 0.6) * 0.09 * (1.0 - smoothstep(0.8, 0.95, edge(p)));
 
-    // Front surface: strip lights catch the bevels, the faces only pick up a faint sheen.
+    // Front surface: each bevel is a black band holding thin white lines that split at their borders.
     vec3 r = reflect(rd, n);
     float bevel = smoothstep(0.88, 0.97, edge(p));
-    float lines = window(r, vec3(-0.75, 0.5, 0.35), vec2(0.30, 0.9), 0.12)
-      + window(r, vec3(0.85, 0.35, 0.2), vec2(0.22, 0.9), 0.12) * 0.9
-      + window(r, vec3(0.1, -0.9, 0.3), vec2(0.8, 0.22), 0.12) * 0.7;
-    rgb *= 1.0 - 0.45 * bevel;
-    vec3 tint = mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.82, 0.62), smoothstep(0.1, -0.8, p.y) * uOrange);
-    rgb += tint * lines * bevel * 0.95;
-    rgb += vec3(0.5, 0.62, 0.75) * 0.05 * smoothstep(-0.8, 0.9, p.y + p.x * 0.4) * (1.0 - bevel);
+    rgb *= 1.0 - 0.8 * bevel;
+    vec3 lines;
+    for (int k = 0; k < 3; k++) {
+      vec3 s = r + vec3(0.7, 0.5, 0.0) * float(k - 1) * 0.10 * uDispersion;
+      lines[k] = window(s, vec3(-0.75, 0.5, 0.35), vec2(0.26, 0.9), 0.09)
+        + window(s, vec3(0.85, 0.35, 0.2), vec2(0.20, 0.9), 0.09)
+        + window(s, vec3(0.1, -0.9, 0.3), vec2(0.8, 0.20), 0.09) * 0.8;
+    }
+    rgb += lines * bevel;
+    // The outline catches light too: brightest at the top right and the bottom corner, as on polished glass.
+    float outline = smoothstep(0.55, 0.25, -dot(n, rd)) * bevel;
+    rgb += vec3(0.95, 0.97, 1.0) * outline * (0.25 + 0.75 * max(smoothstep(0.2, 0.9, dot(n.xy, vec2(0.6, 0.8))), smoothstep(0.5, 1.0, -n.y)));
+    rgb += vec3(0.45, 0.55, 0.75) * 0.018 * (1.0 - bevel);
     return rgb;
   }
 
@@ -199,7 +240,8 @@ export const MORPH_FRAGMENT = /* glsl */`
     // Light from behind wraps into a thin line, with a dark line just inside it.
     float outline = smoothstep(0.40, 0.24, c) * smoothstep(0.02, 0.14, c);
     rgb *= 1.0 - 0.75 * smoothstep(0.52, 0.40, c) * smoothstep(0.24, 0.36, c);
-    rgb += white * outline * (0.80 + 0.25 * n.y);
+    vec3 film = 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + c * 3.0 + p.y * 0.3 + p.x * 0.2));
+    rgb += mix(white, film * 1.25, min(0.45 * uIris, 1.0)) * outline * (0.80 + 0.25 * n.y);
     return rgb * uChrome;
   }
 
@@ -240,15 +282,16 @@ export const MORPH_FRAGMENT = /* glsl */`
       vec3 band = spectrum(w);
       vec3 e = refract(d, -m, 1.38 + (w - 0.5) * 0.24 * uIris);
       if (dot(e, e) < 0.01) e = normalize(d - m * dot(d, m) + m * 0.15);
-      sum += panels(e) * band;
+      sum += (panels(e) + beams(q, (w - 0.5) * 0.22 * uIris) * 0.7) * band;
       weight += band;
     }
-    // A trace of milky volume, so the clear body still reads as a solid form.
-    vec3 rgb = sum / weight + vec3(0.10, 0.12, 0.16) * smoothstep(0.9, 0.2, c) * smoothstep(-0.9, 0.9, n.y - n.x * 0.5);
-    rgb = max(mix(vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))), rgb, 1.0 + 0.15 * uIris), 0.0);
+    vec3 rgb = sum / weight + pools(q, m) * 0.9 * uIris;
+    // Dark glass: light gathers where the body bends and the flat centre stays almost black.
+    rgb = max(mix(vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))), rgb, 1.0 + 0.35 * uIris), 0.0);
+    rgb *= smoothstep(-0.05, 0.36, max(rgb.r, max(rgb.g, rgb.b)));
 
     // The Hero text drifts through the clear body.
-    rgb += frosted(p.xy + (q.xy - p.xy + d.xy * 0.5) * uRefraction, uFrost + 0.8) * 0.22 * smoothstep(0.1, 0.6, c);
+    rgb += frosted(p.xy + (q.xy - p.xy + d.xy * 0.5) * uRefraction, uFrost + 0.8) * 0.10 * smoothstep(0.1, 0.6, c);
 
     // A daylight window with bars, bent by the surface.
     vec3 facing = vec3(-0.50, 0.42, 0.75);
@@ -305,11 +348,15 @@ export const MORPH_FRAGMENT = /* glsl */`
     // Glass spreads across the metal from one side, with a colour fringe on the moving border.
     float front = uGlass * 3.4 - 1.7 - (p.x * 0.55 - p.y * 0.75);
     float clear = uGlass <= 0.0 ? 0.0 : uGlass >= 1.0 ? 1.0 : smoothstep(-0.35, 0.35, front);
+    if (uTouch.w > 0.0) {
+      front = (distance(p.xy, uTouch.xy) - uTouch.z) * 2.2;
+      clear = smoothstep(-0.35, 0.35, front);
+    }
     float solid = smoothstep(0.05, 0.75, uCrystal);
     vec3 rgb = vec3(0.0);
     if (clear < 1.0) rgb += chrome(p, n, rd) * (1.0 - clear);
     if (clear > 0.0 && solid < 1.0) rgb += liquid(p, n, rd) * clear * (1.0 - solid);
-    if (solid > 0.0) rgb += crystal(p, n, rd) * solid;
+    if (solid > 0.0) rgb += crystal(p, n, rd) * clear * solid;
     vec3 fringe = 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + front * 1.2));
     rgb += fringe * clear * (1.0 - clear) * 0.7 * uIris * (1.0 + dot(n, rd));
 

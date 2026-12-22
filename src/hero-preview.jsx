@@ -6,7 +6,7 @@ import {MORPH_DEFAULTS, MORPH_SCHEMA, phasesOf} from './morphTimeline';
 import './style.css';
 import './hero-preview.css';
 
-const STORAGE_KEY = 'hero-morph-settings-v3';
+const STORAGE_KEY = 'hero-morph-settings-v4';
 const SPEEDS = [0.25, 0.5, 1];
 
 function loadSettings() {
@@ -29,6 +29,7 @@ function createClock(getArtboard) {
     t: startPaused ? Math.max(0, requestedTime) : 0,
     playing: false,
     speed: 1,
+    touch: null,   // set once the cube has been touched; the Hero text then stays in place
     onTick: null,
     tick(delta) {
       if (clock.playing) clock.t += delta * clock.speed;
@@ -38,8 +39,9 @@ function createClock(getArtboard) {
       getArtboard()?.getAnimations({subtree: true}).forEach(animation => {
         if (animation instanceof CSSTransition) return;
         const {endTime} = animation.effect.getComputedTiming();
-        const time = clock.t * 1000;
         animation.playbackRate = clock.speed;
+        if (clock.touch && endTime === Infinity) return;   // loops simply keep running
+        const time = clock.touch ? endTime : clock.t * 1000;
         // finish() rather than pause at the end: the current cube waits for `finished`.
         if (time >= endTime) { animation.finish(); return; }
         animation.pause();
@@ -142,10 +144,11 @@ function App() {
   const [error, setError] = useState('');
 
   const play = value => { clock.set({playing: value}); setPlaying(value); };
-  const seek = t => { clock.set({t, playing: false}); setPlaying(false); };
+  const seek = t => { clock.set({t, playing: false, touch: null}); setPlaying(false); };
+  const touchCube = (t, touch) => { clock.set({t, touch, playing: true}); setPlaying(true); };
   const replay = () => {
-    if (!current) { clock.set({t: 0, playing: true}); setPlaying(true); return; }
-    clock.set({t: 0, playing: false});   // the glass has to be rebuilt first; onReady starts both together
+    if (!current) { clock.set({t: 0, playing: true, touch: null}); setPlaying(true); return; }
+    clock.set({t: 0, playing: false, touch: null});   // the glass has to be rebuilt first; onReady starts both together
     setCurrent(false);
   };
   const fail = message => { seek(phasesOf(live.current).idle); setError(message); };
@@ -177,7 +180,7 @@ function App() {
   });
 
   const showCurrent = current || Boolean(error);
-  const glass = showCurrent ? undefined : <MorphGlass clock={clock} settings={live} onFail={fail}
+  const glass = showCurrent ? undefined : <MorphGlass clock={clock} settings={live} onFail={fail} onTouch={touchCube}
     onReady={() => { if (startPaused || clock.t > 0) clock.syncPage(); else play(true); }}/>;
 
   return <main ref={stage} className="hero-preview">

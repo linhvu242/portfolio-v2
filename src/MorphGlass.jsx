@@ -2,7 +2,7 @@ import React, {useEffect, useRef} from 'react';
 import * as THREE from 'three';
 import {paintScene} from './GlassLens';
 import {MORPH_FRAGMENT, MORPH_VERTEX} from './morphShader';
-import {MAX_BALLS, stateAt} from './morphTimeline';
+import {MAX_BALLS, breakStart, canBreak, stateAt} from './morphTimeline';
 
 const REST = {x: 761, y: 449};   // centre of the current Hero cube on the 1440 x 900 artboard
 const UNIT = 322;                // artboard px per shader unit; gives the current cube's outline size
@@ -13,16 +13,19 @@ const DEG = Math.PI / 180;
  * Draws the morph inside the Hero artboard, above the text. `clock` owns the time
  * ({t, tick(delta)}), `settings` is a ref so sliders never rebuild the scene.
  */
-export default function MorphGlass({clock, settings, onReady, onFail}) {
+export default function MorphGlass({clock, settings, onReady, onFail, onTouch}) {
   const hostRef = useRef(null);
+  const buttonRef = useRef(null);
 
   useEffect(() => {
     const host = hostRef.current;
     const artboard = host?.parentElement;
+    const button = buttonRef.current;
     if (!host || !artboard) return undefined;
 
     const canvas = document.createElement('canvas');
     canvas.className = 'hero-lens-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: false, premultipliedAlpha: true});
@@ -45,6 +48,7 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const region = {w: 1440, h: artboard.offsetHeight || 900};
     const pointer = {x: 0, y: 0, active: false};
+    const shown = {yaw: 0, floatPx: 0};   // last drawn pose: the break starts from it
     const lag = {x: 0, y: 0, tx: 0, ty: 0};
     const rotation = new THREE.Matrix4();
     const euler = new THREE.Euler(0, 0, 0, 'XYZ');
@@ -62,10 +66,11 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
       uPage: {value: pageTexture},
       uBuffer: {value: new THREE.Vector2()}, uRegion: {value: new THREE.Vector2()}, uCenter: {value: new THREE.Vector2()},
       uRotation: {value: new THREE.Matrix3()},
-      uBalls: {value: new Float32Array(MAX_BALLS * 4)}, uCount: {value: 0}
+      uBalls: {value: new Float32Array(MAX_BALLS * 4)}, uCount: {value: 0},
+      uTouch: {value: new THREE.Vector4()}
     };
     for (const name of ['Unit', 'Time', 'Neck', 'Stretch', 'Glass', 'Morph', 'Ripple', 'Round', 'Scene', 'Chrome', 'Iris',
-      'Refraction', 'Dispersion', 'Frost', 'Light', 'Blue', 'Orange', 'Crystal', 'Sweep', 'SweepAt']) uniforms[`u${name}`] = {value: 0};
+      'Refraction', 'Dispersion', 'Frost', 'Light', 'Blue', 'Orange', 'Pink', 'Crystal', 'Sweep', 'SweepAt']) uniforms[`u${name}`] = {value: 0};
 
     const material = new THREE.ShaderMaterial({
       vertexShader: MORPH_VERTEX, fragmentShader: MORPH_FRAGMENT, uniforms,
@@ -127,7 +132,7 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
       const still = reduced.matches;
       const unit = UNIT * s.size;
       const restY = REST.y * region.h / 900;
-      const st = stateAt(clock.t, s, {still, top: restY / unit + 0.7, balls: uniforms.uBalls.value});
+      const st = stateAt(clock.t, s, {still, top: restY / unit + 0.7, balls: uniforms.uBalls.value, touch: clock.touch});
       uniforms.uCount.value = st.count;
 
       if (pointer.active && !still) {
@@ -150,21 +155,32 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
       drawnSettings = s;
 
       uniforms.uCenter.value.set(
-        REST.x + lag.x * s.follow * st.morph,
-        restY + st.floatPx + lag.y * s.follow * st.morph
+        REST.x + lag.x * s.follow * st.grip,
+        restY + st.floatPx + lag.y * s.follow * st.grip
       );
       euler.set(
-        st.pitch + lag.y / region.h * 2 * s.tilt * DEG * st.morph,
-        st.yaw + lag.x / region.w * 2 * s.tilt * DEG * st.morph, st.roll
+        st.pitch + lag.y / region.h * 2 * s.tilt * DEG * st.grip,
+        st.yaw + lag.x / region.w * 2 * s.tilt * DEG * st.grip, st.roll
       );
       rotation.makeRotationFromEuler(euler).transpose();
       uniforms.uRotation.value.setFromMatrix4(rotation);
 
+      if (st.touch) uniforms.uTouch.value.set(st.touch.x, st.touch.y, st.touch.radius, Math.max(st.touch.on, 1e-4));
+      else uniforms.uTouch.value.set(0, 0, 0, 0);
+
+      // The button lies over the cube and only exists for the pointer while there is a cube to break.
+      const ready = !still && canBreak(clock.t, s);
+      if (button.disabled === ready) button.disabled = !ready;
+      const {x: cx, y: cy} = uniforms.uCenter.value;
+      button.style.transform = `translate(${cx}px, ${cy}px) scale(${unit / UNIT})`;
+      shown.yaw = st.yaw;
+      shown.floatPx = st.floatPx;
+
       const values = {
-        Unit: unit, Time: clock.t, Neck: st.neck, Stretch: st.stretch, Glass: st.glass, Morph: st.morph,
+        Unit: unit, Time: clock.t, Neck: st.neck, Stretch: st.stretch, Glass: st.metal ? 0 : st.glass, Morph: st.morph,
         Ripple: st.ripple, Round: st.round, Scene: st.scene, Chrome: s.chrome, Iris: s.iris,
         Refraction: s.refraction, Dispersion: s.dispersion, Frost: s.frost, Light: s.light,
-        Blue: st.blue, Orange: st.orange, Crystal: st.crystal, Sweep: st.sweep, SweepAt: st.sweepAt
+        Blue: st.blue, Orange: st.orange, Pink: st.pink, Crystal: st.crystal, Sweep: st.sweep, SweepAt: st.sweepAt
       };
       for (const name in values) uniforms[`u${name}`].value = values[name];
       renderer.render(scene, camera);
@@ -187,6 +203,18 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
       frame = requestAnimationFrame(loop);
     };
 
+    const onBreak = event => {
+      const s = settings.current;
+      if (reduced.matches || !canBreak(clock.t, s)) return;
+      const box = artboard.getBoundingClientRect();
+      const {x: cx, y: cy} = uniforms.uCenter.value;
+      const unit = uniforms.uUnit.value;
+      // A key press has no position (detail 0), so it breaks from the centre.
+      const keyboard = event.detail === 0;
+      const x = keyboard ? 0 : ((event.clientX - box.left) * region.w / box.width - cx) / unit;
+      const y = keyboard ? 0 : (cy - (event.clientY - box.top) * region.h / box.height) / unit;
+      onTouch(breakStart(s), {x, y, ...shown});
+    };
     const onPointer = event => { pointer.x = event.clientX; pointer.y = event.clientY; pointer.active = true; };
     const onLeave = () => { pointer.active = false; };
     let resizeTimer = 0;
@@ -206,7 +234,8 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
         onFail?.('Shader không chạy được trên GPU này, đang hiển thị khối kính hiện tại.');
         return;
       }
-      host.appendChild(canvas);
+      host.prepend(canvas);
+      button.addEventListener('click', onBreak);
       observer.observe(artboard);
       window.addEventListener('resize', onWindowResize);
       window.addEventListener('pointermove', onPointer, {passive: true});
@@ -223,6 +252,7 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
       clearInterval(refresh);
       clearTimeout(resizeTimer);
       observer.disconnect();
+      button.removeEventListener('click', onBreak);
       window.removeEventListener('resize', onWindowResize);
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('blur', onLeave);
@@ -238,5 +268,7 @@ export default function MorphGlass({clock, settings, onReady, onFail}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clock, settings]);
 
-  return <div ref={hostRef} className="hero-lens-host" aria-hidden="true"/>;
+  return <div ref={hostRef} className="hero-lens-host">
+    <button ref={buttonRef} type="button" className="morph-touch" aria-label="Tách khối kính thành giọt thủy ngân" disabled/>
+  </div>;
 }
