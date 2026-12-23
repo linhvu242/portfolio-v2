@@ -117,7 +117,10 @@ export default function SoundToggle() {
   };
 
   return <button type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}`} aria-pressed={on}
-    aria-label={text.sound} title={text.sound} onClick={toggle}>
-    <span aria-hidden="true"/><span aria-hidden="true"/><span aria-hidden="true"/><span aria-hidden="true"/>
+    onClick={toggle}>
+    {text.sound}
+    <svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true">
+      <path d="M-12 6.5c2.2 0 3.8-5 6-5s3.8 5 6 5 3.8-5 6-5 3.8 5 6 5 3.8-5 6-5 3.8 5 6 5"/>
+    </svg>
   </button>;
 }
