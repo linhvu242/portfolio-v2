@@ -1,13 +1,17 @@
 /*
  * What the mouse does to the page, as if a small piece of glass lay under it:
  *   large titles   the letters near it go a little soft and take the colours of the glass
- *   work pictures  a round lens, drawn by the shader in WorkSelection.jsx from `lens`, with "View" in it
+ *   the same, and the work pictures
+ *                  a drop of the liquid glass of the Hero bends what is right under it, see glassDrop.js;
+ *                  the Hero has its own. Over a work picture it carries the word "View"
  * Links and buttons are plain CSS, see glass-hover.css. Touch and reduced motion get none of this.
  */
+import {createGlassDrop} from './glassDrop';
 import './glass-hover.css';
 
 const TITLES = '.hero-title-svg.is-soft-in, .work-design-title, .work-design-count, .process-title, .site-footer-pitch h2, .site-footer-name';
 const LETTERS = '.soft-grain';
+const BENT = '.work-design-title, .work-design-count, .process-title, .site-footer-pitch h2, .site-footer-name';
 const COVERS = 'dialog, aside, .glass-settings';   // over these the page below stays as it is
 const IN = 10, OUT = 5;      // speed of a letter: about .3s in, .6s out
 const ROOM = 0.8;            // em around a letter, --room in reveal.css
@@ -15,8 +19,8 @@ const PAD = 0.3;             // em around its ink while it is coloured, see glas
 // From the middle of the glass outwards; the same colours as SPECTRUM in ProcessSection.jsx.
 const RINGS = [[0, [150, 190, 255]], [0.22, [47, 107, 255]], [0.45, [200, 62, 196]], [0.64, [255, 74, 31]], [0.82, [255, 190, 96]], [1, [255, 255, 255]]];
 
-/** The glass in window px, trailing the mouse a little. `media` is the work picture under it, if any. */
-export const lens = {x: 0, y: 0, media: null};
+/* The glass in window px, trailing the mouse a little. `media` is the work picture under it, if any. */
+const lens = {x: 0, y: 0, media: null};
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const colour = (rgb, strength) => `rgb(${rgb.map(c => Math.round(255 + (c - 255) * strength * 0.88)).join(' ')})`;
@@ -76,6 +80,7 @@ export function attachGlassHover(label) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mouse = {x: 0, y: 0, on: false};
   const lit = new Map();   // letter -> its state while it is coloured
+  const drop = {glass: undefined, on: 0, unit: 80, time: 0, pull: {x: 0, y: 0}, em: 0};   // glass: made when first needed
   let frame = 0, last = 0, scrolled = false;
 
   const aim = target => {
@@ -91,8 +96,11 @@ export function attachGlassHover(label) {
 
   const measure = () => {
     const found = new Map();
+    drop.em = 0;
     if (!mouse.on || lens.media) return found;
+    let closest = 0;
     document.querySelectorAll(TITLES).forEach(title => {
+      const bent = title.matches(BENT);
       const box = title.getBoundingClientRect();
       if (lens.y < box.top - 260 || lens.y > box.bottom + 260 || lens.x < box.left - 260 || lens.x > box.right + 260) return;
       title.querySelectorAll(LETTERS).forEach(letter => {
@@ -104,12 +112,38 @@ export function attachGlassHover(label) {
         const away = Math.hypot(Math.max(left - lens.x, 0, lens.x - left - width), Math.max(top - lens.y, 0, lens.y - top - height));
         const close = clamp(1 - away / reach);
         if (!close || !atRest(letter.firstElementChild)) return;
+        if (bent && close > Math.max(0.55, closest)) { closest = close; drop.em = em * scale; }
         const svg = letter.querySelector('svg')?.viewBox.baseVal;
         found.set(letter, {goal: close * close * (3 - 2 * close), x: (lens.x - left) / scale, y: (lens.y - top) / scale, reach: reach / scale, em,
           view: svg && {x: svg.x, y: svg.y, zoom: svg.width * scale / width}});
       });
     });
     return found;
+  };
+
+  const prepare = () => { if (drop.glass === undefined) drop.glass = createGlassDrop(); };
+  // The drop wells up over a title or a work picture, flows while it is there and shrinks away.
+  // Returns whether it is still to be drawn.
+  const ride = delta => {
+    const goal = drop.em || lens.media ? 1 : 0;
+    if (goal) prepare();
+    document.documentElement.classList.toggle('is-bending', Boolean(goal && drop.glass?.ready));
+    if (!drop.glass || !goal && !drop.on) return false;
+    const ease = speed => 1 - Math.exp(-delta * speed);
+    const unit = lens.media ? 118 : drop.em ? Math.min(150, Math.max(92, drop.em * 0.52)) : drop.unit;
+    drop.unit = drop.on ? drop.unit + (unit - drop.unit) * ease(8) : unit;
+    drop.on += (goal - drop.on) * ease(goal ? IN : OUT * 1.6);
+    if (!goal && drop.on < 0.02) drop.on = 0;
+    drop.time += delta;
+    const far = Math.hypot(mouse.x - lens.x, mouse.y - lens.y), long = Math.min(0.7, far / 130) / (far || 1);
+    drop.pull.x += ((mouse.x - lens.x) * long - drop.pull.x) * ease(9);
+    drop.pull.y += ((mouse.y - lens.y) * long - drop.pull.y) * ease(9);
+    // Its letters are paler than those around it, so that the split of the light shows at their borders.
+    drop.glass.draw({...drop, x: lens.x, y: lens.y, reach: drop.unit * 2.6,
+      letters: [...document.querySelectorAll(BENT)].flatMap(title => [...title.querySelectorAll(LETTERS)]),
+      media: [...document.querySelectorAll('.work-design-media')],
+      rings: RINGS.map(([at, rgb]) => [at, colour(rgb, 0.45 * drop.on)])});
+    return true;
   };
 
   const run = now => {
@@ -134,6 +168,7 @@ export function attachGlassHover(label) {
       const gone = !letter.isConnected || state.near < 0.004 && !goal || !found.has(letter) && !atRest(letter.firstElementChild);
       if (gone) { clear(letter); lit.delete(letter); } else paint(letter, state);
     });
+    if (ride(delta)) moving = true;
     if (moving) wake(); else last = 0;
   };
   const wake = () => { if (!frame) frame = requestAnimationFrame(run); };
@@ -153,6 +188,8 @@ export function attachGlassHover(label) {
   };
   const scroll = () => { if (mouse.on) { scrolled = true; wake(); } };
   const leave = () => { stop(); wake(); };
+  // Its shader takes a moment to compile: have it done before the first title is reached.
+  const early = able.matches && !reduced.matches ? setTimeout(prepare, 3500) : 0;
   window.addEventListener('pointermove', move, {passive: true});
   window.addEventListener('scroll', scroll, {passive: true});
   window.addEventListener('blur', leave);
@@ -160,8 +197,11 @@ export function attachGlassHover(label) {
   reduced.addEventListener('change', leave);
   return () => {
     cancelAnimationFrame(frame);
+    clearTimeout(early);
     stop();
     lit.forEach((state, letter) => clear(letter));
+    drop.glass?.dispose();
+    document.documentElement.classList.remove('is-bending');
     window.removeEventListener('pointermove', move);
     window.removeEventListener('scroll', scroll);
     window.removeEventListener('blur', leave);

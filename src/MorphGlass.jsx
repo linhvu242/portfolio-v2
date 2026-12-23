@@ -81,7 +81,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       uBuffer: {value: new THREE.Vector2()}, uRegion: {value: new THREE.Vector2()}, uCenter: {value: new THREE.Vector2()},
       uRotation: {value: new THREE.Matrix3()},
       uBalls: {value: new Float32Array(LOBES * 4)}, uCount: {value: LOBES},
-      uTouch: {value: new THREE.Vector4()}, uHover: {value: new THREE.Vector3()}
+      uTouch: {value: new THREE.Vector4()}, uHover: {value: new THREE.Vector3()}, uSplit: {value: 0.08}
     };
     for (const name of ['Unit', 'Time', 'Neck', 'Glass', 'Morph', 'Ripple', 'Round', 'Scene', 'Chrome', 'Iris',
       'Refraction', 'Dispersion', 'Frost', 'Light', 'Blue', 'Orange', 'Pink', 'Clear', 'Crystal', 'Sweep', 'SweepAt']) uniforms[`u${name}`] = {value: 0};

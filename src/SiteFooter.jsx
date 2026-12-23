@@ -33,7 +33,7 @@ export default function SiteFooter({onAction}) {
     <div className="site-footer-main">
       <div className="site-footer-pitch">
         <h2 className={landed ? 'is-soft-in' : undefined} aria-label="Let’s work together"><SoftText text="Let’s work together"/></h2>
-        <a className="site-footer-start glass-link glass-button" href={`mailto:${EMAIL}`}><span className="glass-line">Start a project</span><img src="/figma/footer-arrow.svg" width="22" height="22" alt=""/></a>
+        <a className="site-footer-start glass-link" href={`mailto:${EMAIL}`}><span className="glass-line">Start a project</span><img src="/figma/footer-arrow.svg" width="22" height="22" alt=""/></a>
       </div>
       <div ref={slotRef} className="site-footer-slot" aria-hidden="true"/>
       <address className="site-footer-contact">
