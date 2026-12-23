@@ -10,6 +10,8 @@ import usePortfolioScroll from './usePortfolioScroll';
 import ProcessSection from './ProcessSection';
 import SiteFooter from './SiteFooter';
 import SoundToggle from './SoundToggle';
+import Entrance from './Entrance';
+import {SHOW_ENTRANCE, hasEntered, onEnter} from './entrance';
 import './style.css';
 import MotionPlayground from './MotionPlayground';
 import {attachGlassHover} from './glassHover';
@@ -121,7 +123,9 @@ function Stage({section,onAction}) {
 function App(){
  const [modal,setModal]=useState(null);
  const {language,text,setLanguage}=useLanguage();
- const lenisRef=usePortfolioScroll(Boolean(modal));
+ const [inside,setInside]=useState(hasEntered);
+ useEffect(()=>onEnter(()=>setInside(true)),[]);
+ const lenisRef=usePortfolioScroll(Boolean(modal)||!inside);
  const dialog=useRef(null),lastFocus=useRef(null);
  const act=action=>{
    if(sections.some(s=>s.id===action)){
@@ -143,7 +147,8 @@ function App(){
     <CursorLineTrail/>
     <GlassHover/>
     <SoundToggle/>
-   <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
+   {SHOW_ENTRANCE&&<Entrance leaving={inside}/>}
+   <main inert={!inside}>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label={text.close}>×</button>
     {modal==='about'&&<><h2>{text.footerNav.about}</h2><p>{text.about}</p></>}

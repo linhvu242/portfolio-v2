@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {createSoundscape} from './soundscape';
 import {chosenClick} from './clickSounds';
 import {listenToReveals} from './revealSound';
+import {enter} from './entrance';
 import {useLanguage} from './i18n';
 import './sound.css';
 
@@ -47,12 +48,18 @@ export default function SoundToggle() {
         nextPhrase = now + 4000 + Math.random() * 3500;
       }
     };
+    const changed = () => {
+      setPlaying(context.state === 'running');
+      if (context.state !== 'running' || !wanted()) return;
+      look();
+      enter();   // the sound is there, so nothing holds the page back any more
+    };
     const apply = () => {
       if (!context) return;
       clearTimeout(sleep);
       clearInterval(timer);
       if (wanted()) {
-        context.resume().catch(() => {});
+        context.resume().then(changed).catch(() => {});
         sound.volume.gain.setTargetAtTime(1, context.currentTime, FADE / 3);
         look();
         timer = setInterval(look, LOOK_EVERY);
@@ -90,7 +97,7 @@ export default function SoundToggle() {
         if (!Context) return false;
         context = new Context();
         sound = createSoundscape(context);
-        context.onstatechange = () => { setPlaying(context.state === 'running'); if (wanted()) look(); };
+        context.onstatechange = changed;
       } else if (context.state === 'running') return true;
       apply();
       return false;
