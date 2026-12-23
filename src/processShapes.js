@@ -16,12 +16,21 @@ const BOX = 0.74, ROUND_BOX = 0.07;   // half width of the one cube, and of its 
 const VIEW = 42.3 * DEG;       // how far the camera looks down
 
 // Each block: half width, half height, height of its middle above the middle of the stack.
-const stack = widths => widths.map((width, i) => [width, HEIGHT, (1 - i) * STEP]);
+// Every shape is brought to about the same size on screen, and set so that its middle is the
+// middle of the drawing: scale grows or shrinks the whole stack.
+const stack = (widths, scale) => {
+  // How far a block reaches above and below its middle on screen, turned corner first.
+  const reach = width => (width * Math.SQRT2 * Math.sin(VIEW) + HEIGHT * Math.cos(VIEW)) / Math.cos(VIEW);
+  const top = Math.max(...widths.map((width, i) => (1 - i) * STEP + reach(width)));
+  const foot = Math.min(...widths.map((width, i) => (1 - i) * STEP - reach(width)));
+  const middle = (top + foot) / 2;
+  return widths.map((width, i) => [width * scale, HEIGHT * scale, ((1 - i) * STEP - middle) * scale]);
+};
 const NONE = [0, 0, 0];
 export const SHAPES = [
-  stack([CUBE, CUBE, SLAB]),          // 01 Discover
-  stack([CUBE, CUBE, CUBE]),          // 02 Design
-  stack([CUBE, SLAB, SLAB]),          // 03 Build
+  stack([CUBE, CUBE, SLAB], 0.92),    // 01 Discover
+  stack([CUBE, CUBE, CUBE], 1.32),    // 02 Design
+  stack([CUBE, SLAB, SLAB], 0.9),     // 03 Build
   [NONE, [BOX, BOX, 0], NONE]         // 04 Validation
 ];
 

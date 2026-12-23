@@ -16,7 +16,7 @@
 @media(max-width:699px){.process-marks{display:none}}
 .process-dial{position:absolute;left:50%;top:0;aspect-ratio:1;container-type:inline-size;transform-origin:50% 0;opacity:var(--show)}
 .process-dial>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.process-object{position:absolute;left:.85%;top:-1.7%;width:98.3%;aspect-ratio:616/542;opacity:var(--glass)}
+.process-object{position:absolute;left:-2.5%;top:3.8%;width:105%;aspect-ratio:616/542;opacity:var(--glass)}
 .process-dial circle,.process-tick{fill:none}
 /* Faint until the turn reaches them. */
 .process-circle{stroke:#fff;stroke-opacity:.36;stroke-width:2.4}
