@@ -1,5 +1,5 @@
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
-import {createProcessDoor} from './processDoor';
+import {createProcessCurtain} from './processCurtain';
 import './process.css';
 
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
@@ -9,18 +9,14 @@ export const LONG_COPY = 'My process connects research, strategy and design. I s
 export const SHORT_COPY = 'I start with the problem, set a clear direction, then build and test it with feedback.';
 const INTRO = 0.4;   // scroll length before the first step, in viewports
 const HOLD = 0.8;    // scroll length of each step, in viewports
-const ENTER = 0.4;   // the opening starts by itself when the stage has come up to this height
+const ENTER = 0.12;  // the curtain opens by itself once the stage has come up to this height
 /* When each part appears after the opening starts, in seconds: [start, length].
-   First the line of light comes down and flares open, then its light lands on the text, then the glass. */
-const LINE = [0, 0.9], FLARE = [0.6, 2.4], LAND = [1.1, 2], TEXT = [2.1, 1.9];
+   The curtain of light opens, the text grows in the gap, then the marker under it. */
+const OPEN = [0, 2], TEXT = [0.8, 1.7], THREAD = [2, 0.9];
 /* These wait until the text can be read: they are counted from the moment it is lit, plus READ for each word. */
-const RISE = [0, 1.1], LEAVE = [0, 1.8], GLASS = [1.1, 1], GROW = [1, 2.6], RING = [3.4, 1.3], LABELS = [4.1, 0.8];   // the ring waits for the full glass
-const LIT = 4.1, READ = 0.06;
-const DRIFT = 1.9;   // from here the edges keep drawing apart until they leave
-const SUBLINE = 0.45; // seconds between the title and the sentence under it
-const SPREAD = 0.6;  // seconds the light takes from the middle of the text to its ends
-const DOOR = 1.8;    // the light has left the screen
-const END = 4.9;       // everything is in place
+const RISE = [0, 1.2], GLASS = [0.25, 0.9], GROW = [0.1, 2.2], RING = [2, 1.3], LABELS = [2.7, 0.8];   // the ring waits for the full glass
+const LIT = 2.3, READ = 0.08;
+const END = 3.5;     // everything is in place
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const appear = (time, [start, length]) => { const t = clamp((time - start) / length); return 1 - (1 - t) ** 3; };
@@ -48,21 +44,19 @@ const TICKS = Array.from({length: 120}, (_, i) => {
 export default function ProcessSection({title = 'My process', copy = SHORT_COPY}) {
   const trackRef = useRef(null);
   const stageRef = useRef(null);
-  const doorRef = useRef(null);
+  const curtainRef = useRef(null);
   const dialRef = useRef(null);
-  const introRef = useRef(null);
   const [active, setActive] = useState(0);
   const [near, setNear] = useState(false);
   const [glassFailed, setGlassFailed] = useState(false);
 
   useEffect(() => {
-    const track = trackRef.current, stage = stageRef.current, canvas = doorRef.current;
+    const track = trackRef.current, stage = stageRef.current, canvas = curtainRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const outer = [...dialRef.current.querySelectorAll('.outer')], inner = [...dialRef.current.querySelectorAll('.inner')];
-    const intro = introRef.current, words = [...intro.querySelectorAll('span')];
-    const wait = LIT + words.length * READ, done = wait + END;
-    let door = null, frame = 0, visible = false, last = 0, time = -1, target = 0, step = 0, turn = 0, painted = '', delays = [], foot = 0.4;
-    try { door = createProcessDoor(canvas); } catch (error) { canvas.hidden = true; }
+    const wait = LIT + copy.split(' ').length * READ, done = wait + END;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, target = 0, step = 0, turn = 0, painted = '';
+    try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
 
     const paint = () => {
       const ring = appear(time - wait, RING), state = `${turn} ${ring}`;
@@ -87,50 +81,36 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
       frame = 0;
       const delta = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
+      clock += delta;
       const still = reduced.matches, goal = step * 90;
       if (time >= 0) time = still ? (target < 0.5 ? wait : done) : Math.min(done, time + delta * (target > 0.1 ? 2.5 : 1));   // hurry when the reader scrolls on
       turn = still || Math.abs(goal - turn) < 0.05 ? goal : turn + (goal - turn) * (1 - Math.exp(-delta * 4.5));
       const after = time - wait;
       paint();
-      words.forEach((word, i) => {
-        const shown = appear(time, [TEXT[0] + SUBLINE + delays[i], TEXT[1]]);
-        word.style.opacity = shown;
-        word.style.translate = shown < 1 ? `0 ${((1 - shown) * 0.6).toFixed(3)}em` : 'none';
-      });
-      stage.style.setProperty('--title', appear(time, [TEXT[0], 2.4]).toFixed(4));
-      stage.style.setProperty('--lift', appear(time, [TEXT[0], 2.8]).toFixed(4));
-      stage.style.setProperty('--rise', glide(after, RISE).toFixed(4));
-      stage.style.setProperty('--grow', glide(after, GROW).toFixed(4));
-      stage.style.setProperty('--glass', glide(after, GLASS).toFixed(4));
-      stage.style.setProperty('--labels', glide(after, LABELS).toFixed(4));
-      const covered = after < DOOR;
-      if (door) {
+      const set = (name, value) => stage.style.setProperty(name, value.toFixed(4));
+      set('--text', appear(time, TEXT));
+      set('--thread', appear(time, THREAD));
+      set('--rise', glide(after, RISE));
+      set('--grow', appear(after, GROW));
+      set('--glass', glide(after, GLASS));
+      set('--labels', glide(after, LABELS));
+      const open = still && time >= 0 ? 1 : glide(time, OPEN), covered = open < 1;
+      if (curtain) {
         canvas.style.visibility = covered ? 'visible' : 'hidden';
-        if (covered) door.draw({
-          line: glide(time, LINE), flare: glide(time, FLARE), land: glide(time, LAND), drift: clamp((time - DRIFT) / (wait - DRIFT)) ** 1.5,
-          leave: glide(after, LEAVE), foot, time: Math.max(0, time)
-        });
+        if (covered) curtain.draw(open, clock);
       }
-      if (visible && !still && ((time >= 0 && time < done) || turn !== goal)) wake();
+      // Before it opens the streaks keep moving, so the stage is alive while it comes into view.
+      if (visible && !still && (time < done || turn !== goal)) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };
     const onScroll = () => { read(); if (visible) wake(); };
-    const layout = () => {
-      const middle = stage.clientWidth / 2;
-      delays = words.map(word => Math.abs(intro.offsetLeft + word.offsetLeft + word.offsetWidth / 2 - middle) / middle * SPREAD);
-      const height = stage.clientHeight, top = 0.62 * height - intro.offsetHeight / 2;
-      foot = 1 - top / height - 0.012;
-      stage.style.setProperty('--center', `${top.toFixed(1)}px`);
-    };
     const resize = () => {
-      door?.resize(stage.clientWidth, stage.clientHeight, Math.min(1.5, window.devicePixelRatio || 1));
-      layout();
+      curtain?.resize(stage.clientWidth, stage.clientHeight, Math.min(1.5, window.devicePixelRatio || 1));
       read();
       wake();
     };
-    document.fonts?.ready.then(() => { layout(); wake(); });
-    const lost = event => { event.preventDefault(); door = null; canvas.hidden = true; };
+    const lost = event => { event.preventDefault(); curtain = null; canvas.hidden = true; };
     const sizes = new ResizeObserver(resize);
     sizes.observe(stage);
     const views = new IntersectionObserver(([entry]) => {
@@ -155,7 +135,7 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
       reduced.removeEventListener('change', wake);
       // The canvas stays with the component, so its context is kept for the next mount.
     };
-  }, []);
+  }, [copy]);
 
   const goTo = index => {
     const height = stageRef.current.offsetHeight;
@@ -166,7 +146,8 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
   return <section className="process-section" aria-label="Process">
     <div ref={trackRef} className="process-track" style={{'--length': 1 + INTRO + HOLD * STEPS.length}}>
       <div ref={stageRef} className="process-stage">
-        <div ref={introRef} className="process-intro"><h2>{title}</h2><p>{copy.split(' ').map((word, i) => <React.Fragment key={i}><span>{word}</span>{' '}</React.Fragment>)}</p></div>
+        <div className="process-intro"><h2>{title}</h2><p>{copy}</p></div>
+        <i className="process-thread" aria-hidden="true"/>
         <div ref={dialRef} className="process-dial">
           <div className="process-light" aria-hidden="true"/>
           <svg viewBox="0 0 1439 1439" aria-hidden="true">
@@ -181,7 +162,7 @@ export default function ProcessSection({title = 'My process', copy = SHORT_COPY}
           {STEPS.map((name, index) => <button key={name} type="button" className={`process-label at-${index}`}
             aria-current={active === index ? 'step' : undefined} onClick={() => goTo(index)}>{name}</button>)}
         </div>
-        <canvas ref={doorRef} className="process-door" aria-hidden="true"/>
+        <canvas ref={curtainRef} className="process-curtain" aria-hidden="true"/>
       </div>
     </div>
   </section>;
