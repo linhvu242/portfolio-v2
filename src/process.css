@@ -1,29 +1,32 @@
 .process-section{position:relative;background:#010101;color:#fff;font-family:"Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif}
 .process-track{position:relative;height:calc(var(--length)*100vh);height:calc(var(--length)*100svh)}
-.process-stage{--lit:0;--glass:0;--labels:0;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.process-stage{--glass:0;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .process-curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .process-curtain[hidden]{display:none}
-/* Faint until the light reaches it, then lit from the foot upwards, the way the light opens. */
-.process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(60px,4.17vw);width:min(1074px,calc(100% - 32px));margin:0 auto;padding-bottom:.18em;text-align:center;text-wrap:balance;font:700 clamp(30px,4.31vw,62px)/1 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;letter-spacing:0;color:transparent;background:linear-gradient(to top,#fff calc(var(--lit)*135% - 35%),rgb(255 255 255/.13) calc(var(--lit)*135%));-webkit-background-clip:text;background-clip:text}
-@media(min-width:700px){.process-title span{display:block}}
-/* The two squares of the design, level with the middle of the circle; they come in with the names of the steps. */
-.process-marks{position:absolute;inset:0;pointer-events:none;opacity:var(--labels)}
+/* Its letters come in and go out one by one, see ProcessSection. */
+.process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(60px,4.17vw);width:min(1074px,calc(100% - 32px));margin:0 auto;text-align:center;text-wrap:balance;font:700 clamp(30px,4.31vw,62px)/1 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;letter-spacing:0;color:#fff}
+@media(min-width:700px){.process-line{display:block}}
+.process-word{display:inline-block;white-space:nowrap}
+.process-letter{display:inline-block;opacity:0}
+.process-stage{--show:0}
+/* The two squares of the design; they come in with the circle. */
+.process-marks{position:absolute;inset:0;pointer-events:none;opacity:var(--show)}
 .process-marks:before,.process-marks:after{content:'';position:absolute;top:50%;translate:0 -50%;width:clamp(6px,.694vw,10px);aspect-ratio:1;background:#fff;left:min(24px,1.667vw)}
 .process-marks:after{left:auto;right:min(24px,1.667vw)}
 @media(max-width:699px){.process-marks{display:none}}
-.process-dial{position:absolute;left:50%;top:0;aspect-ratio:1;container-type:inline-size;transform-origin:50% 0}
-.process-pool,.process-object{opacity:var(--glass)}
+.process-dial{position:absolute;left:50%;top:0;aspect-ratio:1;container-type:inline-size;transform-origin:50% 0;opacity:var(--show)}
 .process-dial>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.process-object{position:absolute;left:4.24%;top:4.94%;width:91.65%;aspect-ratio:616/542;opacity:var(--glass)}
-.process-dial circle,.process-tick{fill:none;stroke-width:2}
-.process-circle{stroke:#5a5a5a;stroke-opacity:.6;stroke-dasharray:1}
-.process-arc{stroke:#fff}
-.process-tick{stroke:#e7e7e7}
-.process-label{position:absolute;padding:.5em .9em;border:0;background:none;color:#808080;font:400 max(12px,1.65cqw)/1.2 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;translate:-50% -50%;text-shadow:0 0 8px #010101,0 0 3px #010101;opacity:var(--labels);cursor:pointer;transition:color .5s}
+.process-object{position:absolute;left:.85%;top:-1.7%;width:98.3%;aspect-ratio:616/542;opacity:var(--glass)}
+.process-dial circle,.process-tick{fill:none}
+/* Faint until the turn reaches them. */
+.process-circle{stroke:#fff;stroke-opacity:.36;stroke-width:2.4}
+.process-arc{stroke:#fff;stroke-width:2.8}
+.process-tick{--on:0;stroke:#fff;stroke-opacity:calc(.42 + .58*var(--on));stroke-width:2.2}
+.process-label{position:absolute;padding:.5em .9em;border:0;background:none;color:#808080;font:400 max(12px,1.12cqw)/1.2 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;translate:-50% -50%;text-shadow:0 0 8px #010101,0 0 3px #010101;opacity:var(--show);cursor:pointer;transition:color .5s}
 .process-label[aria-current]{color:#e0e0e0}
 .process-label:hover{color:#fff}
 .process-label:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.process-label.at-0{left:50%;top:3.9%}
-.process-label.at-1{left:96%;top:50.7%;rotate:90deg}
-.process-label.at-2{left:50%;top:96.1%}
-.process-label.at-3{left:3.9%;top:50.7%;rotate:-90deg}
+.process-label.at-0{left:50%;top:8.4%}
+.process-label.at-1{left:91.6%;top:50%;rotate:90deg}
+.process-label.at-2{left:50%;top:91.6%}
+.process-label.at-3{left:8.4%;top:50%;rotate:-90deg}
