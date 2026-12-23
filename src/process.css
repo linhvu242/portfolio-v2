@@ -10,7 +10,7 @@
 .process-object{position:absolute;left:50%;top:50%;width:min(92vw,58vh);width:min(92vw,58svh);aspect-ratio:616/542;translate:-50% -50%;opacity:var(--glass);scale:calc(.88 + .12*var(--glass))}
 .process-object::before{content:"";position:absolute;left:8%;right:8%;top:60%;bottom:-2%;background:radial-gradient(closest-side,#000c,#0000);pointer-events:none}
 .process-stem{position:absolute;left:50%;top:74%;width:1px;height:6svh;background:#fff6;transform-origin:top;scale:1 var(--rules)}
-.process-side{position:absolute;top:50%;margin:0;translate:0 -50%;font-size:clamp(14px,1.35vw,20px);font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 14px #0009;opacity:var(--info);animation:process-in .7s cubic-bezier(.2,.7,.2,1) both}
+.process-side{position:absolute;top:44%;margin:0;translate:0 -50%;font-size:clamp(14px,1.35vw,20px);font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 0 14px #0009;opacity:var(--info);animation:process-in .7s cubic-bezier(.2,.7,.2,1) both}
 .process-side.is-name{left:clamp(20px,9vw,140px)}
 .process-side.is-count{right:clamp(20px,9vw,140px);font-variant-numeric:tabular-nums}
 .process-info{position:absolute;left:20px;right:20px;top:81%;display:grid;justify-items:center;gap:8px;opacity:var(--info)}

@@ -26,6 +26,8 @@ export const PROCESS_FRAGMENT = /* glsl */`
   uniform vec3 uGlint[2];        // xy, strength
   uniform float uStreak;         // 1 = dark glass crossed by long streaks of split light; 0 = the glass of the cube
 
+  uniform float uLight;          // strength of the beam that comes in level from the left, 0..1
+
   const float IOR = 1.2;         // as the cube: low enough that the far edges stay readable
   const float CUBE_ROUND = 0.055;
   // The cube shows its underside, the blocks show their top. This matrix lays the visible corner of a
@@ -225,6 +227,19 @@ export const PROCESS_FRAGMENT = /* glsl */`
     rgb += mirrored(p * uTurn + uPlace, reflect(vec3(0.0, 0.0, -1.0), n * uTurn)) * 0.5;
 
     if (uStreak > 0.0) rgb = mix(rgb, rgb * 0.28 + streaks(p, n), uStreak);
+
+    if (uLight > 0.0) {
+      // The beam enters white on the left, bends at every face and leaves split into its colours.
+      vec3 at = p * uTurn + uPlace, f = n * uTurn;
+      float travel = clamp((at.x + 1.1) / 2.2, 0.0, 1.0);
+      float y = at.y + 0.30 * f.x - 0.16 * f.y + 0.10 * at.x;
+      float w = 0.5 - y / (0.10 + 0.75 * travel);
+      vec3 hue = vec3(smoothstep(0.62, 0.0, w), 1.0 - abs(2.0 * w - 1.0) * 0.95, smoothstep(0.38, 1.0, w));
+      vec3 fan = hue * smoothstep(-0.12, 0.2, w) * smoothstep(1.12, 0.8, w) * smoothstep(0.05, 0.6, travel);
+      vec3 core = vec3(1.0, 0.95, 0.84) * exp(-pow(y / 0.075, 2.0)) * (1.0 - smoothstep(0.1, 0.7, travel));
+      float left = pow(max(-f.x, 0.0), 1.5) * exp(-pow(at.y / 0.8, 2.0));
+      rgb += uLight * (fan * 0.75 + core * 0.95 + vec3(1.0, 0.82, 0.55) * left * 0.22);
+    }
 
     vec4 front = edges(p, n, rd);
     rgb = rgb * (1.0 - 0.8 * front.a) + front.rgb;

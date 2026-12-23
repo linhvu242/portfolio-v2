@@ -5,7 +5,7 @@ const WIDTH = 616, HEIGHT = 542;   // the artwork area on the 1440 artboard
 const LEAN = 0.38;                 // how far the glass turns towards the mouse, radians
 
 /* The glass shapes of the Process section. `step` is 0..3; changing it starts the transition. */
-export default function ProcessGlass({step, onFail, streak = 0}) {
+export default function ProcessGlass({step, onFail, streak = 0, light}) {
   const hostRef = useRef(null);
   const sceneRef = useRef(null);
   const wakeRef = useRef(null);
@@ -42,7 +42,7 @@ export default function ProcessGlass({step, onFail, streak = 0}) {
     const paint = () => {
       // A slow sway keeps the light moving over the glass while a step is being read.
       const still = reduced.matches, time = scene.motion.time;
-      scene.draw(still ? 0 : lean.x + 0.045 * Math.sin(time * 0.6), still ? 0 : lean.y + 0.06 * Math.sin(time * 0.45), still);
+      scene.draw(still ? 0 : lean.x + 0.045 * Math.sin(time * 0.6), still ? 0 : lean.y + 0.06 * Math.sin(time * 0.45), still, light?.current ?? 0);
     };
     const render = now => {
       frame = 0;
@@ -57,7 +57,7 @@ export default function ProcessGlass({step, onFail, streak = 0}) {
       lean.x += (lean.toX - lean.x) * ease;
       lean.y += (lean.toY - lean.y) * ease;
       paint();
-      if (still) return;
+      if (still && (light?.current ?? 1) > 0.99) return;
       slow = real > 0.026 && real < 0.5 ? slow + 1 : Math.max(0, slow - 2);
       if (slow > 40 && quality > 0.45) {   // this GPU cannot keep up: draw fewer pixels
         quality = Math.max(0.45, quality - 0.18);

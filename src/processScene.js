@@ -14,7 +14,7 @@ export function createProcessScene(canvas, first = 0, streak = 0) {
     uTurn: {value: new THREE.Matrix3()}, uPlace: {value: new THREE.Vector3()}, uSize: {value: new THREE.Vector3()},
     uReach: {value: new THREE.Vector2()}, uRound: {value: 0},
     uAboveTurn: {value: new THREE.Matrix3()}, uAbovePlace: {value: new THREE.Vector3()}, uAboveSize: {value: new THREE.Vector3()},
-    uAboveReach: {value: new THREE.Vector2(1, 1)}, uGlint: {value: null}, uStreak: {value: streak}
+    uAboveReach: {value: new THREE.Vector2(1, 1)}, uGlint: {value: null}, uStreak: {value: streak}, uLight: {value: 0}
   };
   // What lies behind a block while it is drawn: nothing, the lowest block, the lowest two.
   const layers = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(1, 1, {depthBuffer: false}));
@@ -52,7 +52,8 @@ export function createProcessScene(canvas, first = 0, streak = 0) {
       uniforms.uUnit.value = ARTWORK_UNIT * ratio;
       layers.slice(1).forEach(layer => layer.setSize(uniforms.uBuffer.value.x, uniforms.uBuffer.value.y));
     },
-    draw(leanX = 0, leanY = 0, still = false) {
+    draw(leanX = 0, leanY = 0, still = false, light = 0) {
+      uniforms.uLight.value = light;
       motion.pose(leanX, leanY, still);
       for (let i = BLOCKS - 1; i >= 0; i--) {
         const drawn = BLOCKS - 1 - i;
