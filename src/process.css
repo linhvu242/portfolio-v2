@@ -23,10 +23,12 @@
 .process-circle{stroke:#fff;stroke-opacity:.36;stroke-width:2.4}
 .process-arc{stroke:#fff;stroke-width:2.8}
 .process-tick{--on:0;stroke:#fff;stroke-opacity:calc(.42 + .58*var(--on));stroke-width:2.2}
-.process-label{position:absolute;padding:.5em .9em;border:0;background:none;color:#808080;font:400 clamp(12px,.972vw,14px)/1.3 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;translate:-50% -50%;text-shadow:0 0 8px #010101,0 0 3px #010101;opacity:var(--show);cursor:pointer;transition:color .5s}
+.process-label{position:absolute;white-space:nowrap;padding:.5em .9em;border:0;background:none;color:#808080;font:400 clamp(12px,.972vw,14px)/1.3 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;translate:-50% -50%;text-shadow:0 0 8px #010101,0 0 3px #010101;opacity:var(--show);cursor:pointer;transition:color .5s}
 .process-label[aria-current]{color:#e0e0e0}
 .process-label:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .process-label.at-0{left:50%;top:8.4%}
 .process-label.at-1{left:91.6%;top:50%;rotate:90deg}
 .process-label.at-2{left:50%;top:91.6%}
 .process-label.at-3{left:8.4%;top:50%;rotate:-90deg}
+/* Marks above and below the letters need more room between the lines. */
+.process-title:lang(vi){line-height:1.16}

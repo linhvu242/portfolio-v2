@@ -2,42 +2,43 @@ import React, {useEffect, useRef, useState} from 'react';
 import {SoftText} from './SoftTitle';
 import {lens, VIEW} from './glassHover';
 import {BEND} from './glassBend';
+import {useLanguage} from './i18n';
 import './work.css';
 import * as THREE from 'three';
 
 export const projects = [{
   title:'Lotus Expert',
-  description:'A web dashboard designed to organize complex information into a clear, accessible workspace for everyday',
   tags:['Case Study','Web Dashboard'],
   image:'/figma/work-2026-01.webp', width:1652, height:1136,
   number:'01',
   total:'04',
   action:'project'
 }, {
-  title:'Fimar', description:'Mobile product experience.',
+  title:'Fimar',
   tags:['Product Design','Mobile App'], image:'/figma/work-2026-02.webp', width:1886, height:1300,
   number:'02', total:'04'
 }, {
-  title:'OOTD', description:'Mobile experience for vehicle rental.',
+  title:'OOTD',
   tags:['Product Design','Mobile App'], image:'/figma/work-2026-03.webp', width:936, height:644,
   number:'03', total:'04'
 }, {
-  title:'Mandala PMS', description:'Reservation management dashboard.',
+  title:'Mandala PMS',
   tags:['Product Design','Web Dashboard'], image:'/figma/mandala.webp', width:1842, height:1308,
   number:'04', total:'04'
 }];
 
 export function WorkProject({onAction, index=0}) {
   const project = projects[index];
+  const {text} = useLanguage();
   return <div className="work-project-frame">
     <button className="work-project-image" type="button"
-      onClick={()=>onAction(project.action || `work-${index}`)} aria-label={`Open ${project.title} project`}>
+      onClick={()=>onAction(project.action || `work-${index}`)} aria-label={text.openProject(project.title)}>
       <img src={project.image} width={project.width || 943} height={project.height || 839} alt={`${project.title} web dashboard`} draggable="false"/>
     </button>
     <article className="work-project-info">
       <h3>{project.title}</h3>
-      <p>{project.description}</p>
-      <div className="work-project-tags">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
+      <p>{text.projects[index].short}</p>
+      <div className="work-project-tags">{project.tags.map(tag=><span key={tag}>{text.tags[tag]??tag}</span>)}</div>
       <div className="work-project-count"><strong>{project.number}</strong><span>/{project.total}</span></div>
     </article>
   </div>;
@@ -133,6 +134,7 @@ const COUNT_SWEEP=1.3;   // (03): four of them
 const COUNT_TIME=1.4;    // seconds
 
 export default function WorkSelection({scale,onAction}) {
+  const {text}=useLanguage();
   const root=useRef(null), track=useRef(null), title=useRef(null), count=useRef(null);
   const [swapped,setSwapped]=useState(false);
   const [active,setActive]=useState(0);const progressRef=useRef(0);
@@ -204,11 +206,6 @@ export default function WorkSelection({scale,onAction}) {
     setActive(Math.round(p));
   };
   const project=projects[[0,1,2][active]];
-  const descriptions=[
-    'A web dashboard focused on organizing complex information into a clear, accessible workspace, with a cohesive visual language that supports navigation and everyday tasks.',
-    'A mobile product experience focused on clear navigation, intuitive interactions and a cohesive visual language, bringing everyday tasks together in a simple and accessible interface.',
-    'A mobile vehicle rental experience focused on clear navigation, intuitive interactions and accessible information, bringing the rental journey together in a cohesive digital interface.'
-  ];
   return <div ref={root} className="work-design-wrap" style={{height:2254*scale,'--work-scale':scale}}>
     <aside data-lenis-prevent style={{position:'fixed',right:16,top:80,zIndex:10000,width:panel?260:'auto',maxHeight:'75vh',overflow:'auto',background:'#171717',color:'#fff',border:'1px solid #444',borderRadius:8,padding:10,font:'12px Arial',display:visible?'flex':'none',flexDirection:'column',gap:10}}>
       <button type="button" onClick={()=>setPanel(v=>!v)} style={{color:'white',background:'#333',padding:8,border:0,borderRadius:4}}>Silk Motion {panel?'−':'+'}</button>
@@ -218,19 +215,19 @@ export default function WorkSelection({scale,onAction}) {
     </aside>
     <div className="work-design-stage">
     <div className="work-design-board" style={{transform:'scale('+scale+')'}}>
-      <h2 ref={title} className="work-design-title is-soft-scrubbed" aria-label="Works"><SoftText text="Works"/></h2>
+      <h2 ref={title} className="work-design-title is-soft-scrubbed" aria-label={text.works}><SoftText key={text.works} text={text.works}/></h2>
       <div className="work-enter work-design-heads"><span ref={count} className="work-design-count is-soft-scrubbed" role="img" aria-label="(03)"><SoftText text="(03)"/></span><span className="work-design-index">[B]</span></div>
       <div className="work-design-rule work-design-rule-top work-enter"/>
       <article className="work-design-info work-enter" style={swapped?{'--first':'0s'}:undefined}>
         <div className="work-design-corners" aria-hidden="true"><i/><i/></div>
         <div className="work-design-info-content">
-          <h3 key={`title-${active}`}>{project.title}</h3><p key={`text-${active}`}>{descriptions[active]}</p>
-          <dl>{[['RELEASE','2025'],['INDUSTRY',project.tags[1]],['SERVICE',project.tags[0]],['TYPE',project.tags[1]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd key={active}>{value}</dd></div>)}</dl>
+          <h3 key={`title-${active}`}>{project.title}</h3><p key={`text-${active}`}>{text.projects[active].long}</p>
+          <dl>{[['release','2025'],['industry',project.tags[1]],['service',project.tags[0]],['type',project.tags[1]]].map(([label,value])=><div key={label}><dt>{text.details[label]}</dt><dd key={active}>{text.tags[value]??value}</dd></div>)}</dl>
         </div>
       </article>
       <div className="work-design-gallery work-enter" onScroll={handleGalleryScroll}>
         <div className="work-design-track" ref={track}>
-          {[workImages[1],...workImages].map((image,i)=><button key={i} type="button" className={"work-design-card"+(i===0?" work-design-preview":"")} tabIndex={i===0?-1:undefined} aria-hidden={i===0?true:undefined} onClick={()=>onAction(image.action)} aria-label={'Open '+image.label+' project'}>
+          {[workImages[1],...workImages].map((image,i)=><button key={i} type="button" className={"work-design-card"+(i===0?" work-design-preview":"")} tabIndex={i===0?-1:undefined} aria-hidden={i===0?true:undefined} onClick={()=>onAction(image.action)} aria-label={text.openProject(image.label)}>
             <span className="work-design-media">
               <img src={image.src} width={image.width} height={image.height} alt={image.label} draggable="false"/>
               <Cloth src={image.src} settingsRef={settingsRef} progressRef={progressRef} index={i-1} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>

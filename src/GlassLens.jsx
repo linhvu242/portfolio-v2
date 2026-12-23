@@ -1,3 +1,4 @@
+import {TEXT_CHANGED} from './i18n';
 import React, {useEffect, useRef} from 'react';
 import * as THREE from 'three';
 import {getGlass, subscribeGlass} from './glassSettings';
@@ -538,6 +539,7 @@ export default function GlassLens({onReady, onFail}) {
     window.addEventListener('blur', resetPointer);
     window.addEventListener('resize', onResize);
     document.fonts?.addEventListener?.('loadingdone', onFonts);
+    window.addEventListener(TEXT_CHANGED, onFonts);
     reduced.addEventListener('change', onMotionChange);
 
     const image = new Image();
@@ -576,6 +578,7 @@ export default function GlassLens({onReady, onFail}) {
       window.removeEventListener('blur', resetPointer);
       window.removeEventListener('resize', onResize);
       document.fonts?.removeEventListener?.('loadingdone', onFonts);
+      window.removeEventListener(TEXT_CHANGED, onFonts);
       reduced.removeEventListener('change', onMotionChange);
       geometry.dispose();
       material.dispose();

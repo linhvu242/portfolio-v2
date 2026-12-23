@@ -1,13 +1,13 @@
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createProcessCurtain} from './processCurtain';
 import GlassLink from './GlassLink';
+import {useLanguage} from './i18n';
 import './process.css';
 import './reveal.css';
 
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
-const STEPS = ['Discover', 'Design', 'Build', 'Validation'];
-const HEADLINE = ['My process connects research,', 'strategy and design. I start by', 'understanding the problem.'];
+const STEPS = 4;     // their names and the headline are in i18n.jsx
 const INTRO = 3;     // scroll length of the opening, in viewports
 const HOLD = 0.8;    // scroll length of each step, in viewports
 const ENTER = 0.35;  // the opening starts once the stage has come up to this height
@@ -56,6 +56,7 @@ const glide = (time, [start, length]) => { const t = clamp((time - start) / leng
 const mix = (a, b, t) => a + (b - a) * t;
 
 export default function ProcessSection() {
+  const {text} = useLanguage();
   const trackRef = useRef(null);
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
@@ -83,8 +84,8 @@ export default function ProcessSection() {
       const height = stage.offsetHeight, top = -track.getBoundingClientRect().top;
       want = clamp((top / height + ENTER) / (INTRO + ENTER)) * DONE;
       lead = top / height;
-      progress = clamp((top - INTRO * height) / (HOLD * STEPS.length * height));
-      const next = Math.min(STEPS.length - 1, Math.floor(progress * STEPS.length));
+      progress = clamp((top - INTRO * height) / (HOLD * STEPS * height));
+      const next = Math.min(STEPS - 1, Math.floor(progress * STEPS));
       if (next !== step) { step = next; setActive(next); }
     };
     const render = now => {
@@ -178,7 +179,7 @@ export default function ProcessSection() {
       reduced.removeEventListener('change', wake);
       // The canvas stays with the component, so its context is kept for the next mount.
     };
-  }, []);
+  }, [text]);   // another language has other letters
 
   const goTo = index => {
     const height = stageRef.current.offsetHeight;
@@ -186,12 +187,12 @@ export default function ProcessSection() {
     window.scrollTo({top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   };
 
-  return <section id="process" className="process-section" aria-label="Process">
-    <div ref={trackRef} className="process-track" style={{'--length': 1 + INTRO + HOLD * STEPS.length}}>
+  return <section id="process" className="process-section" aria-label={text.sections.process}>
+    <div ref={trackRef} className="process-track" style={{'--length': 1 + INTRO + HOLD * STEPS}}>
       <div ref={stageRef} className="process-stage">
         <canvas ref={canvasRef} className="process-curtain" aria-hidden="true"/>
-        <h2 ref={titleRef} className="process-title" aria-label={HEADLINE.join(' ')}>
-          {HEADLINE.map(line => <span key={line} className="process-line" aria-hidden="true">
+        <h2 ref={titleRef} className="process-title" aria-label={text.headline.join(' ')}>
+          {text.headline.map(line => <span key={line} className="process-line" aria-hidden="true">
             {line.split(' ').map((word, w) => <React.Fragment key={w}>
               <span className="process-word">{[...word].map((letter, i) => <span key={i} className="process-grain soft-grain"><span className="process-letter">{letter}</span></span>)}</span>{' '}
             </React.Fragment>)}
@@ -207,7 +208,7 @@ export default function ProcessSection() {
           <div className="process-object">
             {near && !glassFailed && <Suspense fallback={null}><ProcessGlass step={active} onFail={() => setGlassFailed(true)}/></Suspense>}
           </div>
-          {STEPS.map((name, index) => <button key={name} type="button" className={`process-label glass-link at-${index}`}
+          {text.steps.map((name, index) => <button key={index} type="button" className={`process-label glass-link at-${index}`}
             aria-current={active === index ? 'step' : undefined} onClick={() => goTo(index)}><GlassLink>{name}</GlassLink></button>)}
         </div>
       </div>

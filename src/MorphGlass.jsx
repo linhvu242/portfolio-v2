@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import * as THREE from 'three';
 import {paintScene} from './GlassLens';
+import {TEXT_CHANGED} from './i18n';
 import './morph-glass.css';
 import {createMercury} from './mercury';
 import {MORPH_FRAGMENT, MORPH_VERTEX} from './morphShader';
@@ -377,6 +378,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       onVisible?.(visible);
       if (visible) raster();
     }, {rootMargin: '-1px'});   // sections that only touch the edge of the window are not on screen
+    window.addEventListener(TEXT_CHANGED, raster);
     const refresh = setInterval(() => { if (visible) raster(); }, 10000);   // keeps the live clock current under the glass
 
     resize();
@@ -408,6 +410,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       clearInterval(refresh);
       clearTimeout(resizeTimer);
       observer.disconnect();
+      window.removeEventListener(TEXT_CHANGED, raster);
       sight.disconnect();
       artboard.removeEventListener('click', onStageClick);
       for (const type in handlers) button.removeEventListener(type, handlers[type]);

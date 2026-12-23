@@ -95,3 +95,4 @@ html, body {
     display: none;
   }
 }
+.choices button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}

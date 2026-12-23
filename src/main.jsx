@@ -11,6 +11,7 @@ import SiteFooter from './SiteFooter';
 import './style.css';
 import MotionPlayground from './MotionPlayground';
 import {attachGlassHover} from './glassHover';
+import {LanguageProvider, useLanguage} from './i18n';
 
 const HeroPreview = lazy(() => import('./hero-preview'));
 
@@ -66,8 +67,9 @@ function CursorLineTrail() {
 
 function GlassHover() {
   const labelRef = useRef(null);
+  const {text} = useLanguage();
   useEffect(() => attachGlassHover(labelRef.current), []);
-  return <div ref={labelRef} className="glass-view" aria-hidden="true">View</div>;
+  return <div ref={labelRef} className="glass-view" aria-hidden="true">{text.view}</div>;
 }
 
 const sections=[
@@ -78,6 +80,7 @@ const sections=[
 ];
 function Stage({section,onAction}) {
  const ref=useRef(null);
+ const {text}=useLanguage();
  const [layout,setLayout]=useState({scale:1,heroHeight:900});
 
  useLayoutEffect(()=>{
@@ -101,10 +104,10 @@ function Stage({section,onAction}) {
  },[section.id,section.h]);
  const {scale,heroHeight}=layout;
  const isHero=section.id==='top';
- if(isHero)return <section ref={ref} id="top" className="viewport hero-viewport" aria-label="Hero">
+ if(isHero)return <section ref={ref} id="top" className="viewport hero-viewport" aria-label={text.sections.top}>
    <HeroSelection scale={scale} height={heroHeight} onAction={onAction} glass={<HeroMotion/>}/>
  </section>;
- if(section.id==='work')return <section ref={ref} id="work" className="viewport work-viewport" aria-label="Selected works">
+ if(section.id==='work')return <section ref={ref} id="work" className="viewport work-viewport" aria-label={text.sections.work}>
    <WorkSelection scale={scale} onAction={onAction}/>
  </section>;
  if(section.id==='process')return <ProcessSection/>;
@@ -113,7 +116,7 @@ function Stage({section,onAction}) {
 
 function App(){
  const [modal,setModal]=useState(null);
- const [language,setLanguage]=useState('en');
+ const {language,text,setLanguage}=useLanguage();
  const lenisRef=usePortfolioScroll(Boolean(modal));
  const dialog=useRef(null),lastFocus=useRef(null);
  const act=action=>{
@@ -137,22 +140,22 @@ function App(){
     <GlassHover/>
    <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
-    <button className="close" onClick={()=>setModal(null)} aria-label="Close">×</button>
-    {modal==='about'&&<><h2>About</h2><p>I’m Lingg Vu, a Product Designer with 5 years of experience. I turn complex workflows into clear, intuitive digital experiences.</p></>}
+    <button className="close" onClick={()=>setModal(null)} aria-label={text.close}>×</button>
+    {modal==='about'&&<><h2>{text.footerNav.about}</h2><p>{text.about}</p></>}
     {modal?.startsWith('work-') && projects[Number(modal.slice(5))] && <>
       <h2>{projects[Number(modal.slice(5))].title}</h2>
       <img className="project-preview" src={projects[Number(modal.slice(5))].image} alt=""/>
-      <p>{projects[Number(modal.slice(5))].description}</p>
+      <p>{text.projects[Number(modal.slice(5))].short}</p>
     </>}
-    {modal==='project'&&<><h2>Lotus Expert</h2><img className="project-preview" src="/figma/lotus-expert-full.webp" alt="Lotus Expert"/><p>A web dashboard designed to organize complex information into a clear, accessible workspace for everyday.</p></>}
-    {modal==='language'&&<><h2>Language</h2><div className="choices"><button onClick={()=>{setLanguage('en');setModal(null)}}>English</button><button onClick={()=>{setLanguage('vi');setModal(null)}}>Tiếng Việt</button></div></>}
-    {modal==='linkedin'&&<><h2>LinkedIn</h2><p>Contact me at <a href="mailto:Hi.linhvu@gmail.com">Hi.linhvu@gmail.com</a>.</p></>}
+    {modal==='project'&&<><h2>Lotus Expert</h2><img className="project-preview" src="/figma/lotus-expert-full.webp" alt="Lotus Expert"/><p>{text.projects[0].short}</p></>}
+    {modal==='language'&&<><h2>{text.language}</h2><div className="choices"><button lang="en" aria-pressed={language==='en'} onClick={()=>{setLanguage('en');setModal(null)}}>English</button><button lang="vi" aria-pressed={language==='vi'} onClick={()=>{setLanguage('vi');setModal(null)}}>Tiếng Việt</button></div></>}
+    {modal==='linkedin'&&<><h2>LinkedIn</h2><p>{text.linkedin} <a href="mailto:Hi.linhvu@gmail.com">Hi.linhvu@gmail.com</a>.</p></>}
    </dialog>
-   <div className="sr-only" lang={language}>{language==='vi'?'Lingg Vu — Nhà thiết kế sản phẩm':'Lingg Vu — Product Designer'}</div>
+   <div className="sr-only">{text.pageTitle}</div>
  </>;
 }
 const view = new URLSearchParams(window.location.search).get('view');
 const standaloneWork = view === 'work-867';
-createRoot(document.getElementById('root')).render(standaloneWork
+createRoot(document.getElementById('root')).render(<LanguageProvider>{standaloneWork
   ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>
-  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : <App/>);
+  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : <App/>}</LanguageProvider>);

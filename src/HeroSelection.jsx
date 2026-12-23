@@ -6,6 +6,7 @@ import '@fontsource-variable/arimo';
 import '@fontsource-variable/google-sans-flex';
 import GlassLens from './GlassLens';
 import GlassSettingsPanel from './GlassSettingsPanel';
+import {useLanguage} from './i18n';
 import './hero.css';
 import './glass-hover.css';
 
@@ -92,7 +93,18 @@ function LiquidGlassImage() {
 }
 
 const heroText = textLayers.filter(layer => layer.y < 900);
+const LANGUAGE = '789:1232', INTRO = '789:1227';
 const find = id => heroText.find(layer => layer.id === id);
+/** The layer with the words of the chosen language, in the place they need. */
+function translate(layer, language, words) {
+  if (layer.id === LANGUAGE) {   // the language in use is the white one
+    const [en, vn] = layer.segments;
+    return language === 'vi' ? {...layer, segments:[{...en, fill:vn.fill}, {...vn, fill:en.fill}]} : layer;
+  }
+  if (!words) return layer;
+  const text = layer.text.match(/^ */)[0] + words.text;   // the intro is set in by its leading spaces
+  return {...layer, x:words.x ?? layer.x, text, segments:[{...layer.segments[0], text}]};
+}
 const actionById = {
   '789:1219':'contact', '789:1229':'about', '789:1230':'work',
   '789:1231':'process', '789:1232':'language', '789:1246':'work'
@@ -103,12 +115,12 @@ const heroOrder = [
   '789:1224','789:1225','789:1234','789:1227','789:1247','789:1250','789:1246'
 ];
 
-function getVietnamTime() {
+function getVietnamTime(language) {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone:'Asia/Ho_Chi_Minh',
     hour:'numeric',
     minute:'2-digit',
-    hour12:true
+    hourCycle:language === 'vi' ? 'h23' : 'h12'
   }).formatToParts(new Date());
   return {
     hour:parts.find(part => part.type === 'hour')?.value || '',
@@ -118,11 +130,13 @@ function getVietnamTime() {
 }
 
 function LiveHeroTime() {
-  const [time, setTime] = useState(getVietnamTime);
+  const {language} = useLanguage();
+  const [, tick] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setTime(getVietnamTime()), 1000);
+    const timer = setInterval(() => tick(count => count + 1), 1000);
     return () => clearInterval(timer);
   }, []);
+  const time = getVietnamTime(language);
   return <span className="hero-live-time" aria-label={`${time.hour} ${time.minute} ${time.period} GMT plus 7`}>
     <span>{time.hour}</span>
     <span className="hero-live-time-colon" aria-hidden="true">:</span>
@@ -151,7 +165,7 @@ function DisplayTitle({layer}) {
 function HeroText({layer, height, onAction, textMode='block'}) {
   const bottom = ['789:1247','789:1250','789:1246'].includes(layer.id);
   const action = actionById[layer.id];
-  const isIntro = layer.id === '789:1227';
+  const isIntro = layer.id === INTRO;
   const weight = layer.font?.variationSettings?.wght ?? (layer.font?.style.includes('Bold') ? 700 : layer.font?.style.includes('Medium') ? 500 : 400);
   const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);
   const family = isMenu
@@ -205,6 +219,7 @@ function HeroText({layer, height, onAction, textMode='block'}) {
 
 /* `glass` swaps the centrepiece (the motion playground passes its own); the site uses the default. */
 export default function HeroSelection({scale,height,onAction,motionConfig,motionKey,glass=<LiquidGlassHero />}) {
+  const {language, text} = useLanguage();
   const motionStyle = motionConfig ? {
     '--hero-line-duration': `${motionConfig.lineDuration}s`,
     '--hero-line-delay': `${motionConfig.lineDelay}s`,
@@ -218,14 +233,14 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     <div className="hero-rule hero-rule-top" style={{top:53}} aria-hidden="true"/>
     <div className="hero-rule hero-rule-mid" style={{top:331}} aria-hidden="true"/>
     <div className="hero-grid-line hero-grid-reveal" style={{left:944,height}} aria-hidden="true"/>
-    <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt="Portrait of Lingg Vu" draggable="false"/>
+    <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt={text.portrait} draggable="false"/>
     <img className="hero-graphic" src="/figma/789-1273.svg" alt="" style={{left:36.5,top:16,width:4,height:3}}/>
     <img className="hero-graphic" src="/figma/789-1239.svg" alt="" style={{left:382,top:383,width:16,height:15}}/>
 
     {glass}
     <h1 className="sr-only">LINGG VU</h1>
     {heroOrder.map(id=>{
-      const layer=find(id);
+      const layer=translate(find(id), language, text.hero[id]);
       if(id==='789:1224'||id==='789:1225')return <DisplayTitle key={id} layer={layer}/>;
       return <HeroText key={id} layer={layer} height={height} onAction={onAction} textMode={motionConfig?.textMode || 'block'}/>;
     })}

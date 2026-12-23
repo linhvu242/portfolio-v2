@@ -447,3 +447,6 @@
   display: block;
   pointer-events: none;
 }
+
+/* Vietnamese capitals carry marks above and below, so their lines need more room. */
+.hero-intro:lang(vi) { line-height:1.16 !important; }
