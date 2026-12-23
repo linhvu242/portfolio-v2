@@ -15,9 +15,9 @@ const ENTER = 0.35;  // the opening starts by itself once the stage has come up 
    Light comes in, the headline lights up from its foot, then the content arrives. */
 const LINE = [0, 1.4], OPEN = [1.2, 2.4], LIT = [1.6, 2.4], NOTE_LIT = [2.8, 1.2];
 const CLOSE = [4.1, 1.7];   // the two masses come back together, leaving the line
-const GLASS = [4.9, 1.8];   // the glass appears while the line is still lit
-const FADE = [6.6, 2.8];    // then the line goes out, slowly
-const DONE = 9.4;
+const FADE = [5.6, 2];       // then the line goes out, slowly
+const GLASS = [7.6, 1.7];    // only when no light is left does the glass appear
+const DONE = 9.3;
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
