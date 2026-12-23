@@ -25,8 +25,8 @@ const CHORDS = {
   contact: [[82.41, 164.81, 246.94, 277.18], [110, 164.81, 220, 329.63]]
 };
 const PHRASE_NOTES = [440, 493.88, 554.37, 659.25, 739.99, 880];   // A major pentatonic
-// The two low notes are kept faint: a pure tone that low is soon heard as a hum.
-const PAD_LEVELS = [0.0245, 0.0525, 0.06, 0.04], PAD_SIDES = [-0.2, 0.3, -0.35, 0.2];
+// All but the highest note are kept very faint: a held, pure tone below some 250 Hz is heard as a hum.
+const PAD_LEVELS = [0.0037, 0.0079, 0.009, 0.04], PAD_SIDES = [-0.2, 0.3, -0.35, 0.2];
 
 function noiseBuffer(context, seconds, shape = () => 1, channels = 1) {
   const length = Math.round(context.sampleRate * seconds);
