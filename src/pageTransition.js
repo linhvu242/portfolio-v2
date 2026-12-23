@@ -91,7 +91,7 @@ async function run(address, scroll) {
   const go = () => { if (address) window.history.pushState(null, '', address); };
   try {
     if (!curtain || reduced()) { go(); change(scroll); return; }
-    const inner = curtain.firstElementChild, name = inner.querySelector('.page-curtain-name'), edge = curtain.querySelector('.page-curtain-edge');
+    const inner = curtain.firstElementChild, name = inner.querySelector('.page-curtain-name');
     name.textContent = nameOf(address ? new URL(address, window.location.href) : window.location);
     root.inert = true;
     window.dispatchEvent(new Event(PAGE_LEAVING));
@@ -99,12 +99,11 @@ async function run(address, scroll) {
     const shown = name.animate({opacity: [0, 1]}, {duration: NAME_IN, fill: 'both'});
     shown.pause();
     soften();
-    // The inside moves the other way, so only the edge travels.
+    // The inside moves the other way, so the name stays in its place.
     const move = (from, to, timing) => Promise.all([
       curtain.animate({transform: [`translateY(${from}%)`, `translateY(${to}%)`]}, timing).finished,
       inner.animate({transform: [`translateY(${-from}%)`, `translateY(${-to}%)`]}, timing).finished
     ]);
-    edge.animate({opacity: [1, 1, 0]}, UP);
     await move(100, 0, UP);
 
     held = true;
@@ -119,7 +118,6 @@ async function run(address, scroll) {
 
     open();
     await pause(AHEAD);
-    edge.animate({opacity: [0, 1, 1]}, DOWN);
     await move(0, 100, DOWN);
   } finally {
     if (held) open();

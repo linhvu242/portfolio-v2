@@ -1,13 +1,9 @@
-/* The page is black as well, so the edge of the curtain is a line of light in the colours of the glass. */
 /* Just short of opaque: under an opaque layer Chromium leaves out the wrong half of a WebGL canvas. */
 .page-curtain{opacity:.999;position:fixed;inset:0;z-index:1000;overflow:hidden;background:#010101;color:#fff;will-change:transform}
 .page-curtain[hidden]{display:none}
 .page-curtain-inside{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
-.page-curtain-name{padding:0 16px;text-align:center;text-transform:uppercase;font:700 clamp(36px,4.6vw,88px)/1.2 "Arimo Variable",Arimo,Arial,sans-serif;letter-spacing:-.02em}
-.page-curtain-edge{position:absolute;inset:0 0 auto;height:min(26vh,240px);pointer-events:none;
-  background:linear-gradient(#fff,#fff) 0 0/100% 1px no-repeat,linear-gradient(90deg,rgb(47 107 255),rgb(200 62 196) 35%,rgb(255 74 31) 68%,rgb(255 190 96));
-  mask:linear-gradient(#000 0 2px,rgb(0 0 0/.42) 3px,rgb(0 0 0/.12) 35%,transparent)}
-.page-curtain.is-light{background:#e9e9e9;color:#010101}
-.page-curtain.is-light .page-curtain-edge{display:none}
+/* The type of the title "Works", in a size at which the longest name fits. */
+.page-curtain-name{padding:0 16px;text-align:center;white-space:nowrap;font:700 13vw/1.3 "Arimo Variable",Arial,sans-serif;letter-spacing:-.0186em}
+@media(max-width:699px){.page-curtain-name{font-size:17vw}}
 /* Behind the curtain the new page waits with its entrance. The Hero has its own clock (HeroMotion.jsx). */
 .is-page-held .about-page :is(*,:before,:after){animation-play-state:paused!important}
