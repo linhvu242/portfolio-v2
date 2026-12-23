@@ -1,4 +1,5 @@
 import React, {useEffect, useRef} from 'react';
+import AboutCollage from './AboutCollage';
 import GlassLink from './GlassLink';
 import SiteFooter from './SiteFooter';
 import {SoftText} from './SoftTitle';
@@ -12,8 +13,9 @@ import './about.css';
 const CV = {en: '/cv/Linh-Vu-CV-EN.pdf', vi: '/cv/Linh-Vu-CV-VN.pdf'};
 
 const TITLE = 1.45;   // seconds from the start of the title until it is nearly done and the next line may follow
-const STEP = 0.18;    // from one line to the next
-const HURRIED = {wait: 0.3, step: 0.1};   // once the visitor scrolls: the longest wait for what is above, and a quicker pace
+const RULE = 0.6;     // from the start of the rule above a section until it is nearly drawn and its text may follow
+const STEP = 0.14;    // from one line to the next
+const HURRIED = {wait: 0.2, rule: 0.45, step: 0.08};   // once the visitor scrolls: the longest wait for what is above, and a quicker pace
 
 /* Everything comes in one after the other from the top down. A section that is reached while the ones above are
    still coming in lines up behind them. */
@@ -23,12 +25,13 @@ function createQueue() {
   return section => {
     const now = performance.now(), title = section.querySelector('h1');
     const items = [...section.querySelectorAll('.about-item')];
-    const scrolled = window.scrollY > 0, step = scrolled ? HURRIED.step : STEP;
+    const scrolled = window.scrollY > 0, step = scrolled ? HURRIED.step : STEP, rule = scrolled ? HURRIED.rule : RULE;
     let wait = Math.max(0, free - now) / 1000;
     if (scrolled && now - batch > 50) wait = Math.min(wait, HURRIED.wait);
     batch = now;
     if (title) wait = parseFloat(getComputedStyle(title).getPropertyValue('--soft-wait')) - STEP;
     section.style.setProperty('--wait', `${wait.toFixed(2)}s`);
+    if (!title) wait += rule;   // the rule first, then what stands under it
     items.forEach((item, i) => {
       if (title && i === 1) wait += TITLE;   // the label stands above the title, the rest below it
       item.style.setProperty('--wait', `${wait.toFixed(2)}s`);
@@ -101,7 +104,7 @@ export default function AboutPage() {
           </div>
         </section>
       </div>
-      <img className="about-collage" src="/media/about-collage.webp" width="1240" height="1030" alt={about.collage} draggable="false"/>
+      <AboutCollage label={about.collage}/>
     </div>
     <div ref={endRef} className="about-end" aria-hidden="true"/>
   </main>

@@ -1,5 +1,5 @@
 /* --u is one pixel of the 1440 px design, so the page scales with its width like the other sections. */
-.about-page{--u:calc(100vw/1440);--line:rgb(255 255 255/.2);--small:max(13px,calc(14*var(--u)));--medium:max(15px,calc(16*var(--u)));min-height:100vh;min-height:100svh;background:#010101;color:#fff;font:400 var(--small)/1.3 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif}
+.about-page{overflow-x:clip;--u:calc(100vw/1440);--line:rgb(255 255 255/.2);--small:max(13px,calc(14*var(--u)));--medium:max(15px,calc(16*var(--u)));min-height:100vh;min-height:100svh;background:#010101;color:#fff;font:400 var(--small)/1.3 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif}
 .about-page :is(h1,h2,h3,p){margin:0}
 .about-page :is(a,button){color:inherit;font:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
 .about-page :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px}
@@ -32,7 +32,6 @@
 .about-skills{margin-top:calc(12*var(--u))}
 .about-schools{display:grid;gap:calc(14*var(--u));margin-top:calc(21*var(--u))}
 .about-schools .about-entry{gap:calc(4*var(--u));margin:0}
-.about-collage{display:block;width:100%;height:auto;margin-top:calc(30*var(--u))}
 /* The rule between the page and its footer. */
 .about-end{position:relative;height:1px}
 .about-end:before{content:'';position:absolute;inset:0;background:var(--line);opacity:0}
@@ -41,12 +40,11 @@
 /* Comes in with the movements of the Hero, one after the other from the top down; AboutPage.jsx sets --wait. The title
    is a whole paragraph, so its letters follow each other much closer than those of a name. */
 .about-intro h1{--soft-wait:.5s;--reveal-gap:.006s}
-.about-bar>:not(nav),.about-bar nav>*,.about-collage{animation:open-soft var(--reveal-text) var(--reveal-ease) .2s both}
-.about-collage{animation-duration:var(--reveal-image);animation-delay:.6s}
+.about-bar>:not(nav),.about-bar nav>*{animation:open-soft var(--reveal-text) var(--reveal-ease) .2s both}
 .about-item{opacity:0}
 .is-in .about-item{animation:open-soft var(--reveal-text) var(--reveal-ease) var(--wait,0s) both}
-.about-end.is-in:before,.about-text .is-in:before{animation:draw-x var(--reveal-rule) var(--reveal-ease) var(--wait,0s) both}
-@media(prefers-reduced-motion:reduce){.about-bar:before,.about-bar:after,.about-bar>:not(nav),.about-bar nav>*,.about-text section:before,.about-end:before,.about-item,.about-collage{opacity:1;animation:none!important}.about-cv{transition:none}}
+.about-end.is-in:before,.about-text .is-in:before{animation:draw-x .85s var(--reveal-ease) var(--wait,0s) both}
+@media(prefers-reduced-motion:reduce){.about-bar:before,.about-bar:after,.about-bar>:not(nav),.about-bar nav>*,.about-text section:before,.about-end:before,.about-item{opacity:1;animation:none!important}.about-cv{transition:none}}
 
 @media(max-width:699px){
   .about-bar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px}
@@ -57,7 +55,6 @@
   .about-bar nav{display:contents}
   .about-bar :is(nav a,.about-language button,.about-contact){padding-block:16px}
   .about-main{display:flex;flex-direction:column;align-items:stretch;gap:32px;padding:24px 16px 64px}
-  .about-collage{order:-1;margin:0;animation-delay:.4s}
   .about-intro h1{--soft-wait:.9s}
   .about-text section{padding-top:20px}
   .about-text section+section{margin-top:24px}
