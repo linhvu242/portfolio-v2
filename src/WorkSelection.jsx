@@ -129,17 +129,17 @@ export default function WorkSelection({scale,onAction}) {
         const stickyTop=Math.min(0,window.innerHeight-stageHeight);
         const travel=Math.max(1,rect.height-stageHeight-stickyTop);
         const target=Math.max(0,Math.min(2,2*(stickyTop-rect.top)/travel));
-        p=reduced?target:p+(target-p)*.12;
+        p=reduced?target:p+(target-p)*.07;
         progressRef.current=p;
         track.current.style.transform='translate3d('+(-826*p)+'px,0,0)';
         const next=Math.round(p);
         if(next!==last){if(last>=0)setSwapped(true);last=next;setActive(next);}
       }
-      // The title follows the scroll, a little softened: from the foot of the screen to its middle.
+      // The title follows the scroll, a little softened: all the way up the screen.
       const box=title.current.getBoundingClientRect();
-      const want=Math.max(0,Math.min(1,(window.innerHeight*.95-box.top)/(window.innerHeight*.6)));
+      const want=Math.max(0,Math.min(1,(window.innerHeight-box.top)/(window.innerHeight*.85)));
       if(want!==sweep){
-        const ease=1-Math.exp(-Math.min(.05,(now-stamp)/1000)*6);
+        const ease=1-Math.exp(-Math.min(.05,(now-stamp)/1000)*3);
         sweep=reduced||sweep<0||Math.abs(want-sweep)<.002?want:sweep+(want-sweep)*ease;
         title.current.style.setProperty('--sweep',(sweep*TITLE_SWEEP).toFixed(3));
         // The small print beside it waits for the last letters.
