@@ -24,6 +24,7 @@ export const PROCESS_FRAGMENT = /* glsl */`
   uniform vec3 uAbovePlace, uAboveSize;
   uniform vec2 uAboveReach;
   uniform vec3 uGlint[2];        // xy, strength
+  uniform float uSide;           // light of the stage, coming in level from left and right; 0 = none
 
   const float IOR = 1.2;         // as the cube: low enough that the far edges stay readable
   const float CUBE_ROUND = 0.055;
@@ -255,6 +256,15 @@ export const PROCESS_FRAGMENT = /* glsl */`
     if (dot(n, rd) > -0.02) n = normalize(n - rd * (dot(n, rd) + 0.02));
     vec3 rgb = crystal(p, n, rd);
     rgb = rgb / (1.0 + max(max(rgb.r, max(rgb.g, rgb.b)) - 0.8, 0.0));   // soft highlight shoulder
+    if (uSide > 0.0) {
+      // The glass takes the colour of the stage and is lit from the two sides, like the bands behind it.
+      vec3 facing = n * uTurn;
+      float level = exp(-pow(xy.y / 1.25, 2.0));
+      float rim = pow(1.0 - abs(facing.z), 2.0) * smoothstep(0.15, 0.85, abs(facing.x));
+      float wash = pow(abs(facing.x), 1.6);
+      rgb = mix(rgb, vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.99, 1.02), 0.6 * uSide);
+      rgb += vec3(0.64, 0.65, 0.68) * uSide * level * (wash * 0.18 + rim * 0.75);
+    }
     rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
     gl_FragColor = vec4((max(rgb, 0.0) + flares(xy)) * alpha + below.rgb * (1.0 - alpha), alpha + below.a * (1.0 - alpha));
   }

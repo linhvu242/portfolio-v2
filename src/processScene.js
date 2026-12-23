@@ -5,7 +5,7 @@ import {BLOCKS, createMotion} from './processShapes';
 export const ARTWORK_UNIT = 150;   // artboard px per unit
 
 /* Renderer of the Process glass. It draws only when told to; the component owns the frame loop. */
-export function createProcessScene(canvas, first = 0) {
+export function createProcessScene(canvas, first = 0, side = 0) {
   const renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: false, premultipliedAlpha: true});
   renderer.setClearColor(0x000000, 0);
   const motion = createMotion(first);
@@ -14,7 +14,7 @@ export function createProcessScene(canvas, first = 0) {
     uTurn: {value: new THREE.Matrix3()}, uPlace: {value: new THREE.Vector3()}, uSize: {value: new THREE.Vector3()},
     uReach: {value: new THREE.Vector2()}, uRound: {value: 0},
     uAboveTurn: {value: new THREE.Matrix3()}, uAbovePlace: {value: new THREE.Vector3()}, uAboveSize: {value: new THREE.Vector3()},
-    uAboveReach: {value: new THREE.Vector2(1, 1)}, uGlint: {value: null}
+    uAboveReach: {value: new THREE.Vector2(1, 1)}, uGlint: {value: null}, uSide: {value: side}
   };
   // What lies behind a block while it is drawn: nothing, the lowest block, the lowest two.
   const layers = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(1, 1, {depthBuffer: false}));

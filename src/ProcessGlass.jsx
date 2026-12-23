@@ -5,7 +5,7 @@ const WIDTH = 616, HEIGHT = 542;   // the artwork area on the 1440 artboard
 const LEAN = 0.38;                 // how far the glass turns towards the mouse, radians
 
 /* The glass shapes of the Process section. `step` is 0..3; changing it starts the transition. */
-export default function ProcessGlass({step, onFail}) {
+export default function ProcessGlass({step, onFail, side = 0}) {
   const hostRef = useRef(null);
   const sceneRef = useRef(null);
   const wakeRef = useRef(null);
@@ -20,7 +20,7 @@ export default function ProcessGlass({step, onFail}) {
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
     let scene;
     try {
-      scene = createProcessScene(canvas, stepRef.current);
+      scene = createProcessScene(canvas, stepRef.current, side);
     } catch (error) {
       onFail?.();
       return undefined;
