@@ -88,7 +88,6 @@ export const MORPH_FRAGMENT = /* glsl */`
   uniform float uNeck;         // how far balls reach for each other
   uniform float uTime, uGlass, uMorph, uRipple, uRound, uScene, uChrome, uIris;
   uniform float uRefraction, uDispersion, uFrost, uLight, uBlue, uOrange, uPink, uClear;   // uClear: how well the page shows through
-  uniform float uSplit;        // how far the liquid pulls the colours of the page apart
   uniform float uCrystal, uSweep, uSweepAt;   // uCrystal: 0 = organic, 1 = precise cube
 
   uniform vec3 uHover;         // light at the mouse: xy from the middle of the glass, strength
@@ -324,8 +323,8 @@ export const MORPH_FRAGMENT = /* glsl */`
 
     // The Hero text shows through the clear body, bent by it and split a little at the borders.
     vec2 way = (q.xy - p.xy + d.xy * 0.5) * uRefraction;
-    vec3 seen = vec3(frosted(p.xy + way * (1.0 - uSplit * uIris), uFrost).r, frosted(p.xy + way, uFrost).g,
-      frosted(p.xy + way * (1.0 + uSplit * uIris), uFrost).b);
+    vec3 seen = vec3(frosted(p.xy + way * (1.0 - 0.08 * uIris), uFrost).r, frosted(p.xy + way, uFrost).g,
+      frosted(p.xy + way * (1.0 + 0.08 * uIris), uFrost).b);
     rgb += seen * uClear * smoothstep(0.1, 0.6, c);
 
     // A daylight window with bars, bent by the surface.

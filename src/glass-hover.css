@@ -1,14 +1,15 @@
-/* Hover, in the colours of the glass. The titles and the lens are moved by glassHover.js. */
+/* Hover, in the colours of the glass. The titles are moved by glassHover.js. */
 .soft-grain.is-near{filter:blur(calc(var(--near)*var(--soft)))}
 .soft-grain.is-near>:not(svg){background:var(--glass-ink) border-box;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:.3em;margin:-.3em}
 
-.glass-drop{position:fixed;top:0;left:0;z-index:9990;pointer-events:none;visibility:hidden}
+.soft-grain.is-bent{visibility:hidden}   /* glassText.js draws it, bent */
+.glass-text{position:fixed;top:0;left:0;z-index:9990;pointer-events:none;visibility:hidden}
 
-/* The word in the lens over a work picture; it stands in for the mouse. */
+/* The word over a work picture; it stands in for the mouse. */
 .glass-view{position:fixed;top:0;left:0;z-index:9998;pointer-events:none;color:#fff;font:500 15px/1 "Google Sans Flex Variable",Arial,sans-serif;text-shadow:0 0 2px rgb(0 0 0/.5),0 0 14px rgb(0 0 0/.8);opacity:0;transition:opacity .6s}
 .is-viewing .glass-view{opacity:1;transition-duration:.3s}
 .cursor-line-trail{transition:opacity .3s}
-:is(.is-viewing,.is-bending) .cursor-line-trail{opacity:0}
+.is-viewing .cursor-line-trail{opacity:0}
 .is-viewing .work-design-media{cursor:none}
 
 /* Links and buttons: a rule opens from the middle, the label keeps its colour. */

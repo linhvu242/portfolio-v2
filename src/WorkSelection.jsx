@@ -1,5 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {SoftText} from './SoftTitle';
+import {lens} from './glassHover';
+import {BEND} from './glassBend';
 import './work.css';
 import * as THREE from 'three';
 
@@ -68,7 +70,7 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
     const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,20);
     camera.position.z=5;
     const geometry=new THREE.PlaneGeometry(2,2,96,64);
-    const uniforms={tex:{value:null},time:{value:0},amp:{value:.035},freq:{value:2},direction:{value:0},light:{value:.25},shadow:{value:.25},edge:{value:0},perspective:{value:.15},grain:{value:.03},roughness:{value:.65},specular:{value:.15},contrast:{value:1},ambient:{value:1},angle:{value:.785},exposure:{value:1}};
+    const uniforms={tex:{value:null},time:{value:0},amp:{value:.035},freq:{value:2},direction:{value:0},light:{value:.25},shadow:{value:.25},edge:{value:0},perspective:{value:.15},grain:{value:.03},roughness:{value:.65},specular:{value:.15},contrast:{value:1},ambient:{value:1},angle:{value:.785},exposure:{value:1},mouse:{value:new THREE.Vector2(.5,.5)},pull:{value:new THREE.Vector2()},reach:{value:new THREE.Vector2(.3,.4)},bend:{value:0},flow:{value:0}};
     const material=new THREE.ShaderMaterial({uniforms,transparent:true,vertexShader:`
       uniform float time,amp,freq,direction,edge,perspective;
       varying vec2 vUv; varying float slope; varying vec3 vNormal;
@@ -85,8 +87,22 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
       p.xy*=1.+p.z*perspective;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,fragmentShader:`
-      uniform sampler2D tex;uniform float light,shadow,grain,roughness,specular,contrast,ambient,angle,exposure;varying vec2 vUv;varying float slope;varying vec3 vNormal;
-      void main(){vec4 c=texture2D(tex,vUv);vec3 n=normalize(vNormal);vec3 l=normalize(vec3(cos(angle),sin(angle),1.));float diffuse=dot(n,l)-l.z;float shine=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),mix(100.,4.,roughness));float noise=fract(sin(dot(floor(vUv*1200.),vec2(12.9898,78.233)))*43758.5453)-.5;c.rgb=(c.rgb-.5)*contrast+.5;c.rgb=c.rgb*(ambient+max(diffuse,0.)*light-min(max(-diffuse,0.)*shadow,.8))+shine*specular*.2+noise*grain;c.rgb*=exposure;gl_FragColor=c;
+      uniform sampler2D tex;uniform float light,shadow,grain,roughness,specular,contrast,ambient,angle,exposure,bend,flow;uniform vec2 mouse,reach,pull;varying vec2 vUv;varying float slope;varying vec3 vNormal;
+      ${BEND}
+      void main(){vec4 c=texture2D(tex,vUv);
+      // Around the mouse the picture bends like the letters of the titles: split, a little soft, in the colours of the glass.
+      vec2 q=(vUv-mouse)/reach;float field=max(1.-dot(q,q),0.)*bend;
+      if(field>0.){
+        vec2 way=bendWay(q,flow,pull)*bend;vec3 sum=vec3(0.);
+        float turn=6.2832*fract(sin(dot(gl_FragCoord.xy,vec2(41.3,289.1)))*4378.5);
+        for(int i=0;i<6;i++){float k=(float(i)+.5)/6.,a=turn+float(i)*2.4;vec2 soft=vec2(cos(a),sin(a))*sqrt(k)*.006*field;
+          for(int j=0;j<3;j++)sum[j]+=texture2D(tex,vUv+(way*(1.+(float(j)-1.+(k-.5)*.45)*.26)+soft)*reach)[j]/6.;}
+        float r=length(q);
+        vec3 tint=mix(vec3(.10,.26,1.),vec3(.72,.12,.66),smoothstep(.15,.45,r));tint=mix(tint,vec3(1.,.17,.06),smoothstep(.45,.66,r));tint=mix(tint,vec3(1.,.62,.24),smoothstep(.66,.85,r));
+        float light=dot(sum,vec3(.2126,.7152,.0722));
+        c.rgb=mix(sum,tint*(light*1.5+.03),.3*smoothstep(0.,.5,field));
+        c.rgb*=1.-.22*fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*smoothstep(0.,.5,field);
+      }vec3 n=normalize(vNormal);vec3 l=normalize(vec3(cos(angle),sin(angle),1.));float diffuse=dot(n,l)-l.z;float shine=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),mix(100.,4.,roughness));float noise=fract(sin(dot(floor(vUv*1200.),vec2(12.9898,78.233)))*43758.5453)-.5;c.rgb=(c.rgb-.5)*contrast+.5;c.rgb=c.rgb*(ambient+max(diffuse,0.)*light-min(max(-diffuse,0.)*shadow,.8))+shine*specular*.2+noise*grain;c.rgb*=exposure;gl_FragColor=c;
       #include <colorspace_fragment>
       }
       `});
@@ -98,7 +114,11 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
     const observer=new ResizeObserver(resize);observer.observe(node);resize();
     function frame(t){if(dead)return;const s=settingsRef.current;const dt=Math.min(50,last?t-last:0);last=t;
       if(loaded&&!document.hidden&&node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight){
-      const distance=Math.min(1,Math.abs(index-progressRef.current));const focus=1-distance*distance*(3-2*distance);weight+=(focus-weight)*(1-Math.exp(-dt/Math.max(16,s.blendMs)));uniforms.time.value=t*.001*s.speed*s.idleSpeed;uniforms.amp.value=s.amplitude*(s.idleStrength+(1-s.idleStrength)*weight);uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;renderer.render(scene,camera);node.style.opacity='1';const original=node.previousElementSibling;if(original)original.style.visibility='hidden';}
+      const distance=Math.min(1,Math.abs(index-progressRef.current));const focus=1-distance*distance*(3-2*distance);weight+=(focus-weight)*(1-Math.exp(-dt/Math.max(16,s.blendMs)));uniforms.time.value=t*.001*s.speed*s.idleSpeed;uniforms.amp.value=s.amplitude*(s.idleStrength+(1-s.idleStrength)*weight);uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;
+      const over=lens.media===node.parentElement;
+      if(over){const box=node.getBoundingClientRect(),far=box.height*.42;uniforms.mouse.value.set((lens.x-box.left)/box.width,1-(lens.y-box.top)/box.height);uniforms.reach.value.set(far/box.width,far/box.height);uniforms.pull.value.set(lens.pull.x,-lens.pull.y);}
+      uniforms.flow.value=lens.time;uniforms.bend.value+=((over?1:0)-uniforms.bend.value)*(1-Math.exp(-dt/(over?100:200)));
+      renderer.render(scene,camera);node.style.opacity='1';const original=node.previousElementSibling;if(original)original.style.visibility='hidden';}
       raf=requestAnimationFrame(frame);}
     raf=requestAnimationFrame(frame);
     return()=>{dead=true;cancelAnimationFrame(raf);observer.disconnect();texture.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.domElement.remove();node.style.opacity='0';const original=node.previousElementSibling;if(original)original.style.visibility='';};
