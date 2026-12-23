@@ -32,3 +32,5 @@
 .process-label.at-3{left:8.4%;top:50%;rotate:-90deg}
 /* Marks above and below the letters need more room between the lines. */
 .process-title:lang(vi){line-height:1.16}
+/* The dial is laid out larger than it is shown (--fit), so its names are drawn larger by as much. */
+@media(max-width:699px){.process-label{font-size:calc(13px/var(--fit,1));padding:1em 1.2em}}

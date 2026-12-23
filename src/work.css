@@ -84,24 +84,32 @@
   .work-enter :is(.work-design-index,.work-design-media,.work-design-corners,h3,p,dt,dd),:is(.work-design-info,.work-design-rule):before { opacity:1; animation:none!important; }
 }
 
-@media (max-width:480px) {
-  .work-design-wrap { height:auto !important; overflow:clip; }
+/* Phones: one column. The gallery is swiped, and the text under it follows the picture in view. */
+@media (max-width:699px) {
+  .work-design-wrap { height:auto; }
   .work-design-stage { position:relative; top:auto; height:auto; overflow:visible; }
-  .work-design-board { position:relative; width:100%; height:auto; transform:none !important; padding:28px 0 24px; }
-  .work-design-title { position:relative; top:auto; left:16px; display:inline-block; font-size:21vw; letter-spacing:-.4vw; }
-  .work-design-count { top:35px; left:68%; font-size:5.5vw; }
-  .work-design-index { top:18vw; right:16px; font-size:11px; }
-  .work-design-rule-top { position:relative; top:auto; margin-top:20px; }
-  .work-design-info { position:relative; top:auto; left:auto; width:100%; height:auto; border:0; padding:20px 16px; }
-  .work-design-corners,.work-design-info:before { display:none; }
-  .work-design-info-content { position:static; gap:12px; }
-  .work-design-info h3 { font-size:24px; }
-  .work-design-info dl { gap:10px; }
-  .work-design-gallery { position:relative; top:auto; left:auto; right:auto; width:100%; height:auto; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .work-design-board { position:relative; width:100%; height:auto; display:flex; flex-direction:column; padding:32px 0 0; }
+  .work-design-title { position:relative; top:auto; left:16px; align-self:flex-start; font-size:21vw; letter-spacing:-.4vw; }
+  .work-design-title:lang(vi) { padding-top:.16em; }   /* the mark on the capital */
+  .work-design-heads { position:absolute; inset:32px 16px auto; height:0; }
+  .work-design-count { top:0; left:auto; right:0; font-size:max(22px,5.6vw); }
+  .work-design-index { top:calc(21vw*.72 - 14px); right:0; font-size:12px; line-height:14px; }
+  .work-design-rule-top { position:relative; top:auto; margin-top:24px; }
+  .work-design-gallery { position:relative; top:auto; width:100%; height:auto; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-padding-inline:16px; scrollbar-width:none; }
   .work-design-gallery::-webkit-scrollbar { display:none; }
-  .work-design-track { position:relative; left:0; transform:none !important; height:auto; padding-right:15vw; }
+  .work-design-track { position:relative; left:0; height:auto; gap:12px; padding:20px 16px; transform:none!important; }
   .work-design-preview { display:none; }
-  .work-design-card { flex:0 0 85vw; width:85vw; height:auto; padding:0 8px; scroll-snap-align:start; }
+  .work-design-card { flex:0 0 auto; width:min(84vw,520px); height:auto; padding:0; scroll-snap-align:start; }
+  .work-design-card:last-child { scroll-snap-align:end; }
   .work-design-media { width:100%; height:auto; aspect-ratio:798 / 568; }
-  .work-design-rule-bottom { top:auto; bottom:0; }
+  .work-design-info { position:relative; top:auto; left:auto; width:100%; height:auto; padding:4px 16px 32px; }
+  .work-design-corners,.work-design-info:before { display:none; }
+  .work-design-info-content { position:static; gap:14px; }
+  .work-design-info h3 { font-size:28px; }
+  .work-design-info p { font-size:15px; line-height:1.4; min-height:5.6em; }   /* so the page keeps its length from one project to the next */
+  .work-design-info dl { gap:0; font-size:13px; }
+  .work-design-info dl div { padding:11px 0; border-top:1px solid #242424; }
+  .work-design-rule-bottom { position:relative; top:auto; }
+  .work-design-info { order:1; }
+  .work-design-rule-bottom { order:2; }
 }

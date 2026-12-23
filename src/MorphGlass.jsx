@@ -7,7 +7,7 @@ import {createMercury} from './mercury';
 import {MORPH_FRAGMENT, MORPH_VERTEX} from './morphShader';
 import {LOBES, breakStart, canBreak, canHold, phasesOf, stateAt} from './morphTimeline';
 
-const REST = {x: 761, y: 449};   // centre of the current Hero cube on the 1440 x 900 artboard
+const REST = {x: 761, y: 449};   // on a phone .hero-stage says where, see measure(). Centre of the current Hero cube on the 1440 x 900 artboard
 const UNIT = 322;                // artboard px per shader unit; gives the current cube's outline size
 const HALF = 0.6;                 // cube half edge, same as in the shader
 const GAP = 12;                  // artboard px kept free between the cube and the nav line
@@ -56,6 +56,8 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     // All positions are artboard px. `side` = what a very wide window shows beyond the artboard on each side.
     const region = {w: 1440, h: artboard.offsetHeight || 900, side: 0};
+    // Where the cube rests, and how large it is next to the drawing. `aim` is the height the mouse is measured from.
+    const rest = {x: REST.x, y: REST.y, aim: REST.y, scale: 1};
     const centre = {x: REST.x, y: REST.y};
     const pointer = {x: 0, y: 0, active: false, led: false};   // led: the mouse decided where the cube is
     const shown = {yaw: 0, floatPx: 0};   // last drawn pose: the break starts from it
@@ -63,7 +65,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
     const drag = {on: false, moved: false, id: 0, x: 0, y: 0, startX: 0, startY: 0, vx: 0, vy: 0, time: 0, free: 1};
     let tuck = 0;                         // 0 = resting size, 1 = small enough to sit in a corner
     const reach = {x: 0, y: 0};           // half size of the turned cube on screen, artboard px
-    const navLine = artboard.querySelector('.hero-rule-top')?.offsetTop ?? 53;
+    let navLine = artboard.querySelector('.hero-rule-top')?.offsetTop ?? 53;
     const hole = {x: 0, y: 0, push: 0};
     const rotation = new THREE.Matrix4();
     const euler = new THREE.Euler(0, 0, 0, 'XYZ');
@@ -109,8 +111,22 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       const scale = artboard.getBoundingClientRect().width / region.w || 1;
       return Math.min(BASE_DPR, (window.devicePixelRatio || 1) * scale);
     };
-    const resize = () => {
+    const measure = () => {
+      region.w = artboard.offsetWidth || region.w;
       region.h = artboard.offsetHeight || region.h;
+      navLine = artboard.querySelector('.hero-rule-top')?.offsetTop ?? 53;
+      const stage = artboard.querySelector('.hero-stage');
+      if (stage) {
+        rest.x = stage.offsetLeft + stage.offsetWidth / 2;
+        rest.y = rest.aim = stage.offsetTop + stage.offsetHeight / 2;
+        rest.scale = Math.min(stage.offsetWidth, stage.offsetHeight) / (2 * HALF * Math.sqrt(3) * UNIT);
+      } else {
+        Object.assign(rest, {x: REST.x, y: REST.y * region.h / 900, aim: REST.y, scale: 1});
+      }
+      dirty = true;
+    };
+    const resize = () => {
+      measure();
       const scale = artboard.getBoundingClientRect().width / region.w || 1;
       region.side = Math.max(0, Math.ceil((artboard.parentElement.clientWidth / scale - region.w) / 2));
       host.style.left = host.style.right = `${-region.side}px`;
@@ -127,6 +143,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       const id = ++rasterId;
       try {
         await document.fonts.ready;
+        measure();   // the words may have moved the place of the cube
         // Paint off screen first: an await inside paintScene must never expose a half-drawn page.
         const next = document.createElement('canvas');
         const texScale = Math.max(1, pixelRatio());
@@ -159,8 +176,8 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
     });
     // Remembers where the hand is, not where the cube fits: it shrinks on the way out and then fits closer.
     const moveTo = (x, y) => {
-      clock.place.wantX = Math.max(-region.side, Math.min(region.w + region.side, x)) - REST.x;
-      clock.place.wantY = Math.max(navLine, Math.min(region.h, y)) - REST.y * region.h / 900;
+      clock.place.wantX = Math.max(-region.side, Math.min(region.w + region.side, x)) - rest.x;
+      clock.place.wantY = Math.max(navLine, Math.min(region.h, y)) - rest.y;
     };
 
     const toArtboard = event => {
@@ -172,8 +189,8 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       const s = settings.current;
       const still = reduced.matches;
       // On short screens the cube shrinks, so it always fits between the nav line and the bottom.
-      const fullUnit = Math.min(UNIT * s.size, (region.h - navLine - GAP - EDGE) / (2 * HALF * Math.sqrt(3)));
-      const restY = REST.y * region.h / 900;
+      const fullUnit = Math.min(UNIT * rest.scale * s.size, (region.h - navLine - GAP - EDGE) / (2 * HALF * Math.sqrt(3)));
+      const restY = rest.y;
       const {place} = clock;
       // From the moment the liquid turns to glass the shape follows the mouse. While it is mercury it stays put.
       const p = phasesOf(s);
@@ -182,7 +199,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
         // Checked every frame: scrolling moves the Hero away from under a mouse that stands still.
         const at = toArtboard({clientX: pointer.x, clientY: pointer.y});
         if (pointer.active && at.y >= 0 && at.y <= region.h) {
-          moveTo(REST.x + (at.x - REST.x) * s.follow, restY + (at.y - restY) * s.follow);
+          moveTo(rest.x + (at.x - rest.x) * s.follow, restY + (at.y - restY) * s.follow);
           pointer.led = true;
         } else if (pointer.led) {
           place.wantX = place.wantY = 0;   // the mouse left: back into the composition
@@ -197,8 +214,8 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
 
       if (pointer.active && !still) {
         const box = artboard.getBoundingClientRect();
-        lag.tx = (pointer.x - box.left) * region.w / box.width - REST.x;
-        lag.ty = (pointer.y - box.top) * region.h / box.height - REST.y;
+        lag.tx = (pointer.x - box.left) * region.w / box.width - rest.x;
+        lag.ty = (pointer.y - box.top) * region.h / box.height - rest.aim;
       } else {
         lag.tx = place.x;
         lag.ty = place.y;
@@ -210,15 +227,15 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
 
       // Where the cube was dragged to. It trails the hand a little and leans into the movement.
       const chase = 1 - Math.exp(-delta * (drag.on ? 16 : 5.5 * Math.max(led, 0.2)));   // heavy glass: it trails the mouse softly
-      const goal = keepInside(REST.x + place.wantX, restY + place.wantY);
-      const toX = goal.x - REST.x, toY = goal.y - restY;
+      const goal = keepInside(rest.x + place.wantX, restY + place.wantY);
+      const toX = goal.x - rest.x, toY = goal.y - restY;
       // Untouched it rests exactly in the composition of the Hero.
       const moved = place.wantX !== 0 || place.wantY !== 0;
       place.x += ((moved ? toX : 0) - place.x) * chase;
       place.y += ((moved ? toY : 0) - place.y) * chase;
       drag.free += ((drag.on ? 0 : 1) - drag.free) * damping;
-      const leanX = still ? 0 : Math.max(-1, Math.min(1, ((moved ? toX : 0) - place.x) / 160)) * 16 * st.grip;
-      const leanY = still ? 0 : Math.max(-1, Math.min(1, ((moved ? toY : 0) - place.y) / 160)) * 16 * st.grip;
+      const leanX = still ? 0 : Math.max(-1, Math.min(1, ((moved ? toX : 0) - place.x) / (160 * rest.scale))) * 16 * st.grip;
+      const leanY = still ? 0 : Math.max(-1, Math.min(1, ((moved ? toY : 0) - place.y) / (160 * rest.scale))) * 16 * st.grip;
 
       // Paused and settled: keep the last frame instead of redrawing the same one.
       const frameKey = `${clock.t} ${lag.x.toFixed(1)} ${lag.y.toFixed(1)} ${lag.near.toFixed(2)} ${place.x.toFixed(1)} ${place.y.toFixed(1)} ${drag.free.toFixed(2)} ${tuck.toFixed(3)} ${still}`;
@@ -238,8 +255,8 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       const e = rotation.elements;
       reach.x = HALF * unit * (Math.abs(e[0]) + Math.abs(e[1]) + Math.abs(e[2]));
       reach.y = HALF * unit * (Math.abs(e[4]) + Math.abs(e[5]) + Math.abs(e[6]));
-      const freeX = REST.x + place.x;
-      const freeY = restY + place.y + st.floatPx * (0.4 + 0.6 * drag.free);
+      const freeX = rest.x + place.x;
+      const freeY = restY + place.y + st.floatPx * rest.scale * (0.4 + 0.6 * drag.free);
       const kept = keepInside(freeX, freeY);
       centre.x = freeX + (kept.x - freeX) * st.grip;
       centre.y = freeY + (kept.y - freeY) * st.grip;
@@ -268,8 +285,8 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       const {opacity, zoom, push} = st.mercury;
       if (opacity < 1 || still) renderer.render(scene, camera);
       if (opacity > 0 && !still) {
-        hole.x = (REST.x + lag.x - centre.x) / unit;
-        hole.y = (centre.y - REST.y - lag.y) / unit;
+        hole.x = (rest.x + lag.x - centre.x) / unit;
+        hole.y = (centre.y - rest.aim - lag.y) / unit;
         hole.push = push * s.push * lag.near;
         mercury.draw(clock.t, s, {zoom, opacity, pointer: hole, touch: clock.touch, top: restY / fullUnit + 0.4});
       }
@@ -312,7 +329,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       button.focus({preventScroll: true, focusVisible: false});
       const at = toArtboard(event);
       Object.assign(drag, {on: true, moved: false, id: event.pointerId, startX: event.clientX, startY: event.clientY,
-        x: at.x - REST.x - clock.place.x, y: at.y - REST.y * region.h / 900 - clock.place.y, vx: 0, vy: 0, time: event.timeStamp});
+        x: at.x - rest.x - clock.place.x, y: at.y - rest.y - clock.place.y, vx: 0, vy: 0, time: event.timeStamp});
       button.setPointerCapture(event.pointerId);
     };
     const onDrag = event => {
@@ -336,15 +353,14 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       if (event.type === 'pointercancel') { drag.moved = false; return; }
       // Let go while moving: it glides on a little.
       if (drag.moved && !reduced.matches && event.timeStamp - drag.time < 60) {
-        const rest = REST.y * region.h / 900;
-        moveTo(REST.x + clock.place.wantX + drag.vx * 140, rest + clock.place.wantY + drag.vy * 140);
+        moveTo(rest.x + clock.place.wantX + drag.vx * 140, rest.y + clock.place.wantY + drag.vy * 140);
       }
     };
     const onArrow = event => {
       const step = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];
       if (!step) return;
       event.preventDefault();
-      moveTo(REST.x + clock.place.wantX + step[0] * 48, REST.y * region.h / 900 + clock.place.wantY + step[1] * 48);
+      moveTo(rest.x + clock.place.wantX + step[0] * 48, rest.y + clock.place.wantY + step[1] * 48);
     };
     const handlers = {click: onBreak, pointerdown: onGrab, pointermove: onDrag, pointerup: onDrop, pointercancel: onDrop, keydown: onArrow};
     const onPointer = event => {

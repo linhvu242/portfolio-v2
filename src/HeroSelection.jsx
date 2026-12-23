@@ -7,6 +7,7 @@ import '@fontsource-variable/google-sans-flex';
 import GlassLens from './GlassLens';
 import GlassSettingsPanel from './GlassSettingsPanel';
 import {useLanguage} from './i18n';
+import {isCompact} from './useCompact';
 import './hero.css';
 import './glass-hover.css';
 
@@ -17,7 +18,7 @@ const LIQUID_GLASS_IMAGE = '/media/hero-glass-cube.webp';
    fallback (and the placeholder until the lens has rendered its first frame). */
 export function LiquidGlassHero() {
   const [lensReady, setLensReady] = useState(false);
-  const [lensFailed, setLensFailed] = useState(false);
+  const [lensFailed, setLensFailed] = useState(isCompact);   // the lens is drawn for the 1440 px artboard only
   return <>
     {!lensFailed && <GlassLens onReady={() => setLensReady(true)} onFail={() => setLensFailed(true)} />}
     {(!lensReady || lensFailed) && <LiquidGlassImage />}
@@ -149,20 +150,27 @@ function colorOf(fill) {
   const {r,g,b} = fill.color;
   return `rgba(${Math.round(r*255)},${Math.round(g*255)},${Math.round(b*255)},${fill.opacity ?? 1})`;
 }
-function DisplayTitle({layer}) {
+function DisplayTitle({layer, compact}) {
   const isLingg = layer.id === '789:1224';
   const bounds = isLingg
     ? {left:15.94140625, top:71.634765625, width:928.40966796875, height:242.37890625}
     : {left:1006.35546875, top:76.76953125, width:410.1082458496094, height:234.416015625};
+  if (compact) {
+    delete bounds.left;
+    delete bounds.top;
+    bounds.width = `${bounds.width / (410.108 + 928.41 + 32) * 100}%`;   // side by side, with the gap between the words
+    delete bounds.height;
+  }
   // The image is not shown: the glass paints it into the page it refracts.
-  return <>
+  const words = <>
     <img className="hero-title-svg hero-title-source" src={isLingg ? '/figma/hero-lingg.svg' : '/figma/hero-vu.svg'}
-      alt="" draggable="false" style={bounds}/>
-    <SoftWordmark name={isLingg ? 'lingg' : 'vu'} first={isLingg ? 0 : 5} className="hero-title-svg is-soft-in" style={bounds}/>
+      alt="" draggable="false" style={compact ? undefined : bounds}/>
+    <SoftWordmark name={isLingg ? 'lingg' : 'vu'} first={isLingg ? 0 : 5} className="hero-title-svg is-soft-in" style={compact ? undefined : bounds}/>
   </>;
+  return compact ? <div className="hero-title-word" style={bounds}>{words}</div> : words;
 }
 
-function HeroText({layer, height, onAction, textMode='block'}) {
+function HeroText({layer, height, onAction, textMode='block', compact=false}) {
   const bottom = ['789:1247','789:1250','789:1246'].includes(layer.id);
   const action = actionById[layer.id];
   const isIntro = layer.id === INTRO;
@@ -172,7 +180,9 @@ function HeroText({layer, height, onAction, textMode='block'}) {
     ? '"Google Sans Flex Variable", Arial, sans-serif'
     : '"Arimo Variable", Arial, sans-serif';
   const leading = layer.text.match(/^ +/)?.[0].length || 0;
-  const style = {
+  const color = colorOf(layer.segments[0]?.fill[0]);
+  // On a phone the stylesheet places and sizes the text.
+  const style = compact ? {fontFamily:family, fontWeight:weight, color, opacity:layer.opacity} : {
     left:layer.x, top:layer.y + (bottom ? height-900 : 0),
     width:bottom ? 'max-content' : layer.w, minHeight:layer.h,
     fontFamily:family,
@@ -181,7 +191,7 @@ function HeroText({layer, height, onAction, textMode='block'}) {
     letterSpacing:layer.spacing?.value || 0,
     textAlign:layer.align.toLowerCase(),
     textIndent: isIntro ? leading * layer.size * .278 : undefined,
-    color:colorOf(layer.segments[0]?.fill[0]),
+    color,
     opacity:layer.opacity
   };
   const segments = isIntro
@@ -218,7 +228,7 @@ function HeroText({layer, height, onAction, textMode='block'}) {
 }
 
 /* `glass` swaps the centrepiece (the motion playground passes its own); the site uses the default. */
-export default function HeroSelection({scale,height,onAction,motionConfig,motionKey,glass=<LiquidGlassHero />}) {
+export default function HeroSelection({scale,height,onAction,motionConfig,motionKey,compact=false,glass=<LiquidGlassHero />}) {
   const {language, text} = useLanguage();
   const motionStyle = motionConfig ? {
     '--hero-line-duration': `${motionConfig.lineDuration}s`,
@@ -228,6 +238,25 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     '--hero-content-stagger': `${motionConfig.stagger}s`,
     '--hero-motion-ease': motionConfig.easing
   } : undefined;
+  // The glass is the first child in both layouts, so it lives on when a phone is turned.
+  if (compact) {
+    const item = id => {
+      const layer = translate(find(id), language, text.hero[id]);
+      return <HeroText key={id} layer={layer} onAction={onAction} compact/>;
+    };
+    return <div key={motionKey} className="artboard hero-artboard hero-compact" style={{height}}>
+      <React.Fragment key="glass">{glass}</React.Fragment>
+      <h1 className="sr-only">LINGG VU</h1>
+      <div className="hero-bar hero-bar-top">{['789:1274','789:1229','789:1230','789:1231','789:1232','789:1219'].map(item)}</div>
+      <div className="hero-rule hero-rule-top" aria-hidden="true"/>
+      <div className="hero-title-row">{['789:1224','789:1225'].map(id => <DisplayTitle key={id} layer={find(id)} compact/>)}</div>
+      <div className="hero-rule hero-rule-mid" aria-hidden="true"/>
+      <div className="hero-copy">{['789:1234','789:1227'].map(item)}</div>
+      <div className="hero-stage" aria-hidden="true"/>
+      <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt={text.portrait} draggable="false"/>
+      <div className="hero-bar hero-bar-foot">{['789:1247','789:1250','789:1246'].map(item)}</div>
+    </div>;
+  }
   return <div key={motionKey} className="artboard hero-artboard"
     style={{height,transform:`translate(-50%, -50%) scale(${scale})`,...motionStyle}}>
     <div className="hero-rule hero-rule-top" style={{top:53}} aria-hidden="true"/>
@@ -237,7 +266,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     <img className="hero-graphic" src="/figma/789-1273.svg" alt="" style={{left:36.5,top:16,width:4,height:3}}/>
     <img className="hero-graphic" src="/figma/789-1239.svg" alt="" style={{left:382,top:383,width:16,height:15}}/>
 
-    {glass}
+    <React.Fragment key="glass">{glass}</React.Fragment>
     <h1 className="sr-only">LINGG VU</h1>
     {heroOrder.map(id=>{
       const layer=translate(find(id), language, text.hero[id]);

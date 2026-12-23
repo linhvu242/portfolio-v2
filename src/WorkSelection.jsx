@@ -134,7 +134,7 @@ const TITLE_SWEEP=1.4;   // five letters, a turn of 1 each, .1 apart
 const COUNT_SWEEP=1.3;   // (03): four of them
 const COUNT_TIME=1.4;    // seconds
 
-export default function WorkSelection({scale,onAction}) {
+export default function WorkSelection({scale,compact=false,onAction}) {
   const {text}=useLanguage();
   const root=useRef(null), track=useRef(null), title=useRef(null), count=useRef(null);
   const [swapped,setSwapped]=useState(false);
@@ -151,7 +151,7 @@ export default function WorkSelection({scale,onAction}) {
     function tick(now){
       if(!root.current || !track.current)return;
       const rect=root.current.getBoundingClientRect();
-      if(window.innerWidth>480){
+      if(!compact){
         const stageHeight=1050*scale;
         const stickyTop=Math.min(0,window.innerHeight-stageHeight);
         const travel=Math.max(1,rect.height-stageHeight-stickyTop);
@@ -184,7 +184,7 @@ export default function WorkSelection({scale,onAction}) {
     }
     raf=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(raf);
-  },[scale]);
+  },[scale,compact]);
   // Once the section is open, each part comes in when it is well on the screen, and waits again when it is back below it.
   useEffect(()=>{
     const parts=[...root.current.querySelectorAll('.work-enter')];
@@ -198,16 +198,17 @@ export default function WorkSelection({scale,onAction}) {
     return()=>{enter.disconnect();leave.disconnect()};
   },[]);
   const handleGalleryScroll=event=>{
-    if(window.innerWidth>480)return;
+    if(!compact)return;
     const el=event.currentTarget;
-    const step=el.querySelector('.work-design-card:not(.work-design-preview)')?.getBoundingClientRect().width||1;
+    const [first,second]=el.querySelectorAll('.work-design-card:not(.work-design-preview)');
+    const step=second.offsetLeft-first.offsetLeft||1;
     const p=Math.max(0,Math.min(2,el.scrollLeft/step));
     progressRef.current=p;
     if(Math.round(p)!==active)setSwapped(true);
     setActive(Math.round(p));
   };
   const project=projects[[0,1,2][active]];
-  return <div ref={root} className="work-design-wrap" style={{height:2254*scale,'--work-scale':scale}}>
+  return <div ref={root} className="work-design-wrap" style={compact?undefined:{height:2254*scale,'--work-scale':scale}}>
     {TUNING&&<aside data-lenis-prevent style={{position:'fixed',right:16,top:80,zIndex:10000,width:panel?260:'auto',maxHeight:'75vh',overflow:'auto',background:'#171717',color:'#fff',border:'1px solid #444',borderRadius:8,padding:10,font:'12px Arial',display:visible?'flex':'none',flexDirection:'column',gap:10}}>
       <button type="button" onClick={()=>setPanel(v=>!v)} style={{color:'white',background:'#333',padding:8,border:0,borderRadius:4}}>Silk Motion {panel?'−':'+'}</button>
       {panel&&<><span>Active: {project.title}</span><label><input type="checkbox" checked={settings.enabled} onChange={e=>setSettings(s=>({...s,enabled:e.target.checked}))}/> Enable ripple</label>
@@ -215,7 +216,7 @@ export default function WorkSelection({scale,onAction}) {
       <button type="button" onClick={()=>setSettings(defaults)}>Reset defaults</button><button type="button" onClick={()=>navigator.clipboard.writeText(JSON.stringify(settings,null,2))}>Copy settings</button><small>Saved locally in this browser.</small></>}
     </aside>}
     <div className="work-design-stage">
-    <div className="work-design-board" style={{transform:'scale('+scale+')'}}>
+    <div className="work-design-board" style={compact?undefined:{transform:'scale('+scale+')'}}>
       <h2 ref={title} className="work-design-title is-soft-scrubbed" aria-label={text.works}><SoftText key={text.works} text={text.works}/></h2>
       <div className="work-enter work-design-heads"><span ref={count} className="work-design-count is-soft-scrubbed" role="img" aria-label="(03)"><SoftText text="(03)"/></span><span className="work-design-index">[B]</span></div>
       <div className="work-design-rule work-design-rule-top work-enter"/>

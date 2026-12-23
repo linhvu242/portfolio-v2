@@ -5,6 +5,7 @@ import HeroSelection from './HeroSelection';
 import HeroMotion from './HeroMotion';
 import {KeychainEditor} from './FooterKeychain';
 import WorkSelection, {WorkProject, projects} from './WorkSelection';
+import useCompact from './useCompact';
 import usePortfolioScroll from './usePortfolioScroll';
 import ProcessSection from './ProcessSection';
 import SiteFooter from './SiteFooter';
@@ -83,6 +84,7 @@ const sections=[
 function Stage({section,onAction}) {
  const ref=useRef(null);
  const {text}=useLanguage();
+ const compact=useCompact();
  const [layout,setLayout]=useState({scale:1,heroHeight:900});
 
  useLayoutEffect(()=>{
@@ -93,7 +95,7 @@ function Stage({section,onAction}) {
      if(!width || !height)return;
      // Keep all artwork uniformly scaled. On shorter screens, only the
      // empty space below the hero content contracts.
-     const scale=section.id==='work'
+     const scale=compact ? 1 : section.id==='work'
        ? width/1440
        : section.id==='top'
          ? Math.min(width/1440,height/620)
@@ -103,14 +105,14 @@ function Stage({section,onAction}) {
    resize();
    const obs=new ResizeObserver(resize);obs.observe(el);
    return ()=>obs.disconnect();
- },[section.id,section.h]);
+ },[section.id,section.h,compact]);
  const {scale,heroHeight}=layout;
  const isHero=section.id==='top';
  if(isHero)return <section ref={ref} id="top" className="viewport hero-viewport" aria-label={text.sections.top}>
-   <HeroSelection scale={scale} height={heroHeight} onAction={onAction} glass={<HeroMotion/>}/>
+   <HeroSelection compact={compact} scale={scale} height={heroHeight} onAction={onAction} glass={<HeroMotion/>}/>
  </section>;
  if(section.id==='work')return <section ref={ref} id="work" className="viewport work-viewport" aria-label={text.sections.work}>
-   <WorkSelection scale={scale} onAction={onAction}/>
+   <WorkSelection compact={compact} scale={scale} onAction={onAction}/>
  </section>;
  if(section.id==='process')return <ProcessSection/>;
  return <SiteFooter onAction={onAction}/>;

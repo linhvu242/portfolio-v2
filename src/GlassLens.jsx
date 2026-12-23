@@ -152,7 +152,7 @@ export async function paintScene(canvas, artboard, texScale, region) {
 
   // Text: one fillText per character at the position the browser gave it.
   const box = artboard.getBoundingClientRect();
-  const scale = box.width / ARTBOARD_WIDTH || 1;
+  const scale = box.width / region.w || 1;
   const range = document.createRange();
   artboard.querySelectorAll('.hero-text').forEach(el => {
     const layerOpacity = parseFloat(el.style.opacity || '1');

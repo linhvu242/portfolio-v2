@@ -58,10 +58,15 @@
   .site-footer-pitch h2{margin-bottom:24px;font-size:clamp(44px,14vw,80px)}
   .site-footer-contact{position:static;gap:12px}
   .site-footer-contact a{font-size:clamp(24px,7.6vw,45px)}
-  .site-footer-bar{flex-direction:column}
-  .site-footer-bar>*{flex-wrap:wrap;justify-content:space-between;gap:12px;padding:8px 16px}
+  .site-footer-bar{flex-direction:column;font-size:clamp(11px,3.1vw,12px)}
+  .site-footer-bar>*{flex-wrap:wrap;justify-content:space-between;gap:8px;padding:8px 16px}
+  .site-footer-bar div{gap:8px}
   .site-footer-bar nav{justify-content:flex-start;gap:28px;padding-left:16px}
   .site-footer-bar button{padding-block:6px}
+  /* A finger needs more than the height of a line. */
+  .site-footer :is(.site-footer-bar button,.site-footer-contact a,.site-footer-start){position:relative}
+  .site-footer-bar button:before,.site-footer-start:before{content:'';position:absolute;inset:-7px -10px}
+  .site-footer-contact a:before{content:'';position:absolute;inset:-4px 0}
   .site-footer-sign{margin:6px 0 24px;padding:16px}
   .site-footer-name span:first-child{width:67.5%}
   .site-footer-name span:last-child{width:30.1%}

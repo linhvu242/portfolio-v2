@@ -3,7 +3,7 @@
 :root{color-scheme:dark;background:#010101;color:#fff;font-family:Arial,sans-serif}
 :root{--weight-heading-30:650;font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 *{box-sizing:border-box}
-html{scroll-behavior:auto;scroll-snap-type:none}
+html{scroll-behavior:auto;scroll-snap-type:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:#010101}
 .viewport{height:100vh;height:100svh;@apply relative overflow-hidden bg-ink;}
 .artboard{@apply absolute; width:1440px;left:50%;top:50%;transform-origin:center center;background:#010101;overflow:hidden}
@@ -96,3 +96,11 @@ html, body {
   }
 }
 .choices button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+
+@media(max-width:699px){
+  dialog{padding:20px}
+  dialog h2{font-size:32px;line-height:1.1;margin:12px 0 16px}
+  .close{width:44px;height:44px;margin:-10px -12px 0 0}
+  .choices{gap:12px}
+  .choices button{padding:12px 8px;margin-left:-8px}
+}
