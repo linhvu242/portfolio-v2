@@ -13,10 +13,11 @@
   --reveal-turn:1.2s;   /* one letter of a title */
   --reveal-gap:.1s;     /* from one letter to the next */
 }
-/* The mask is gone at the end, so it cuts off no descender, underline or focus ring. */
+/* Grain sits in the soft edge only: edge x (grain + edge). The mask is gone at the end, so it cuts off
+   no descender, underline or focus ring. */
 @keyframes open-soft{
-  from{opacity:0;mask:linear-gradient(#000 40%,transparent 60%) 0 100%/100% 250% no-repeat}
-  99.9%{opacity:1;mask:linear-gradient(#000 40%,transparent 60%) 0 0/100% 250% no-repeat}
+  from{opacity:0;mask:linear-gradient(#000 40%,transparent 60%) 0 100%/100% 250% no-repeat intersect,url(./grain.png) 0 0/160px repeat add,linear-gradient(#000 40%,transparent 60%) 0 100%/100% 250% no-repeat}
+  99.9%{opacity:1;mask:linear-gradient(#000 40%,transparent 60%) 0 0/100% 250% no-repeat intersect,url(./grain.png) 0 0/160px repeat add,linear-gradient(#000 40%,transparent 60%) 0 0/100% 250% no-repeat}
   to{opacity:1;mask:none}
 }
 @keyframes draw-x{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
@@ -30,14 +31,26 @@
   75%{color:rgb(255 190 96)}
   100%{opacity:1;color:#fff;filter:blur(0) brightness(1);transform:none;text-shadow:0 0 .08em rgb(255 74 31/0),0 0 .08em rgb(47 107 255/0)}
 }
+/* Grain over a title letter while it is soft; --clear goes from 0 (full grain) to 1 (none). It lies on a
+   box around the letter, so the stretching of the letter does not stretch the grain. The mask ends at that
+   box, so it has room for the blur, taken back by the margin. */
+@property --clear{syntax:'<number>';inherits:false;initial-value:1}
+.soft-grain{mask-image:url(./grain.png),linear-gradient(rgb(0 0 0/var(--clear)) 0 0);mask-size:160px;--room:.8em;box-sizing:content-box;padding:var(--room);margin:calc(-1*var(--room));pointer-events:none}
+@keyframes clear-grain{0%,35%{--clear:0}to{--clear:1}}
+
 .soft-word{display:inline-block;white-space:nowrap}
-.soft-letter{display:inline-block;opacity:0}
+.soft-letter{display:inline-block}
+.soft-ink{display:inline-block;opacity:0}
 .soft-wordmark{position:relative;display:block;container-type:inline-size;color:#fff}
-.soft-wordmark .soft-letter{position:absolute;top:0;height:100%;overflow:visible;font-size:25cqw}
-.is-soft-in .soft-letter{animation:soft-letter var(--reveal-turn) linear calc(var(--soft-wait,0s) + var(--i)*var(--reveal-gap)) both}
+.soft-wordmark .soft-letter{position:absolute;top:0;height:100%}
+.soft-wordmark .soft-ink{display:block;width:100%;height:100%;overflow:visible}
+.soft-letter,.soft-ink{animation:0s linear both}
+.is-soft-in :is(.soft-letter,.soft-ink){animation-duration:var(--reveal-turn);animation-delay:calc(var(--soft-wait,0s) + var(--i)*var(--reveal-gap))}
+.is-soft-in .soft-letter,.is-soft-scrubbed .soft-letter{animation-name:clear-grain}
+.is-soft-in .soft-ink,.is-soft-scrubbed .soft-ink{animation-name:soft-letter}
 /* Scrubbed: --sweep is the time within the animation, in seconds, and nothing runs by itself. */
-.is-soft-scrubbed .soft-letter{animation:soft-letter 1s linear calc((var(--i)*var(--soft-stagger,.1) - var(--sweep,0))*1s) both paused}
+.is-soft-scrubbed :is(.soft-letter,.soft-ink){animation-duration:1s;animation-play-state:paused;animation-delay:calc((var(--i)*var(--soft-stagger,.1) - var(--sweep,0))*1s)}
 
 @media(prefers-reduced-motion:reduce){
-  .soft-letter{opacity:1;animation:none!important}
+  .soft-letter,.soft-ink{opacity:1;animation:none!important}
 }

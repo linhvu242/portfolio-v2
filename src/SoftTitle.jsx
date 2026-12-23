@@ -13,7 +13,7 @@ export function SoftText({text}) {
   return text.split(' ').map((word, w) => <React.Fragment key={w}>
     {w > 0 && ' '}
     <span className="soft-word" aria-hidden="true">
-      {[...word].map((letter, i) => <span key={i} className="soft-letter" style={{'--i': index++}}>{letter}</span>)}
+      {[...word].map((letter, i) => <span key={i} className="soft-letter soft-grain" style={{'--i': index++}}><span className="soft-ink">{letter}</span></span>)}
     </span>
   </React.Fragment>);
 }
@@ -22,10 +22,10 @@ export function SoftText({text}) {
 export function SoftWordmark({name, first = 0, className = '', style}) {
   const {width, height, letters} = WORDS[name];
   return <span className={`soft-wordmark ${className}`} style={{aspectRatio: `${width} / ${height}`, ...style}} aria-hidden="true">
-    {letters.map(({from, to, d}, i) => <svg key={i} className="soft-letter" viewBox={`${from} 0 ${to - from} ${height}`}
-      style={{'--i': first + i, left: `${from / width * 100}%`, width: `${(to - from) / width * 100}%`}}>
-      <path d={d} fill="currentColor"/>
-    </svg>)}
+    {letters.map(({from, to, d}, i) => <span key={i} className="soft-letter soft-grain"
+      style={{'--i': first + i, fontSize: `${height / width * 100}cqw`, left: `${from / width * 100}%`, width: `${(to - from) / width * 100}%`}}>
+      <svg className="soft-ink" viewBox={`${from} 0 ${to - from} ${height}`}><path d={d} fill="currentColor"/></svg>
+    </span>)}
   </span>;
 }
 

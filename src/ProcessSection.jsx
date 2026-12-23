@@ -1,6 +1,7 @@
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createProcessCurtain} from './processCurtain';
 import './process.css';
+import './reveal.css';
 
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
@@ -125,6 +126,7 @@ export default function ProcessSection() {
         part.style.filter = v < 1 && opacity > 0 ? effect.filter(v) : 'none';
         part.style.color = v < 1 ? colour(v) : '';
         part.style.textShadow = v < 1 && opacity > 0 ? split(v) : 'none';
+        if (!effect.words) part.parentElement.style.setProperty('--clear', clamp((v - 0.35) / 0.65).toFixed(3));   // as clear-grain in reveal.css
         if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
       });
       curtain?.draw({line: glide(t, LINE), open, full: glide(t, SPREAD), off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
@@ -189,7 +191,7 @@ export default function ProcessSection() {
         <h2 ref={titleRef} className="process-title" aria-label={HEADLINE.join(' ')}>
           {HEADLINE.map(line => <span key={line} className="process-line" aria-hidden="true">
             {line.split(' ').map((word, w) => <React.Fragment key={w}>
-              <span className="process-word">{[...word].map((letter, i) => <span key={i} className="process-letter">{letter}</span>)}</span>{' '}
+              <span className="process-word">{[...word].map((letter, i) => <span key={i} className="process-grain soft-grain"><span className="process-letter">{letter}</span></span>)}</span>{' '}
             </React.Fragment>)}
           </span>)}
         </h2>

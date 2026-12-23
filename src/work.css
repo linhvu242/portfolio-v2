@@ -59,6 +59,7 @@
 .work-design-media img { display:block; width:100%; height:100%; object-fit:fill; border:0; }
 .work-design-card:focus-visible { outline:2px solid #fff; outline-offset:-4px; }
 /* How the section comes in, see reveal.css. The title follows the scroll instead, see WorkSelection. */
+.work-design-title .soft-letter:nth-child(2) { margin-left:calc(-.018em - var(--room)); }   /* the kerning of "Wo", lost between letters */
 /* Room for what hangs out of the line, which the mask would hold back until the end. */
 .work-design-info :is(h3,dt,dd),.work-design-count { padding-block:.2em; margin-block:-.2em!important; }
 .work-design-info { --first:.6s; border-left:0; }
