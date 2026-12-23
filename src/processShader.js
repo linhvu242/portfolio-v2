@@ -24,7 +24,7 @@ export const PROCESS_FRAGMENT = /* glsl */`
   uniform vec3 uAbovePlace, uAboveSize;
   uniform vec2 uAboveReach;
   uniform vec3 uGlint[2];        // xy, strength
-  uniform float uSide;           // light of the stage, coming in level from left and right; 0 = none
+  uniform float uStreak;         // 1 = dark glass crossed by long streaks of split light; 0 = the glass of the cube
 
   const float IOR = 1.2;         // as the cube: low enough that the far edges stay readable
   const float CUBE_ROUND = 0.055;
@@ -164,6 +164,24 @@ export const PROCESS_FRAGMENT = /* glsl */`
     return sum;
   }
 
+  // Dark studio glass: on each face a soft pool of colour and long thin streaks whose borders split.
+  vec3 streaks(vec3 p, vec3 n) {
+    vec3 a = abs(n), at = p / uSize;
+    vec2 uv = a.y > max(a.x, a.z) ? at.xz : a.x > a.z ? at.zy : at.xy;
+    float turn = a.y > max(a.x, a.z) ? 0.0 : a.x > a.z ? 1.0 : 2.0;
+    float along = dot(uv, vec2(0.93, 0.37)), across = dot(uv, vec2(-0.37, 0.93));
+    float wide = turn == 0.0 ? 0.030 : 0.060;
+    vec3 split = vec3(-0.045, 0.0, 0.045);
+    vec3 first = exp(-pow((vec3(across - 0.34 + 0.22 * turn) + split) / wide, vec3(2.0)));
+    vec3 second = exp(-pow((vec3(across + 0.52 - 0.12 * turn) + split * 1.8) / (wide * 2.4), vec3(2.0)));
+    vec3 c = first * smoothstep(1.05, 0.1, abs(along + 0.12)) * 1.15;
+    c += second * smoothstep(0.95, 0.0, abs(along - 0.3)) * 0.55;
+    vec3 tint = mix(vec3(0.03, 0.14, 0.62), vec3(1.0, 0.82, 0.55), smoothstep(-0.25, 0.45, along));
+    tint = mix(tint, vec3(0.78, 0.12, 0.04), smoothstep(0.45, 0.95, along));
+    float pool = exp(-dot(vec2(along - 0.1 + 0.3 * turn, across * 1.7), vec2(along - 0.1 + 0.3 * turn, across * 1.7)) * 2.6);
+    return c + tint * pool * (turn == 1.0 ? 0.45 : 0.85);
+  }
+
   // p, n: surface in the space of the block.
   vec3 crystal(vec3 p, vec3 n, vec3 rd) {
     vec3 fit = vec3(CUBE_REACH / uReach, 0.0);
@@ -205,6 +223,8 @@ export const PROCESS_FRAGMENT = /* glsl */`
     rgb += seen * 0.75 * (1.0 - 0.6 * min(max(rgb.r, max(rgb.g, rgb.b)), 1.0));
 
     rgb += mirrored(p * uTurn + uPlace, reflect(vec3(0.0, 0.0, -1.0), n * uTurn)) * 0.5;
+
+    if (uStreak > 0.0) rgb = mix(rgb, rgb * 0.28 + streaks(p, n), uStreak);
 
     vec4 front = edges(p, n, rd);
     rgb = rgb * (1.0 - 0.8 * front.a) + front.rgb;
@@ -256,15 +276,6 @@ export const PROCESS_FRAGMENT = /* glsl */`
     if (dot(n, rd) > -0.02) n = normalize(n - rd * (dot(n, rd) + 0.02));
     vec3 rgb = crystal(p, n, rd);
     rgb = rgb / (1.0 + max(max(rgb.r, max(rgb.g, rgb.b)) - 0.8, 0.0));   // soft highlight shoulder
-    if (uSide > 0.0) {
-      // The glass takes the colour of the stage and is lit from the two sides, like the bands behind it.
-      vec3 facing = n * uTurn;
-      float level = exp(-pow(xy.y / 1.25, 2.0));
-      float rim = pow(1.0 - abs(facing.z), 2.0) * smoothstep(0.15, 0.85, abs(facing.x));
-      float wash = pow(abs(facing.x), 1.6);
-      rgb = mix(rgb, vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.98, 0.99, 1.02), 0.6 * uSide);
-      rgb += vec3(0.64, 0.65, 0.68) * uSide * level * (wash * 0.18 + rim * 0.75);
-    }
     rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
     gl_FragColor = vec4((max(rgb, 0.0) + flares(xy)) * alpha + below.rgb * (1.0 - alpha), alpha + below.a * (1.0 - alpha));
   }

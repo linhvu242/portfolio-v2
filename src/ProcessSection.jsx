@@ -13,8 +13,8 @@ const STEPS = [
 const HOLD = 0.8;    // scroll length of each step, in viewports
 const ENTER = 0.35;  // the opening starts by itself once the stage has come up to this height
 /* When each part appears after the opening starts, in seconds: [start, length] */
-const LINE = [0, 1], OPEN = [0.7, 2.6], TITLE = [1.5, 1.4], RULES = [2.3, 1.1], GLASS = [2.2, 1.7], INFO = [3, 1.2];
-const DONE = 4.4;
+const LINE = [0, 1.1], OPEN = [0.9, 2.4], OFF = [3.4, 1.2], TITLE = [4.1, 0.9], RULES = [4.4, 0.9], GLASS = [4.8, 1.4], INFO = [5.3, 1];
+const DONE = 6.3;
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
@@ -30,14 +30,14 @@ export default function ProcessSection({title = 'My process'}) {
   useEffect(() => {
     const track = trackRef.current, stage = stageRef.current, canvas = canvasRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, step = 0, changed = 9;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, step = 0;
     try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
 
     const read = () => {
       const height = stage.offsetHeight, top = -track.getBoundingClientRect().top;
       if (time < 0 && top > -ENTER * height) time = 0;
       const next = Math.min(STEPS.length - 1, Math.max(0, Math.floor(top / (HOLD * height))));
-      if (next !== step) { step = next; changed = 0; setActive(next); }
+      if (next !== step) { step = next; setActive(next); }
     };
     const render = now => {
       frame = 0;
@@ -45,7 +45,6 @@ export default function ProcessSection({title = 'My process'}) {
       const still = reduced.matches;
       last = now;
       clock += delta;
-      changed += delta;
       if (time >= 0) time = still ? DONE : Math.min(DONE, time + delta);
       const t = Math.max(0, time);
       const set = (name, value) => stage.style.setProperty(name, value.toFixed(4));
@@ -53,11 +52,9 @@ export default function ProcessSection({title = 'My process'}) {
       set('--rules', glide(t, RULES));
       set('--glass', glide(t, GLASS));
       set('--info', glide(t, INFO));
-      curtain?.draw({
-        line: glide(t, LINE), open: glide(t, OPEN), center: 0.5, time: still ? 0 : clock,
-        pinch: still || changed > 1.1 ? 0 : Math.sin(Math.PI * changed / 1.1) ** 2
-      });
-      if (visible && !still) wake();
+      curtain?.draw({line: glide(t, LINE), open: glide(t, OPEN), glow: 1 - glide(t, OFF), time: clock});
+      // Once the light has gone out there is nothing left to draw.
+      if (visible && time >= 0 && time < DONE) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };
@@ -110,7 +107,7 @@ export default function ProcessSection({title = 'My process'}) {
           <path d="M0 1L118 45L236 1"/><path d="M118 1V76"/>
         </svg>
         <div className="process-object">
-          {near && !glassFailed && <Suspense fallback={null}><ProcessGlass step={active} side={1} onFail={() => setGlassFailed(true)}/></Suspense>}
+          {near && !glassFailed && <Suspense fallback={null}><ProcessGlass step={active} streak={1} onFail={() => setGlassFailed(true)}/></Suspense>}
         </div>
         <i className="process-stem" aria-hidden="true"/>
         <p key={`n${active}`} className="process-side is-name">{name}</p>
