@@ -3,6 +3,7 @@ import {ARTWORK_UNIT, createProcessScene} from './processScene';
 
 const WIDTH = 616, HEIGHT = 542;   // the artwork area on the 1440 artboard
 const LEAN = 0.38;                 // how far the glass turns towards the mouse, radians
+const MOST = 2200;                 // widest drawing, px
 
 /* The glass shapes of the Process section. `step` is 0..3; changing it starts the transition. */
 export default function ProcessGlass({step, onFail, streak = 0, light}) {
@@ -32,11 +33,14 @@ export default function ProcessGlass({step, onFail, streak = 0, light}) {
     const lean = {x: 0, y: 0, toX: 0, toY: 0};
     const glow = {x: 0, y: 0, on: 0};   // where the mouse holds its light
     let frame = 0, last = 0, visible = false, ready = false, disposed = false;
-    let quality = 1, slow = 0;
+    let quality = 1, slow = 0, quick = 0, drops = 0;
 
     const resize = () => {
-      const scale = Math.max(host.offsetWidth, host.getBoundingClientRect().width) / WIDTH || 1;
-      scene.resize(WIDTH, HEIGHT, Math.min(2, (window.devicePixelRatio || 1) * scale) * quality);
+      // One drawn pixel for each screen pixel, at the size the glass is read at. The Process dial is laid
+      // out larger than that and scaled down; it says by how much in data-fit.
+      const fit = Number(host.closest('.process-dial')?.dataset.fit) || 1;
+      const shown = (host.offsetWidth * fit || WIDTH) * Math.min(2, window.devicePixelRatio || 1);
+      scene.resize(WIDTH, HEIGHT, Math.min(MOST, shown) / WIDTH * quality);
       if (ready) paint();   // a resized canvas is empty until it is drawn again
       wake();
     };
@@ -62,11 +66,22 @@ export default function ProcessGlass({step, onFail, streak = 0, light}) {
       scene.hover.z = still ? 0 : scene.hover.z + (glow.on - scene.hover.z) * (1 - Math.exp(-delta * (glow.on ? 10 : 5)));
       paint();
       if (still && (light?.current ?? 1) > 0.99) return;
-      slow = real > 0.026 && real < 0.5 ? slow + 1 : Math.max(0, slow - 2);
-      if (slow > 40 && quality > 0.45) {   // this GPU cannot keep up: draw fewer pixels
-        quality = Math.max(0.45, quality - 0.18);
-        slow = 0;
-        resize();
+      // Only frames of the glass in full view tell what this GPU can do: the opening of the page around it
+      // is busy by itself. Too slow draws fewer pixels, and smooth again gives them back.
+      const stage = host.closest('.process-stage');
+      if (!stage || stage.style.getPropertyValue('--glass') === '1.0000') {
+        slow = real > 0.026 && real < 0.5 ? slow + 1 : Math.max(0, slow - 2);
+        quick = real < 0.019 ? quick + 1 : 0;
+        if (slow > 40 && quality > 0.7) {
+          quality = Math.max(0.7, quality - 0.15);
+          slow = quick = 0;
+          drops++;
+          resize();
+        } else if (quick > 150 && quality < 1 && drops < 3) {
+          quality = Math.min(1, quality + 0.15);
+          quick = 0;
+          resize();
+        }
       }
       wake();
     };

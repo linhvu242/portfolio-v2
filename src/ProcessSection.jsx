@@ -147,6 +147,7 @@ export default function ProcessSection() {
       const halfTop = Math.max(foot + 72 * k, height * 0.36, height * 0.95 - half * 0.472) - half * 0.028;
       const base = Math.max(size, half);
       place = {base, half, halfTop, size, top, rise: height * 0.3, drop: 44 * k, lift: height * 0.16};
+      dial.dataset.fit = (size / base).toFixed(4);
       dial.style.width = `${base}px`;
       curtain?.resize(width, height, Math.min(1.25, window.devicePixelRatio || 1));
       read();
