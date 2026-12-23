@@ -1,10 +1,10 @@
-.process-section{position:relative;background:#010101;color:#fff;font-family:"Neue Montreal","Helvetica Neue",Arimo,Arial,sans-serif}
+.process-section{position:relative;background:#010101;color:#fff;font-family:"Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif}
 .process-track{position:relative;height:calc(var(--length)*100vh);height:calc(var(--length)*100svh)}
 .process-stage{--lit:0;--glass:0;--labels:0;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .process-curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .process-curtain[hidden]{display:none}
 /* Grey until the light reaches it: a white pool rises from under the last line. */
-.process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(60px,4.17vw);width:min(1074px,calc(100% - 32px));margin:0 auto;padding-bottom:.18em;text-align:center;text-wrap:balance;font:700 clamp(30px,4.31vw,62px)/1 "Neue Montreal","Helvetica Neue",Arimo,Arial,sans-serif;letter-spacing:0;color:transparent;background:radial-gradient(ellipse 84.6% 61% at 54.7% calc(96% + (1 - var(--lit))*140%),#fff,#3a3a3a) #3a3a3a;-webkit-background-clip:text;background-clip:text}
+.process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(60px,4.17vw);width:min(1074px,calc(100% - 32px));margin:0 auto;padding-bottom:.18em;text-align:center;text-wrap:balance;font:700 clamp(30px,4.31vw,62px)/1 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;letter-spacing:0;color:transparent;background:radial-gradient(ellipse 84.6% 61% at 54.7% calc(96% + (1 - var(--lit))*140%),#fff,#3a3a3a) #3a3a3a;-webkit-background-clip:text;background-clip:text}
 @media(min-width:700px){.process-title span{display:block}}
 .process-dial{position:absolute;left:50%;top:0;aspect-ratio:1;container-type:inline-size;transform-origin:50% 0}
 .process-pool,.process-object{opacity:var(--glass)}
@@ -14,7 +14,7 @@
 .process-circle{stroke:#5a5a5a;stroke-opacity:.6;stroke-dasharray:1}
 .process-arc{stroke:#fff}
 .process-tick{stroke:#e7e7e7}
-.process-label{position:absolute;padding:.5em .9em;border:0;background:none;color:#808080;font:400 max(12px,1.65cqw)/1.2 "Neue Montreal","Helvetica Neue",Arimo,Arial,sans-serif;translate:-50% -50%;text-shadow:0 0 8px #010101,0 0 3px #010101;opacity:var(--labels);cursor:pointer;transition:color .5s}
+.process-label{position:absolute;padding:.5em .9em;border:0;background:none;color:#808080;font:400 max(12px,1.65cqw)/1.2 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;translate:-50% -50%;text-shadow:0 0 8px #010101,0 0 3px #010101;opacity:var(--labels);cursor:pointer;transition:color .5s}
 .process-label[aria-current]{color:#e0e0e0}
 .process-label:hover{color:#fff}
 .process-label:focus-visible{outline:2px solid #fff;outline-offset:2px}

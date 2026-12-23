@@ -6,6 +6,7 @@ import HeroMotion from './HeroMotion';
 import FooterKeychain, {KeychainEditor} from './FooterKeychain';
 import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
+import ProcessSection from './ProcessSection';
 import './style.css';
 import MotionPlayground from './MotionPlayground';
 
@@ -61,89 +62,12 @@ function CursorLineTrail() {
   />;
 }
 
-const ProcessGlass=lazy(()=>import('./ProcessGlass'));
-const processArtwork=['assembled','separated','expanded','closed'];
 const sections=[
   {id:'top',label:'Hero',y:0,h:900},
   {id:'work',label:'Works',y:900,h:1739},
-  {id:'process',label:'Process',h:900},
-  {id:'process-steps',label:'Process steps',h:725},
+  {id:'process',label:'Process'},
   {id:'contact',label:'Contact',h:900}
 ];
-const steps=[
- ['Discover','I map user needs and business goals, then review the current experience to identify where people get stuck and which problems are worth solving first.'],
- ['Design','I turn research into clear user flows, explore different interface directions, and refine the strongest option into a consistent design that supports the task.'],
- ['Build','I create interactive prototypes to test how the experience works. I define key states and document design decisions so developers can build with confidence.'],
- ['Validation','I test the experience with users, look for friction in key tasks, and use what I learn to refine the design before it ships.']
-];
-
-const processScrollStops=[0,.333333,.666667,1];
-
-function ProcessSteps(){
- const [active,setActive]=useState(0);
- const [glassFailed,setGlassFailed]=useState(false);   // no WebGL: the still images take over
- const trackRef=useRef(null);
- useEffect(()=>{
-   const track=trackRef.current.closest('.process-scroll-track');
-   const panel=track.firstElementChild;
-   const update=()=>{
-     const travel=track.offsetHeight-panel.offsetHeight;
-     if(travel<=0)return;
-     const progress=Math.min(1,Math.max(0,-track.getBoundingClientRect().top/travel));
-     setActive(Math.round(progress*(processScrollStops.length-1)));
-   };
-   update();
-   window.addEventListener('scroll',update,{passive:true});
-   window.addEventListener('resize',update);
-   return ()=>{
-     window.removeEventListener('scroll',update);
-     window.removeEventListener('resize',update);
-   };
- },[]);
- const selectStep=index=>{
-   const track=trackRef.current.closest('.process-scroll-track');
-   const travel=track.offsetHeight-track.firstElementChild.offsetHeight;
-   if(travel>0)window.scrollTo({top:window.scrollY+track.getBoundingClientRect().top+travel*processScrollStops[index],behavior:'smooth'});
-   setActive(index);
- };
- return <>
-  <div ref={trackRef} className="process-list">
-   {steps.map(([title,copy],i)=>
-    <button key={i} aria-expanded={active===i} onClick={()=>selectStep(i)}>
-     {active===i ? <>
-      <span className="step-label">0{i+1}</span>
-      <span><strong className="step-title">{title}</strong>{copy}</span>
-     </> : <><span>0{i+1}.</span><span className="step-title">{title}</span></>}
-    </button>
-   )}
-  </div>
-  <div className="process-ring"
-   onPointerEnter={event=>{
-     if(event.pointerType==='mouse') selectStep((active+1)%steps.length);
-   }}>
-   {glassFailed ? <div key={active} className="process-artwork"
-     onPointerMove={event=>{
-       if(event.pointerType!=='mouse')return;
-       const panel=event.currentTarget;
-       const bounds=panel.getBoundingClientRect();
-       const x=(event.clientX-bounds.left)/bounds.width-.5;
-       const y=(event.clientY-bounds.top)/bounds.height-.5;
-       panel.style.setProperty('--tilt-x',`${-y*24}deg`);
-       panel.style.setProperty('--tilt-y',`${x*24}deg`);
-     }}
-     onPointerLeave={event=>{
-       event.currentTarget.style.removeProperty('--tilt-x');
-       event.currentTarget.style.removeProperty('--tilt-y');
-     }}>
-     <div className="process-artwork-tilt">
-      <img src={`/media/process-${processArtwork[active]}.webp`} alt=""/>
-     </div>
-   </div>
-   : <Suspense fallback={null}><ProcessGlass step={active} onFail={()=>setGlassFailed(true)}/></Suspense>}
-  </div>
- </>;
-}
-
 function FooterContent({onAction}){
  const clock=()=>new Date().toLocaleTimeString('en-US',{timeZone:'Asia/Ho_Chi_Minh',hour:'numeric',minute:'2-digit'}).replace(/\s/g,'');
  const [time,setTime]=useState(clock);
@@ -173,6 +97,7 @@ function Stage({section,onAction}) {
 
  useLayoutEffect(()=>{
    const el=ref.current;
+   if(!el)return undefined;   // the Process section sizes itself
    const resize=()=>{
      const width=el.clientWidth, height=el.clientHeight;
      if(!width || !height)return;
@@ -197,17 +122,13 @@ function Stage({section,onAction}) {
  if(section.id==='work')return <section ref={ref} id="work" className="viewport work-viewport" aria-label="Selected works">
    <WorkSelection scale={scale} onAction={onAction}/>
  </section>;
+ if(section.id==='process')return <ProcessSection/>;
  const Tag=section.id==='contact'?'footer':'section';
- const isProcessSteps=section.id==='process-steps';
- const panel=<Tag ref={ref} id={isProcessSteps?undefined:section.id} className="viewport closing" style={{'--artboard-ratio': section.h / 1440}} aria-label={section.label}>
+ return <Tag ref={ref} id={section.id} className="viewport closing" style={{'--artboard-ratio': section.h / 1440}} aria-label={section.label}>
    <div className="artboard" style={{height:section.h,transform:`translate(-50%, -50%) scale(${scale})`}}>
-    {section.id==='process' ? <>
-      <div className="process-heading"><h2>Process</h2><span>[C]</span></div>
-      <p className="process-copy">My process connects research, strategy and design. I start by understanding the problem, define a clear direction, prototype ideas and validate them with feedback. Each step helps shape a more useful and intuitive experience.</p>
-    </> : section.id==='process-steps' ? <ProcessSteps/> : <FooterContent onAction={onAction}/>}
+    <FooterContent onAction={onAction}/>
    </div>
  </Tag>;
- return isProcessSteps ? <div id="process-steps" className="process-scroll-track">{panel}</div> : panel;
 }
 
 function App(){

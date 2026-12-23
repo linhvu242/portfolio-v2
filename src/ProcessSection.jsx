@@ -131,7 +131,7 @@ export default function ProcessSection() {
     window.scrollTo({top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   };
 
-  return <section className="process-section" aria-label="Process">
+  return <section id="process" className="process-section" aria-label="Process">
     <div ref={trackRef} className="process-track" style={{'--length': 1 + MOVE + HOLD * STEPS.length}}>
       <div ref={stageRef} className="process-stage">
         <canvas ref={canvasRef} className="process-curtain" aria-hidden="true"/>
