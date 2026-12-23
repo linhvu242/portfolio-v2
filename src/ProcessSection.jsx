@@ -11,7 +11,7 @@ const HOLD = 0.8;    // scroll length of each step, in viewports
 const ENTER = 0.35;  // the opening starts by itself once the stage has come up to this height
 /* When each part appears after the opening starts, in seconds: [start, length].
    Light comes in, the headline lights up from its foot, then the content arrives. */
-const LINE = [0, 1.4], OPEN = [1.2, 2.4], LIT = [1.6, 2.4];
+const LINE = [0, 1.4], OPEN = [1.2, 2.4], LIT = [2.4, 3.2];
 const SPREAD = [3, 2.6];     // the opening goes all the way, up and down
 const FADE = [5.3, 2.2];     // then the light goes out, slowly
 const GLASS = [7.5, 1.7];    // only when no light is left does the glass appear
