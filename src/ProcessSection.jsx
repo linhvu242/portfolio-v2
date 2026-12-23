@@ -8,7 +8,7 @@ import './reveal.css';
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
 const STEPS = 4;     // their names and the headline are in i18n.jsx
-const INTRO = 3;     // scroll length of the opening, in viewports
+const INTRO = 3.4;   // scroll length of the opening, in viewports
 const HOLD = 0.8;    // scroll length of each step, in viewports
 const ENTER = 0.35;  // the opening starts once the stage has come up to this height
 /* The opening is scrubbed by the scroll, so scrolling back up plays it backwards.
@@ -22,8 +22,9 @@ const GROW = [3, 3.4];       // and grows to the size of the drawing
 const FADE = [4.5, 1.8];     // the light goes out, slowly
 const SETTLE = [6.8, 2.6];   // the circle comes up until all of it is on the screen
 const GONE = [6.8, 1.5];     // and the headline leaves
-const GLASS = [8.3, 2.1];    // the glass appears in the circle
-const DONE = 10.6;
+// The circle is nine tenths of the way up at 8.75: the glass shows from there, dim, and brightens with the scroll.
+const GLASS = [8.75, 3.05];
+const DONE = 11.8;
 
 /* The circle of the design: 1180 across in a box of 1250, a tick every 5 degrees, a long one every 30. */
 const TICKS = Array.from({length: 72}, (_, i) => ({angle: i * 5, length: i % 6 ? 11 : 30}));
@@ -75,6 +76,7 @@ export default function ProcessSection() {
     const parts = effect.words ? [...title.querySelectorAll('.process-word')] : letters, seen = parts.map(() => '');
     const whole = TURN + effect.stagger * (parts.length - 1);   // the whole sweep
     const turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
+    const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
     let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, drop: 0, lift: 0};
@@ -107,7 +109,10 @@ export default function ProcessSection() {
       const top = mix(place.halfTop + (1 - grow) * place.rise, place.top, settle);
       dial.style.transform = `translate(-50%, ${top.toFixed(1)}px) scale(${(size / place.base).toFixed(4)})`;
       const set = (name, value) => stage.style.setProperty(name, value.toFixed(4));
-      set('--glass', still ? 1 - words : glide(t, GLASS));
+      // Even with the scroll: soft and dim at first, then brighter and sharper to the end.
+      const lit = still ? 1 - words : clamp((t - GLASS[0]) / GLASS[1]);
+      set('--glass', clamp(lit / 0.15) * (0.55 + 0.45 * lit));
+      object.style.filter = lit > 0 && lit < 1 ? `brightness(${(0.4 + 0.6 * lit).toFixed(3)}) blur(${(7 * (1 - lit) ** 1.5).toFixed(2)}px)` : '';
       set('--show', show);
       // The way through the four steps: a quarter of the circle for each, and the ticks it passes light up.
       const turned = shown * 360;
