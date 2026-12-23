@@ -90,7 +90,6 @@ export const MORPH_FRAGMENT = /* glsl */`
   uniform float uRefraction, uDispersion, uFrost, uLight, uBlue, uOrange, uPink, uClear;   // uClear: how well the page shows through
   uniform float uCrystal, uSweep, uSweepAt;   // uCrystal: 0 = organic, 1 = precise cube
 
-  uniform vec3 uHover;         // light at the mouse: xy from the middle of the glass, strength
   uniform vec4 uTouch;         // break: xy of the touch, radius of the wave, 1 while breaking
 
   const float HALF = 0.6;      // cube half edge
@@ -396,12 +395,6 @@ export const MORPH_FRAGMENT = /* glsl */`
     // A single cold light passes through while the edges lock into place.
     float band = abs(p.x * 0.8 + p.y * 0.6 - uSweepAt);
     rgb += vec3(0.7, 0.88, 1.0) * uSweep * (0.10 + 0.9 * smoothstep(0.8, 0.97, edge(p))) * smoothstep(0.32, 0.0, band);
-
-    // The glass catches a light held at the mouse, mostly along the edges that turn to it.
-    vec2 to = uHover.xy - p.xy;
-    vec3 glow = exp(-pow((vec3(length(to)) + vec3(-0.07, 0.0, 0.07)) / 0.6, vec3(2.0))) * uHover.z * solid * clear;
-    glow *= 0.6 + 0.4 * dot(n.xy, to / (length(to) + 0.05));
-    rgb += (rgb * 1.5 + vec3(0.07, 0.09, 0.12)) * glow;
 
     rgb *= uLight;
     rgb = rgb / (1.0 + max(max(rgb.r, max(rgb.g, rgb.b)) - 0.8, 0.0));   // soft highlight shoulder
