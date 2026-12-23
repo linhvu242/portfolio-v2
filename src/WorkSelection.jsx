@@ -8,6 +8,7 @@ import {revealed} from './revealSound';
 import {enterOnScreen} from './enterOnScreen';
 import './work.css';
 import * as THREE from 'three';
+import {isStill} from './pageTransition';
 
 export const projects = [{
   title:'Lotus Expert',
@@ -118,7 +119,7 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
     texture.colorSpace=THREE.SRGBColorSpace;uniforms.tex.value=texture;
     const resize=()=>{const w=936,h=936*(node.clientHeight/Math.max(1,node.clientWidth));if(node.clientWidth&&node.clientHeight&&!renderer.domElement.dataset.sized){renderer.setSize(w,Math.round(h),false);renderer.domElement.dataset.sized='1';}};
     const observer=new ResizeObserver(resize);observer.observe(node);resize();
-    function frame(t){if(dead)return;const s=settingsRef.current;const dt=Math.min(50,last?t-last:0);last=t;
+    function frame(t){if(dead)return;if(isStill()){last=t;raf=requestAnimationFrame(frame);return}const s=settingsRef.current;const dt=Math.min(50,last?t-last:0);last=t;
       if(loaded&&!document.hidden&&node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight){
       const distance=Math.min(1,Math.abs(index-progressRef.current));const focus=1-distance*distance*(3-2*distance);weight+=(focus-weight)*(1-Math.exp(-dt/Math.max(16,s.blendMs)));uniforms.time.value=t*.001*s.speed*s.idleSpeed;uniforms.amp.value=s.amplitude*(s.idleStrength+(1-s.idleStrength)*weight);uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;
       const over=lens.media===node.parentElement;

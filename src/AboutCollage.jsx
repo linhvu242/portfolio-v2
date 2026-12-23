@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {CANVAS_MARGIN, createCollage} from './collageScene';
-import {whenOpened} from './pageTransition';
+import {holdCurtain, isInDark} from './pageTransition';
 import './about-collage.css';
 
 /* The collage in the pieces it was made of, from back to front; lengths are pixels of the 1376 x 1143 artwork, angles
@@ -15,6 +15,9 @@ const PIECES = [
 ];
 const PATIENCE = 4000;   // ms to wait for pictures that are still loading
 
+/** Fetches the pictures ahead, so the way to the About page does not have to wait for them. */
+export const loadCollage = () => PIECES.forEach(({name}) => { new Image().src = `/media/about/${name}.webp`; });
+
 /* Drawn through glass on a canvas (collageScene.js). The pictures themselves show where that is not possible, and for
    those who asked for less motion. */
 export default function AboutCollage({label}) {
@@ -25,7 +28,9 @@ export default function AboutCollage({label}) {
     const host = ref.current, images = [...host.querySelectorAll('img')];
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let current = true, dispose = null, canvas = null;
+    const letCurtainGo = holdCurtain();
     const plain = () => {
+      letCurtainGo();
       if (!current) return;
       dispose?.();
       canvas?.remove();
@@ -40,16 +45,17 @@ export default function AboutCollage({label}) {
       canvas.style.cssText = `left:${-100 * CANVAS_MARGIN}%;top:${-100 * CANVAS_MARGIN}%;width:${100 + 200 * CANVAS_MARGIN}%;height:${100 + 200 * CANVAS_MARGIN}%`;
       host.append(canvas);
       try {
-        dispose = createCollage({host, canvas, images, width: WIDTH, height: HEIGHT, onLost: plain,
+        dispose = createCollage({host, canvas, images, width: WIDTH, height: HEIGHT, onLost: plain, finished: isInDark(),
           pieces: PIECES.map(piece => ({...piece, angle: piece.angle * DEGREE, over: piece.over * DEGREE}))});
         setLook('is-glass');
+        letCurtainGo();
       } catch (error) {
         console.warn('The collage is shown without glass:', error.message);
         plain();
       }
     };
     const timer = setTimeout(plain, PATIENCE);
-    Promise.all(images.map(image => image.decode())).then(() => { clearTimeout(timer); whenOpened(start); }, () => { clearTimeout(timer); plain(); });
+    Promise.all(images.map(image => image.decode())).then(() => { clearTimeout(timer); start(); }, () => { clearTimeout(timer); plain(); });
     reduced.addEventListener('change', plain);
     return () => {
       current = false;

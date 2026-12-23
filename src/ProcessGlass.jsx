@@ -1,5 +1,6 @@
 import React, {useEffect, useRef} from 'react';
 import {ARTWORK_UNIT, createProcessScene} from './processScene';
+import {isStill} from './pageTransition';
 
 const WIDTH = 616, HEIGHT = 542;   // the artwork area on the 1440 artboard
 const LEAN = 0.38;                 // how far the glass turns towards the mouse, radians
@@ -52,6 +53,7 @@ export default function ProcessGlass({step, onFail, streak = 0, light}) {
     const render = now => {
       frame = 0;
       if (!visible || !ready || disposed) return;
+      if (isStill()) { last = 0; wake(); return; }
       const real = last ? (now - last) / 1000 : 1 / 60;
       const delta = Math.min(real, 0.05);
       last = now;

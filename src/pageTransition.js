@@ -1,13 +1,17 @@
 /*
  * The way from one page to the other without loading the site again, so the music plays on. A curtain comes down
- * from the top of the screen, the pages change behind it, and it goes straight back up.
+ * from the top of the screen, the pages change behind it, and it goes back up.
+ *
+ * The curtain must run evenly, so nothing else is drawn while it moves: the canvases stand still (`isStill`), and
+ * the new page is made ready in the dark. It then stands there finished, as its entrance is only for a visitor who
+ * comes from outside.
  */
 import {useSyncExternalStore} from 'react';
 import {flushSync} from 'react-dom';
 
-const CLOSE = {duration: 650, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'both'};
-const OPEN = {...CLOSE, duration: 700};
-const AHEAD = 150;       // ms the new page starts before the curtain moves, so there is something to show
+const CLOSE = {duration: 800, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both'};
+const OPEN = {...CLOSE, duration: 900};
+const EVEN = 34, EVEN_FRAMES = 3, SETTLE = 500;   // the page is ready after so many frames under EVEN ms, or after SETTLE ms
 const PATIENCE = 2500;   // ms to wait for a page that is still getting ready
 
 /** Sent on window as the visitor leaves for the other page. */
@@ -17,8 +21,7 @@ const pageAt = path => path === '/' ? 'home' : /^\/about\/?$/.test(path) ? 'abou
 
 let page = pageAt(window.location.pathname) ?? 'home';
 let curtain = null;           // the element, once it is on the page
-let busy = false, held = false;
-let opening = [];             // what starts as the curtain goes up
+let busy = false, dark = false, still = false;
 let waits = new Set();        // what the curtain waits for
 const pageListeners = new Set();
 
@@ -30,16 +33,15 @@ export const usePage = () => useSyncExternalStore(listener => {
 /** Has the visitor gone back or on to the other page, which is not shown yet? */
 export const isLeaving = () => pageAt(window.location.pathname) !== page;
 
-/** Runs `start` just before the curtain goes up, or right away without one. Returns the clean-up. */
-export function whenOpened(start) {
-  if (!held) { start(); return () => {}; }
-  opening.push(start);
-  return () => { opening = opening.filter(other => other !== start); };
-}
+/** Is the curtain moving? Whatever draws every frame leaves this one out. */
+export const isStill = () => still;
+
+/** Is the page made behind the curtain? It then shows without its entrance. */
+export const isInDark = () => dark;
 
 /** The curtain stays down until the function that is returned is called. */
 export function holdCurtain() {
-  if (!held) return () => {};
+  if (!dark) return () => {};
   const wait = {};
   waits.add(wait);
   return () => waits.delete(wait);
@@ -64,13 +66,22 @@ function focusPage() {
   main.focus({preventScroll: true});
 }
 
-function open() {
-  held = false;
-  document.documentElement.classList.remove('is-page-held');
-  const starts = opening;
-  opening = [];
-  waits = new Set();
-  starts.forEach(start => start());
+/** Takes every entrance on the new page to its end. */
+function finishEntrances() {
+  document.querySelector('main').getAnimations({subtree: true}).forEach(animation => {
+    if (animation instanceof CSSAnimation && animation.playState !== 'finished' && animation.effect.getComputedTiming().endTime !== Infinity) animation.finish();
+  });
+}
+
+/** Waits until the work of the new page is behind us and frames come evenly. */
+async function settle() {
+  const since = performance.now();
+  for (let even = 0, last = since; even < EVEN_FRAMES && last - since < SETTLE;) {
+    await frame();
+    const now = performance.now();
+    even = now - last < EVEN ? even + 1 : 0;
+    last = now;
+  }
 }
 
 async function run(address, scroll) {
@@ -82,22 +93,26 @@ async function run(address, scroll) {
     root.inert = true;
     window.dispatchEvent(new Event(PAGE_LEAVING));
     curtain.hidden = false;
+    still = true;
     const move = (from, to, timing) => curtain.animate({transform: [`translateY(${from}%)`, `translateY(${to}%)`]}, timing).finished;
     await move(-100, 0, CLOSE);
 
-    held = true;
-    document.documentElement.classList.add('is-page-held');
+    still = false;
+    dark = true;
     go();
     change(scroll);
     await frame();
-    await frame();
-    for (const since = performance.now(); waits.size && performance.now() - since < PATIENCE;) await pause(50);
-
-    open();
-    await pause(AHEAD);
+    for (const since = performance.now(); waits.size && performance.now() - since < PATIENCE;) await pause(20);
+    for (let i = 0; i < 3; i++) await frame();   // what is on the screen comes in, and each canvas draws its picture
+    finishEntrances();
+    still = true;
+    await settle();
+    finishEntrances();
+    dark = false;
     await move(0, -100, OPEN);
   } finally {
-    if (held) open();
+    dark = still = false;
+    waits.clear();
     if (curtain) {
       curtain.hidden = true;
       curtain.getAnimations().forEach(animation => animation.cancel());

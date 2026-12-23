@@ -6,6 +6,8 @@
  *   at rest    now and then a slanted light runs over the pictures, also where there is no mouse
  * It only draws while something moves. Lengths are pixels of the artwork.
  */
+import {isStill} from './pageTransition';
+
 const START = 0.2, OPEN = 1.6;          // seconds: before the first piece, and for each piece
 const SWEEP = 1.9, REST = 7;            // seconds: one run of the light, and from one to the next
 const MARGIN = 0.14;                    // the canvas is larger than the artwork by this on each side, for the light
@@ -84,8 +86,9 @@ void main(){
   result=vec4(c.rgb,clamp(max(c.a,max(c.r,max(c.g,c.b))),0.,1.));
 }`;
 
-/* Throws where there is no WebGL 2. `pieces` are {x, y, width, height, at, depth, angle, over}, `images` their loaded pictures. */
-export function createCollage({host, canvas, pieces, images, width, height, onLost}) {
+/* Throws where there is no WebGL 2. `pieces` are {x, y, width, height, at, depth, angle, over}, `images` their loaded pictures,
+   `finished` shows them without their entrance. */
+export function createCollage({host, canvas, pieces, images, width, height, onLost, finished = false}) {
   const gl = canvas.getContext('webgl2', {alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power'});
   if (!gl) throw new Error('no WebGL 2');
   const program = gl.createProgram();
@@ -122,7 +125,7 @@ export function createCollage({host, canvas, pieces, images, width, height, onLo
   const last = Math.max(...pieces.map(piece => piece.at)) + START + OPEN;
   const poses = pieces.map(piece => ({x: 0, y: 0, angle: piece.angle}));
   const mouse = {x: 0, y: 0, on: false, leanX: 0, leanY: 0};   // on the artwork, and how far from the middle of the window
-  let time = 0, sweepAt = last - 0.3, before = 0, frame = 0, timer = 0, visible = false, disposed = false;
+  let time = finished ? last : 0, sweepAt = finished ? last + REST / 2 : last - 0.3, before = 0, frame = 0, timer = 0, visible = false, disposed = false;
   let quality = 1, slow = 0;
 
   const draw = () => {
@@ -155,6 +158,7 @@ export function createCollage({host, canvas, pieces, images, width, height, onLo
   const render = now => {
     frame = 0;
     if (!visible || disposed) return;
+    if (isStill()) { before = 0; wake(); return; }
     const real = before ? (now - before) / 1000 : 1 / 60, delta = Math.min(real, 0.05);
     before = now;
     time += delta;

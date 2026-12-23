@@ -5,6 +5,7 @@ import {useLanguage} from './i18n';
 import {revealed} from './revealSound';
 import './process.css';
 import './reveal.css';
+import {isStill} from './pageTransition';
 
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
@@ -96,6 +97,7 @@ export default function ProcessSection() {
     };
     const render = now => {
       frame = 0;
+      if (isStill()) { last = 0; wake(); return; }
       const delta = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       clock += delta;

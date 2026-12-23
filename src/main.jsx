@@ -15,6 +15,7 @@ import MotionPlayground from './MotionPlayground';
 import {attachGlassHover} from './glassHover';
 import {LanguageProvider, useLanguage} from './i18n';
 import AboutPage from './AboutPage';
+import {loadCollage} from './AboutCollage';
 import PageCurtain from './PageCurtain';
 import {navigate, usePage} from './pageTransition';
 
@@ -162,6 +163,7 @@ function App(){
 /* The two pages. What stays while they change: the music, the cursor and the curtain between them. */
 function Site(){
  const page=usePage();
+ useEffect(()=>{const timer=setTimeout(loadCollage,4000);return ()=>clearTimeout(timer)},[]);
  return <>
    <CursorLineTrail/>
    <GlassHover/>

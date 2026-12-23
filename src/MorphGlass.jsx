@@ -6,6 +6,7 @@ import './morph-glass.css';
 import {createMercury} from './mercury';
 import {MORPH_FRAGMENT, MORPH_VERTEX} from './morphShader';
 import {LOBES, breakStart, canBreak, canHold, phasesOf, stateAt} from './morphTimeline';
+import {isStill} from './pageTransition';
 
 const REST = {x: 761, y: 449};   // on a phone .hero-stage says where, see measure(). Centre of the current Hero cube on the 1440 x 900 artboard
 const UNIT = 322;                // artboard px per shader unit; gives the current cube's outline size
@@ -294,6 +295,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
 
     const loop = now => {
       if (disposed) return;
+      if (isStill()) { last = now; frame = requestAnimationFrame(loop); return; }
       const elapsed = (now - last) / 1000;
       last = now;
       const delta = Math.min(Math.max(elapsed, 0), 0.05);
