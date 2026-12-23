@@ -5,6 +5,7 @@ import {BEND} from './glassBend';
 import {useLanguage} from './i18n';
 import {TUNING} from './tuning';
 import {revealed} from './revealSound';
+import {enterOnScreen} from './enterOnScreen';
 import './work.css';
 import * as THREE from 'three';
 
@@ -188,17 +189,7 @@ export default function WorkSelection({scale,compact=false,onAction}) {
     return()=>cancelAnimationFrame(raf);
   },[scale,compact]);
   // Once the section is open, each part comes in when it is well on the screen, and waits again when it is back below it.
-  useEffect(()=>{
-    const parts=[...root.current.querySelectorAll('.work-enter')];
-    const enter=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
-      if(isIntersecting)target.classList.add('is-in');
-    }),{rootMargin:'0px 0px -25% 0px'});
-    const leave=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting,boundingClientRect})=>{
-      if(!isIntersecting&&boundingClientRect.top>0)target.classList.remove('is-in');
-    }));
-    parts.forEach(part=>{enter.observe(part);leave.observe(part)});
-    return()=>{enter.disconnect();leave.disconnect()};
-  },[]);
+  useEffect(()=>enterOnScreen([...root.current.querySelectorAll('.work-enter')],'25%'),[]);
   const handleGalleryScroll=event=>{
     if(!compact)return;
     const el=event.currentTarget;

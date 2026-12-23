@@ -1,7 +1,10 @@
-import React from 'react';
+import React, {useEffect, useRef} from 'react';
 import GlassLink from './GlassLink';
+import SiteFooter from './SiteFooter';
 import {SoftText} from './SoftTitle';
 import {useLanguage} from './i18n';
+import usePortfolioScroll from './usePortfolioScroll';
+import {enterOnScreen} from './enterOnScreen';
 import './reveal.css';
 import './about.css';
 
@@ -20,7 +23,23 @@ function Entry({name, role, years, children}) {
 export default function AboutPage() {
   const {language, text, setLanguage} = useLanguage();
   const {nav, about} = text;
-  return <main id="top" className="about-page">
+  const textRef = useRef(null);
+  const lenisRef = usePortfolioScroll(false);
+  const goTo = section => {
+    const id = section === 'about' ? 'top' : section;
+    const target = document.getElementById(id);
+    if (!target) { window.location.assign(`/#${id}`); return; }   // on the home page
+    lenisRef.current?.scrollTo(target, {immediate: window.matchMedia('(prefers-reduced-motion: reduce)').matches});
+  };
+  // What is on the screen at first waits for the title, as in the Hero. The rest comes in when it is scrolled to.
+  useEffect(() => {
+    const parts = [...textRef.current.children];
+    parts.forEach(part => part.classList.toggle('is-first', part.getBoundingClientRect().top < window.innerHeight));
+    const timer = setTimeout(() => parts.forEach(part => part.classList.remove('is-first')), 5000);
+    const stop = enterOnScreen(parts, '8%');
+    return () => { clearTimeout(timer); stop(); };
+  }, []);
+  return <><main id="top" className="about-page">
     <header className="about-bar">
       <a className="about-logo" href="/" aria-label={nav.home}>L</a>
       <nav aria-label={nav.label}>
@@ -33,13 +52,14 @@ export default function AboutPage() {
         <span aria-hidden="true">/</span>
         <button type="button" lang="vi" aria-label="Tiếng Việt" aria-pressed={language === 'vi'} onClick={() => setLanguage('vi')}>VN</button>
       </div>
-      <a className="about-contact glass-link" href="/#contact"><GlassLink>{nav.contact}</GlassLink></a>
+      <a className="about-contact glass-link" href="#contact" onClick={event => { event.preventDefault(); goTo('contact'); }}><GlassLink>{nav.contact}</GlassLink></a>
     </header>
     <div className="about-main">
-      <div className="about-text">
+      <div ref={textRef} className="about-text">
         <section className="about-intro">
           <p className="about-label">({nav.about})</p>
-          <h1 className="is-soft-in" aria-label={about.intro}><SoftText key={language} text={about.intro}/></h1>
+          {/* In capitals here and not by the stylesheet: glassText.js draws the letters as they are written. */}
+          <h1 className="is-soft-in" aria-label={about.intro}><SoftText key={language} text={about.intro.toLocaleUpperCase(language)}/></h1>
           <a className="about-cv" href={CV[language]} download>{about.cv}</a>
         </section>
         <section>
@@ -59,5 +79,6 @@ export default function AboutPage() {
       </div>
       <img className="about-collage" src="/media/about-collage.webp" width="1240" height="1030" alt={about.collage} draggable="false"/>
     </div>
-  </main>;
+  </main>
+  <SiteFooter onAction={goTo} ownCube/></>;
 }

@@ -1,21 +1,27 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {attachFall} from './footerFall';
 import {SoftText, SoftWordmark} from './SoftTitle';
 import GlassLink from './GlassLink';
 import {useLanguage} from './i18n';
 import './footer.css';
 
+const ProcessGlass = lazy(() => import('./ProcessGlass'));
+const CUBE = 3;   // the step of the Process section that ends in the cube
+
 const EMAIL = 'Hi.linhvu@gmail.com';
 
 /* Figma frame 1125:12528. Nothing shows until the cube has fallen in; then the content comes in like
-   that of the Hero. The rules draw outwards from the middle and the name follows, once they are on screen. */
-export default function SiteFooter({onAction}) {
+   that of the Hero. The rules draw outwards from the middle and the name follows, once they are on screen.
+   `ownCube` is for a page without the Process section, where the cube comes from otherwise. */
+export default function SiteFooter({onAction, ownCube = false}) {
   const {text} = useLanguage();
   const footerRef = useRef(null);
   const slotRef = useRef(null);
   const signRef = useRef(null);
   const [landed, setLanded] = useState(false);
   const [signSeen, setSignSeen] = useState(false);
+  const [near, setNear] = useState(false);       // the cube is only made when the footer is about to be reached
+  const [glassFailed, setGlassFailed] = useState(false);
 
   useEffect(() => attachFall({
     footer: footerRef.current, slot: slotRef.current,
@@ -30,14 +36,27 @@ export default function SiteFooter({onAction}) {
     return () => observer.disconnect();
   }, []);
 
-  return <footer ref={footerRef} id="contact" className={`viewport site-footer${landed ? ' is-landed' : ''}`} aria-label={text.sections.contact}>
+  useEffect(() => {
+    if (!ownCube) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setNear(true); observer.disconnect(); }
+    }, {rootMargin: '100% 0px'});
+    observer.observe(footerRef.current);
+    return () => observer.disconnect();
+  }, [ownCube]);
+
+  return <footer ref={footerRef} id="contact" className={`viewport site-footer${ownCube ? ' has-own-cube' : ''}${landed ? ' is-landed' : ''}`} aria-label={text.sections.contact}>
     <div className="site-footer-marks" aria-hidden="true"/>
     <div className="site-footer-main">
       <div className="site-footer-pitch">
         <h2 className={landed ? 'is-soft-in' : undefined} aria-label={text.pitch}><SoftText key={text.pitch} text={text.pitch}/></h2>
         <a className="site-footer-start glass-link" href={`mailto:${EMAIL}`}><span className="glass-line">{text.start}</span><img src="/figma/footer-arrow.svg" width="22" height="22" alt=""/></a>
       </div>
-      <div ref={slotRef} className="site-footer-slot" aria-hidden="true"/>
+      <div ref={slotRef} className="site-footer-slot" aria-hidden="true">
+        {ownCube && <div className="site-footer-cube">
+          {near && !glassFailed && <Suspense fallback={null}><ProcessGlass step={CUBE} onFail={() => setGlassFailed(true)}/></Suspense>}
+        </div>}
+      </div>
       <address className="site-footer-contact">
         <small>{text.contactLabel}</small>
         <a className="glass-link" href="tel:+84369286896"><GlassLink>+84 369286896</GlassLink></a>

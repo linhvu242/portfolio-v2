@@ -145,10 +145,8 @@ export default function SoundToggle() {
 
   // At the end of the page the button steps below the last rule, clear of the large name.
   useEffect(() => {
-    const sign = document.querySelector('.site-footer-sign');
-    if (!sign) return undefined;   // the About page has no footer
     const observer = new IntersectionObserver(([entry]) => setAtEnd(entry.intersectionRatio >= 0.9), {threshold: 0.9});
-    observer.observe(sign);
+    observer.observe(document.querySelector('.site-footer-sign'));
     return () => observer.disconnect();
   }, []);
 

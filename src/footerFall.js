@@ -4,6 +4,9 @@
  *
  * It is the very same cube, moved with a transform, so there is no second WebGL scene and no swap.
  * Scrolling back up lifts it into the circle again.
+ *
+ * A page without the Process section puts a cube of its own into the slot. It falls in from above the screen
+ * and leaves the same way.
  */
 const LET_GO = 0.6, TAKE_BACK = 0.35;   // how much of the screen the footer covers when it falls / goes back
 const FALL = 0.72, LIFT = 0.55;         // seconds
@@ -19,7 +22,8 @@ export function attachFall({footer, slot, onLand, onLeave}) {
   const section = document.querySelector('.process-section');
   const stage = section?.querySelector('.process-stage');
   const dial = section?.querySelector('.process-dial');
-  const cube = section?.querySelector('.process-object');
+  const own = section ? null : slot.firstElementChild;
+  const cube = own ?? section?.querySelector('.process-object');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let state = 'home';        // home, waiting, falling, resting, lifting
   let frame = 0, since = 0, from = 0, way = 0;   // way: 0 = in the circle, 1 = in the footer
@@ -35,11 +39,18 @@ export function attachFall({footer, slot, onLand, onLeave}) {
     state = 'home';
     way = 0;
     if (!cube) return;
+    if (own) { own.style.visibility = 'hidden'; return; }
     section.classList.remove('has-loose-cube', 'is-cut');
     cube.style.transform = '';
   };
 
   const place = (extra, turn) => {
+    if (own) {
+      const goal = slot.getBoundingClientRect();
+      own.style.visibility = 'visible';
+      own.style.transform = `translateY(${(extra * goal.height - (1 - way) * (Math.max(0, goal.top) + own.offsetHeight)).toFixed(2)}px) rotate(${turn.toFixed(2)}deg)`;
+      return;
+    }
     // Both ends are measured each frame: the page keeps scrolling while the cube is on its way.
     const ring = dial.getBoundingClientRect(), goal = slot.getBoundingClientRect(), view = stage.getBoundingClientRect();
     const zoom = ring.width / dial.offsetWidth;
@@ -63,7 +74,7 @@ export function attachFall({footer, slot, onLand, onLeave}) {
     }
     if (state === 'falling') {
       const t = Math.min(1, (now - since) / 1000 / FALL);
-      section.classList.add('has-loose-cube');
+      section?.classList.add('has-loose-cube');
       way = mix(from, 1, t * t);   // gravity
       place(0, 14 * Math.sin(Math.PI * t));
       if (t === 1) { enter('resting', now); land(true); }
@@ -100,6 +111,7 @@ export function attachFall({footer, slot, onLand, onLeave}) {
   // Whoever tabs into the footer must see where they are.
   const onFocus = () => land(true);
 
+  if (own) goHome();
   check();
   window.addEventListener('scroll', check, {passive: true});
   window.addEventListener('resize', check);

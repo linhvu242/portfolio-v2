@@ -163,7 +163,7 @@ function App(){
 const view = new URLSearchParams(window.location.search).get('view');
 const standaloneWork = view === 'work-867';
 createRoot(document.getElementById('root')).render(<LanguageProvider>{isAbout()
-  ? <><CursorLineTrail/><SoundToggle/><AboutPage/></>
+  ? <><CursorLineTrail/><GlassHover/><SoundToggle/><AboutPage/></>
   : standaloneWork
   ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>
   : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : view === 'click-sounds' ? <Suspense fallback={null}><ClickSoundPicker/></Suspense> : <App/>}</LanguageProvider>);

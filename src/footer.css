@@ -16,6 +16,10 @@
 
 /* Where the cube of the Process section comes to rest, see footerFall.js. */
 .site-footer-slot{position:absolute;left:50%;translate:-50% 0;width:calc(400*var(--u));top:min(calc(120*var(--u)),13.3svh);bottom:calc(30*var(--u));max-height:max(calc(330*var(--u)),240px);margin-block:auto;pointer-events:none}
+/* The cube fills 51% by 69.2% of its canvas of 616 x 542, see footerFall.js. */
+.viewport.has-own-cube{overflow:visible}
+.has-own-cube .site-footer-slot{container-type:size;display:grid;place-items:center}
+.site-footer-cube{position:relative;width:min(196cqw,164.2cqh);aspect-ratio:616/542;visibility:hidden;clip-path:circle(38%)}
 .process-section.has-loose-cube{z-index:1}
 .has-loose-cube .process-stage{overflow:visible}
 .has-loose-cube .process-object{opacity:1;clip-path:circle(38%)}
