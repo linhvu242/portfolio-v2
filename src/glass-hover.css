@@ -1,7 +1,4 @@
-/* Hover, in the colours of the glass. The titles are moved by glassHover.js. */
-.soft-grain.is-near{filter:blur(calc(var(--near)*var(--soft)))}
-.soft-grain.is-near>:not(svg){background:var(--glass-ink) border-box;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:.3em;margin:-.3em}
-
+/* Hover. The titles and work pictures are bent by glassHover.js. */
 .soft-grain.is-bent{visibility:hidden}   /* glassText.js draws it, bent */
 .glass-text{position:fixed;top:0;left:0;z-index:9990;pointer-events:none;visibility:hidden}
 
