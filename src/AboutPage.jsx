@@ -1,5 +1,6 @@
 import React from 'react';
 import GlassLink from './GlassLink';
+import {SoftText} from './SoftTitle';
 import {useLanguage} from './i18n';
 import './reveal.css';
 import './about.css';
@@ -38,7 +39,7 @@ export default function AboutPage() {
       <div className="about-text">
         <section className="about-intro">
           <p className="about-label">({nav.about})</p>
-          <h1>{about.intro}</h1>
+          <h1 className="is-soft-in" aria-label={about.intro}><SoftText key={language} text={about.intro}/></h1>
           <a className="about-cv" href={CV[language]} download>{about.cv}</a>
         </section>
         <section>
