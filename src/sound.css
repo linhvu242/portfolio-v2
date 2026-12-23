@@ -1,10 +1,13 @@
 /* Sits just over "Scroll" of the Hero, in line with its right edge, and stays there down the page.
    The word and a small wave: the wave runs while there is sound, and all of it dims when it is off. */
-.sound-toggle{position:fixed;z-index:50;right:max(6px,calc(100vw*24/1440 - 10px));bottom:max(16px,calc(100vw*32/1440));height:36px;padding:0 10px;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;display:flex;align-items:center;gap:8px;font:400 12px/1 'Google Sans Flex Variable',Arial,sans-serif;transition:opacity .3s}
+.sound-toggle{position:fixed;z-index:50;right:max(6px,calc(100vw*24/1440 - 10px));bottom:max(16px,calc(100vw*32/1440));height:36px;padding:0 10px;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;display:flex;align-items:center;gap:8px;font:400 12px/1 'Google Sans Flex Variable',Arial,sans-serif;transition:opacity .3s,bottom .4s var(--reveal-ease)}
+/* In the middle of the strip under the footer's last rule: half of the bottom margin of .site-footer-sign, less half of the button. */
+.sound-toggle.is-at-end{bottom:calc(100vw*18.5/1440 - 18px)}
+@media(max-width:699px){.sound-toggle.is-at-end{bottom:-6px}}
 .sound-toggle[aria-pressed=false]{opacity:.35}
 .sound-toggle svg{display:block;overflow:hidden}
 .sound-toggle path{fill:none;stroke:currentColor;stroke-width:2;animation:sound-wave 1.2s linear infinite paused}
 .sound-toggle.is-playing path{animation-play-state:running}
 .sound-toggle:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 @keyframes sound-wave{to{transform:translateX(12px)}}   /* one length of the wave */
-@media(prefers-reduced-motion:reduce){.sound-toggle path{animation:none}}
+@media(prefers-reduced-motion:reduce){.sound-toggle{transition:none}.sound-toggle path{animation:none}}

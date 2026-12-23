@@ -26,6 +26,7 @@ export default function SoundToggle() {
   const {text} = useLanguage();
   const [on, setOn] = useState(savedSound);
   const [playing, setPlaying] = useState(false);
+  const [atEnd, setAtEnd] = useState(false);
   const onRef = useRef(on);
   const applyRef = useRef(() => {});
   const pressRef = useRef(() => {});
@@ -110,13 +111,20 @@ export default function SoundToggle() {
     };
   }, []);
 
+  // At the end of the page the button steps below the last rule, clear of the large name.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setAtEnd(entry.intersectionRatio >= 0.9), {threshold: 0.9});
+    observer.observe(document.querySelector('.site-footer-sign'));
+    return () => observer.disconnect();
+  }, []);
+
   const toggle = () => {
     onRef.current = !on;
     setOn(!on);
     pressRef.current();   // within the press itself, or the browser would not let the sound start
   };
 
-  return <button type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}`} aria-pressed={on}
+  return <button type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}${atEnd ? ' is-at-end' : ''}`} aria-pressed={on}
     onClick={toggle}>
     {text.sound}
     <svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true">
