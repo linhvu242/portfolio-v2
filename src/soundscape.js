@@ -25,7 +25,8 @@ const CHORDS = {
   contact: [[82.41, 164.81, 246.94, 277.18], [110, 164.81, 220, 329.63]]
 };
 const PHRASE_NOTES = [440, 493.88, 554.37, 659.25, 739.99, 880];   // A major pentatonic
-const PAD_LEVELS = [0.1, 0.075, 0.06, 0.04], PAD_SIDES = [-0.2, 0.3, -0.35, 0.2];
+// The lowest note is kept faint: a pure tone that low is soon heard as a hum.
+const PAD_LEVELS = [0.035, 0.075, 0.06, 0.04], PAD_SIDES = [-0.2, 0.3, -0.35, 0.2];
 
 function noiseBuffer(context, seconds, shape = () => 1, channels = 1) {
   const length = Math.round(context.sampleRate * seconds);
@@ -107,13 +108,18 @@ export function createSoundscape(context) {
     if (pad) {
       pad.level.gain.cancelScheduledValues(now);
       pad.level.gain.setTargetAtTime(0, now, CHORD_FADE / 4);
+      pad.low.gain.cancelScheduledValues(now);
+      pad.low.gain.setTargetAtTime(0, now, 0.25);
       pad.sources.forEach(source => source.stop(now + CHORD_FADE * 2));
     }
     const level = gainNode(context, 0, music);
     level.gain.setTargetAtTime(1, now, (pad ? CHORD_FADE : START_FADE) / 3);
+    // Two low notes at once would throb, so the new one waits until the old one has gone.
+    const low = gainNode(context, pad ? 0 : 1, level);
+    if (pad) low.gain.setTargetAtTime(1, now + 1.2, 0.5);
     const sources = CHORDS[name][chord].flatMap((frequency, i) => {
       const voice = context.createOscillator();
-      const loudness = gainNode(context, PAD_LEVELS[i], panner(context, PAD_SIDES[i], level));
+      const loudness = gainNode(context, PAD_LEVELS[i], panner(context, PAD_SIDES[i], i ? level : low));
       voice.type = i === 3 ? 'triangle' : 'sine';
       voice.frequency.value = frequency;
       voice.connect(loudness);
@@ -124,7 +130,7 @@ export function createSoundscape(context) {
       breath.start();
       return [voice, breath];
     });
-    pad = {level, sources, chord, endsAt: now + CHORD_LENGTH};
+    pad = {level, low, sources, chord, endsAt: now + CHORD_LENGTH};
   }
 
   function bell(frequency, loudness, side, start) {
