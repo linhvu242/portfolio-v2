@@ -107,9 +107,11 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
 }
 
 const TITLE_SWEEP=1.4;   // five letters, a turn of 1 each, .1 apart
+const COUNT_SWEEP=1.3;   // (03): four of them
+const COUNT_TIME=1.6;    // seconds
 
 export default function WorkSelection({scale,onAction}) {
-  const root=useRef(null), track=useRef(null), title=useRef(null), heads=useRef(null);
+  const root=useRef(null), track=useRef(null), title=useRef(null), heads=useRef(null), count=useRef(null);
   const [swapped,setSwapped]=useState(false);
   const [active,setActive]=useState(0);const progressRef=useRef(0);
   const defaults={enabled:true,amplitude:.035,speed:1,frequency:2,direction:35,light:.25,shadow:.25,edge:0,perspective:.15,grain:.03,roughness:.65,specular:.15,contrast:1,ambient:1,angle:45,exposure:1,idleStrength:.18,idleSpeed:.55,blendMs:220};
@@ -119,7 +121,7 @@ export default function WorkSelection({scale,onAction}) {
   useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{rootMargin:"-1px"});if(root.current)observer.observe(root.current);return()=>observer.disconnect()},[]);
   useEffect(()=>{settingsRef.current=settings;try{localStorage.setItem('work-cloth-settings-v2',JSON.stringify(settings))}catch{}},[settings]);
   useEffect(()=>{
-    let raf, p=0, last=-1, sweep=-1, stamp=0;
+    let raf, p=0, last=-1, sweep=-1, tail=-1, stamp=0;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function tick(now){
       if(!root.current || !track.current)return;
@@ -145,6 +147,12 @@ export default function WorkSelection({scale,onAction}) {
         // The small print beside it waits for the last letters.
         if(sweep>=.75)heads.current.classList.add('is-in');
         else if(sweep<.4)heads.current.classList.remove('is-in');
+      }
+      // The number runs through the same movement on its own clock, once the title is done; back, it leaves first.
+      const goal=sweep>=.97||(tail>0&&sweep>=.85)?1:0, gone=Math.min(.05,(now-stamp)/1000);
+      if(goal!==tail){
+        tail=reduced||tail<0?goal:goal>tail?Math.min(1,tail+gone/COUNT_TIME):Math.max(0,tail-2*gone/COUNT_TIME);
+        count.current.style.setProperty('--sweep',(tail*COUNT_SWEEP).toFixed(3));
       }
       stamp=now;
       raf=requestAnimationFrame(tick);
@@ -189,7 +197,7 @@ export default function WorkSelection({scale,onAction}) {
     <div className="work-design-stage">
     <div className="work-design-board" style={{transform:'scale('+scale+')'}}>
       <h2 ref={title} className="work-design-title is-soft-scrubbed" aria-label="Works"><SoftText text="Works"/></h2>
-      <div ref={heads} className="work-enter work-design-heads"><span className="work-design-count">(03)</span><span className="work-design-index">[B]</span></div>
+      <div ref={heads} className="work-enter work-design-heads"><span ref={count} className="work-design-count is-soft-scrubbed" role="img" aria-label="(03)"><SoftText text="(03)"/></span><span className="work-design-index">[B]</span></div>
       <div className="work-design-rule work-design-rule-top work-enter"/>
       <article className="work-design-info work-enter" style={swapped?{'--first':'0s'}:undefined}>
         <div className="work-design-corners" aria-hidden="true"><i/><i/></div>

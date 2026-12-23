@@ -61,14 +61,14 @@
 /* How the section comes in, see reveal.css. The title follows the scroll instead, see WorkSelection. */
 .work-design-title .soft-letter:nth-child(2) { margin-left:calc(-.018em - var(--room)); }   /* the kerning of "Wo", lost between letters */
 /* Room for what hangs out of the line, which the mask would hold back until the end. */
-.work-design-info :is(h3,dt,dd),.work-design-count { padding-block:.2em; margin-block:-.2em!important; }
+.work-design-info :is(h3,dt,dd) { padding-block:.2em; margin-block:-.2em!important; }
 .work-design-info { --first:.6s; border-left:0; }
 .work-design-info:before { content:''; position:absolute; inset:0 auto 0 0; width:1px; background:#343434; opacity:0; }
 .work-design-rule:before { content:''; position:absolute; inset:0; background:#343434; opacity:0; }
-.work-enter :is(.work-design-count,.work-design-index,.work-design-media,.work-design-corners,h3,p,dt,dd) { opacity:0; }
+.work-enter :is(.work-design-index,.work-design-media,.work-design-corners,h3,p,dt,dd) { opacity:0; }
 .work-design-rule.is-in:before { animation:draw-x var(--reveal-rule) var(--reveal-ease) both; }
 .work-design-info.is-in:before { animation:draw-y var(--reveal-rule) var(--reveal-ease) both; }
-.work-enter.is-in :is(.work-design-count,.work-design-index,.work-design-media,.work-design-corners,h3,p,dt,dd) {
+.work-enter.is-in :is(.work-design-index,.work-design-media,.work-design-corners,h3,p,dt,dd) {
   animation:open-soft var(--reveal-text) var(--reveal-ease) var(--wait,0s) both;
 }
 .work-enter.is-in .work-design-media { --wait:.3s; animation-duration:var(--reveal-image); }
@@ -80,7 +80,7 @@
 .work-design-info dl>:nth-child(3) { --wait:calc(var(--first) + .48s); }
 .work-design-info dl>:nth-child(4) { --wait:calc(var(--first) + .58s); }
 @media (prefers-reduced-motion:reduce) {
-  .work-enter :is(.work-design-count,.work-design-index,.work-design-media,.work-design-corners,h3,p,dt,dd),:is(.work-design-info,.work-design-rule):before { opacity:1; animation:none!important; }
+  .work-enter :is(.work-design-index,.work-design-media,.work-design-corners,h3,p,dt,dd),:is(.work-design-info,.work-design-rule):before { opacity:1; animation:none!important; }
 }
 
 @media (max-width:480px) {
