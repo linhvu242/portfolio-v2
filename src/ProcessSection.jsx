@@ -26,9 +26,19 @@ const DONE = 10.6;
 /* The circle of the design: 1180 across in a box of 1250, a tick every 5 degrees, a long one every 30. */
 const TICKS = Array.from({length: 72}, (_, i) => ({angle: i * 5, length: i % 6 ? 11 : 30}));
 
-// The headline comes in letter by letter, each out of a blur; how much of the sweep one letter takes:
-const SOFT = 0.22;
-const LETTERS = HEADLINE.join('').replace(/ /g, '').length;
+/* The headline: the four effects of codrops/ScrollBlurTypography (MIT), scrubbed by the same scroll as
+   the rest of the opening. Each letter (each word for the fourth) has its turn, in reading order.
+   `from` is how a part looks before its turn; v goes 0 to 1 over the turn. ?chu=2, 3 or 4 picks another. */
+const px = (v, most) => `blur(${((1 - v) * most).toFixed(3)}em)`;
+const EFFECTS = {
+  1: {stagger: 0.05, show: v => clamp(v * 2.5), filter: v => `${px(v, 0.2)} brightness(${v})`},
+  2: {stagger: 0.05, show: () => 1, filter: v => `${px(v, 0.2)} brightness(${0.3 + 0.7 * v})`},
+  3: {stagger: 0.05, show: v => clamp(v * 4), filter: v => `${px(v, 0.2)} brightness(${0.5 + 0.5 * v})`,
+      transform: v => `scale(${1 + 0.8 * (1 - v)}, ${1 - 0.9 * (1 - v)})`},
+  4: {stagger: 0.04, words: true, ease: v => Math.sin(v * Math.PI / 2), show: v => v, filter: v => px(v, 0.17),
+      transform: v => `skewX(${-20 * (1 - v)}deg)`}
+};
+const TURN = 0.5;   // length of one turn, next to the stagger between turns (the library's default)
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
@@ -47,7 +57,12 @@ export default function ProcessSection() {
   useEffect(() => {
     const track = trackRef.current, stage = stageRef.current, canvas = canvasRef.current, title = titleRef.current, dial = dialRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const letters = [...title.querySelectorAll('.process-letter')], seen = letters.map(() => -1);
+    const effect = EFFECTS[new URLSearchParams(window.location.search).get('chu')] || EFFECTS[1];
+    const letters = [...title.querySelectorAll('.process-letter')];
+    if (effect.words) letters.forEach(letter => { letter.style.opacity = 1; });
+    const parts = effect.words ? [...title.querySelectorAll('.process-word')] : letters, seen = parts.map(() => '');
+    const whole = TURN + effect.stagger * (parts.length - 1);   // the whole sweep
+    const turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
     let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, drop: 0, lift: 0};
@@ -89,15 +104,17 @@ export default function ProcessSection() {
       ticks.forEach((tick, i) => tick.style.setProperty('--on', clamp((turned - TICKS[i].angle) / 6 + (i ? 0 : 1)).toFixed(3)));
       // The headline drops into place as the light opens, and leaves upwards as the circle comes up.
       title.style.transform = `translateY(${((1 - open) * place.drop - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
-      // It comes in from its last letter, the way the light rises, and goes out from its first one.
-      const come = clamp((t - LIT[0]) / LIT[1]) * (1 + SOFT), go = clamp((t - GONE[0]) / GONE[1]) * (1 + SOFT);
-      letters.forEach((letter, i) => {
-        const value = still ? words : clamp((come - (LETTERS - 1 - i) / LETTERS) / SOFT) * (1 - clamp((go - i / LETTERS) / SOFT));
-        const sharp = Math.round(value * 100) / 100;
-        if (sharp === seen[i]) return;
-        seen[i] = sharp;
-        letter.style.opacity = sharp;
-        letter.style.filter = sharp > 0 && sharp < 1 ? `blur(${((1 - sharp) * 0.16).toFixed(3)}em)` : 'none';
+      const come = still ? 1 : clamp((t - LIT[0]) / LIT[1]), go = still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
+      parts.forEach((part, i) => {
+        const ease = effect.ease || (v => v);
+        const came = ease(turn(come, i)), left = ease(turn(go, i));
+        const v = Math.round(came * (1 - left) * 100) / 100, opacity = Math.round(effect.show(came) * (1 - left) * 100) / 100;
+        const key = `${v} ${opacity}`;
+        if (key === seen[i]) return;
+        seen[i] = key;
+        part.style.opacity = opacity;
+        part.style.filter = v < 1 && opacity > 0 ? effect.filter(v) : 'none';
+        if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
       });
       curtain?.draw({line: glide(t, LINE), open, full: glide(t, SPREAD), off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
       if (visible && !still && (time !== want || shown !== progress)) wake();
