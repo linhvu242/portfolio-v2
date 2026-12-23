@@ -201,6 +201,6 @@ export function stateAt(t, s, {still = false, balls, touch = null}) {
     // The liquid already carries the colours of the finished cube.
     blue: s.blue, orange: s.orange, pink: s.pink,
     // The page under the glass is revealed together with the real Hero text.
-    scene: still || touch ? 1 : smooth(0.85, 1.25, t)
+    scene: still || touch ? 1 : smooth(0.9, 1.8, t)
   };
 }

@@ -31,7 +31,7 @@
 .work-design-title { top:60px; left:24px; font-family:"Arimo Variable",Arial,sans-serif; font-size:322px; font-weight:700; line-height:1; letter-spacing:-6px; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
 .work-design-count { top:98px; left:968px; font:700 80px/.91 "Arimo Variable",Arial,sans-serif; }
 .work-design-index { top:264px; right:24px; font:400 14px/1.3 "Google Sans Flex Variable",Arial,sans-serif; }
-.work-design-rule { position:absolute; left:0; width:100%; height:1px; background:#343434; pointer-events:none; }
+.work-design-rule { position:absolute; left:0; width:100%; height:1px; pointer-events:none; }
 .work-design-rule-top { top:374px; }
 .work-design-rule-bottom { top:990px; }
 .work-design-info {
@@ -58,6 +58,29 @@
 .work-design-media { position:relative; display:block; width:798px; height:568px; }
 .work-design-media img { display:block; width:100%; height:100%; object-fit:fill; border:0; }
 .work-design-card:focus-visible { outline:2px solid #fff; outline-offset:-4px; }
+/* How the section comes in, see reveal.css. The title follows the scroll instead, see WorkSelection. */
+.work-design-title .soft-letter:nth-child(2) { margin-left:-.018em; }   /* the kerning of "Wo", lost between letters */
+.work-design-info { --first:.4s; border-left:0; }
+.work-design-info:before { content:''; position:absolute; inset:0 auto 0 0; width:1px; background:#343434; opacity:0; }
+.work-design-rule:before { content:''; position:absolute; inset:0; background:#343434; opacity:0; }
+.work-enter :is(.work-design-count,.work-design-index,.work-design-media,.work-design-corners,h3,p,dt,dd) { opacity:0; }
+.work-design-rule.is-in:before { animation:draw-x var(--reveal-rule) var(--reveal-ease) both; }
+.work-design-info.is-in:before { animation:draw-y var(--reveal-rule) var(--reveal-ease) both; }
+.work-enter.is-in :is(.work-design-count,.work-design-index,.work-design-media,.work-design-corners,h3,p,dt,dd) {
+  animation:open-down var(--reveal-text) var(--reveal-ease) var(--wait,0s) both;
+}
+.work-enter.is-in .work-design-media { --wait:.3s; animation-duration:var(--reveal-image); }
+.work-design-heads .work-design-index { --wait:.08s; }
+.work-design-info :is(.work-design-corners,h3) { --wait:var(--first); }
+.work-design-info p { --wait:calc(var(--first) + .08s); }
+.work-design-info dl>* { --wait:calc(var(--first) + .16s); }
+.work-design-info dl>:nth-child(2) { --wait:calc(var(--first) + .24s); }
+.work-design-info dl>:nth-child(3) { --wait:calc(var(--first) + .32s); }
+.work-design-info dl>:nth-child(4) { --wait:calc(var(--first) + .4s); }
+@media (prefers-reduced-motion:reduce) {
+  .work-enter :is(.work-design-count,.work-design-index,.work-design-media,.work-design-corners,h3,p,dt,dd),:is(.work-design-info,.work-design-rule):before { opacity:1; animation:none!important; }
+}
+
 @media (max-width:480px) {
   .work-design-wrap { height:auto !important; overflow:clip; }
   .work-design-stage { position:relative; top:auto; height:auto; overflow:visible; }
@@ -67,7 +90,7 @@
   .work-design-index { top:18vw; right:16px; font-size:11px; }
   .work-design-rule-top { position:relative; top:auto; margin-top:20px; }
   .work-design-info { position:relative; top:auto; left:auto; width:100%; height:auto; border:0; padding:20px 16px; }
-  .work-design-corners { display:none; }
+  .work-design-corners,.work-design-info:before { display:none; }
   .work-design-info-content { position:static; gap:12px; }
   .work-design-info h3 { font-size:24px; }
   .work-design-info dl { gap:10px; }

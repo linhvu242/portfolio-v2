@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {attachFall} from './footerFall';
+import {SoftText, SoftWordmark} from './SoftTitle';
 import './footer.css';
 
 const EMAIL = 'Hi.linhvu@gmail.com';
@@ -30,7 +31,7 @@ export default function SiteFooter({onAction}) {
     <div className="site-footer-marks" aria-hidden="true"/>
     <div className="site-footer-main">
       <div className="site-footer-pitch">
-        <h2>Let’s work together</h2>
+        <h2 className={landed ? 'is-soft-in' : undefined} aria-label="Let’s work together"><SoftText text="Let’s work together"/></h2>
         <a className="site-footer-start" href={`mailto:${EMAIL}`}>Start a project<img src="/figma/footer-arrow.svg" width="22" height="22" alt=""/></a>
       </div>
       <div ref={slotRef} className="site-footer-slot" aria-hidden="true"/>
@@ -52,10 +53,10 @@ export default function SiteFooter({onAction}) {
         <button onClick={() => onAction('top')}>Back to top</button>
       </div>
     </div>
-    <div ref={signRef} className={`site-footer-sign${landed && signSeen ? ' is-drawn' : ''}`}>
+    <div ref={signRef} className={`site-footer-sign${landed && signSeen ? ' is-drawn is-soft-in' : ''}`}>
       <div className="site-footer-name" role="img" aria-label="Lingg Vu">
-        <img src="/figma/footer-lingg.svg" width="920" height="241" alt=""/>
-        <img src="/figma/hero-vu.svg" width="410" height="234" alt=""/>
+        <SoftWordmark name="lingg"/>
+        <SoftWordmark name="vu" first={5}/>
       </div>
     </div>
   </footer>;

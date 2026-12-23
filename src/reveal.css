@@ -1,0 +1,42 @@
+/*
+ * How content comes in, the same for the Hero, Works and the footer (Process has its own opening):
+ *   large titles         soft-letter    flat, soft and coloured, then sharp and white (as in Process)
+ *   text, small, buttons open-down      opens from the top
+ *   pictures             open-down      the same, slower
+ *   rules                draw-x/draw-y  drawn from the middle
+ */
+:root{
+  --reveal-ease:cubic-bezier(.22,.61,.36,1);
+  --reveal-text:.62s;
+  --reveal-image:.9s;
+  --reveal-rule:.73s;
+  --reveal-turn:.7s;    /* one letter of a title */
+  --reveal-gap:.06s;    /* from one letter to the next */
+}
+/* A little room around the box, so descenders and overhanging letters are not cut off. */
+@keyframes open-down{
+  from{opacity:0;clip-path:inset(-20% -5% 100% -5%)}
+  to{opacity:1;clip-path:inset(-20% -5% -20% -5%)}
+}
+@keyframes draw-x{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
+@keyframes draw-y{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
+
+/* The same look over a turn as effect 3 and SPECTRUM in ProcessSection.jsx. */
+@keyframes soft-letter{
+  0%{opacity:0;color:rgb(47 107 255);filter:blur(.2em) brightness(.8);transform:scale(1.8,.1);text-shadow:-.09em 0 .08em rgb(255 74 31),.09em 0 .08em rgb(47 107 255)}
+  25%{opacity:1;color:rgb(200 62 196)}
+  50%{color:rgb(255 74 31)}
+  75%{color:rgb(255 190 96)}
+  100%{opacity:1;color:#fff;filter:blur(0) brightness(1);transform:none;text-shadow:0 0 .08em rgb(255 74 31/0),0 0 .08em rgb(47 107 255/0)}
+}
+.soft-word{display:inline-block;white-space:nowrap}
+.soft-letter{display:inline-block;opacity:0}
+.soft-wordmark{position:relative;display:block;container-type:inline-size;color:#fff}
+.soft-wordmark .soft-letter{position:absolute;top:0;height:100%;overflow:visible;font-size:25cqw}
+.is-soft-in .soft-letter{animation:soft-letter var(--reveal-turn) linear calc(var(--soft-wait,0s) + var(--i)*var(--reveal-gap)) both}
+/* Scrubbed: --sweep is the time within the animation, in seconds, and nothing runs by itself. */
+.is-soft-scrubbed .soft-letter{animation:soft-letter 1s linear calc((var(--i)*var(--soft-stagger,.1) - var(--sweep,0))*1s) both paused}
+
+@media(prefers-reduced-motion:reduce){
+  .soft-letter{opacity:1;animation:none!important}
+}

@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {SoftWordmark} from './SoftTitle';
 import * as THREE from 'three';
 import textLayers from './figma-text.json';
 import '@fontsource-variable/arimo';
@@ -138,8 +139,12 @@ function DisplayTitle({layer}) {
   const bounds = isLingg
     ? {left:15.94140625, top:71.634765625, width:928.40966796875, height:242.37890625}
     : {left:1006.35546875, top:76.76953125, width:410.1082458496094, height:234.416015625};
-  return <img className="hero-title-svg hero-title-reveal" src={isLingg ? '/figma/hero-lingg.svg' : '/figma/hero-vu.svg'}
-    alt="" draggable="false" style={bounds}/>;
+  // The image is not shown: the glass paints it into the page it refracts.
+  return <>
+    <img className="hero-title-svg hero-title-source" src={isLingg ? '/figma/hero-lingg.svg' : '/figma/hero-vu.svg'}
+      alt="" draggable="false" style={bounds}/>
+    <SoftWordmark name={isLingg ? 'lingg' : 'vu'} first={isLingg ? 0 : 5} className="hero-title-svg is-soft-in" style={bounds}/>
+  </>;
 }
 
 function HeroText({layer, height, onAction, textMode='block'}) {

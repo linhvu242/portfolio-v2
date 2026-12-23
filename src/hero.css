@@ -104,14 +104,6 @@
   from { opacity:0; transform:scaleY(0); }
   to { opacity:1; transform:scaleY(1); }
 }
-@keyframes hero-content-reveal {
-  from { opacity:0; clip-path:inset(0 0 100% 0); transform:none; }
-  to { opacity:1; clip-path:inset(0 0 0 0); transform:none; }
-}
-@keyframes hero-title-reveal {
-  from { opacity:0; clip-path:inset(0 0 100% 0); }
-  to { opacity:1; clip-path:inset(0 0 0 0); }
-}
 .hero-rule {
   transform-origin:50% 50%;
   animation:hero-line-x-reveal var(--hero-line-duration, 1.6s) var(--hero-motion-ease, cubic-bezier(.22,.61,.36,1)) both;
@@ -121,9 +113,18 @@
   transform-origin:50% 50%;
   animation:hero-line-y-reveal var(--hero-line-duration, 1.6s) var(--hero-motion-ease, cubic-bezier(.22,.61,.36,1)) both;
 }
-.hero-title-reveal {
-  opacity:0;
-  animation:hero-title-reveal var(--hero-content-duration, .62s) var(--hero-motion-ease, cubic-bezier(.22,.61,.36,1)) calc(var(--hero-content-delay, 1.9s) - .15s) both;
+/* The clock of the glass plays the entrance 2.2 times as fast (PAGE_PACE in morphClock.js), so the
+   shared timing of reveal.css is stretched by as much here. The playground sets its own values. */
+.hero-artboard {
+  --pace:2.2;
+  --hero-content-delay:2.6s;
+  --hero-content-duration:calc(var(--reveal-text)*var(--pace));
+}
+.hero-title-source { visibility:hidden; }
+.hero-title-svg.is-soft-in {
+  --reveal-turn:1.54s;
+  --reveal-gap:.13s;
+  --soft-wait:calc(var(--hero-content-delay) - 1s);
 }
 .hero-content-reveal,
 .hero-copy-reveal,
@@ -132,13 +133,12 @@
 .hero-portrait,
 .hero-graphic {
   opacity:0;
-  animation:hero-content-reveal var(--hero-content-duration, .48s) var(--hero-motion-ease, cubic-bezier(.22,.61,.36,1)) var(--hero-content-delay, 2.05s) both;
+  animation:open-down var(--hero-content-duration) var(--hero-motion-ease, var(--reveal-ease)) var(--hero-content-delay) both;
 }
-.hero-ui-reveal { animation-delay:calc(var(--hero-content-delay, 2.05s) + var(--hero-content-stagger, .15s)); }
-.hero-copy-reveal { animation-delay:var(--hero-content-delay, 2.05s); }
-.hero-meta-reveal { animation-delay:calc(var(--hero-content-delay, 2.05s) + var(--hero-content-stagger, .45s)); }
-.hero-portrait { animation-delay:calc(var(--hero-content-delay, 2.05s) + var(--hero-content-stagger, .25s)); }
-.hero-graphic { animation-delay:calc(var(--hero-content-delay, 2.05s) + var(--hero-content-stagger, .33s)); }
+.hero-ui-reveal { animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .18s)); }
+.hero-meta-reveal { animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .54s)); }
+.hero-portrait { animation-duration:calc(var(--reveal-image)*var(--pace)); animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .18s)); }
+.hero-graphic { animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .36s)); }
 .hero-char-mode {
   opacity:1;
   clip-path:none;
@@ -170,7 +170,7 @@
   to { opacity:1; transform:translateY(0); }
 }
 @media (prefers-reduced-motion:reduce) {
-  .hero-rule,.hero-grid-line,.hero-title-reveal,
+  .hero-rule,.hero-grid-line,
   .hero-content-reveal,.hero-copy-reveal,.hero-ui-reveal,
   .hero-meta-reveal,.hero-portrait,.hero-graphic {
     opacity:1;
