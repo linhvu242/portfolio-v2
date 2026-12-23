@@ -1,28 +1,8 @@
-/* The pieces keep their place; `translate` and `scale` bring them in, `rotate` answers the mouse. */
 .about-collage{position:relative;width:100%;aspect-ratio:1376/1143;margin-top:calc(30*var(--u))}
-.about-piece{position:absolute;height:auto;opacity:0;rotate:var(--rest,0deg);transition:rotate .6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 .2vw .35vw rgb(0 0 0/.35))}
-.about-piece.is-photo{--rest:4.9deg;--over:1deg;filter:none}
-.about-piece.is-portrait{--over:3deg;--at:.08s}
-.about-piece.is-clip{--over:-6deg;--at:.25s}
-.about-piece.is-laptop{--over:-3deg;--at:.4s}
-.about-piece.is-mouse{--over:4deg;--at:.65s}
-@media(hover:hover){.about-piece:hover{rotate:var(--over)}}
-
-/* 1: in from the side, fast and then easing into place. */
-.motion-1.is-ready .about-piece{animation:piece-flies 1.1s cubic-bezier(.16,1,.3,1) calc(.2s + var(--at,0s)) both}
-@keyframes piece-flies{from{opacity:0;translate:calc(var(--side)*60vw) 0}60%{opacity:1}to{opacity:1;translate:none}}
-
-/* 2: out of focus and split into the colours of the titles, then sharp; afterwards they shift a little with the mouse. */
-.motion-2.is-ready .about-piece{translate:calc(var(--mouse-x,0)*var(--depth)*-1.6vw) calc(var(--mouse-y,0)*var(--depth)*-1.6vw);transition:rotate .6s cubic-bezier(.2,.8,.2,1),translate .9s cubic-bezier(.2,.8,.2,1);animation:piece-clears 1.5s var(--reveal-ease) calc(.2s + var(--at,0s)*1.4) both}
-@keyframes piece-clears{
-  from{opacity:0;scale:1.12;filter:blur(1.6vw) brightness(1.6) drop-shadow(-1.6vw 0 .5vw rgb(255 74 31/.8)) drop-shadow(1.6vw 0 .5vw rgb(47 107 255/.8))}
-  40%{opacity:1}
-  to{opacity:1;scale:1;filter:blur(0) brightness(1) drop-shadow(0 0 0 rgb(255 74 31/0)) drop-shadow(0 0 0 rgb(47 107 255/0))}
-}
-
-/* 3: laid on the table one after the other, from above and a little askew. */
-.motion-3.is-ready .about-piece{animation:piece-lands .8s cubic-bezier(.3,1.25,.5,1) calc(.2s + var(--at,0s)*2) both}
-@keyframes piece-lands{from{opacity:0;scale:1.45;translate:0 -4vw;rotate:calc(var(--rest,0deg) + var(--side)*14deg)}45%{opacity:1}to{opacity:1;scale:1;translate:none}}
-
-@media(prefers-reduced-motion:reduce){.about-collage .about-piece{opacity:1;translate:none!important;animation:none!important;transition:none!important}}
+.about-collage canvas{position:absolute;display:block;pointer-events:none}
+.about-piece{position:absolute;height:auto;opacity:0}
+/* Without the canvas the pieces come into focus one after the other. */
+.about-collage.is-plain .about-piece{animation:piece-clears 1.5s var(--reveal-ease) calc(.2s + var(--at)) both}
+@keyframes piece-clears{from{opacity:0;scale:1.08;filter:blur(1.4vw)}40%{opacity:1}to{opacity:1;scale:1;filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.about-collage .about-piece{opacity:1!important;animation:none!important}}
 @media(max-width:699px){.about-collage{order:-1;margin:0}}
