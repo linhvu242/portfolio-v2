@@ -4,6 +4,7 @@ import {lens, VIEW} from './glassHover';
 import {BEND} from './glassBend';
 import {useLanguage} from './i18n';
 import {TUNING} from './tuning';
+import {revealed} from './revealSound';
 import './work.css';
 import * as THREE from 'three';
 
@@ -166,15 +167,18 @@ export default function WorkSelection({scale,compact=false,onAction}) {
       const box=title.current.getBoundingClientRect();
       const want=Math.max(0,Math.min(1,(window.innerHeight-box.top)/(window.innerHeight*.7)));
       if(want!==sweep){
-        const ease=1-Math.exp(-Math.min(.05,(now-stamp)/1000)*3);
+        const ease=1-Math.exp(-Math.min(.05,(now-stamp)/1000)*3), before=sweep;
         sweep=reduced||sweep<0||Math.abs(want-sweep)<.002?want:sweep+(want-sweep)*ease;
         title.current.style.setProperty('--sweep',(sweep*TITLE_SWEEP).toFixed(3));
+        if(before>=0)revealed(sweep-before);
       }
       // The number runs through the same movement on its own clock, once the title is done; back, it leaves first.
       const goal=sweep>=.97||(tail>0&&sweep>=.85)?1:0, gone=Math.min(.05,(now-stamp)/1000);
       if(goal!==tail){
+        const before=tail;
         tail=reduced||tail<0?goal:goal>tail?Math.min(1,tail+gone/COUNT_TIME):Math.max(0,tail-2*gone/COUNT_TIME);
         count.current.style.setProperty('--sweep',(tail*COUNT_SWEEP).toFixed(3));
+        if(before>=0)revealed(tail-before);
       }
       // Then the projects open. Whoever is already scrolling through them does not wait; they close again off screen.
       if(tail>=.95||rect.top<-.35*window.innerHeight)root.current.classList.add('is-open');

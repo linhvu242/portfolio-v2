@@ -1,13 +1,15 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createSoundscape} from './soundscape';
 import {chosenClick} from './clickSounds';
+import {listenToReveals} from './revealSound';
 import {useLanguage} from './i18n';
 import './sound.css';
 
 const STORAGE_KEY = 'portfolio-sound';
 const FADE = 0.4;          // seconds, when the sound is turned off or the tab is left
-const LOOK_EVERY = 200;    // ms between two looks at the scroll
-const FAST_SCROLL = 3500;  // px per second at which the wind is at its loudest
+const LOOK_EVERY = 200;    // ms between two looks at the section in view
+const FAST_REVEAL = 1.2;   // titles per second that follow the scroll, at which the sweep is at its loudest
+const TOGETHER = 100;      // ms
 const TAP_SLOP = 10;       // px a finger may move and still tap
 
 const savedSound = () => {
@@ -38,17 +40,13 @@ export default function SoundToggle() {
 
   useEffect(() => {
     let context = null, sound = null, timer = 0, sleep = 0, nextPhrase = 0;
-    let lastY = scrollY, lastTime = performance.now();
+    let lastMove = 0, still = 0, lastSweep = 0;
     const press = new Map();   // where each finger came down
     const wanted = () => onRef.current && !document.hidden;
 
     const look = () => {
       const now = performance.now();
-      const speed = Math.abs(scrollY - lastY) / Math.max(now - lastTime, 1) * 1000;
-      lastY = scrollY;
-      lastTime = now;
       sound.setSection(sectionInView());
-      sound.setWind(Math.min(speed / FAST_SCROLL, 1));
       if (now > nextPhrase) {
         if (nextPhrase) sound.phrase();
         nextPhrase = now + 4000 + Math.random() * 3500;
@@ -61,8 +59,6 @@ export default function SoundToggle() {
       if (wanted()) {
         context.resume().catch(() => {});
         sound.volume.gain.setTargetAtTime(1, context.currentTime, FADE / 3);
-        lastY = scrollY;
-        lastTime = performance.now();
         look();
         timer = setInterval(look, LOOK_EVERY);
       } else {
@@ -71,6 +67,25 @@ export default function SoundToggle() {
       }
     };
     applyRef.current = apply;
+
+    const sounding = () => context?.state === 'running' && wanted();
+    const stopReveals = listenToReveals({
+      // Parts that start together share one sweep; one that follows close behind another is softer.
+      starts: seconds => {
+        const now = performance.now(), gap = now - lastSweep;
+        if (!sounding() || gap < TOGETHER) return;
+        lastSweep = now;
+        sound.sweep(seconds, gap < 1000 ? 0.55 : 0.9);
+      },
+      moved: share => {
+        if (!sounding()) return;
+        const now = performance.now(), seconds = Math.min(Math.max(now - lastMove, 8), 50) / 1000;
+        lastMove = now;
+        sound.followSweep(Math.min(share / seconds / FAST_REVEAL, 1));
+        clearTimeout(still);
+        still = setTimeout(() => sound.followSweep(0), 120);
+      }
+    });
 
     const pressed = () => {
       if (!onRef.current) return;
@@ -104,8 +119,10 @@ export default function SoundToggle() {
     listeners.forEach(([target, name, run]) => target.addEventListener(name, run, options));
     return () => {
       listeners.forEach(([target, name, run]) => target.removeEventListener(name, run, options));
+      stopReveals();
       clearInterval(timer);
       clearTimeout(sleep);
+      clearTimeout(still);
       applyRef.current = () => {};
       if (context) { context.onstatechange = null; context.close(); }
     };

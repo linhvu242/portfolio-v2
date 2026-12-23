@@ -1,16 +1,19 @@
 /*
  * The sound of the page, made in the browser with Web Audio, so there is no file to load or to license.
- *   music  a quiet, airy pad that leans between two chords for each section, and now and then a few
+ *   music  a quiet, airy pad that changes between two chords for each section, and now and then a few
  *          bell-like notes that are answered from the other side
- *   wind   air, mostly echo, that rises with the speed of the scroll
+ *   sweep  a breath of air with a tone that slides up in it, only while content comes in, see revealSound.js.
+ *          Nothing else may slide or swell like it, so the chords fade into each other
  *   click  see clickSounds.js
  */
 import {createClicks} from './clickSounds';
 
-const MUSIC_LEVEL = 0.4, WIND_LEVEL = 0.05;
+const MUSIC_LEVEL = 0.4, AIR_LEVEL = 0.3, SLIDE_LEVEL = 0.028;
 export const CLICK_LEVEL = 0.18;
-const CHORD_FADE = 3.5;    // seconds from one section's chords to the next
-const LEAN_EVERY = 10;     // seconds a chord is held before it leans to the other one of its section
+const AIR_LOW = 400, AIR_HIGH = 1300;   // Hz, the pitch of the air when faint and when loud
+const SLIDE_LOW = 277.18, SLIDE_HIGH = 329.63;   // Hz, both in every chord's scale
+const CHORD_FADE = 3.5;    // seconds from one chord to the next
+const CHORD_LENGTH = 12;   // seconds a chord is held before the other one of its section
 const BEAT = 0.46;         // seconds between the notes of a phrase
 
 // Hz, low to high: the two chords of each section, all from the A major scale so any follows any.
@@ -63,40 +66,52 @@ export function createSoundscape(context) {
   // Past the limiter, which opens too slowly for the very first click.
   const click = createClicks(context, gainNode(context, CLICK_LEVEL, volume, gainNode(context, 0.15, echo)));
 
-  const wind = gainNode(context, 0, gainNode(context, 0.15, limiter), echo);
-  const windTone = context.createBiquadFilter();
-  windTone.type = 'bandpass';
-  windTone.frequency.value = 400;
-  windTone.Q.value = 0.7;
-  windTone.connect(wind);
-  const air = context.createBufferSource();
-  air.buffer = noiseBuffer(context, 4);
-  air.loop = true;
-  air.connect(windTone);
-  air.start();
+  const air = gainNode(context, AIR_LEVEL, gainNode(context, 0.15, limiter), echo);
+  const slides = gainNode(context, SLIDE_LEVEL, limiter, gainNode(context, 0.7, echo));
+  const noise = noiseBuffer(context, 4);
+
+  /** A silent sweep. `levels` take its loudness, `air` and `slide` its pitch, and whoever made it stops the `sources`. */
+  function makeSweep() {
+    const airLevel = gainNode(context, 0, air), slideLevel = gainNode(context, 0, slides);
+    const tone = context.createBiquadFilter();
+    tone.type = 'bandpass';
+    tone.frequency.value = AIR_LOW;
+    tone.Q.value = 0.7;
+    tone.connect(airLevel);
+    const hiss = context.createBufferSource();
+    hiss.buffer = noise;
+    hiss.loop = true;
+    hiss.connect(tone);
+    hiss.start(context.currentTime, Math.random() * noise.duration);
+    const slide = context.createOscillator();
+    slide.type = 'triangle';
+    slide.frequency.value = SLIDE_LOW;
+    slide.connect(slideLevel);
+    slide.start();
+    return {levels: [airLevel.gain, slideLevel.gain], air: tone.frequency, slide: slide.frequency, sources: [hiss, slide]};
+  }
+  const held = makeSweep();
 
   let pad = null, section = null;
 
+  /** To be called again and again with the section in view: it also changes the chord when that is due. */
   function setSection(name) {
     if (!CHORDS[name]) return;
+    if (name !== section) playChord(name, 0);
+    else if (context.currentTime >= pad.endsAt) playChord(name, 1 - pad.chord);
+  }
+
+  function playChord(name, chord) {
     const now = context.currentTime;
-    if (name === section) {
-      if (now < pad.leansAt) return;
-      pad.leansAt = now + LEAN_EVERY;
-      pad.chord = 1 - pad.chord;
-      pad.voices.forEach((voice, i) => voice.frequency.setTargetAtTime(CHORDS[name][pad.chord][i], now, 1.8));
-      return;
-    }
     section = name;
     if (pad) {
       pad.level.gain.cancelScheduledValues(now);
       pad.level.gain.setTargetAtTime(0, now, CHORD_FADE / 4);
-      [...pad.voices, ...pad.breaths].forEach(source => source.stop(now + CHORD_FADE * 2));
+      pad.sources.forEach(source => source.stop(now + CHORD_FADE * 2));
     }
     const level = gainNode(context, 0, music);
     level.gain.setTargetAtTime(1, now, CHORD_FADE / 3);
-    const breaths = [];
-    const voices = CHORDS[name][0].map((frequency, i) => {
+    const sources = CHORDS[name][chord].flatMap((frequency, i) => {
       const voice = context.createOscillator();
       const loudness = gainNode(context, PAD_LEVELS[i], panner(context, PAD_SIDES[i], level));
       voice.type = i === 3 ? 'triangle' : 'sine';
@@ -107,10 +122,9 @@ export function createSoundscape(context) {
       breath.frequency.value = 0.04 + i * 0.013;
       breath.connect(gainNode(context, PAD_LEVELS[i] * 0.35, loudness.gain));
       breath.start();
-      breaths.push(breath);
-      return voice;
+      return [voice, breath];
     });
-    pad = {level, voices, breaths, chord: 0, leansAt: now + LEAN_EVERY};
+    pad = {level, sources, chord, endsAt: now + CHORD_LENGTH};
   }
 
   function bell(frequency, loudness, side, start) {
@@ -139,13 +153,31 @@ export function createSoundscape(context) {
     }
   }
 
-  /** speed: 0 (still) to 1 (fast) */
-  function setWind(speed) {
+  /** For content that follows the scroll. speed: 0 (still) to 1 (fast) */
+  function followSweep(speed) {
     const now = context.currentTime;
-    const settle = speed > 0 ? 0.12 : 0.4;
-    wind.gain.setTargetAtTime(speed * WIND_LEVEL, now, settle);
-    windTone.frequency.setTargetAtTime(400 + speed * 900, now, settle);
+    const settle = speed > 0 ? 0.1 : 0.2;
+    held.levels.forEach(level => level.setTargetAtTime(speed, now, settle));
+    held.air.setTargetAtTime(AIR_LOW + speed * (AIR_HIGH - AIR_LOW), now, settle);
+    held.slide.setTargetAtTime(speed > 0 ? SLIDE_HIGH : SLIDE_LOW, now, speed > 0 ? 0.35 : 0.6);
   }
 
-  return {volume, setSection, setWind, phrase, click};
+  /** For content that comes in by itself: like --reveal-ease, fastest after a third of the time. */
+  function sweep(seconds, strength) {
+    const now = context.currentTime, peak = now + seconds * 0.33;
+    const {levels, air: tone, slide, sources} = makeSweep();
+    levels.forEach(level => {
+      level.setValueAtTime(0, now);
+      level.linearRampToValueAtTime(strength, peak);
+      level.setTargetAtTime(0, peak, seconds * 0.2);
+    });
+    tone.setValueAtTime(AIR_LOW, now);
+    tone.exponentialRampToValueAtTime(AIR_HIGH, peak);
+    tone.setTargetAtTime(AIR_LOW * 1.5, peak, seconds * 0.3);
+    slide.setValueAtTime(SLIDE_LOW, now);
+    slide.exponentialRampToValueAtTime(SLIDE_HIGH, now + seconds * 0.6);
+    sources.forEach(source => source.stop(now + seconds * 1.6));
+  }
+
+  return {volume, setSection, followSweep, sweep, phrase, click};
 }

@@ -2,6 +2,7 @@ import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createProcessCurtain} from './processCurtain';
 import GlassLink from './GlassLink';
 import {useLanguage} from './i18n';
+import {revealed} from './revealSound';
 import './process.css';
 import './reveal.css';
 
@@ -79,7 +80,7 @@ export default function ProcessSection() {
     const turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, out = -1;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, drop: 0, lift: 0};
     try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
 
@@ -123,6 +124,10 @@ export default function ProcessSection() {
       // The headline drops into place as the light opens, and leaves upwards as the circle comes up.
       title.style.transform = `translateY(${((1 - open) * place.drop - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
       const come = still ? 1 : clamp((t - LIT[0]) / LIT[1]), go = still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
+      // First the headline, then the dial with the names of the steps.
+      const nowOut = come + show;
+      if (out >= 0) revealed(nowOut - out);
+      out = nowOut;
       parts.forEach((part, i) => {
         const ease = effect.ease || (v => v);
         const came = ease(turn(come, i)), left = ease(turn(go, i));
