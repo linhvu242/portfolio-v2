@@ -6,8 +6,16 @@
 import {useSyncExternalStore} from 'react';
 import {flushSync} from 'react-dom';
 
-const UP = {duration: 850, easing: 'cubic-bezier(.45,0,.1,1)', fill: 'both'};
-const DOWN = {duration: 950, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'both'};
+/* The two ways it can go, until one is chosen: ?chuyen=2 shows the second. `from` is where the curtain waits, in heights
+   of the screen: 100 is below it, -100 above. */
+const WAYS = {
+  1: {from: 100, named: true,
+      close: {duration: 850, easing: 'cubic-bezier(.45,0,.1,1)', fill: 'both'}, open: {duration: 950, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'both'}},
+  // Down from the top and straight back up, without a name.
+  2: {from: -100, named: false,
+      close: {duration: 650, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'both'}, open: {duration: 700, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'both'}}
+};
+const WAY = WAYS[new URLSearchParams(window.location.search).get('chuyen')] ?? WAYS[1];
 const NAME_IN = 250, NAME_STAYS = 450;   // ms
 const AHEAD = 300;                       // ms the new page starts before the curtain moves, so there is something at its top to show
 const PATIENCE = 2500;                   // ms to wait for a page that is still getting ready
@@ -92,19 +100,19 @@ async function run(address, scroll) {
   try {
     if (!curtain || reduced()) { go(); change(scroll); return; }
     const inner = curtain.firstElementChild, name = inner.querySelector('.page-curtain-name');
-    name.textContent = nameOf(address ? new URL(address, window.location.href) : window.location);
+    name.textContent = !WAY.named ? '' : nameOf(address ? new URL(address, window.location.href) : window.location);
     root.inert = true;
     window.dispatchEvent(new Event(PAGE_LEAVING));
     curtain.hidden = false;
     const shown = name.animate({opacity: [0, 1]}, {duration: NAME_IN, fill: 'both'});
     shown.pause();
-    soften();
+    if (WAY.named) soften();
     // The inside moves the other way, so the name stays in its place.
     const move = (from, to, timing) => Promise.all([
       curtain.animate({transform: [`translateY(${from}%)`, `translateY(${to}%)`]}, timing).finished,
       inner.animate({transform: [`translateY(${-from}%)`, `translateY(${-to}%)`]}, timing).finished
     ]);
-    await move(100, 0, UP);
+    await move(WAY.from, 0, WAY.close);
 
     held = true;
     document.documentElement.classList.add('is-page-held');
@@ -113,12 +121,12 @@ async function run(address, scroll) {
     await frame();
     await frame();
     shown.play();
-    await pause(NAME_IN + NAME_STAYS - AHEAD);
+    if (WAY.named) await pause(NAME_IN + NAME_STAYS - AHEAD);
     for (const since = performance.now(); waits.size && performance.now() - since < PATIENCE;) await pause(50);
 
     open();
-    await pause(AHEAD);
-    await move(0, 100, DOWN);
+    await pause(WAY.named ? AHEAD : AHEAD / 2);
+    await move(0, WAY.from, WAY.open);
   } finally {
     if (held) open();
     if (curtain) {
