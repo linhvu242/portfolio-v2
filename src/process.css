@@ -5,7 +5,7 @@
 .process-curtain[hidden]{display:none}
 /* Its letters come in and go out one by one, see ProcessSection. */
 .process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(56px,3.89vw);width:min(1074px,calc(100% - 32px));margin:0 auto;text-align:center;text-wrap:balance;font:500 clamp(30px,4.31vw,62px)/1 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;letter-spacing:0;color:#fff}
-@media(min-width:700px){.process-line{display:block}.process-line:first-child{padding-left:.92em}}   /* the first line is set in, as drawn */
+@media(min-width:700px){.process-line{display:block}}   /* each line centred, so the block sits in the middle of the opening */
 .process-word{display:inline-block;white-space:nowrap}
 .process-grain{display:inline-block}
 .process-letter{display:inline-block;opacity:0}
