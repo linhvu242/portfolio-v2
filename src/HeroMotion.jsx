@@ -3,7 +3,6 @@ import {createPortal} from 'react-dom';
 import {LiquidGlassHero} from './HeroSelection';
 import MorphGlass from './MorphGlass';
 import {TUNING} from './tuning';
-import {onEnter} from './entrance';
 import {createClock, loadSettings, saveSettings} from './morphClock';
 import {MORPH_DEFAULTS, MORPH_SCHEMA, phasesOf} from './morphTimeline';
 import './glass-settings.css';
@@ -20,8 +19,6 @@ export default function HeroMotion() {
   // Hold the entrance of the text until the glass is compiled, so both always start together.
   useLayoutEffect(() => clock.syncPage(), [clock]);
   useEffect(() => { if (TUNING) saveSettings(settings); }, [settings]);
-  const holdRef = useRef(null);   // calls off the wait for the visitor to come in
-  useEffect(() => () => holdRef.current?.(), []);
   // Whoever starts to scroll does not want to wait for the intro.
   useEffect(() => {
     const hurry = event => { if (!event.target.closest?.('.glass-settings')) clock.hurry(); };
@@ -40,7 +37,7 @@ export default function HeroMotion() {
   if (failed) return <LiquidGlassHero/>;
   return <>
     <MorphGlass clock={clock} settings={live} onFail={fail} onVisible={setOnScreen}
-      onReady={() => { holdRef.current = onEnter(() => clock.set({playing: true})); }}
+      onReady={() => clock.set({playing: true})}
       onTouch={(t, touch) => clock.set({t, touch, playing: true, hurried: false})}/>
     {TUNING && onScreen && <MotionSettings settings={settings}
       onChange={(k, v) => setSettings(s => ({...s, [k]: v}))} onReset={() => setSettings({...MORPH_DEFAULTS})}
