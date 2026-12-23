@@ -4,8 +4,8 @@
 .process-curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .process-curtain[hidden]{display:none}
 /* Its letters come in and go out one by one, see ProcessSection. */
-.process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(60px,4.17vw);width:min(1074px,calc(100% - 32px));margin:0 auto;text-align:center;text-wrap:balance;font:700 clamp(30px,4.31vw,62px)/1 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;letter-spacing:0;color:#fff}
-@media(min-width:700px){.process-line{display:block}}
+.process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(56px,3.89vw);width:min(1074px,calc(100% - 32px));margin:0 auto;text-align:center;text-wrap:balance;font:500 clamp(30px,4.31vw,62px)/1 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;letter-spacing:0;color:#fff}
+@media(min-width:700px){.process-line{display:block}.process-line:first-child{padding-left:.92em}}   /* the first line is set in, as drawn */
 .process-word{display:inline-block;white-space:nowrap}
 .process-grain{display:inline-block}
 .process-letter{display:inline-block;opacity:0}
@@ -23,7 +23,7 @@
 .process-circle{stroke:#fff;stroke-opacity:.36;stroke-width:2.4}
 .process-arc{stroke:#fff;stroke-width:2.8}
 .process-tick{--on:0;stroke:#fff;stroke-opacity:calc(.42 + .58*var(--on));stroke-width:2.2}
-.process-label{position:absolute;padding:.5em .9em;border:0;background:none;color:#808080;font:400 max(12px,1.12cqw)/1.2 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;translate:-50% -50%;text-shadow:0 0 8px #010101,0 0 3px #010101;opacity:var(--show);cursor:pointer;transition:color .5s}
+.process-label{position:absolute;padding:.5em .9em;border:0;background:none;color:#808080;font:400 clamp(12px,.972vw,14px)/1.3 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;translate:-50% -50%;text-shadow:0 0 8px #010101,0 0 3px #010101;opacity:var(--show);cursor:pointer;transition:color .5s}
 .process-label[aria-current]{color:#e0e0e0}
 .process-label:hover{color:#fff}
 .process-label:focus-visible{outline:2px solid #fff;outline-offset:2px}
