@@ -2,7 +2,7 @@
  * What the mouse does to the page: what lies under it bends, as if liquid glass that is not seen itself
  * passed over it. Only the shape changes, not the colour.
  *   large titles   their letters, see glassText.js; in the Hero the glass that is there bends them
- *   work pictures  in the shader of WorkSelection.jsx, from `lens`, with the word "View" at the mouse
+ *   work pictures  in the shader of WorkSelection.jsx, from `lens`, inside a ring with the word "View"
  * Links and buttons are plain CSS, see glass-hover.css. Touch and reduced motion get none of this.
  */
 import {createGlassText} from './glassText';
@@ -14,6 +14,9 @@ const COVERS = 'dialog, aside, .glass-settings';   // over these the page below 
 const IN = 10, OUT = 5;      // about .3s in, .6s out
 const ROOM = 0.8;            // em around a letter, --room in reveal.css
 const FAR = 230;             // px, the longest reach
+
+/** Radius of the ring over a work picture, and of the bend inside it, in heights of the picture. */
+export const VIEW = 0.22;
 
 /** Where the bend is, in window px, trailing the mouse a little. `media` is the work picture under it, if any;
     `pull` is how far the mouse is ahead, 0 to 0.7. */
@@ -40,6 +43,7 @@ export function attachGlassHover(label) {
     if (lens.media) {   // the card is a little larger than the picture, which may still be coming in
       const box = lens.media.getBoundingClientRect();
       if (mouse.x < box.left || mouse.x > box.right || mouse.y < box.top || mouse.y > box.bottom || getComputedStyle(lens.media).opacity < 0.6) lens.media = null;
+      else label.style.setProperty('--ring', `${(2 * VIEW * box.height).toFixed(1)}px`);
     }
     document.documentElement.classList.toggle('is-viewing', Boolean(lens.media));
   };

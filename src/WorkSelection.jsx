@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {SoftText} from './SoftTitle';
-import {lens} from './glassHover';
+import {lens, VIEW} from './glassHover';
 import {BEND} from './glassBend';
 import './work.css';
 import * as THREE from 'three';
@@ -89,9 +89,9 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
       }`,fragmentShader:`
       uniform sampler2D tex;uniform float light,shadow,grain,roughness,specular,contrast,ambient,angle,exposure,bend,flow;uniform vec2 mouse,reach,pull;varying vec2 vUv;varying float slope;varying vec3 vNormal;
       ${BEND}
-      void main(){vec4 c=texture2D(tex,vUv);
+      void main(){
       // Around the mouse the picture bends like the letters of the titles.
-      if(bend>0.)c=texture2D(tex,vUv+bendWay((vUv-mouse)/reach,flow,pull)*bend*reach);
+      vec4 c=texture2D(tex,vUv+bendWay((vUv-mouse)/reach,flow,pull)*bend*reach);
       vec3 n=normalize(vNormal);vec3 l=normalize(vec3(cos(angle),sin(angle),1.));float diffuse=dot(n,l)-l.z;float shine=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),mix(100.,4.,roughness));float noise=fract(sin(dot(floor(vUv*1200.),vec2(12.9898,78.233)))*43758.5453)-.5;c.rgb=(c.rgb-.5)*contrast+.5;c.rgb=c.rgb*(ambient+max(diffuse,0.)*light-min(max(-diffuse,0.)*shadow,.8))+shine*specular*.2+noise*grain;c.rgb*=exposure;gl_FragColor=c;
       #include <colorspace_fragment>
       }
@@ -106,7 +106,7 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
       if(loaded&&!document.hidden&&node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight){
       const distance=Math.min(1,Math.abs(index-progressRef.current));const focus=1-distance*distance*(3-2*distance);weight+=(focus-weight)*(1-Math.exp(-dt/Math.max(16,s.blendMs)));uniforms.time.value=t*.001*s.speed*s.idleSpeed;uniforms.amp.value=s.amplitude*(s.idleStrength+(1-s.idleStrength)*weight);uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;
       const over=lens.media===node.parentElement;
-      if(over){const box=node.getBoundingClientRect(),far=box.height*.42;uniforms.mouse.value.set((lens.x-box.left)/box.width,1-(lens.y-box.top)/box.height);uniforms.reach.value.set(far/box.width,far/box.height);uniforms.pull.value.set(lens.pull.x,-lens.pull.y);}
+      if(over){const box=node.getBoundingClientRect(),far=box.height*VIEW;uniforms.mouse.value.set((lens.x-box.left)/box.width,1-(lens.y-box.top)/box.height);uniforms.reach.value.set(far/box.width,far/box.height);uniforms.pull.value.set(lens.pull.x,-lens.pull.y);}
       uniforms.flow.value=lens.time;uniforms.bend.value+=((over?1:0)-uniforms.bend.value)*(1-Math.exp(-dt/(over?100:200)));
       renderer.render(scene,camera);node.style.opacity='1';const original=node.previousElementSibling;if(original)original.style.visibility='hidden';}
       raf=requestAnimationFrame(frame);}
