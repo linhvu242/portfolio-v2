@@ -3,10 +3,11 @@ import {createRoot} from 'react-dom/client';
 import './closing.css';
 import HeroSelection from './HeroSelection';
 import HeroMotion from './HeroMotion';
-import FooterKeychain, {KeychainEditor} from './FooterKeychain';
+import {KeychainEditor} from './FooterKeychain';
 import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
 import ProcessSection from './ProcessSection';
+import SiteFooter from './SiteFooter';
 import './style.css';
 import MotionPlayground from './MotionPlayground';
 
@@ -66,38 +67,15 @@ const sections=[
   {id:'top',label:'Hero',y:0,h:900},
   {id:'work',label:'Works',y:900,h:1739},
   {id:'process',label:'Process'},
-  {id:'contact',label:'Contact',h:900}
+  {id:'contact',label:'Contact'}
 ];
-function FooterContent({onAction}){
- const clock=()=>new Date().toLocaleTimeString('en-US',{timeZone:'Asia/Ho_Chi_Minh',hour:'numeric',minute:'2-digit'}).replace(/\s/g,'');
- const [time,setTime]=useState(clock);
- useEffect(()=>{const timer=setInterval(()=>setTime(clock()),10000);return ()=>clearInterval(timer)},[]);
- return <>
-  <div className="footer-marks" aria-hidden="true"/>
-  <FooterKeychain/>
-  <nav className="foot-links" aria-label="Navigation"><small>(Navigation)</small>
-    <button onClick={()=>onAction('about')}>About</button>
-    <button onClick={()=>onAction('work')}>Work</button>
-    <button onClick={()=>onAction('process')}>Process</button>
-  </nav>
-  <div className="foot-links reach"><small>(Contact)</small>
-   <a href="tel:+84369286896">+84 369286896</a>
-   <a href="mailto:Hi.linhvu@gmail.com">Hi.linhvu@gmail.com</a>
-   <button onClick={()=>onAction('linkedin')}>LinkedIn</button>
-  </div>
-  <div className="foot-row"><span>{time} GMT+7</span><button onClick={()=>onAction('top')}>Back to top</button></div>
-  <a className="foot-call" href="mailto:Hi.linhvu@gmail.com">LET’S WORK  TOGETHER</a>
-  <div className="foot-row credits"><span>All rights reserved 2026</span><span>Design by Linggvu</span></div>
- </>;
-}
-
 function Stage({section,onAction}) {
  const ref=useRef(null);
  const [layout,setLayout]=useState({scale:1,heroHeight:900});
 
  useLayoutEffect(()=>{
    const el=ref.current;
-   if(!el)return undefined;   // the Process section sizes itself
+   if(!el)return undefined;   // the Process section and the footer size themselves
    const resize=()=>{
      const width=el.clientWidth, height=el.clientHeight;
      if(!width || !height)return;
@@ -123,12 +101,7 @@ function Stage({section,onAction}) {
    <WorkSelection scale={scale} onAction={onAction}/>
  </section>;
  if(section.id==='process')return <ProcessSection/>;
- const Tag=section.id==='contact'?'footer':'section';
- return <Tag ref={ref} id={section.id} className="viewport closing" style={{'--artboard-ratio': section.h / 1440}} aria-label={section.label}>
-   <div className="artboard" style={{height:section.h,transform:`translate(-50%, -50%) scale(${scale})`}}>
-    <FooterContent onAction={onAction}/>
-   </div>
- </Tag>;
+ return <SiteFooter onAction={onAction}/>;
 }
 
 function App(){
