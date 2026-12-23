@@ -2,6 +2,7 @@
  * The four shapes of the Process section: three blocks of glass above each other,
  * of which each one is either a small cube or a wide slab. From step to step the
  * stack makes a quarter turn while the blocks grow or shrink. The blocks turn one after the other.
+ * At the last step the three become one cube, like the one of the Hero: the outer two sink into it.
  *
  * Unit: half the width of a slab. Order everywhere: top, middle, bottom.
  */
@@ -11,13 +12,17 @@ const CUBE = 0.27, SLAB = 1;   // half widths
 const HEIGHT = 0.25;           // half height of every block
 const ROUND_CUBE = 0.045, ROUND_SLAB = 0.065;   // of the edges
 const STEP = 0.64;             // from the middle of one block to the next
+const BOX = 0.74, ROUND_BOX = 0.07;   // half width of the one cube, and of its edges
 const VIEW = 42.3 * DEG;       // how far the camera looks down
 
+// Each block: half width, half height, height of its middle above the middle of the stack.
+const stack = widths => widths.map((width, i) => [width, HEIGHT, (1 - i) * STEP]);
+const NONE = [0, 0, 0];
 export const SHAPES = [
-  [CUBE, CUBE, SLAB],   // 01 Discover
-  [CUBE, CUBE, CUBE],   // 02 Design
-  [CUBE, SLAB, SLAB],   // 03 Build
-  [SLAB, SLAB, SLAB]    // 04 Validation
+  stack([CUBE, CUBE, SLAB]),          // 01 Discover
+  stack([CUBE, CUBE, CUBE]),          // 02 Design
+  stack([CUBE, SLAB, SLAB]),          // 03 Build
+  [NONE, [BOX, BOX, 0], NONE]         // 04 Validation
 ];
 
 const multiply = (m, n) => {
@@ -34,7 +39,7 @@ const aroundY = a => [Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Mat
  */
 export function createMotion(first = 0) {
   const spring = (at, stiff, damp) => ({at, soft: at, goal: at, speed: 0, stiff, damp});
-  const widths = SHAPES[first].map(width => spring(width, 62, 13.2));
+  const blocks = SHAPES[first].map(shape => shape.map(value => spring(value, 62, 13.2)));   // width, height, y
   const turns = SHAPES[first].map(() => spring(45 * DEG, 52, 12.6));
   const lift = {at: 0};
   const wanted = Array(BLOCKS).fill(null);
@@ -64,10 +69,10 @@ export function createMotion(first = 0) {
         quarter += back ? -1 : 1;
         step = next;
         since = 0;
-        wanted.fill({widths: SHAPES[next], turn: (45 + quarter * 90) * DEG});
+        wanted.fill({shape: SHAPES[next], turn: (45 + quarter * 90) * DEG});
       }
       if (!immediate) return;
-      widths.forEach((s, i) => Object.assign(s, {at: SHAPES[next][i], soft: SHAPES[next][i], goal: SHAPES[next][i], speed: 0}));
+      blocks.forEach((block, i) => block.forEach((s, k) => Object.assign(s, {at: SHAPES[next][i][k], soft: SHAPES[next][i][k], goal: SHAPES[next][i][k], speed: 0})));
       turns.forEach(s => Object.assign(s, {at: 45 * DEG, soft: 45 * DEG, goal: 45 * DEG, speed: 0}));
       wanted.fill(null);
       quarter = 0;
@@ -82,11 +87,11 @@ export function createMotion(first = 0) {
         since += dt;
         for (let i = 0; i < BLOCKS; i++) {
           if (wanted[i] && since >= i * 0.085) {
-            widths[i].goal = wanted[i].widths[i];
+            blocks[i].forEach((s, k) => { s.goal = wanted[i].shape[i][k]; });
             turns[i].goal = wanted[i].turn;
             wanted[i] = null;
           }
-          advance(widths[i], dt);
+          blocks[i].forEach(s => advance(s, dt));
           advance(turns[i], dt);
         }
         // Turning blocks move apart a little, so their corners never touch.
@@ -100,20 +105,24 @@ export function createMotion(first = 0) {
       const up = [view[1], view[4], view[7]];
       for (let i = 0; i < BLOCKS; i++) {
         const breath = still ? 0 : 0.012 * Math.sin(time * 1.1 + i * 1.9);
-        const y = (1 - i) * (STEP + lift.at * 0.10) + breath;
+        const [width, height, middle] = blocks[i].map((s, k) => (k < 2 ? Math.max(0, s.at) : s.at));
+        const y = middle + (1 - i) * lift.at * 0.10 + breath;
         const m = multiply(view, aroundY(turns[i].at));
         rotations.set(m, i * 9);   // rows here = columns for the shader: view -> block
         for (let r = 0; r < 3; r++) positions[i * 3 + r] = up[r] * y;
-        const width = widths[i].at, corner = width * Math.SQRT2;
-        sizes.set([width, HEIGHT, width], i * 3);
-        rounds[i] = ROUND_CUBE + (ROUND_SLAB - ROUND_CUBE) * (width - CUBE) / (SLAB - CUBE);
-        reaches.set([corner, corner * Math.sin(VIEW) + HEIGHT * Math.cos(VIEW)], i * 2);
+        const corner = width * Math.SQRT2;
+        sizes.set([width, height, width], i * 3);
+        // The edges get rounder as the block grows tall into the cube.
+        const flat = ROUND_CUBE + (ROUND_SLAB - ROUND_CUBE) * (width - CUBE) / (SLAB - CUBE);
+        const tall = Math.min(1, Math.max(0, (height - HEIGHT) / (BOX - HEIGHT)));
+        rounds[i] = Math.max(1e-3, Math.min(flat + (ROUND_BOX - flat) * tall, 0.6 * Math.min(width, height)));
+        reaches.set([corner, corner * Math.sin(VIEW) + height * Math.cos(VIEW)], i * 2);
       }
       // Where light flares: the left corner of the middle block and the right corner of the lowest one.
-      [[1, -1, 1], [2, 1, -1]].forEach(([i, side, top], k) => {
+      [[1, -1, 1], [sizes[6] > 0.15 ? 2 : 1, 1, -1]].forEach(([i, side, top], k) => {
         let best = null;
         for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-          const c = [sx * sizes[i * 3], top * HEIGHT, sz * sizes[i * 3 + 2]];
+          const c = [sx * sizes[i * 3], top * sizes[i * 3 + 1], sz * sizes[i * 3 + 2]];
           const at = [0, 1].map(r => positions[i * 3 + r] + rotations[i * 9 + r * 3] * c[0] + rotations[i * 9 + r * 3 + 1] * c[1] + rotations[i * 9 + r * 3 + 2] * c[2]);
           if (!best || at[0] * side > best[0] * side) best = at;
         }

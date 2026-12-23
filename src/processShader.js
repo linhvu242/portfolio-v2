@@ -123,7 +123,7 @@ export const PROCESS_FRAGMENT = /* glsl */`
 
   // The block above, as a faint image in the polished top. p and r in the space of the camera.
   vec3 mirrored(vec3 p, vec3 r) {
-    if (uAboveSize.x <= 0.0) return vec3(0.0);
+    if (min(uAboveSize.x, uAboveSize.y) < 0.03) return vec3(0.0);
     vec3 o = uAboveTurn * (p - uAbovePlace), d = safe(uAboveTurn * r);
     vec3 a = -o / d, b = abs(uAboveSize / d);
     vec3 enter = a - b, exit = a + b;
@@ -265,6 +265,7 @@ export const PROCESS_FRAGMENT = /* glsl */`
     vec2 xy = (gl_FragCoord.xy - 0.5 * uBuffer) / uUnit;
     below.rgb += flares(xy);
     gl_FragColor = below;
+    if (min(uSize.x, uSize.y) < 0.03) return;   // this block has sunk into the cube
     float pixel = 1.0 / uUnit;
 
     // All rays are parallel. The plain box, a pixel larger, tells where the march can start.
