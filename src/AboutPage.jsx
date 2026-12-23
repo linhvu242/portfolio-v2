@@ -51,6 +51,7 @@ export default function AboutPage() {
   const {language, text, setLanguage} = useLanguage();
   const {nav, about} = text;
   const textRef = useRef(null);
+  const endRef = useRef(null);
   const lenisRef = usePortfolioScroll(false);
   const goTo = section => {
     const id = section === 'about' ? 'top' : section;
@@ -59,9 +60,12 @@ export default function AboutPage() {
     lenisRef.current?.scrollTo(target, {immediate: window.matchMedia('(prefers-reduced-motion: reduce)').matches});
   };
   useEffect(() => enterOnScreen([...textRef.current.children], '8%', createQueue()), []);
+  useEffect(() => enterOnScreen([endRef.current], '8%'), []);
   return <><main id="top" className="about-page">
     <header className="about-bar">
-      <a className="about-logo" href="/" aria-label={nav.home}>L</a>
+      <a className="about-logo" href="/" aria-label={nav.home}>
+        <svg viewBox="0 0 18 22" fill="currentColor" aria-hidden="true"><path d="M12.5 3.275v-3h3.689v3zM1.637 21.275V0h4.314v17.675h9.998v3.6z"/></svg>
+      </a>
       <nav aria-label={nav.label}>
         <a href="/about" aria-current="page">{nav.about}</a>
         <a className="glass-link" href="/#work"><GlassLink>{nav.work}</GlassLink></a>
@@ -99,6 +103,7 @@ export default function AboutPage() {
       </div>
       <img className="about-collage" src="/media/about-collage.webp" width="1240" height="1030" alt={about.collage} draggable="false"/>
     </div>
+    <div ref={endRef} className="about-end" aria-hidden="true"/>
   </main>
   <SiteFooter onAction={goTo} ownCube/></>;
 }
