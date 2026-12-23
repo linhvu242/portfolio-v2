@@ -175,10 +175,8 @@ export default function WorkSelection({scale,compact=false,onAction}) {
       // The number runs through the same movement on its own clock, once the title is done; back, it leaves first.
       const goal=sweep>=.97||(tail>0&&sweep>=.85)?1:0, gone=Math.min(.05,(now-stamp)/1000);
       if(goal!==tail){
-        const before=tail;
         tail=reduced||tail<0?goal:goal>tail?Math.min(1,tail+gone/COUNT_TIME):Math.max(0,tail-2*gone/COUNT_TIME);
         count.current.style.setProperty('--sweep',(tail*COUNT_SWEEP).toFixed(3));
-        if(before>=0)revealed(tail-before);
       }
       // Then the projects open. Whoever is already scrolling through them does not wait; they close again off screen.
       if(tail>=.95||rect.top<-.35*window.innerHeight)root.current.classList.add('is-open');

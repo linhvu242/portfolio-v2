@@ -124,10 +124,8 @@ export default function ProcessSection() {
       // The headline drops into place as the light opens, and leaves upwards as the circle comes up.
       title.style.transform = `translateY(${((1 - open) * place.drop - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
       const come = still ? 1 : clamp((t - LIT[0]) / LIT[1]), go = still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
-      // First the headline, then the dial with the names of the steps.
-      const nowOut = come + show;
-      if (out >= 0) revealed(nowOut - out);
-      out = nowOut;
+      if (out >= 0) revealed(come - out);
+      out = come;
       parts.forEach((part, i) => {
         const ease = effect.ease || (v => v);
         const came = ease(turn(come, i)), left = ease(turn(go, i));

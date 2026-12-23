@@ -2,13 +2,13 @@
  * The sound of the page, made in the browser with Web Audio, so there is no file to load or to license.
  *   music  a quiet, airy pad that changes between two chords for each section, and now and then a few
  *          bell-like notes that are answered from the other side
- *   sweep  a breath of air with a tone that slides up in it, only while content comes in, see revealSound.js.
+ *   sweep  a breath of air with a tone that slides up in it, only while a large title comes in, see revealSound.js.
  *          Nothing else may slide or swell like it, so the chords fade into each other
  *   click  see clickSounds.js
  */
 import {createClicks} from './clickSounds';
 
-const MUSIC_LEVEL = 0.4, AIR_LEVEL = 0.3, SLIDE_LEVEL = 0.028;
+const MUSIC_LEVEL = 0.4, AIR_LEVEL = 0.15, SLIDE_LEVEL = 0.014;
 export const CLICK_LEVEL = 0.18;
 const AIR_LOW = 400, AIR_HIGH = 1300;   // Hz, the pitch of the air when faint and when loud
 const SLIDE_LOW = 277.18, SLIDE_HIGH = 329.63;   // Hz, both in every chord's scale
@@ -153,7 +153,7 @@ export function createSoundscape(context) {
     }
   }
 
-  /** For content that follows the scroll. speed: 0 (still) to 1 (fast) */
+  /** For a title that follows the scroll. speed: 0 (still) to 1 (fast) */
   function followSweep(speed) {
     const now = context.currentTime;
     const settle = speed > 0 ? 0.1 : 0.2;
@@ -162,13 +162,13 @@ export function createSoundscape(context) {
     held.slide.setTargetAtTime(speed > 0 ? SLIDE_HIGH : SLIDE_LOW, now, speed > 0 ? 0.35 : 0.6);
   }
 
-  /** For content that comes in by itself: like --reveal-ease, fastest after a third of the time. */
-  function sweep(seconds, strength) {
+  /** For a title that comes in by itself: like --reveal-ease, fastest after a third of the time. */
+  function sweep(seconds) {
     const now = context.currentTime, peak = now + seconds * 0.33;
     const {levels, air: tone, slide, sources} = makeSweep();
     levels.forEach(level => {
       level.setValueAtTime(0, now);
-      level.linearRampToValueAtTime(strength, peak);
+      level.linearRampToValueAtTime(1, peak);
       level.setTargetAtTime(0, peak, seconds * 0.2);
     });
     tone.setValueAtTime(AIR_LOW, now);

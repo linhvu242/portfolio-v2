@@ -9,7 +9,7 @@ const STORAGE_KEY = 'portfolio-sound';
 const FADE = 0.4;          // seconds, when the sound is turned off or the tab is left
 const LOOK_EVERY = 200;    // ms between two looks at the section in view
 const FAST_REVEAL = 1.2;   // titles per second that follow the scroll, at which the sweep is at its loudest
-const TOGETHER = 100;      // ms
+const TOGETHER = 1500;     // ms
 const TAP_SLOP = 10;       // px a finger may move and still tap
 
 const savedSound = () => {
@@ -70,12 +70,12 @@ export default function SoundToggle() {
 
     const sounding = () => context?.state === 'running' && wanted();
     const stopReveals = listenToReveals({
-      // Parts that start together share one sweep; one that follows close behind another is softer.
+      // At the foot of the page the name follows the title so closely that they share one sweep.
       starts: seconds => {
-        const now = performance.now(), gap = now - lastSweep;
-        if (!sounding() || gap < TOGETHER) return;
+        const now = performance.now();
+        if (!sounding() || now - lastSweep < TOGETHER) return;
         lastSweep = now;
-        sound.sweep(seconds, gap < 1000 ? 0.55 : 0.9);
+        sound.sweep(seconds);
       },
       moved: share => {
         if (!sounding()) return;
