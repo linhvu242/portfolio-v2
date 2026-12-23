@@ -1,9 +1,5 @@
 /* Just short of opaque: under an opaque layer Chromium leaves out the wrong half of a WebGL canvas. */
-.page-curtain{opacity:.999;position:fixed;inset:0;z-index:1000;overflow:hidden;background:#010101;color:#fff;will-change:transform}
+.page-curtain{opacity:.999;position:fixed;inset:0;z-index:1000;background:#010101;will-change:transform}
 .page-curtain[hidden]{display:none}
-.page-curtain-inside{position:absolute;inset:0;display:grid;place-items:center;will-change:transform}
-/* The type of the title "Works", in a size at which the longest name fits. */
-.page-curtain-name{padding:0 16px;text-align:center;white-space:nowrap;font:700 13vw/1.3 "Arimo Variable",Arial,sans-serif;letter-spacing:-.0186em}
-@media(max-width:699px){.page-curtain-name{font-size:17vw}}
 /* Behind the curtain the new page waits with its entrance. The Hero has its own clock (HeroMotion.jsx). */
 .is-page-held .about-page :is(*,:before,:after){animation-play-state:paused!important}
