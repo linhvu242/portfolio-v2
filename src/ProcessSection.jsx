@@ -9,24 +9,26 @@ import './reveal.css';
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
 const STEPS = 4;     // their names and the headline are in i18n.jsx
-const INTRO = 2.7;   // scroll length of the opening, in viewports
+const INTRO = 2.85;  // scroll length of the opening, in viewports
 const HOLD = 0.4;    // scroll length of each step, in viewports: the whole circle takes about one swipe
 const ENTER = 0.35;  // the opening starts once the stage has come up to this height
 /* The opening is scrubbed by the scroll, so scrolling back up plays it backwards.
    When each part plays on its own clock, 0 to DONE: [start, length].
-   Light comes in and the headline lights up from its foot; in the light the top half of the circle
-   appears and grows; then it comes up whole, the headline leaves and the glass appears in it. */
+   Light comes in and parts, and the headline shows in the middle of the screen, as far as the opening
+   has reached. Then the headline goes up to make room, the top half of the circle appears and grows,
+   and it comes up whole while the headline leaves. */
 const LINE = [0, 1.1], OPEN = [0.9, 2], LIT = [1.7, 2.4];
 const SPREAD = [2.2, 2.2];   // the opening goes all the way, up and down
-const SHOW = [3, 1.4];       // the half circle appears
-const GROW = [3, 3.4];       // and grows to the size of the drawing
-const FADE = [4.5, 1.8];     // the light goes out, slowly
-const SETTLE = [6.8, 2.6];   // the circle comes up until all of it is on the screen
-const GONE = [6.8, 1.5];     // and the headline leaves
+const RISE = [4.2, 1.3];     // the headline goes from the middle to the top
+const SHOW = [4.6, 1.4];     // the half circle appears
+const GROW = [4.6, 2.4];     // and grows to the size of the drawing
+const FADE = [4.6, 1.8];     // the light goes out, slowly
+const SETTLE = [7.2, 2.4];   // the circle comes up until all of it is on the screen
+const GONE = [7.2, 1.4];     // and the headline leaves
 // The glass shows as soon as the dial does, barely there, brightens as the dial comes up, and is
 // fully lit just as the dial reaches the middle.
-const GLASS = [3.1, SETTLE[0] + SETTLE[1] - 3.1];
-const DONE = 9.4;
+const GLASS = [4.7, SETTLE[0] + SETTLE[1] - 4.7];
+const DONE = 9.8;
 
 /* The circle of the design: 1180 across in a box of 1250, a tick every 5 degrees, a long one every 30. */
 const TICKS = Array.from({length: 72}, (_, i) => ({angle: i * 5, length: i % 6 ? 11 : 30}));
@@ -80,8 +82,8 @@ export default function ProcessSection() {
     const turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, out = -1;
-    let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, drop: 0, lift: 0};
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, out = -1, mask = '';
+    let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, tall: 0, height: 0};
     try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
 
     const read = () => {
@@ -121,8 +123,14 @@ export default function ProcessSection() {
       arc.style.strokeDasharray = `${turned.toFixed(2)} 360`;
       arc.style.opacity = shown > 0.001 ? 1 : 0;
       ticks.forEach((tick, i) => tick.style.setProperty('--on', clamp((turned - TICKS[i].angle) / 6 + (i ? 0 : 1)).toFixed(3)));
-      // The headline drops into place as the light opens, and leaves upwards as the circle comes up.
-      title.style.transform = `translateY(${((1 - open) * place.drop - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
+      // The headline waits in the middle, goes to the top to make room, and leaves upwards as the circle comes up.
+      const up = still ? 1 - words : glide(t, RISE);
+      title.style.transform = `translateY(${((1 - up) * place.middle - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
+      // It shows only between the two edges of the light: their distance from the line, as the curtain draws it.
+      const full = glide(t, SPREAD);
+      const reach = (mix(0.004 + 0.014 * open, 0.72, full) + mix(0.003 + 0.055 * open, 0.16, full) * open) * place.height;
+      const edge = still || reach >= place.tall / 2 + 24 ? '' : `linear-gradient(transparent calc(50% - ${(reach + 24).toFixed(0)}px), #000 calc(50% - ${reach.toFixed(0)}px), #000 calc(50% + ${reach.toFixed(0)}px), transparent calc(50% + ${(reach + 24).toFixed(0)}px))`;
+      if (edge !== mask) { mask = edge; title.style.maskImage = title.style.webkitMaskImage = edge; }
       const come = still ? 1 : clamp((t - LIT[0]) / LIT[1]), go = still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
       if (out >= 0) revealed(come - out);
       out = come;
@@ -140,7 +148,7 @@ export default function ProcessSection() {
         if (!effect.words) part.parentElement.style.setProperty('--clear', clamp((v - 0.35) / 0.65).toFixed(3));   // as clear-grain in reveal.css
         if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
       });
-      curtain?.draw({line: glide(t, LINE), open, full: glide(t, SPREAD), off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
+      curtain?.draw({line: glide(t, LINE), open, full, off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
       if (visible && !still && (time !== want || shown !== progress)) wake();
       else last = 0;
     };
@@ -152,11 +160,11 @@ export default function ProcessSection() {
       const size = Math.min((height - 32) / 0.944, width * 0.96 / 0.944), top = (height - size) / 2;
       // Half seen, it has the size of the drawing, with its top under the headline.
       const half = Math.max(1250 * width / 1440, size * 1.2);
-      const foot = title.offsetTop + title.offsetHeight;
+      const tall = title.offsetHeight, foot = title.offsetTop + tall;
       // Its middle stays near the foot of the screen, so only the upper half shows (also on a narrow screen).
       const halfTop = Math.max(foot + 72 * k, height * 0.36, height * 0.95 - half * 0.472) - half * 0.028;
       const base = Math.max(size, half);
-      place = {base, half, halfTop, size, top, rise: height * 0.3, drop: 44 * k, lift: height * 0.16};
+      place = {base, half, halfTop, size, top, rise: height * 0.3, lift: height * 0.16, middle: (height - tall) / 2 - title.offsetTop, tall, height};
       dial.dataset.fit = (size / base).toFixed(4);
       dial.style.setProperty('--fit', dial.dataset.fit);
       dial.style.width = `${base}px`;

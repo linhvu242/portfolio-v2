@@ -31,7 +31,7 @@ void main(){
   float across=mix(.30,.60,smoothstep(0.,.95,u));
   float drawn=smoothstep(uLine*1.25,uLine*1.25-.25,u);
   float light=band*mix(.92*exp(-pow(u/.85,2.)),across,smoothstep(0.,.3,uOpen))*drawn*mix(1.,.6,uFull)*(1.-uOff);
-  light*=1.-.72*uFull*smoothstep(.06,.30,gl_FragCoord.y/uSize.y-.5);   // darker behind the headline, so it stays readable
+  light*=1.-.55*uFull*exp(-pow((gl_FragCoord.y/uSize.y-.5)/.24,2.)-pow(u/.8,2.));   // darker behind the headline, in the middle
   vec3 c=vec3(.004)+vec3(.975,.985,1.)*light;
 
   /* the beam: white on its way in, a fan of colours on its way out */
