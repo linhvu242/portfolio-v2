@@ -108,10 +108,10 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
 
 const TITLE_SWEEP=1.4;   // five letters, a turn of 1 each, .1 apart
 const COUNT_SWEEP=1.3;   // (03): four of them
-const COUNT_TIME=1.6;    // seconds
+const COUNT_TIME=1.4;    // seconds
 
 export default function WorkSelection({scale,onAction}) {
-  const root=useRef(null), track=useRef(null), title=useRef(null), heads=useRef(null), count=useRef(null);
+  const root=useRef(null), track=useRef(null), title=useRef(null), count=useRef(null);
   const [swapped,setSwapped]=useState(false);
   const [active,setActive]=useState(0);const progressRef=useRef(0);
   const defaults={enabled:true,amplitude:.035,speed:1,frequency:2,direction:35,light:.25,shadow:.25,edge:0,perspective:.15,grain:.03,roughness:.65,specular:.15,contrast:1,ambient:1,angle:45,exposure:1,idleStrength:.18,idleSpeed:.55,blendMs:220};
@@ -137,16 +137,13 @@ export default function WorkSelection({scale,onAction}) {
         const next=Math.round(p);
         if(next!==last){if(last>=0)setSwapped(true);last=next;setActive(next);}
       }
-      // The title follows the scroll, a little softened: all the way up the screen.
+      // The title follows the scroll, a little softened: done with the title in the upper third.
       const box=title.current.getBoundingClientRect();
-      const want=Math.max(0,Math.min(1,(window.innerHeight-box.top)/(window.innerHeight*.85)));
+      const want=Math.max(0,Math.min(1,(window.innerHeight-box.top)/(window.innerHeight*.7)));
       if(want!==sweep){
         const ease=1-Math.exp(-Math.min(.05,(now-stamp)/1000)*3);
         sweep=reduced||sweep<0||Math.abs(want-sweep)<.002?want:sweep+(want-sweep)*ease;
         title.current.style.setProperty('--sweep',(sweep*TITLE_SWEEP).toFixed(3));
-        // The small print beside it waits for the last letters.
-        if(sweep>=.75)heads.current.classList.add('is-in');
-        else if(sweep<.4)heads.current.classList.remove('is-in');
       }
       // The number runs through the same movement on its own clock, once the title is done; back, it leaves first.
       const goal=sweep>=.97||(tail>0&&sweep>=.85)?1:0, gone=Math.min(.05,(now-stamp)/1000);
@@ -154,15 +151,18 @@ export default function WorkSelection({scale,onAction}) {
         tail=reduced||tail<0?goal:goal>tail?Math.min(1,tail+gone/COUNT_TIME):Math.max(0,tail-2*gone/COUNT_TIME);
         count.current.style.setProperty('--sweep',(tail*COUNT_SWEEP).toFixed(3));
       }
+      // Then the projects open. Whoever is already scrolling through them does not wait; they close again off screen.
+      if(tail>=.95||rect.top<-.35*window.innerHeight)root.current.classList.add('is-open');
+      else if(rect.top>=window.innerHeight)root.current.classList.remove('is-open');
       stamp=now;
       raf=requestAnimationFrame(tick);
     }
     raf=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(raf);
   },[scale]);
-  // Each part comes in once it is well on the screen, and waits again when it is back below it.
+  // Once the section is open, each part comes in when it is well on the screen, and waits again when it is back below it.
   useEffect(()=>{
-    const parts=[...root.current.querySelectorAll('.work-enter:not(.work-design-heads)')];
+    const parts=[...root.current.querySelectorAll('.work-enter')];
     const enter=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
       if(isIntersecting)target.classList.add('is-in');
     }),{rootMargin:'0px 0px -25% 0px'});
@@ -197,7 +197,7 @@ export default function WorkSelection({scale,onAction}) {
     <div className="work-design-stage">
     <div className="work-design-board" style={{transform:'scale('+scale+')'}}>
       <h2 ref={title} className="work-design-title is-soft-scrubbed" aria-label="Works"><SoftText text="Works"/></h2>
-      <div ref={heads} className="work-enter work-design-heads"><span ref={count} className="work-design-count is-soft-scrubbed" role="img" aria-label="(03)"><SoftText text="(03)"/></span><span className="work-design-index">[B]</span></div>
+      <div className="work-enter work-design-heads"><span ref={count} className="work-design-count is-soft-scrubbed" role="img" aria-label="(03)"><SoftText text="(03)"/></span><span className="work-design-index">[B]</span></div>
       <div className="work-design-rule work-design-rule-top work-enter"/>
       <article className="work-design-info work-enter" style={swapped?{'--first':'0s'}:undefined}>
         <div className="work-design-corners" aria-hidden="true"><i/><i/></div>
