@@ -9,7 +9,7 @@ const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
 const STEPS = 4;     // their names and the headline are in i18n.jsx
 const INTRO = 3.4;   // scroll length of the opening, in viewports
-const HOLD = 0.8;    // scroll length of each step, in viewports
+const HOLD = 0.4;    // scroll length of each step, in viewports: the whole circle takes about one swipe
 const ENTER = 0.35;  // the opening starts once the stage has come up to this height
 /* The opening is scrubbed by the scroll, so scrolling back up plays it backwards.
    When each part plays on its own clock, 0 to DONE: [start, length].
@@ -22,8 +22,8 @@ const GROW = [3, 3.4];       // and grows to the size of the drawing
 const FADE = [4.5, 1.8];     // the light goes out, slowly
 const SETTLE = [6.8, 2.6];   // the circle comes up until all of it is on the screen
 const GONE = [6.8, 1.5];     // and the headline leaves
-// The circle is nine tenths of the way up at 8.75: the glass shows from there, dim, and brightens with the scroll.
-const GLASS = [8.75, 3.05];
+// The glass shows as soon as the dial does, barely there, and brightens with the scroll to the end.
+const GLASS = [3.1, 8.7];
 const DONE = 11.8;
 
 /* The circle of the design: 1180 across in a box of 1250, a tick every 5 degrees, a long one every 30. */
@@ -111,8 +111,8 @@ export default function ProcessSection() {
       const set = (name, value) => stage.style.setProperty(name, value.toFixed(4));
       // Even with the scroll: soft and dim at first, then brighter and sharper to the end.
       const lit = still ? 1 - words : clamp((t - GLASS[0]) / GLASS[1]);
-      set('--glass', clamp(lit / 0.15) * (0.55 + 0.45 * lit));
-      object.style.filter = lit > 0 && lit < 1 ? `brightness(${(0.4 + 0.6 * lit).toFixed(3)}) blur(${(7 * (1 - lit) ** 1.5).toFixed(2)}px)` : '';
+      set('--glass', clamp(lit / 0.02) * (0.05 + 0.95 * lit));
+      object.style.filter = lit > 0 && lit < 1 ? `brightness(${(0.6 + 0.4 * lit).toFixed(3)}) blur(${(7 * (1 - lit) ** 1.5).toFixed(2)}px)` : '';
       set('--show', show);
       // The way through the four steps: a quarter of the circle for each, and the ticks it passes light up.
       const turned = shown * 360;
