@@ -2,16 +2,14 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {LiquidGlassHero} from './HeroSelection';
 import MorphGlass from './MorphGlass';
+import {TUNING} from './tuning';
 import {createClock, loadSettings, saveSettings} from './morphClock';
 import {MORPH_DEFAULTS, MORPH_SCHEMA, phasesOf} from './morphTimeline';
 import './glass-settings.css';
 
-// The "Cài đặt hiệu ứng" button on the page. Set to false to hide it from visitors.
-export const SHOW_MOTION_SETTINGS = true;
-
 /* The centrepiece of the Hero: mercury that becomes a glass cube, and the panel that tunes it. */
 export default function HeroMotion() {
-  const [settings, setSettings] = useState(loadSettings);
+  const [settings, setSettings] = useState(() => TUNING ? loadSettings() : {...MORPH_DEFAULTS});
   const live = useRef(settings);
   live.current = settings;
   const [clock] = useState(() => createClock(() => document.querySelector('.hero-artboard'), () => live.current));
@@ -20,7 +18,7 @@ export default function HeroMotion() {
 
   // Hold the entrance of the text until the glass is compiled, so both always start together.
   useLayoutEffect(() => clock.syncPage(), [clock]);
-  useEffect(() => saveSettings(settings), [settings]);
+  useEffect(() => { if (TUNING) saveSettings(settings); }, [settings]);
   // Whoever starts to scroll does not want to wait for the intro.
   useEffect(() => {
     const hurry = event => { if (!event.target.closest?.('.glass-settings')) clock.hurry(); };
@@ -41,7 +39,7 @@ export default function HeroMotion() {
     <MorphGlass clock={clock} settings={live} onFail={fail} onVisible={setOnScreen}
       onReady={() => clock.set({playing: true})}
       onTouch={(t, touch) => clock.set({t, touch, playing: true, hurried: false})}/>
-    {SHOW_MOTION_SETTINGS && onScreen && <MotionSettings settings={settings}
+    {TUNING && onScreen && <MotionSettings settings={settings}
       onChange={(k, v) => setSettings(s => ({...s, [k]: v}))} onReset={() => setSettings({...MORPH_DEFAULTS})}
       onReplay={() => clock.rewind(true)}/>}
   </>;
