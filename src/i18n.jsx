@@ -6,6 +6,9 @@ import React, {createContext, useContext, useEffect, useState} from 'react';
 
 const STORAGE_KEY = 'portfolio-language';
 
+/** The About page has an address of its own; the rest is one page. */
+export const isAbout = () => /^\/about\/?$/.test(window.location.pathname);
+
 const TEXT = {
   en: {
     pageTitle: 'Lingg Vu — Product Designer',
@@ -39,7 +42,30 @@ const TEXT = {
     language: 'Language',
     sound: 'Sound',
     soundWaits: 'Click for sound',
-    about: 'I’m Lingg Vu, a Product Designer with 5 years of experience. I turn complex workflows into clear, intuitive digital experiences.',
+    nav: {label: 'Main', home: 'Home', about: 'About', work: 'Works', process: 'Process', contact: 'Contact'},
+    about: {
+      pageTitle: 'About — Lingg Vu',
+      intro: 'I’m Linh Vu, born in 1999 and based in Hanoi, Vietnam. A product designer with 5 years in e-commerce, fintech and B2B operations software, I make complex workflows simple and use AI to optimize how I work.',
+      cv: 'Download CV',
+      experience: 'Experience',
+      jobs: [
+        {name: 'APEC GROUP', role: 'Product Designer', years: '2024 – 2026',
+         detail: 'Sole designer for the group’s digital products, from B2B hotel operations software to personal investing and stock trading apps. Built the design system from scratch, cutting UI design time by 60%.'},
+        {name: 'MCBOOKS', role: 'UI/UX Designer', years: '2022 – 2024',
+         detail: 'Publishing and education company. Designed the mcbooks.vn online store, lifting conversion by 20%, and the Biboo reading and audiobook app.'}
+      ],
+      skills: 'Skills & tools',
+      skillLines: ['End-to-end product design / Design systems / UX audit / User research / Usability testing',
+        'Figma / Adobe / Jira / GitHub / Claude / ChatGPT',
+        'I use vibe coding to get design work done faster.'],
+      education: 'Education',
+      schools: [
+        {name: 'UX Foundation', years: '2025', detail: 'UX research, wireframing, prototyping and usability testing'},
+        {name: 'Arena Multimedia', years: '2018 – 2020', detail: 'Graphic Design'},
+        {name: 'University of Labour and Social Affairs', years: '2017 – 2021', detail: 'Bachelor’s degree in Psychology'}
+      ],
+      collage: 'Linh Vu at work, with a photo of the Ho Chi Minh Mausoleum in Hanoi, a laptop and a mouse'
+    },
     linkedin: 'Contact me at'
   },
   vi: {
@@ -83,7 +109,30 @@ const TEXT = {
     language: 'Ngôn ngữ',
     sound: 'Âm thanh',
     soundWaits: 'Bấm để nghe',
-    about: 'Tôi là Lingg Vu, nhà thiết kế sản phẩm với 5 năm kinh nghiệm. Tôi biến những quy trình phức tạp thành trải nghiệm số rõ ràng, trực quan.',
+    nav: {label: 'Chính', home: 'Trang chủ', about: 'Giới thiệu', work: 'Dự án', process: 'Quy trình', contact: 'Liên hệ'},
+    about: {
+      pageTitle: 'Giới thiệu — Lingg Vu',
+      intro: 'Tôi là Linh Vũ, sinh năm 1999, sống tại Hà\u00a0Nội, Việt\u00a0Nam. Là nhà thiết kế sản phẩm với 5 năm kinh nghiệm trong thương mại điện tử, fintech và phần mềm vận hành B2B, tôi đơn giản hóa quy trình phức tạp và ứng dụng AI để tối ưu cách làm việc.',
+      cv: 'Tải CV',
+      experience: 'Kinh nghiệm',
+      jobs: [
+        {name: 'APEC GROUP', role: 'Product Designer', years: '2024 – 2026',
+         detail: 'Designer duy nhất phụ trách các sản phẩm số của tập đoàn, từ phần mềm vận hành khách sạn (B2B) đến ứng dụng đầu tư tài chính cá nhân và chứng khoán. Xây dựng design system từ đầu, rút ngắn 60% thời gian thiết kế UI.'},
+        {name: 'MCBOOKS', role: 'UI/UX Designer', years: '2022 – 2024',
+         detail: 'Đơn vị xuất bản sách và giáo dục. Thiết kế website bán sách mcbooks.vn, giúp tăng 20% tỷ lệ chuyển đổi, và ứng dụng đọc, nghe sách Biboo.'}
+      ],
+      skills: 'Kỹ năng & công cụ',
+      skillLines: ['Thiết kế sản phẩm end-to-end / Design system / UX audit / User research / Usability testing',
+        'Figma / Adobe / Jira / GitHub / Claude / ChatGPT',
+        'Tôi dùng vibe coding để hoàn thành công việc thiết kế nhanh hơn.'],
+      education: 'Học vấn',
+      schools: [
+        {name: 'UX Foundation', years: '2025', detail: 'Nghiên cứu UX, wireframe, prototype và usability testing'},
+        {name: 'Arena Multimedia', years: '2018 – 2020', detail: 'Thiết kế đồ họa'},
+        {name: 'Đại học Lao động – Xã hội', years: '2017 – 2021', detail: 'Cử nhân Tâm lý học'}
+      ],
+      collage: 'Linh Vũ đang làm việc, cùng ảnh Lăng Chủ tịch Hồ Chí Minh ở Hà Nội, laptop và chuột'
+    },
     linkedin: 'Liên hệ với tôi qua'
   }
 };
@@ -105,7 +154,7 @@ export function LanguageProvider({children}) {
   const text = TEXT[language];
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = text.pageTitle;
+    document.title = isAbout() ? text.about.pageTitle : text.pageTitle;
     document.querySelector('meta[name="description"]')?.setAttribute('content', text.pageDescription);
     try { localStorage.setItem(STORAGE_KEY, language); } catch (error) { /* storage unavailable */ }
     document.body.getBoundingClientRect();   // lays the new words out, so the fonts they need are already loading

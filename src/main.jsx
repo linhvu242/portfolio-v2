@@ -13,7 +13,8 @@ import SoundToggle from './SoundToggle';
 import './style.css';
 import MotionPlayground from './MotionPlayground';
 import {attachGlassHover} from './glassHover';
-import {LanguageProvider, useLanguage} from './i18n';
+import {LanguageProvider, isAbout, useLanguage} from './i18n';
+import AboutPage from './AboutPage';
 
 const HeroPreview = lazy(() => import('./hero-preview'));
 const ClickSoundPicker = lazy(() => import('./ClickSoundPicker'));
@@ -130,6 +131,7 @@ function App(){
      else target?.scrollIntoView({behavior:'auto'});
      return;
    }
+   if(action==='about'){location.assign('/about');return}
    if(action==='phone'){location.href='tel:+84369286896';return}
    if(action==='email'){location.href='mailto:Hi.linhvu@gmail.com';return}
    setModal(action);
@@ -146,7 +148,6 @@ function App(){
    <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label={text.close}>×</button>
-    {modal==='about'&&<><h2>{text.footerNav.about}</h2><p>{text.about}</p></>}
     {modal?.startsWith('work-') && projects[Number(modal.slice(5))] && <>
       <h2>{projects[Number(modal.slice(5))].title}</h2>
       <img className="project-preview" src={projects[Number(modal.slice(5))].image} alt=""/>
@@ -161,6 +162,8 @@ function App(){
 }
 const view = new URLSearchParams(window.location.search).get('view');
 const standaloneWork = view === 'work-867';
-createRoot(document.getElementById('root')).render(<LanguageProvider>{standaloneWork
+createRoot(document.getElementById('root')).render(<LanguageProvider>{isAbout()
+  ? <><CursorLineTrail/><SoundToggle/><AboutPage/></>
+  : standaloneWork
   ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>
   : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : view === 'click-sounds' ? <Suspense fallback={null}><ClickSoundPicker/></Suspense> : <App/>}</LanguageProvider>);
