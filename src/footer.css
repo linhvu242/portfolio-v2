@@ -16,10 +16,11 @@
 
 /* Where the cube of the Process section comes to rest, see footerFall.js. */
 .site-footer-slot{position:absolute;left:50%;translate:-50% 0;width:calc(400*var(--u));top:min(calc(120*var(--u)),13.3svh);bottom:calc(30*var(--u));max-height:max(calc(330*var(--u)),240px);margin-block:auto;pointer-events:none}
-/* The cube fills 51% by 69.2% of its canvas of 616 x 542, see footerFall.js. */
-.viewport.has-own-cube{overflow:visible}
+/* A page without the Process section: the cube lies in the footer from the start and only floats, as it does after
+   the fall. It fills 51% by 69.2% of its canvas of 616 x 542, see footerFall.js. */
 .has-own-cube .site-footer-slot{container-type:size;display:grid;place-items:center}
-.site-footer-cube{position:relative;width:min(196cqw,164.2cqh);aspect-ratio:616/542;visibility:hidden;clip-path:circle(38%)}
+.site-footer-cube{position:relative;width:min(196cqw,164.2cqh);aspect-ratio:616/542;clip-path:circle(38%);animation:cube-floats 2.73s ease-in-out infinite alternate}
+@keyframes cube-floats{from{transform:translateY(-1.1%)}to{transform:translateY(1.1%)}}
 .process-section.has-loose-cube{z-index:1}
 .has-loose-cube .process-stage{overflow:visible}
 .has-loose-cube .process-object{opacity:1;clip-path:circle(38%)}
@@ -51,6 +52,7 @@
 .site-footer-name{--soft-wait:.6s}
 @media(prefers-reduced-motion:reduce){
   .site-footer :is(.site-footer-marks,.site-footer-start,.site-footer-contact>*,.site-footer-bar>*){opacity:1;transition:none;animation:none!important}
+  .site-footer-cube{animation:none}
   .site-footer-sign:before,.site-footer-sign:after{opacity:1;transform:none;transition:none!important}
 }
 

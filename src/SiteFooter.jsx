@@ -12,7 +12,7 @@ const EMAIL = 'Hi.linhvu@gmail.com';
 
 /* Figma frame 1125:12528. Nothing shows until the cube has fallen in; then the content comes in like
    that of the Hero. The rules draw outwards from the middle and the name follows, once they are on screen.
-   `ownCube` is for a page without the Process section, where the cube comes from otherwise. */
+   `ownCube` is for a page without the Process section, where the cube falls from: it lies in the footer already. */
 export default function SiteFooter({onAction, ownCube = false}) {
   const {text} = useLanguage();
   const footerRef = useRef(null);
