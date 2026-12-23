@@ -1,0 +1,12 @@
+.click-sounds{max-width:960px;margin:0 auto;padding:clamp(32px,8vh,96px) 20px;font:400 16px/1.5 'Google Sans Flex Variable',Arial,sans-serif}
+.click-sounds h1{margin:0 0 12px;font-size:clamp(36px,6vw,64px);line-height:1.1;font-weight:600;letter-spacing:-.03em}
+.click-sounds p{max-width:56ch;margin:0 0 32px;color:#aaa}
+.click-sounds ol{list-style:none;margin:0 0 32px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.click-sounds button{width:100%;height:100%;min-height:136px;display:flex;flex-direction:column;align-items:flex-start;padding:16px;border:1px solid #343434;background:none;color:#aaa;font:inherit;font-size:14px;text-align:left;cursor:pointer;touch-action:manipulation}
+.click-sounds button:hover{border-color:#888}
+.click-sounds button:active{background:#1c1c1c}
+.click-sounds button[aria-pressed=true]{background:#fff;border-color:#fff;color:#444}
+.click-sounds strong{margin-top:auto;font-size:20px;font-weight:600;color:#fff}
+.click-sounds button[aria-pressed=true] strong{color:#000}
+.click-sounds a{display:inline-block;padding:10px 16px;background:#fff;color:#000;font-weight:600;text-decoration:none}
+.click-sounds :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px}

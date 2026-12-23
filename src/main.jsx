@@ -15,6 +15,7 @@ import {attachGlassHover} from './glassHover';
 import {LanguageProvider, useLanguage} from './i18n';
 
 const HeroPreview = lazy(() => import('./hero-preview'));
+const ClickSoundPicker = lazy(() => import('./ClickSoundPicker'));
 
 
 const CURSOR_SQUARE_SIZE = 8;
@@ -160,4 +161,4 @@ const view = new URLSearchParams(window.location.search).get('view');
 const standaloneWork = view === 'work-867';
 createRoot(document.getElementById('root')).render(<LanguageProvider>{standaloneWork
   ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>
-  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : <App/>}</LanguageProvider>);
+  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : view === 'click-sounds' ? <Suspense fallback={null}><ClickSoundPicker/></Suspense> : <App/>}</LanguageProvider>);

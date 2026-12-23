@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createSoundscape} from './soundscape';
+import {chosenClick} from './clickSounds';
 import {useLanguage} from './i18n';
 import './sound.css';
 
@@ -80,7 +81,7 @@ export default function SoundToggle() {
         context.onstatechange = () => setPlaying(context.state === 'running');
         apply();
       } else if (context.state !== 'running') apply();
-      sound.click();
+      sound.click(chosenClick());
     };
     pressRef.current = pressed;
     // A mouse sounds as it goes down. A finger may be about to scroll, so it sounds as it is lifted.

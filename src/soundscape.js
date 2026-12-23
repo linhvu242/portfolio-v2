@@ -3,9 +3,12 @@
  *   music  a quiet, airy pad that leans between two chords for each section, and now and then a few
  *          bell-like notes that are answered from the other side
  *   wind   air, mostly echo, that rises with the speed of the scroll
- *   click  one small, clean drop
+ *   click  see clickSounds.js
  */
-const MUSIC_LEVEL = 0.4, WIND_LEVEL = 0.05, CLICK_LEVEL = 0.18;
+import {createClicks} from './clickSounds';
+
+const MUSIC_LEVEL = 0.4, WIND_LEVEL = 0.05;
+export const CLICK_LEVEL = 0.18;
 const CHORD_FADE = 3.5;    // seconds from one section's chords to the next
 const LEAN_EVERY = 10;     // seconds a chord is held before it leans to the other one of its section
 const BEAT = 0.46;         // seconds between the notes of a phrase
@@ -58,7 +61,7 @@ export function createSoundscape(context) {
   const music = gainNode(context, 0, limiter, gainNode(context, 0.5, echo));
   music.gain.setTargetAtTime(MUSIC_LEVEL, context.currentTime, 1.2);
   // Past the limiter, which opens too slowly for the very first click.
-  const clicks = gainNode(context, CLICK_LEVEL, volume, gainNode(context, 0.15, echo));
+  const click = createClicks(context, gainNode(context, CLICK_LEVEL, volume, gainNode(context, 0.15, echo)));
 
   const wind = gainNode(context, 0, gainNode(context, 0.15, limiter), echo);
   const windTone = context.createBiquadFilter();
@@ -142,21 +145,6 @@ export function createSoundscape(context) {
     const settle = speed > 0 ? 0.12 : 0.4;
     wind.gain.setTargetAtTime(speed * WIND_LEVEL, now, settle);
     windTone.frequency.setTargetAtTime(400 + speed * 900, now, settle);
-  }
-
-  function click() {
-    const start = context.currentTime + 0.005;
-    const pitch = 0.98 + Math.random() * 0.04;   // never twice quite the same
-    const voice = context.createOscillator();
-    const level = gainNode(context, 0, clicks);
-    voice.frequency.setValueAtTime(1650 * pitch, start);
-    voice.frequency.exponentialRampToValueAtTime(1200 * pitch, start + 0.06);
-    level.gain.setValueAtTime(0, start);
-    level.gain.linearRampToValueAtTime(1, start + 0.003);
-    level.gain.setTargetAtTime(0, start + 0.003, 0.018);
-    voice.connect(level);
-    voice.start(start);
-    voice.stop(start + 0.25);
   }
 
   return {volume, setSection, setWind, phrase, click};
