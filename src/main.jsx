@@ -10,6 +10,7 @@ import ProcessSection from './ProcessSection';
 import SiteFooter from './SiteFooter';
 import './style.css';
 import MotionPlayground from './MotionPlayground';
+import {attachGlassHover} from './glassHover';
 
 const HeroPreview = lazy(() => import('./hero-preview'));
 
@@ -61,6 +62,12 @@ function CursorLineTrail() {
     style={{width:CURSOR_SQUARE_SIZE,height:CURSOR_SQUARE_SIZE}}
     aria-hidden="true"
   />;
+}
+
+function GlassHover() {
+  const labelRef = useRef(null);
+  useEffect(() => attachGlassHover(labelRef.current), []);
+  return <div ref={labelRef} className="glass-view" aria-hidden="true">View</div>;
 }
 
 const sections=[
@@ -127,6 +134,7 @@ function App(){
  },[modal]);
  return <>
     <CursorLineTrail/>
+    <GlassHover/>
    <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label="Close">×</button>

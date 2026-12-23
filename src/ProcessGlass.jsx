@@ -1,5 +1,5 @@
 import React, {useEffect, useRef} from 'react';
-import {createProcessScene} from './processScene';
+import {ARTWORK_UNIT, createProcessScene} from './processScene';
 
 const WIDTH = 616, HEIGHT = 542;   // the artwork area on the 1440 artboard
 const LEAN = 0.38;                 // how far the glass turns towards the mouse, radians
@@ -30,6 +30,7 @@ export default function ProcessGlass({step, onFail, streak = 0, light}) {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const lean = {x: 0, y: 0, toX: 0, toY: 0};
+    const glow = {x: 0, y: 0, on: 0};   // where the mouse holds its light
     let frame = 0, last = 0, visible = false, ready = false, disposed = false;
     let quality = 1, slow = 0;
 
@@ -56,6 +57,9 @@ export default function ProcessGlass({step, onFail, streak = 0, light}) {
       const ease = 1 - Math.exp(-delta * 5);
       lean.x += (lean.toX - lean.x) * ease;
       lean.y += (lean.toY - lean.y) * ease;
+      scene.hover.x += (glow.x - scene.hover.x) * ease;
+      scene.hover.y += (glow.y - scene.hover.y) * ease;
+      scene.hover.z = still ? 0 : scene.hover.z + (glow.on - scene.hover.z) * (1 - Math.exp(-delta * (glow.on ? 10 : 5)));
       paint();
       if (still && (light?.current ?? 1) > 0.99) return;
       slow = real > 0.026 && real < 0.5 ? slow + 1 : Math.max(0, slow - 2);
@@ -72,10 +76,12 @@ export default function ProcessGlass({step, onFail, streak = 0, light}) {
     const move = event => {
       if (event.pointerType !== 'mouse') return;
       const box = host.getBoundingClientRect();
-      lean.toX = ((event.clientY - box.top) / box.height - 0.5) * LEAN * 2;
-      lean.toY = ((event.clientX - box.left) / box.width - 0.5) * LEAN * 2;
+      const x = (event.clientX - box.left) / box.width - 0.5, y = (event.clientY - box.top) / box.height - 0.5;
+      lean.toX = y * LEAN * 2;
+      lean.toY = x * LEAN * 2;
+      Object.assign(glow, {x: x * WIDTH / ARTWORK_UNIT, y: -y * HEIGHT / ARTWORK_UNIT, on: 1});
     };
-    const leave = () => { lean.toX = lean.toY = 0; };
+    const leave = () => { lean.toX = lean.toY = glow.on = 0; };
     const lost = event => { event.preventDefault(); onFail?.(); };
     host.addEventListener('pointermove', move);
     host.addEventListener('pointerleave', leave);

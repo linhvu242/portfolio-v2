@@ -8,7 +8,6 @@
 .site-footer-main{flex:1;position:relative;padding:min(calc(133.5*var(--u)),14.83svh) calc(26*var(--u)) calc(24*var(--u))}
 .site-footer-pitch h2{margin:0 0 calc(34*var(--u));width:5.59em;font:700 calc(80*var(--u))/.91 "Arimo Variable",Arimo,Arial,sans-serif}
 .site-footer .site-footer-start{display:inline-flex;align-items:center;gap:10px;padding:6px;border-radius:2px;background:#fff;color:#000;font:700 max(14px,calc(16*var(--u)))/1.3 "Arimo Variable",Arimo,Arial,sans-serif;transition:background .2s}
-.site-footer .site-footer-start:hover{background:#d9d9d9}
 .site-footer-start img{display:block}
 /* Starts at 968 of 1440 as drawn; a wider fallback font grows to the left instead of off the page. */
 .site-footer-contact{position:absolute;right:calc(24*var(--u));min-width:calc(448*var(--u));top:calc(min(133.5*var(--u),14.83svh) + 37*var(--u));display:flex;flex-direction:column;align-items:flex-start;gap:calc(16*var(--u));font-style:normal}
@@ -36,7 +35,6 @@
 .site-footer-bar>*{display:flex;align-items:center;padding:calc(16*var(--u))}
 .site-footer-bar nav{gap:calc(47*var(--u));padding-left:calc(25*var(--u))}
 .site-footer-bar div{gap:calc(68*var(--u))}
-.site-footer :is(.site-footer-contact a,.site-footer-bar button):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 
 .site-footer-sign{position:relative;margin:calc(2*var(--u)) 0 calc(37*var(--u));padding:calc(24*var(--u))}
 .site-footer-sign:before,.site-footer-sign:after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:rgb(255 255 255/.2);opacity:0;transform:scaleX(0)}

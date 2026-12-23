@@ -7,6 +7,7 @@ import '@fontsource-variable/google-sans-flex';
 import GlassLens from './GlassLens';
 import GlassSettingsPanel from './GlassSettingsPanel';
 import './hero.css';
+import './glass-hover.css';
 
 
 const LIQUID_GLASS_IMAGE = '/media/hero-glass-cube.webp';
@@ -180,16 +181,16 @@ function HeroText({layer, height, onAction, textMode='block'}) {
           <span key={`${i}-${j}`} className="hero-char" style={{color:colorOf(segment.fill[0]),'--char-index':j}}>{char === ' ' ? '\u00a0' : char}</span>
         ))
       : isIntro ? layer.text.trimStart() : segments.map((segment,i) =>
-          <span key={i} style={{color:colorOf(segment.fill[0])}}>{segment.text}</span>
+          <span key={i} className={action ? 'glass-ink' : undefined} style={{color:colorOf(segment.fill[0])}}>{action ? segment.text.trimEnd() : segment.text}</span>
         );
   const motionClass = isIntro ? 'hero-copy-reveal' : bottom ? 'hero-meta-reveal' : isMenu ? 'hero-ui-reveal' : 'hero-content-reveal';
   const textModeClass = textMode === 'characters' ? ' hero-char-mode' : textMode === 'gsap-lines' ? ' hero-gsap-mode hero-gsap-target' : '';
   const renderedContent = textMode === 'gsap-lines' ? <span className="hero-gsap-content">{content}</span> : content;
   const contentWithMarkers = <>
     {layer.id === '789:1250' && <span className="hero-availability-marker" aria-hidden="true"/>}
-    {renderedContent}
+    {action ? <span className="glass-line">{renderedContent}</span> : renderedContent}
   </>;
-  const classes = 'hero-text absolute select-text ' + motionClass + (isIntro ? ' hero-intro' : '') + ' ' + (isMenu ? ' hero-nav-hover' : '') + (layer.id === '789:1250' ? ' hero-available' : '') + textModeClass;
+  const classes = 'hero-text absolute select-text ' + motionClass + (isIntro ? ' hero-intro' : '') + ' ' + (action ? ' glass-link' : '') + (isMenu ? ' hero-nav-hover' : '') + (layer.id === '789:1250' ? ' hero-available' : '') + textModeClass;
   if (links[layer.id]) return <a className={classes} style={style} href={links[layer.id]}
     onClick={event => {
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;

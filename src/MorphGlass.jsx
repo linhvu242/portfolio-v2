@@ -81,7 +81,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       uBuffer: {value: new THREE.Vector2()}, uRegion: {value: new THREE.Vector2()}, uCenter: {value: new THREE.Vector2()},
       uRotation: {value: new THREE.Matrix3()},
       uBalls: {value: new Float32Array(LOBES * 4)}, uCount: {value: LOBES},
-      uTouch: {value: new THREE.Vector4()}
+      uTouch: {value: new THREE.Vector4()}, uHover: {value: new THREE.Vector3()}
     };
     for (const name of ['Unit', 'Time', 'Neck', 'Glass', 'Morph', 'Ripple', 'Round', 'Scene', 'Chrome', 'Iris',
       'Refraction', 'Dispersion', 'Frost', 'Light', 'Blue', 'Orange', 'Pink', 'Clear', 'Crystal', 'Sweep', 'SweepAt']) uniforms[`u${name}`] = {value: 0};
@@ -246,6 +246,9 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
 
       if (st.touch) uniforms.uTouch.value.set(st.touch.x, st.touch.y, st.touch.radius, Math.max(st.touch.on, 1e-4));
       else uniforms.uTouch.value.set(0, 0, 0, 0);
+
+      // The light leads the cube: it is where the mouse is, while the glass still trails behind.
+      uniforms.uHover.value.set((REST.x + lag.tx - centre.x) / unit, (centre.y - REST.y - lag.ty) / unit, still ? 0 : lag.near);
 
       // The button lies over the shape. It can be held from the splash on, long before it is a cube.
       const ready = still || canHold(clock.t, s);

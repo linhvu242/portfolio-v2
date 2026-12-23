@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {attachFall} from './footerFall';
 import {SoftText, SoftWordmark} from './SoftTitle';
+import GlassLink from './GlassLink';
 import './footer.css';
 
 const EMAIL = 'Hi.linhvu@gmail.com';
@@ -32,25 +33,25 @@ export default function SiteFooter({onAction}) {
     <div className="site-footer-main">
       <div className="site-footer-pitch">
         <h2 className={landed ? 'is-soft-in' : undefined} aria-label="Let’s work together"><SoftText text="Let’s work together"/></h2>
-        <a className="site-footer-start" href={`mailto:${EMAIL}`}>Start a project<img src="/figma/footer-arrow.svg" width="22" height="22" alt=""/></a>
+        <a className="site-footer-start glass-link glass-button" href={`mailto:${EMAIL}`}><span className="glass-line">Start a project</span><img src="/figma/footer-arrow.svg" width="22" height="22" alt=""/></a>
       </div>
       <div ref={slotRef} className="site-footer-slot" aria-hidden="true"/>
       <address className="site-footer-contact">
         <small>(Contact)</small>
-        <a href="tel:+84369286896">+84 369286896</a>
-        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <a className="glass-link" href="tel:+84369286896"><GlassLink>+84 369286896</GlassLink></a>
+        <a className="glass-link" href={`mailto:${EMAIL}`}><GlassLink>{EMAIL}</GlassLink></a>
       </address>
     </div>
     <div className="site-footer-bar">
       <nav aria-label="Footer">
-        <button onClick={() => onAction('about')}>About</button>
-        <button onClick={() => onAction('work')}>Work</button>
-        <button onClick={() => onAction('process')}>Process</button>
+        <button className="glass-link" onClick={() => onAction('about')}><GlassLink>About</GlassLink></button>
+        <button className="glass-link" onClick={() => onAction('work')}><GlassLink>Work</GlassLink></button>
+        <button className="glass-link" onClick={() => onAction('process')}><GlassLink>Process</GlassLink></button>
       </nav>
       <div>
         <span>Design by Linggvu</span>
         <span>All rights reserved 2026</span>
-        <button onClick={() => onAction('top')}>Back to top</button>
+        <button className="glass-link" onClick={() => onAction('top')}><GlassLink>Back to top</GlassLink></button>
       </div>
     </div>
     <div ref={signRef} className={`site-footer-sign${landed && signSeen ? ' is-drawn is-soft-in' : ''}`}>

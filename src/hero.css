@@ -304,26 +304,9 @@
   color: #666 !important;
 }
 
-/* Figma hover color applies to every item in the top navbar. */
-.hero-nav-hover {
-  transition: color .18s ease;
-}
-.hero-nav-hover:hover,
-.hero-nav-hover:focus-visible {
-  color: #666 !important;
-}
-
-/* The nav labels are split into inline spans with their own Figma colors.
-   Override those spans only while their nav item is hovered/focused. */
-.hero-nav-hover:hover > span,
-.hero-nav-hover:focus-visible > span {
-  color: #666 !important;
-}
-
-/* Keep the Figma-split labels smooth without affecting their default color. */
-.hero-nav-hover > span {
-  transition: color .24s cubic-bezier(.22,.61,.36,1);
-}
+/* Figma hover color applies to every item in the top navbar; the streak of glass-hover.css leaves it behind. */
+.hero-nav-hover.glass-link { --after:#666; }
+.hero-text .glass-ink { display:inline-block; }
 
 
 /* Live Hero clock: the colon blinks while the time updates every second. */

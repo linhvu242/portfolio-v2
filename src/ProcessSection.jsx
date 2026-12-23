@@ -1,5 +1,6 @@
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createProcessCurtain} from './processCurtain';
+import GlassLink from './GlassLink';
 import './process.css';
 import './reveal.css';
 
@@ -205,8 +206,8 @@ export default function ProcessSection() {
           <div className="process-object">
             {near && !glassFailed && <Suspense fallback={null}><ProcessGlass step={active} onFail={() => setGlassFailed(true)}/></Suspense>}
           </div>
-          {STEPS.map((name, index) => <button key={name} type="button" className={`process-label at-${index}`}
-            aria-current={active === index ? 'step' : undefined} onClick={() => goTo(index)}>{name}</button>)}
+          {STEPS.map((name, index) => <button key={name} type="button" className={`process-label glass-link at-${index}`}
+            aria-current={active === index ? 'step' : undefined} onClick={() => goTo(index)}><GlassLink>{name}</GlassLink></button>)}
         </div>
       </div>
     </div>

@@ -14,7 +14,7 @@ export function createProcessScene(canvas, first = 0, streak = 0) {
     uTurn: {value: new THREE.Matrix3()}, uPlace: {value: new THREE.Vector3()}, uSize: {value: new THREE.Vector3()},
     uReach: {value: new THREE.Vector2()}, uRound: {value: 0},
     uAboveTurn: {value: new THREE.Matrix3()}, uAbovePlace: {value: new THREE.Vector3()}, uAboveSize: {value: new THREE.Vector3()},
-    uAboveReach: {value: new THREE.Vector2(1, 1)}, uGlint: {value: null}, uStreak: {value: streak}, uLight: {value: 0}
+    uAboveReach: {value: new THREE.Vector2(1, 1)}, uGlint: {value: null}, uStreak: {value: streak}, uLight: {value: 0}, uHover: {value: new THREE.Vector3()}
   };
   // What lies behind a block while it is drawn: nothing, the lowest block, the lowest two.
   const layers = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(1, 1, {depthBuffer: false}));
@@ -43,6 +43,8 @@ export function createProcessScene(canvas, first = 0, streak = 0) {
 
   return {
     motion,
+    /* The light at the mouse: x and y in units from the middle, y up, and its strength. */
+    hover: uniforms.uHover.value,
     get failed() { return failed; },
     compile: () => renderer.compileAsync(scene, camera),
     /* width and height in artboard px, ratio = buffer px per artboard px */

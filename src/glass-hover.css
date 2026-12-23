@@ -1,0 +1,28 @@
+/* Hover, in the colours of the glass. The titles and the lens are moved by glassHover.js. */
+.soft-grain.is-near{filter:blur(calc(var(--near)*var(--soft)))}
+.soft-grain.is-near>:not(svg){background:var(--glass-ink) border-box;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:.3em;margin:-.3em}
+
+/* The word in the lens over a work picture; it stands in for the mouse. */
+.glass-view{position:fixed;top:0;left:0;z-index:9998;pointer-events:none;color:#fff;font:500 15px/1 "Google Sans Flex Variable",Arial,sans-serif;text-shadow:0 0 10px rgb(0 0 0/.55);opacity:0;transition:opacity .6s}
+.is-viewing .glass-view{opacity:1;transition-duration:.3s}
+.cursor-line-trail{transition:opacity .3s}
+.is-viewing .cursor-line-trail{opacity:0}
+.is-viewing .work-design-media{cursor:none}
+
+/* Labels. The ink is a wide band: the colour after the streak, the streak, the colour before it. */
+.glass-link{--after:currentColor;--spectrum:rgb(47 107 255),rgb(200 62 196),rgb(255 74 31),rgb(255 190 96)}
+.glass-line{position:relative;display:inline-block}
+.glass-line:after{content:'';position:absolute;left:0;right:0;bottom:-.12em;height:max(1px,.05em);background:linear-gradient(90deg,var(--after) 38%,var(--spectrum),currentColor 62%) 100% 0/300% 100% no-repeat;transform:scaleX(0);transition:transform .6s var(--reveal-ease),background-position 0s .6s}
+@media(hover:hover) and (pointer:fine){
+  .glass-link:hover .glass-line:after{transform:none;background-position:0 0;transition:transform .3s cubic-bezier(.2,.7,.2,1),background-position .7s .05s ease-out}
+  .glass-ink{background:linear-gradient(90deg,var(--after) 38%,var(--spectrum),currentColor 62%) 100% 0/300% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-block:.25em;margin-block:-.25em;transition:background-position .6s ease-out}
+  .glass-line.glass-ink:after{bottom:.13em}
+  .glass-link:hover .glass-ink{background-position:0 0}
+}
+.glass-link:focus-visible .glass-line:after{transform:none}
+/* On the white button the streak crosses the button itself. */
+.glass-button{position:relative;overflow:hidden}
+.glass-button:before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgb(47 107 255/.55),rgb(200 62 196/.5),rgb(255 74 31/.5),rgb(255 190 96/.6),transparent 60%) 100% 0/320% 100% no-repeat;pointer-events:none}
+.glass-button>*{position:relative}
+@media(hover:hover) and (pointer:fine){.glass-button:hover:before{background-position:0 0;transition:background-position .8s ease-out}}
+@media(prefers-reduced-motion:reduce){.glass-line:after,.glass-ink,.glass-button:before{transition:none!important}}

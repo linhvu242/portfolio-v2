@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {SoftText} from './SoftTitle';
+import {lens} from './glassHover';
 import './work.css';
 import * as THREE from 'three';
 
@@ -68,7 +69,7 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
     const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,20);
     camera.position.z=5;
     const geometry=new THREE.PlaneGeometry(2,2,96,64);
-    const uniforms={tex:{value:null},time:{value:0},amp:{value:.035},freq:{value:2},direction:{value:0},light:{value:.25},shadow:{value:.25},edge:{value:0},perspective:{value:.15},grain:{value:.03},roughness:{value:.65},specular:{value:.15},contrast:{value:1},ambient:{value:1},angle:{value:.785},exposure:{value:1}};
+    const uniforms={tex:{value:null},time:{value:0},amp:{value:.035},freq:{value:2},direction:{value:0},light:{value:.25},shadow:{value:.25},edge:{value:0},perspective:{value:.15},grain:{value:.03},roughness:{value:.65},specular:{value:.15},contrast:{value:1},ambient:{value:1},angle:{value:.785},exposure:{value:1},lensAt:{value:new THREE.Vector2(.5,.5)},lensOn:{value:0},aspect:{value:1.4}};
     const material=new THREE.ShaderMaterial({uniforms,transparent:true,vertexShader:`
       uniform float time,amp,freq,direction,edge,perspective;
       varying vec2 vUv; varying float slope; varying vec3 vNormal;
@@ -85,8 +86,20 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
       p.xy*=1.+p.z*perspective;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,fragmentShader:`
-      uniform sampler2D tex;uniform float light,shadow,grain,roughness,specular,contrast,ambient,angle,exposure;varying vec2 vUv;varying float slope;varying vec3 vNormal;
-      void main(){vec4 c=texture2D(tex,vUv);vec3 n=normalize(vNormal);vec3 l=normalize(vec3(cos(angle),sin(angle),1.));float diffuse=dot(n,l)-l.z;float shine=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),mix(100.,4.,roughness));float noise=fract(sin(dot(floor(vUv*1200.),vec2(12.9898,78.233)))*43758.5453)-.5;c.rgb=(c.rgb-.5)*contrast+.5;c.rgb=c.rgb*(ambient+max(diffuse,0.)*light-min(max(-diffuse,0.)*shadow,.8))+shine*specular*.2+noise*grain;c.rgb*=exposure;gl_FragColor=c;
+      #define LENS .17
+      uniform sampler2D tex;uniform float light,shadow,grain,roughness,specular,contrast,ambient,angle,exposure,lensOn,aspect;uniform vec2 lensAt;varying vec2 vUv;varying float slope;varying vec3 vNormal;
+      void main(){
+      // The round glass under the mouse: it enlarges a little, bends hard at its rim and splits the colours there.
+      vec2 off=vUv-lensAt;float r=length(off*vec2(aspect,1.))/(LENS*(.6+.4*lensOn));
+      float glass=smoothstep(1.,.985,r)*smoothstep(0.,.25,lensOn),rim=pow(min(r,1.),5.);
+      float bend=glass*lensOn*(.12+.75*rim),split=glass*lensOn*rim*.22;
+      vec4 c=texture2D(tex,vUv-off*bend);
+      if(split>0.){c.r=texture2D(tex,vUv-off*(bend-split)).r;c.b=texture2D(tex,vUv-off*(bend+split)).b;}
+      c.rgb*=1.-glass*lensOn*.35*smoothstep(.75,0.,r);
+vec3 n=normalize(vNormal);vec3 l=normalize(vec3(cos(angle),sin(angle),1.));float diffuse=dot(n,l)-l.z;float shine=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),mix(100.,4.,roughness));float noise=fract(sin(dot(floor(vUv*1200.),vec2(12.9898,78.233)))*43758.5453)-.5;c.rgb=(c.rgb-.5)*contrast+.5;c.rgb=c.rgb*(ambient+max(diffuse,0.)*light-min(max(-diffuse,0.)*shadow,.8))+shine*specular*.2+noise*grain;c.rgb*=exposure;
+      vec3 ring=exp(-pow((vec3(r)-vec3(.99,.96,.93))/.035,vec3(2.)));
+      c.rgb+=glass*lensOn*(ring*.38*(.35+.65*abs(dot(normalize(off+1e-5),vec2(.6,.8))))+noise*.16*rim);
+      gl_FragColor=c;
       #include <colorspace_fragment>
       }
       `});
@@ -98,7 +111,11 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
     const observer=new ResizeObserver(resize);observer.observe(node);resize();
     function frame(t){if(dead)return;const s=settingsRef.current;const dt=Math.min(50,last?t-last:0);last=t;
       if(loaded&&!document.hidden&&node.getBoundingClientRect().bottom>0&&node.getBoundingClientRect().top<innerHeight){
-      const distance=Math.min(1,Math.abs(index-progressRef.current));const focus=1-distance*distance*(3-2*distance);weight+=(focus-weight)*(1-Math.exp(-dt/Math.max(16,s.blendMs)));uniforms.time.value=t*.001*s.speed*s.idleSpeed;uniforms.amp.value=s.amplitude*(s.idleStrength+(1-s.idleStrength)*weight);uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;renderer.render(scene,camera);node.style.opacity='1';const original=node.previousElementSibling;if(original)original.style.visibility='hidden';}
+      const distance=Math.min(1,Math.abs(index-progressRef.current));const focus=1-distance*distance*(3-2*distance);weight+=(focus-weight)*(1-Math.exp(-dt/Math.max(16,s.blendMs)));uniforms.time.value=t*.001*s.speed*s.idleSpeed;uniforms.amp.value=s.amplitude*(s.idleStrength+(1-s.idleStrength)*weight);uniforms.freq.value=s.frequency;uniforms.direction.value=s.direction*Math.PI/180;uniforms.light.value=s.light;uniforms.shadow.value=s.shadow;uniforms.edge.value=s.edge;for(const k of ['perspective','grain','roughness','specular','contrast','ambient','exposure'])uniforms[k].value=s[k];uniforms.angle.value=s.angle*Math.PI/180;
+      const over=lens.media===node.parentElement;
+      if(over){const box=node.getBoundingClientRect();uniforms.lensAt.value.set((lens.x-box.left)/box.width,1-(lens.y-box.top)/box.height);uniforms.aspect.value=box.width/box.height;}
+      uniforms.lensOn.value+=((over?1:0)-uniforms.lensOn.value)*(1-Math.exp(-dt/(over?100:200)));
+      renderer.render(scene,camera);node.style.opacity='1';const original=node.previousElementSibling;if(original)original.style.visibility='hidden';}
       raf=requestAnimationFrame(frame);}
     raf=requestAnimationFrame(frame);
     return()=>{dead=true;cancelAnimationFrame(raf);observer.disconnect();texture.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.domElement.remove();node.style.opacity='0';const original=node.previousElementSibling;if(original)original.style.visibility='';};

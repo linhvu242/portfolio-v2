@@ -26,6 +26,7 @@ export const PROCESS_FRAGMENT = /* glsl */`
   uniform vec3 uGlint[2];        // xy, strength
   uniform float uStreak;         // 1 = dark glass crossed by long streaks of split light; 0 = the glass of the cube
 
+  uniform vec3 uHover;           // xy of the mouse in units, strength 0..1
   uniform float uLight;          // strength of the beam that comes in level from the left, 0..1
 
   const float IOR = 1.2;         // as the cube: low enough that the far edges stay readable
@@ -242,6 +243,14 @@ export const PROCESS_FRAGMENT = /* glsl */`
     }
 
     vec4 front = edges(p, n, rd);
+    if (uHover.z > 0.0) {
+      // The glass catches a light held at the mouse: faces and edges near it, more where they turn to it.
+      vec2 to = uHover.xy - (p * uTurn + uPlace).xy;
+      vec3 glow = exp(-pow((vec3(length(to)) + vec3(-0.07, 0.0, 0.07)) / 0.8, vec3(2.0)));
+      glow *= uHover.z * (0.6 + 0.4 * dot((n * uTurn).xy, to / (length(to) + 0.05)));
+      rgb += (rgb * 2.4 + vec3(0.12, 0.15, 0.20)) * glow;
+      front.rgb *= 1.0 + 2.0 * glow;
+    }
     rgb = rgb * (1.0 - 0.8 * front.a) + front.rgb;
     return rgb + vec3(0.45, 0.55, 0.75) * 0.018 * (1.0 - front.a);
   }
