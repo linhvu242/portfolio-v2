@@ -6,7 +6,7 @@ const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAGMENT = `
 precision highp float;
 uniform vec2 uSize;
-uniform float uLine, uOpen, uOff, uBeam, uTime;
+uniform float uLine, uOpen, uFull, uOff, uBeam, uTime;
 
 float bell(float d,float w){return exp(-d*d/(w*w));}
 float hash(vec2 p){
@@ -21,13 +21,17 @@ void main(){
   float breath=1.+.025*sin(uTime*.55);
   float high=(.004+uOpen*(.014+.215*pow(u,2.1)))*breath;
   float soft=.003+uOpen*(.055+.075*u);
+  // The two masses keep parting, keeping their curve, until they have left the screen.
+  high=mix(high,.72+.36*pow(u,2.1),uFull);
+  soft=mix(soft,.16,uFull);
   // A wide, soft border: bright inside, a long tail into the dark.
   float d=(v-high)/soft;
   float band=d<0.?1.-.5*exp(d*2.2):.5*exp(-pow(d*1.05,1.45));
   band=mix(band,exp(-pow(v/.0022,2.))+.30*exp(-v/.016),1.-smoothstep(0.,.22,uOpen));
   float across=mix(.30,.60,smoothstep(0.,.95,u));
   float drawn=smoothstep(uLine*1.25,uLine*1.25-.25,u);
-  float light=band*mix(.92*exp(-pow(u/.85,2.)),across,smoothstep(0.,.3,uOpen))*drawn*(1.-uOff);
+  float light=band*mix(.92*exp(-pow(u/.85,2.)),across,smoothstep(0.,.3,uOpen))*drawn*mix(1.,.6,uFull)*(1.-uOff);
+  light*=1.-.72*uFull*smoothstep(.06,.30,gl_FragCoord.y/uSize.y-.5);   // darker behind the headline, so it stays readable
   vec3 c=vec3(.004)+vec3(.975,.985,1.)*light;
 
   /* the beam: white on its way in, a fan of colours on its way out */
@@ -77,7 +81,7 @@ export function createProcessCurtain(canvas) {
   const corner = gl.getAttribLocation(program, 'p');
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-  const at = Object.fromEntries(['uSize', 'uLine', 'uOpen', 'uOff', 'uBeam', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
+  const at = Object.fromEntries(['uSize', 'uLine', 'uOpen', 'uFull', 'uOff', 'uBeam', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
 
   return {
     resize(width, height, ratio) {
@@ -86,11 +90,12 @@ export function createProcessCurtain(canvas) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(at.uSize, canvas.width, canvas.height);
     },
-    /* line: the line is drawn; open: the two masses part; off: the wide light goes out; beam: how
+    /* line: the line is drawn; open: the two masses part; full: they go on until the screen is all light; off: the light goes out; beam: how
        far the beam has travelled into the glass and out of it. All 0..1. */
-    draw({line, open, off, beam, time}) {
+    draw({line, open, full, off, beam, time}) {
       gl.uniform1f(at.uLine, line);
       gl.uniform1f(at.uOpen, open);
+      gl.uniform1f(at.uFull, full);
       gl.uniform1f(at.uOff, off);
       gl.uniform1f(at.uBeam, beam);
       gl.uniform1f(at.uTime, time);

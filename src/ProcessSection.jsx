@@ -14,10 +14,10 @@ const ENTER = 0.35;  // the opening starts by itself once the stage has come up 
 /* When each part appears after the opening starts, in seconds: [start, length].
    Light comes in, the headline lights up from its foot, then the content arrives. */
 const LINE = [0, 1.4], OPEN = [1.2, 2.4], LIT = [1.6, 2.4], NOTE_LIT = [2.8, 1.2];
-const CLOSE = [4.1, 1.7];   // the two masses come back together, leaving the line
-const FADE = [5.6, 2];       // then the line goes out, slowly
-const GLASS = [7.6, 1.7];    // only when no light is left does the glass appear
-const DONE = 9.3;
+const SPREAD = [3, 2.6];     // the opening goes all the way, up and down
+const FADE = [5.3, 2.2];     // then the light goes out, slowly
+const GLASS = [7.5, 1.7];    // only when no light is left does the glass appear
+const DONE = 9.2;
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
@@ -73,7 +73,7 @@ export default function ProcessSection() {
       arc.setAttribute('transform', `rotate(${(turn - 135).toFixed(2)} 719.5 719.5)`);
       // The headline drops into place as the light opens, then leaves upwards with the scroll.
       title.style.transform = `translateY(${((1 - open) * place.drop - m * place.lift).toFixed(1)}px)`;
-      curtain?.draw({line: glide(t, LINE), open: open * (1 - glide(t, CLOSE)), off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
+      curtain?.draw({line: glide(t, LINE), open, full: glide(t, SPREAD), off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
       if (visible && !still && time >= 0 && (time < DONE || turn !== goal)) wake();
       else last = 0;
     };
