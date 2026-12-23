@@ -5,9 +5,11 @@
 .sound-toggle.is-at-end{bottom:calc(100vw*18.5/1440 - 18px)}
 @media(max-width:699px){.sound-toggle{bottom:48px;height:36px;background:#010101;border-radius:18px;mix-blend-mode:normal}.sound-toggle:before{content:'';position:absolute;inset:-4px}.sound-toggle.is-at-end{bottom:-6px;background:none}}   /* over the last line of the Hero */
 .sound-toggle[aria-pressed=false]{opacity:.35}
+.sound-toggle.is-waiting{opacity:1;animation:sound-waits 1.4s ease-in-out infinite alternate}
+@keyframes sound-waits{to{opacity:.45}}
 .sound-toggle svg{display:block;overflow:hidden}
 .sound-toggle path{fill:none;stroke:currentColor;stroke-width:2;animation:sound-wave 1.2s linear infinite paused}
 .sound-toggle.is-playing path{animation-play-state:running}
 .sound-toggle:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 @keyframes sound-wave{to{transform:translateX(12px)}}   /* one length of the wave */
-@media(prefers-reduced-motion:reduce){.sound-toggle{transition:none}.sound-toggle path{animation:none}}
+@media(prefers-reduced-motion:reduce){.sound-toggle{transition:none;animation:none!important}.sound-toggle path{animation:none}}

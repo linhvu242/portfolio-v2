@@ -24,6 +24,7 @@ export default function SoundToggle() {
   const {text} = useLanguage();
   const [on, setOn] = useState(true);   // at every visit: turning it off lasts until the page is left
   const [playing, setPlaying] = useState(false);
+  const [waiting, setWaiting] = useState(false);   // the browser holds the sound back until the visitor presses
   const [atEnd, setAtEnd] = useState(false);
   const onRef = useRef(on);
   const applyRef = useRef(() => {});
@@ -103,7 +104,7 @@ export default function SoundToggle() {
     pressRef.current = pressed;
     // A mouse sounds as it goes down. A finger may be about to scroll, so it sounds as it is lifted.
     const down = event => {
-      if (event.pointerType === 'mouse') { if (event.button === 0) pressed(); }
+      if (event.pointerType === 'mouse') { if (event.button === 0) pressed(); else start(); }
       else press.set(event.pointerId, [event.clientX, event.clientY]);
     };
     const up = event => {
@@ -134,6 +135,14 @@ export default function SoundToggle() {
     };
   }, []);
 
+  // Sound that is on but not heard would look broken, so the button then says what to do. Not at once: where the
+  // browser allows it, the sound needs a moment to start.
+  useEffect(() => {
+    if (!on || playing) { setWaiting(false); return undefined; }
+    const timer = setTimeout(() => setWaiting(true), 1000);
+    return () => clearTimeout(timer);
+  }, [on, playing]);
+
   // At the end of the page the button steps below the last rule, clear of the large name.
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setAtEnd(entry.intersectionRatio >= 0.9), {threshold: 0.9});
@@ -149,9 +158,9 @@ export default function SoundToggle() {
     pressRef.current();   // within the press itself, or the browser would not let the sound start
   };
 
-  return <button type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}${atEnd ? ' is-at-end' : ''}`} aria-pressed={on}
+  return <button type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}${waiting ? ' is-waiting' : ''}${atEnd ? ' is-at-end' : ''}`} aria-pressed={on && !waiting}
     onClick={toggle}>
-    {text.sound}
+    {waiting ? text.soundWaits : text.sound}
     <svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true">
       <path d="M-12 6.5c2.2 0 3.8-5 6-5s3.8 5 6 5 3.8-5 6-5 3.8 5 6 5 3.8-5 6-5 3.8 5 6 5"/>
     </svg>
