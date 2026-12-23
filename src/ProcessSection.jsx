@@ -8,7 +8,7 @@ import './reveal.css';
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
 const STEPS = 4;     // their names and the headline are in i18n.jsx
-const INTRO = 3.4;   // scroll length of the opening, in viewports
+const INTRO = 2.7;   // scroll length of the opening, in viewports
 const HOLD = 0.4;    // scroll length of each step, in viewports: the whole circle takes about one swipe
 const ENTER = 0.35;  // the opening starts once the stage has come up to this height
 /* The opening is scrubbed by the scroll, so scrolling back up plays it backwards.
@@ -22,9 +22,10 @@ const GROW = [3, 3.4];       // and grows to the size of the drawing
 const FADE = [4.5, 1.8];     // the light goes out, slowly
 const SETTLE = [6.8, 2.6];   // the circle comes up until all of it is on the screen
 const GONE = [6.8, 1.5];     // and the headline leaves
-// The glass shows as soon as the dial does, barely there, and brightens with the scroll to the end.
-const GLASS = [3.1, 8.7];
-const DONE = 11.8;
+// The glass shows as soon as the dial does, barely there, brightens as the dial comes up, and is
+// fully lit just as the dial reaches the middle.
+const GLASS = [3.1, SETTLE[0] + SETTLE[1] - 3.1];
+const DONE = 9.4;
 
 /* The circle of the design: 1180 across in a box of 1250, a tick every 5 degrees, a long one every 30. */
 const TICKS = Array.from({length: 72}, (_, i) => ({angle: i * 5, length: i % 6 ? 11 : 30}));
