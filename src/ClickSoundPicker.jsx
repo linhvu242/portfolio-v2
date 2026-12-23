@@ -27,13 +27,16 @@ export default function ClickSoundPicker() {
   return <main className="click-sounds">
     <h1>Chọn tiếng click</h1>
     <p>Bấm vào từng ô để nghe, bấm lại bao nhiêu lần cũng được. Tiếng bấm sau cùng được dùng trên trang trong trình duyệt này.</p>
-    <ol>{CLICK_SOUNDS.map(({id, name, note}, index) => <li key={id}>
-      <button type="button" aria-pressed={id === chosen} onClick={() => pick(id)}>
-        <span className="click-sounds-number">{index + 1}</span>
-        <strong>{name}</strong>
-        <span>{note}</span>
-      </button>
-    </li>)}</ol>
+    {[['Giọt nước', true], ['Kiểu khác', false]].map(([title, water]) => <section key={title}>
+      <h2>{title}</h2>
+      <ol>{CLICK_SOUNDS.map(({id, name, note, water: isWater = false}, index) => isWater === water && <li key={id}>
+        <button type="button" aria-pressed={id === chosen} onClick={() => pick(id)}>
+          <span>{index + 1}</span>
+          <strong>{name}</strong>
+          <span>{note}</span>
+        </button>
+      </li>)}</ol>
+    </section>)}
     <a href="/">Nghe thử trên trang</a>
   </main>;
 }
