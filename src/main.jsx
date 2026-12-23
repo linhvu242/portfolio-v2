@@ -13,8 +13,10 @@ import SoundToggle from './SoundToggle';
 import './style.css';
 import MotionPlayground from './MotionPlayground';
 import {attachGlassHover} from './glassHover';
-import {LanguageProvider, isAbout, useLanguage} from './i18n';
+import {LanguageProvider, useLanguage} from './i18n';
 import AboutPage from './AboutPage';
+import PageCurtain from './PageCurtain';
+import {navigate, usePage} from './pageTransition';
 
 const HeroPreview = lazy(() => import('./hero-preview'));
 const ClickSoundPicker = lazy(() => import('./ClickSoundPicker'));
@@ -131,7 +133,7 @@ function App(){
      else target?.scrollIntoView({behavior:'auto'});
      return;
    }
-   if(action==='about'){location.assign('/about');return}
+   if(action==='about'){navigate('/about');return}
    if(action==='phone'){location.href='tel:+84369286896';return}
    if(action==='email'){location.href='mailto:Hi.linhvu@gmail.com';return}
    setModal(action);
@@ -142,9 +144,6 @@ function App(){
    if(!modal&&d.open){d.close();lastFocus.current?.focus()}
  },[modal]);
  return <>
-    <CursorLineTrail/>
-    <GlassHover/>
-    <SoundToggle/>
    <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label={text.close}>×</button>
@@ -160,10 +159,19 @@ function App(){
    <div className="sr-only">{text.pageTitle}</div>
  </>;
 }
+/* The two pages. What stays while they change: the music, the cursor and the curtain between them. */
+function Site(){
+ const page=usePage();
+ return <>
+   <CursorLineTrail/>
+   <GlassHover/>
+   <SoundToggle page={page}/>
+   {page==='about' ? <AboutPage/> : <App/>}
+   <PageCurtain/>
+ </>;
+}
 const view = new URLSearchParams(window.location.search).get('view');
 const standaloneWork = view === 'work-867';
-createRoot(document.getElementById('root')).render(<LanguageProvider>{isAbout()
-  ? <><CursorLineTrail/><GlassHover/><SoundToggle/><AboutPage/></>
-  : standaloneWork
+createRoot(document.getElementById('root')).render(<LanguageProvider>{standaloneWork
   ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>
-  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : view === 'click-sounds' ? <Suspense fallback={null}><ClickSoundPicker/></Suspense> : <App/>}</LanguageProvider>);
+  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : view === 'click-sounds' ? <Suspense fallback={null}><ClickSoundPicker/></Suspense> : <Site/>}</LanguageProvider>);

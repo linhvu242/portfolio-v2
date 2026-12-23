@@ -6,6 +6,7 @@ import {SoftText} from './SoftTitle';
 import {useLanguage} from './i18n';
 import usePortfolioScroll from './usePortfolioScroll';
 import {enterOnScreen} from './enterOnScreen';
+import {navigate, whenOpened} from './pageTransition';
 import './reveal.css';
 import './about.css';
 
@@ -59,11 +60,17 @@ export default function AboutPage() {
   const goTo = section => {
     const id = section === 'about' ? 'top' : section;
     const target = document.getElementById(id);
-    if (!target) { window.location.assign(`/#${id}`); return; }   // on the home page
+    if (!target) { navigate(`/#${id}`); return; }   // on the home page
     lenisRef.current?.scrollTo(target, {immediate: window.matchMedia('(prefers-reduced-motion: reduce)').matches});
   };
-  useEffect(() => enterOnScreen([...textRef.current.children], '8%', createQueue()), []);
-  useEffect(() => enterOnScreen([endRef.current], '8%'), []);
+  useEffect(() => {
+    let stop;
+    const cancel = whenOpened(() => {
+      const stops = [enterOnScreen([...textRef.current.children], '8%', createQueue()), enterOnScreen([endRef.current], '8%')];
+      stop = () => stops.forEach(end => end());
+    });
+    return () => { cancel(); stop?.(); };
+  }, []);
   return <><main id="top" className="about-page">
     <header className="about-bar">
       <a className="about-logo" href="/" aria-label={nav.home}>

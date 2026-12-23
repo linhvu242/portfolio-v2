@@ -2,6 +2,7 @@ import {useEffect, useRef} from 'react';
 import Lenis from 'lenis';
 import Snap from 'lenis/snap';
 import 'lenis/dist/lenis.css';
+import {isLeaving} from './pageTransition';
 
 export default function usePortfolioScroll(modalOpen) {
   const lenisRef = useRef(null);
@@ -30,6 +31,7 @@ export default function usePortfolioScroll(modalOpen) {
     updateMotion();
     motion.addEventListener('change', updateMotion);
     const onHistory = () => {
+      if (isLeaving()) return;
       const id = window.location.hash.slice(1) || 'top';
       const target = document.getElementById(id);
       if (target) lenis.scrollTo(target, {immediate: true});

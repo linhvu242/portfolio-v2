@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {CANVAS_MARGIN, createCollage} from './collageScene';
+import {whenOpened} from './pageTransition';
 import './about-collage.css';
 
 /* The collage in the pieces it was made of, from back to front; lengths are pixels of the 1376 x 1143 artwork, angles
@@ -48,7 +49,7 @@ export default function AboutCollage({label}) {
       }
     };
     const timer = setTimeout(plain, PATIENCE);
-    Promise.all(images.map(image => image.decode())).then(() => { clearTimeout(timer); start(); }, () => { clearTimeout(timer); plain(); });
+    Promise.all(images.map(image => image.decode())).then(() => { clearTimeout(timer); whenOpened(start); }, () => { clearTimeout(timer); plain(); });
     reduced.addEventListener('change', plain);
     return () => {
       current = false;

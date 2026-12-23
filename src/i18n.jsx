@@ -3,11 +3,9 @@
  * browser. The panels that tune the effects are tools for the owner and are not translated.
  */
 import React, {createContext, useContext, useEffect, useState} from 'react';
+import {usePage} from './pageTransition';
 
 const STORAGE_KEY = 'portfolio-language';
-
-/** The About page has an address of its own; the rest is one page. */
-export const isAbout = () => /^\/about\/?$/.test(window.location.pathname);
 
 /* When the work as a designer began: the years on the About page count up by themselves each time this month comes round.
    The CVs are fixed files and have their own number. */
@@ -158,9 +156,10 @@ function savedLanguage() {
 export function LanguageProvider({children}) {
   const [language, setLanguage] = useState(savedLanguage);
   const text = TEXT[language];
+  const page = usePage();
+  useEffect(() => { document.title = page === 'about' ? text.about.pageTitle : text.pageTitle; }, [page, text]);
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = isAbout() ? text.about.pageTitle : text.pageTitle;
     document.querySelector('meta[name="description"]')?.setAttribute('content', text.pageDescription);
     try { localStorage.setItem(STORAGE_KEY, language); } catch (error) { /* storage unavailable */ }
     document.body.getBoundingClientRect();   // lays the new words out, so the fonts they need are already loading

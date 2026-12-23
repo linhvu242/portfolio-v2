@@ -7,6 +7,7 @@
  * Links and buttons are plain CSS, see glass-hover.css. Touch and reduced motion get none of this.
  */
 import {createGlassText} from './glassText';
+import {PAGE_LEAVING} from './pageTransition';
 import './glass-hover.css';
 
 const TITLES = '.work-design-title, .work-design-count, .process-title, .site-footer-pitch h2, .site-footer-name, .about-intro h1';
@@ -89,7 +90,7 @@ export function attachGlassHover(label) {
   let frame = 0, last = 0, scrolled = false;
 
   const aim = target => {
-    const free = target instanceof Element && !target.closest(COVERS);
+    const free = target instanceof Element && !target.closest(COVERS) && !label.closest('[inert]');   // inert: the page is being changed
     mouse.on = free;
     lens.media = free ? target.closest('.work-design-card')?.querySelector('.work-design-media') ?? null : null;
     if (lens.media) {   // the card is a little larger than the picture, which may still be coming in
@@ -196,6 +197,7 @@ export function attachGlassHover(label) {
   window.addEventListener('pointermove', move, {passive: true});
   window.addEventListener('scroll', scroll, {passive: true});
   window.addEventListener('blur', leave);
+  window.addEventListener(PAGE_LEAVING, leave);
   document.documentElement.addEventListener('mouseleave', leave);
   reduced.addEventListener('change', leave);
   return () => {
@@ -207,6 +209,7 @@ export function attachGlassHover(label) {
     window.removeEventListener('pointermove', move);
     window.removeEventListener('scroll', scroll);
     window.removeEventListener('blur', leave);
+    window.removeEventListener(PAGE_LEAVING, leave);
     document.documentElement.removeEventListener('mouseleave', leave);
     reduced.removeEventListener('change', leave);
   };

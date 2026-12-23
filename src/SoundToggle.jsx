@@ -20,7 +20,7 @@ const sectionInView = () => ['contact', 'process', 'work', 'top'].find(id =>
  * lets it. Most play no sound before the visitor has touched the page, so there the first click, tap, swipe or
  * key starts it.
  */
-export default function SoundToggle() {
+export default function SoundToggle({page}) {
   const {text} = useLanguage();
   const [on, setOn] = useState(true);   // at every visit: turning it off lasts until the page is left
   const [playing, setPlaying] = useState(false);
@@ -148,7 +148,7 @@ export default function SoundToggle() {
     const observer = new IntersectionObserver(([entry]) => setAtEnd(entry.intersectionRatio >= 0.9), {threshold: 0.9});
     observer.observe(document.querySelector('.site-footer-sign'));
     return () => observer.disconnect();
-  }, []);
+  }, [page]);
 
   const toggle = () => {
     // Whoever presses it while the browser still holds the sound back wants to hear it, not to turn it off.

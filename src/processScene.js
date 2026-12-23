@@ -75,6 +75,7 @@ export function createProcessScene(canvas, first = 0, streak = 0) {
       material.dispose();
       layers.forEach(layer => layer.dispose());
       renderer.dispose();
+      renderer.forceContextLoss();
     }
   };
 }

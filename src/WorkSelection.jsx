@@ -127,7 +127,7 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
       renderer.render(scene,camera);node.style.opacity='1';const original=node.previousElementSibling;if(original)original.style.visibility='hidden';}
       raf=requestAnimationFrame(frame);}
     raf=requestAnimationFrame(frame);
-    return()=>{dead=true;cancelAnimationFrame(raf);observer.disconnect();texture.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.domElement.remove();node.style.opacity='0';const original=node.previousElementSibling;if(original)original.style.visibility='';};
+    return()=>{dead=true;cancelAnimationFrame(raf);observer.disconnect();texture.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();node.style.opacity='0';const original=node.previousElementSibling;if(original)original.style.visibility='';};
   },[src,enabled,settingsRef,progressRef,index]);
   return <span ref={host} aria-hidden="true" style={{position:'absolute',inset:0,opacity:0,pointerEvents:'none',background:'#010101',border:0,outline:'none',boxShadow:'none'}}/>;
 }

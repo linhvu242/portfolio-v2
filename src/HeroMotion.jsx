@@ -5,6 +5,7 @@ import MorphGlass from './MorphGlass';
 import {TUNING} from './tuning';
 import {createClock, loadSettings, saveSettings} from './morphClock';
 import {MORPH_DEFAULTS, MORPH_SCHEMA, phasesOf} from './morphTimeline';
+import {holdCurtain, whenOpened} from './pageTransition';
 import './glass-settings.css';
 
 /* The centrepiece of the Hero: mercury that becomes a glass cube, and the panel that tunes it. */
@@ -15,6 +16,10 @@ export default function HeroMotion() {
   const [clock] = useState(() => createClock(() => document.querySelector('.hero-artboard'), () => live.current));
   const [failed, setFailed] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
+
+  const [letCurtainGo] = useState(holdCurtain);
+  // The glass is ready: it starts, together with the text, as soon as it can be seen.
+  const begin = patch => { letCurtainGo(); whenOpened(() => clock.set({...patch, playing: true})); };
 
   // Hold the entrance of the text until the glass is compiled, so both always start together.
   useLayoutEffect(() => clock.syncPage(), [clock]);
@@ -31,13 +36,13 @@ export default function HeroMotion() {
   }, [clock]);
 
   const fail = () => {
-    clock.set({t: phasesOf(live.current).idle, playing: true});   // shows the text right away
+    begin({t: phasesOf(live.current).idle});   // shows the text right away
     setFailed(true);
   };
   if (failed) return <LiquidGlassHero/>;
   return <>
     <MorphGlass clock={clock} settings={live} onFail={fail} onVisible={setOnScreen}
-      onReady={() => clock.set({playing: true})}
+      onReady={() => begin()}
       onTouch={(t, touch) => clock.set({t, touch, playing: true, hurried: false})}/>
     {TUNING && onScreen && <MotionSettings settings={settings}
       onChange={(k, v) => setSettings(s => ({...s, [k]: v}))} onReset={() => setSettings({...MORPH_DEFAULTS})}
