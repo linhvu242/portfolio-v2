@@ -31,11 +31,11 @@
   75%{color:rgb(255 190 96)}
   100%{opacity:1;color:#fff;filter:blur(0) brightness(1);transform:none;text-shadow:0 0 .08em rgb(255 74 31/0),0 0 .08em rgb(47 107 255/0)}
 }
-/* Grain over a title letter while it is soft; --clear goes from 0 (full grain) to 1 (none). It lies on a
+/* Grain over a title letter while it is soft; --clear goes from 0 (full grain) to 1 (none), and --near brings some back under the mouse (glassHover.js). It lies on a
    box around the letter, so the stretching of the letter does not stretch the grain. The mask ends at that
    box, so it has room for the blur, taken back by the margin. */
 @property --clear{syntax:'<number>';inherits:false;initial-value:1}
-.soft-grain{mask-image:url(./grain.png),linear-gradient(rgb(0 0 0/var(--clear)) 0 0);mask-size:160px;--room:.8em;box-sizing:content-box;padding:var(--room);margin:calc(-1*var(--room));pointer-events:none}
+.soft-grain{mask-image:url(./grain.png),linear-gradient(rgb(0 0 0/calc(var(--clear) - .3*var(--near,0))) 0 0);mask-size:160px;--room:.8em;box-sizing:content-box;padding:var(--room);margin:calc(-1*var(--room));pointer-events:none}
 @keyframes clear-grain{0%,35%{--clear:0}to{--clear:1}}
 
 .soft-word{display:inline-block;white-space:nowrap}

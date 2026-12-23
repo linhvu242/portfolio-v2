@@ -1,11 +1,13 @@
 /*
  * The letters of a large title bend around the mouse as if glass passed over them, with no glass to be
- * seen. glassHover.js hides the letters near the mouse; here they are painted into a texture as they are
- * and drawn over the page in the same place, bent. The bend is flat at the edge of its reach, so they
- * join the letters around them.
+ * seen. glassHover.js hides the letters near the mouse; here they are painted into a texture with the ink
+ * they have at that moment, and drawn over the page in the same place, bent, split into colours, a little
+ * soft and grainy. All of it fades to nothing at the edge of its reach, so they join the letters around.
  */
 import * as THREE from 'three';
 import {BEND} from './glassBend';
+
+const ROOM = 0.8;   // em around a letter, --room in reveal.css
 
 const VERTEX = /* glsl */`
   uniform vec4 uRect;     // of the picture in the window: left, top, width, height, px
@@ -23,7 +25,7 @@ const FRAGMENT = /* glsl */`
   uniform vec4 uRect;
   uniform vec2 uSheet;     // size of the whole texture, px of the window
   uniform vec2 uMouse, uPull;
-  uniform float uReach, uOn, uTime, uForce;
+  uniform float uReach, uOn, uTime, uSoft, uForce;
   varying vec2 vAt;
   ${BEND}
   vec4 letters(vec2 at) {
@@ -33,14 +35,29 @@ const FRAGMENT = /* glsl */`
   }
 
   void main() {
-    vec2 way = bendWay((vAt - uMouse) / uReach, uTime, uPull) * uOn * uForce * uReach;
-    // Four looks within the pixel keep the borders smooth where the letters are pressed together.
-    vec2 x = dFdx(vAt + way) * 0.25, y = dFdy(vAt + way) * 0.25, at = vAt + way;
-    gl_FragColor = 0.25 * (letters(at + x + y) + letters(at + x - y) + letters(at - x + y) + letters(at - x - y));
+    vec2 q = (vAt - uMouse) / uReach;
+    float field = max(1.0 - dot(q, q), 0.0) * uOn;
+    vec2 way = bendWay(q, uTime, uPull) * uOn * uForce * uReach;
+
+    float turn = 6.2832 * fract(sin(dot(gl_FragCoord.xy, vec2(41.3, 289.1))) * 4378.5);
+    vec3 rgb = vec3(0.0), cover = vec3(0.0);
+    for (int i = 0; i < 8; i++) {
+      float k = (float(i) + 0.5) / 8.0, a = turn + float(i) * 2.4;
+      vec2 soft = vec2(cos(a), sin(a)) * sqrt(k) * uSoft * field;
+      for (int c = 0; c < 3; c++) {
+        float split = 1.0 + (float(c) - 1.0 + (k - 0.5) * 0.45) * 0.26;
+        vec4 ink = letters(vAt + way * split + soft);
+        rgb[c] += ink[c] / 8.0;
+        cover[c] += ink.a / 8.0;
+      }
+    }
+    float grain = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+    float clear = 1.0 - 0.38 * grain * smoothstep(0.0, 0.5, field);
+    gl_FragColor = vec4(rgb, max(cover.r, max(cover.g, cover.b))) * clear;
   }
 `;
 
-/** Returns null when there is no WebGL: the letters then stay as they are. */
+/** Returns null when there is no WebGL: the letters then keep their colours but do not bend. */
 export function createGlassText() {
   const canvas = document.createElement('canvas');
   canvas.className = 'glass-text';
@@ -61,7 +78,7 @@ export function createGlassText() {
   const uniforms = {
     uLetters: {value: texture}, uRect: {value: new THREE.Vector4()}, uWindow: {value: new THREE.Vector2()}, uSheet: {value: new THREE.Vector2()},
     uMouse: {value: new THREE.Vector2()}, uPull: {value: new THREE.Vector2()},
-    uReach: {value: 1}, uOn: {value: 0}, uTime: {value: 0}, uForce: {value: 1}
+    uReach: {value: 1}, uOn: {value: 0}, uTime: {value: 0}, uSoft: {value: 0}, uForce: {value: 1}
   };
   const material = new THREE.ShaderMaterial({
     uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT,
@@ -84,7 +101,14 @@ export function createGlassText() {
   window.addEventListener('resize', resize);
 
   const shapes = new Map();   // svg path data -> Path2D
-  const paintLetter = letter => {
+  const paintLetter = (letter, {near, x, y, reach, em}, inkOf) => {
+    const outer = letter.getBoundingClientRect(), scale = outer.width / letter.offsetWidth, room = ROOM * em * scale;
+    const cx = outer.left + room + x * scale, cy = outer.top + room + y * scale;
+    // A little paler than on the page, so that the split of the light shows at the borders.
+    const ink = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach * scale);
+    inkOf(near * 0.75).forEach(([at, colour]) => ink.addColorStop(at, colour));
+    ctx.save();
+    ctx.fillStyle = ink;
     const glyph = letter.firstElementChild, path = letter.querySelector('path');
     if (path) {
       const svg = path.ownerSVGElement, box = svg.getBoundingClientRect(), view = svg.viewBox.baseVal, d = path.getAttribute('d');
@@ -99,20 +123,20 @@ export function createGlassText() {
       const box = range.getBoundingClientRect(), size = parseFloat(style.fontSize), font = px => `${style.fontWeight} ${px}px ${style.fontFamily}`;
       ctx.font = font(size);
       const {fontBoundingBoxAscent: up, fontBoundingBoxDescent: under} = ctx.measureText(glyph.textContent);
-      const scale = letter.getBoundingClientRect().width / letter.offsetWidth;   // the sections are scaled to the window
-      ctx.font = font(size * scale);
+      ctx.font = font(size * scale);   // the sections are scaled to the window
       ctx.fillText(glyph.textContent, box.left, box.top + (box.height - (up + under) * scale) / 2 + up * scale);
     }
+    ctx.restore();
   };
 
   return {
     get ready() { return ready; },
-    /** letters: the elements to draw. The rest as in glassHover.js. */
-    draw({letters, x, y, on, reach, force, pull, time}) {
-      canvas.style.visibility = letters.length ? 'visible' : 'hidden';
-      if (!letters.length) return;
+    /** letters: Map of element -> its state in glassHover.js. inkOf(near): [[offset, colour]]. The rest in window px. */
+    draw({letters, inkOf, x, y, on, reach, force, pull, time, soft}) {
+      canvas.style.visibility = letters.size ? 'visible' : 'hidden';
+      if (!letters.size) return;
       let left = Infinity, top = Infinity, right = 0, foot = 0;
-      letters.forEach(letter => {
+      letters.forEach((state, letter) => {
         const box = letter.getBoundingClientRect();
         left = Math.min(left, box.left); top = Math.min(top, box.top);
         right = Math.max(right, box.right); foot = Math.max(foot, box.bottom);
@@ -130,8 +154,7 @@ export function createGlassText() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, picture.width, picture.height);
       ctx.setTransform(ratio, 0, 0, ratio, -left * ratio, -top * ratio);
-      ctx.fillStyle = '#fff';
-      letters.forEach(paintLetter);
+      letters.forEach((state, letter) => paintLetter(letter, state, inkOf));
       texture.needsUpdate = true;
 
       uniforms.uRect.value.set(left, top, wide, high);
@@ -141,6 +164,7 @@ export function createGlassText() {
       uniforms.uReach.value = reach;
       uniforms.uOn.value = on;
       uniforms.uTime.value = time;
+      uniforms.uSoft.value = soft;
       uniforms.uForce.value = force;
       renderer.render(scene, camera);
     },

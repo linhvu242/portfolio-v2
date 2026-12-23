@@ -89,9 +89,21 @@ function Cloth({src,settingsRef,enabled,progressRef,index}){
       }`,fragmentShader:`
       uniform sampler2D tex;uniform float light,shadow,grain,roughness,specular,contrast,ambient,angle,exposure,bend,flow;uniform vec2 mouse,reach,pull;varying vec2 vUv;varying float slope;varying vec3 vNormal;
       ${BEND}
-      void main(){
-      // Around the mouse the picture bends like the letters of the titles.
-      vec4 c=texture2D(tex,vUv+bendWay((vUv-mouse)/reach,flow,pull)*bend*reach);
+      void main(){vec4 c=texture2D(tex,vUv);
+      // Inside the ring at the mouse the picture bends like the letters of the titles, but here in the colours of the
+      // glass: split, a little soft and grainy. The gradients are taken out here, or the edge would show as a dashed line.
+      vec2 q=(vUv-mouse)/reach,dx=dFdx(vUv),dy=dFdy(vUv);float field=max(1.-dot(q,q),0.)*bend;
+      if(field>0.){
+        vec2 way=bendWay(q,flow,pull)*bend;vec3 sum=vec3(0.);
+        float turn=6.2832*fract(sin(dot(gl_FragCoord.xy,vec2(41.3,289.1)))*4378.5);
+        for(int i=0;i<6;i++){float k=(float(i)+.5)/6.,a=turn+float(i)*2.4;vec2 soft=vec2(cos(a),sin(a))*sqrt(k)*.006*field;
+          for(int j=0;j<3;j++)sum[j]+=textureGrad(tex,vUv+(way*(1.+(float(j)-1.+(k-.5)*.45)*.26)+soft)*reach,dx,dy)[j]/6.;}
+        float r=length(q);
+        vec3 tint=mix(vec3(.10,.26,1.),vec3(.72,.12,.66),smoothstep(.15,.45,r));tint=mix(tint,vec3(1.,.17,.06),smoothstep(.45,.66,r));tint=mix(tint,vec3(1.,.62,.24),smoothstep(.66,.85,r));
+        float light=dot(sum,vec3(.2126,.7152,.0722));
+        c.rgb=mix(sum,tint*(light*1.5+.03),.3*smoothstep(0.,.5,field));
+        c.rgb*=1.-.22*fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*smoothstep(0.,.5,field);
+      }
       vec3 n=normalize(vNormal);vec3 l=normalize(vec3(cos(angle),sin(angle),1.));float diffuse=dot(n,l)-l.z;float shine=pow(max(dot(n,normalize(l+vec3(0.,0.,1.))),0.),mix(100.,4.,roughness));float noise=fract(sin(dot(floor(vUv*1200.),vec2(12.9898,78.233)))*43758.5453)-.5;c.rgb=(c.rgb-.5)*contrast+.5;c.rgb=c.rgb*(ambient+max(diffuse,0.)*light-min(max(-diffuse,0.)*shadow,.8))+shine*specular*.2+noise*grain;c.rgb*=exposure;gl_FragColor=c;
       #include <colorspace_fragment>
       }
