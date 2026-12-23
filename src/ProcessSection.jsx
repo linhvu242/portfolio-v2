@@ -31,13 +31,22 @@ const TICKS = Array.from({length: 72}, (_, i) => ({angle: i * 5, length: i % 6 ?
    `from` is how a part looks before its turn; v goes 0 to 1 over the turn. The third is the one in use; ?chu=1, 2 or 4 shows another. */
 const px = (v, most) => `blur(${((1 - v) * most).toFixed(3)}em)`;
 const EFFECTS = {
-  1: {stagger: 0.05, show: v => clamp(v * 2.5), filter: v => `${px(v, 0.2)} brightness(${v})`},
-  2: {stagger: 0.05, show: () => 1, filter: v => `${px(v, 0.2)} brightness(${0.3 + 0.7 * v})`},
-  3: {stagger: 0.05, show: v => clamp(v * 4), filter: v => `${px(v, 0.2)} brightness(${0.5 + 0.5 * v})`,
+  1: {stagger: 0.05, show: v => clamp(v * 4), filter: v => `${px(v, 0.2)} brightness(${0.75 + 0.25 * v})`},
+  2: {stagger: 0.05, show: () => 1, filter: v => `${px(v, 0.2)} brightness(${0.75 + 0.25 * v})`},
+  3: {stagger: 0.05, show: v => clamp(v * 4), filter: v => `${px(v, 0.2)} brightness(${0.8 + 0.2 * v})`,
       transform: v => `scale(${1 + 0.8 * (1 - v)}, ${1 - 0.9 * (1 - v)})`},
   4: {stagger: 0.04, words: true, ease: v => Math.sin(v * Math.PI / 2), show: v => v, filter: v => px(v, 0.17),
       transform: v => `skewX(${-20 * (1 - v)}deg)`}
 };
+/* While a part is still soft it carries the colours the glass splits light into: blue, then magenta,
+   red and amber, and white once it is sharp. The turns overlap, so a spectrum runs along the sweep. */
+const SPECTRUM = [[47, 107, 255], [200, 62, 196], [255, 74, 31], [255, 190, 96], [255, 255, 255]];
+const colour = v => {
+  const at = v * (SPECTRUM.length - 1), i = Math.min(SPECTRUM.length - 2, Math.floor(at));
+  return `rgb(${SPECTRUM[i].map((from, k) => Math.round(mix(from, SPECTRUM[i + 1][k], at - i))).join(' ')})`;
+};
+// The two ends of the spectrum, pulled apart to either side as at the edge of the glass.
+const split = v => `${(-0.09 * (1 - v)).toFixed(3)}em 0 .08em rgb(255 74 31 / ${(1 - v).toFixed(2)}), ${(0.09 * (1 - v)).toFixed(3)}em 0 .08em rgb(47 107 255 / ${(1 - v).toFixed(2)})`;
 const TURN = 0.5;   // length of one turn, next to the stagger between turns (the library's default)
 
 const clamp = value => Math.min(1, Math.max(0, value));
@@ -114,6 +123,8 @@ export default function ProcessSection() {
         seen[i] = key;
         part.style.opacity = opacity;
         part.style.filter = v < 1 && opacity > 0 ? effect.filter(v) : 'none';
+        part.style.color = v < 1 ? colour(v) : '';
+        part.style.textShadow = v < 1 && opacity > 0 ? split(v) : 'none';
         if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
       });
       curtain?.draw({line: glide(t, LINE), open, full: glide(t, SPREAD), off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
