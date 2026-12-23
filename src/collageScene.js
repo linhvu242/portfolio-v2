@@ -2,15 +2,12 @@
  * The collage of the About page seen through the glass of the site, on one canvas.
  *   coming in  each piece starts as a flat streak of light and opens into the picture, split into colours and
  *              coloured on the way like the letters of the titles (soft-letter in reveal.css)
- *   the mouse  carries a drop of clear glass like those of the Hero: the middle only enlarges a little, so that the
- *              pictures stay readable, and the rim bends them and splits their light; the pieces lean and shift a
- *              little, the near ones more than the far ones
+ *   the mouse  makes the pieces lean and shift a little, the near ones more than the far ones
  *   at rest    now and then a slanted light runs over the pictures, also where there is no mouse
  * It only draws while something moves. Lengths are pixels of the artwork.
  */
 const START = 0.2, OPEN = 1.6;          // seconds: before the first piece, and for each piece
 const SWEEP = 1.9, REST = 7;            // seconds: one run of the light, and from one to the next
-const REACH = 165;                      // radius of the drop at the mouse
 const MARGIN = 0.14;                    // the canvas is larger than the artwork by this on each side, for the light
 
 const VERTEX = `#version 300 es
@@ -21,8 +18,8 @@ precision highp float;
 uniform sampler2D ${Array.from({length: count}, (_, i) => `uPicture${i}`).join(',')};
 uniform vec4 uPlace[${count}];   // middle, width and height
 uniform vec4 uPose[${count}];    // shift, angle, how far it has come in
-uniform vec2 uCanvas, uFrom, uMouse, uPull;
-uniform float uPixel, uDrop, uFlow, uSweep;
+uniform vec2 uCanvas, uFrom;
+uniform float uPixel, uSweep;
 out vec4 result;
 float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
 float bell(float d,float w){return exp(-d*d/(w*w));}
@@ -66,21 +63,14 @@ void main(){
   vec2 slant=normalize(vec2(1.,.42));
   float line=dot(at,slant)-uSweep,pass=bell(line,95.);
   at-=slant*line/95.*pass*7.;
-  // the drop of glass at the mouse, drawn out a little on its way and never quite round
-  float size=${REACH}.*mix(.35,1.,uDrop);
-  vec2 q=(at-uMouse)/size;
-  q-=uPull*dot(q,uPull)*.3;
-  float turn=atan(q.y,q.x),r=length(q)*(1.+.022*sin(turn*3.+uFlow*1.4)+.016*sin(turn*2.-uFlow*1.1));
-  float drop=smoothstep(1.,1.-2.5*uPixel/size,r)*min(1.,uDrop*1.6);
-  vec2 way=-q*size*(.13+.62*pow(min(r,1.),6.))*drop;
-  bool split=drop>0.||pass>.02;
+  bool split=pass>.02;
   for(int i=0;i<${count};i++)split=split||(uPose[i].w>0.&&uPose[i].w<1.);
   vec4 c;
   if(split){
     vec3 rgb=vec3(0.),whole=vec3(0.);float a=0.;
     for(int k=0;k<9;k++){
       float w=(float(k)+noise)/9.;vec3 band=spectrum(w);
-      vec4 one=pieces(at+way*(1.+(w-.5)*.42)+slant*(w-.5)*pass*9.,w);
+      vec4 one=pieces(at+slant*(w-.5)*pass*9.,w);
       rgb+=one.rgb*band;whole+=band;a+=one.a/9.;
     }
     c=vec4(rgb/whole,a);
@@ -89,13 +79,6 @@ void main(){
   float bright=dot(c.rgb,vec3(.2126,.7152,.0722));
   vec3 fan=vec3(bell(line+26.,60.),bell(line,60.),bell(line-26.,60.));
   c.rgb+=fan*(.10*c.a+.30*bright);
-  // the drop: darker towards its rim, a thin coloured edge that is brightest up left, and the reflection of a lamp
-  if(drop>0.){
-    c.rgb*=1.-.35*drop*smoothstep(.72,1.,r);
-    float lit=.35+.65*pow(.5+.5*cos(turn+2.3),2.);
-    c.rgb+=mix(spectrum(.5+.5*sin(turn*1.5+uFlow*.35)),vec3(1.),.35)*bell(r-.965,.03)*lit*.75*drop;
-    c.rgb+=vec3(.95,.97,1.)*bell(length((q-vec2(-.42,-.6))*vec2(1.,1.5)),.11)*.55*drop;
-  }
   vec2 rim=min(frag,uCanvas-frag)/uCanvas;
   c*=smoothstep(0.,.07,min(rim.x,rim.y));   // nothing ends at the edge of the canvas
   result=vec4(c.rgb,clamp(max(c.a,max(c.r,max(c.g,c.b))),0.,1.));
@@ -122,7 +105,7 @@ export function createCollage({host, canvas, pieces, images, width, height, onLo
   gl.enableVertexAttribArray(gl.getAttribLocation(program, 'p'));
   gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0);
   const at = name => gl.getUniformLocation(program, name);
-  const uniforms = Object.fromEntries(['uPose', 'uCanvas', 'uFrom', 'uMouse', 'uPull', 'uPixel', 'uDrop', 'uFlow', 'uSweep'].map(name => [name, at(name)]));
+  const uniforms = Object.fromEntries(['uPose', 'uCanvas', 'uFrom', 'uPixel', 'uSweep'].map(name => [name, at(name)]));
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   images.forEach((image, i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
@@ -138,18 +121,14 @@ export function createCollage({host, canvas, pieces, images, width, height, onLo
 
   const last = Math.max(...pieces.map(piece => piece.at)) + START + OPEN;
   const poses = pieces.map(piece => ({x: 0, y: 0, angle: piece.angle}));
-  const mouse = {x: width / 2, y: height / 2, toX: width / 2, toY: height / 2, drop: 0, on: false, leanX: 0, leanY: 0};
-  let time = 0, flow = 0, sweepAt = last - 0.3, before = 0, frame = 0, timer = 0, visible = false, disposed = false;
+  const mouse = {x: 0, y: 0, on: false, leanX: 0, leanY: 0};   // on the artwork, and how far from the middle of the window
+  let time = 0, sweepAt = last - 0.3, before = 0, frame = 0, timer = 0, visible = false, disposed = false;
   let quality = 1, slow = 0;
 
   const draw = () => {
     const sweep = (time - sweepAt) / SWEEP, far = width * 1.35 + 300;
     gl.uniform4fv(uniforms.uPose, pieces.flatMap((piece, i) =>
       [poses[i].x, poses[i].y, poses[i].angle, Math.min(1, Math.max(0, (time - START - piece.at) / OPEN))]));
-    gl.uniform2f(uniforms.uMouse, mouse.x, mouse.y);
-    gl.uniform2f(uniforms.uPull, Math.max(-1, Math.min(1, (mouse.toX - mouse.x) / REACH)), Math.max(-1, Math.min(1, (mouse.toY - mouse.y) / REACH)));
-    gl.uniform1f(uniforms.uDrop, mouse.drop);
-    gl.uniform1f(uniforms.uFlow, flow);
     gl.uniform1f(uniforms.uSweep, sweep > 0 && sweep < 1 ? -300 + far * sweep * sweep * (3 - 2 * sweep) : -9999);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -180,12 +159,8 @@ export function createCollage({host, canvas, pieces, images, width, height, onLo
     before = now;
     time += delta;
     const ease = rate => 1 - Math.exp(-delta * rate);
-    mouse.x += (mouse.toX - mouse.x) * ease(11);
-    mouse.y += (mouse.toY - mouse.y) * ease(11);
-    mouse.drop += ((mouse.on && time > last - 0.4 ? 1 : 0) - mouse.drop) * ease(mouse.on ? 7 : 4);
-    if (mouse.drop > 0.002) flow += delta;
-    const over = mouse.on ? under(mouse.toX, mouse.toY) : -1;
-    let moving = mouse.drop > 0.002 || mouse.on;
+    const over = mouse.on ? under(mouse.x, mouse.y) : -1;
+    let moving = false;
     pieces.forEach((piece, i) => {
       const pose = poses[i], x = -mouse.leanX * piece.depth * 42, y = -mouse.leanY * piece.depth * 42;
       const angle = i === over ? piece.over : piece.angle;
@@ -215,11 +190,9 @@ export function createCollage({host, canvas, pieces, images, width, height, onLo
     const box = host.getBoundingClientRect();
     if (box.bottom < 0 || box.top > window.innerHeight) { mouse.on = false; return; }
     const x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height;
-    const was = mouse.on;
     mouse.on = x > 0 && x < 1 && y > 0 && y < 1;
-    mouse.toX = x * width;
-    mouse.toY = y * height;
-    if (mouse.on && !was && mouse.drop < 0.05) { mouse.x = mouse.toX; mouse.y = mouse.toY; }   // it opens where the mouse comes in
+    mouse.x = x * width;
+    mouse.y = y * height;
     mouse.leanX = Math.max(-0.5, Math.min(0.5, event.clientX / window.innerWidth - 0.5));
     mouse.leanY = Math.max(-0.5, Math.min(0.5, event.clientY / window.innerHeight - 0.5));
     wake();
