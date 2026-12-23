@@ -10,7 +10,8 @@ const PIECES = [
   {name: 'portrait', x: 244, y: 200, width: 351, height: 448, at: 0.14, depth: 0.6, angle: 0, over: 2},
   {name: 'clip', x: 440, y: 96, width: 120, height: 210, at: 0.34, depth: 0.68, angle: 0, over: -4},
   {name: 'laptop', x: 14, y: 691, width: 720, height: 437, at: 0.5, depth: 0.9, angle: 0, over: -2},
-  {name: 'mouse', x: 940, y: 619, width: 424, height: 522, at: 0.8, depth: 1.2, angle: 0, over: 3}
+  {name: 'mouse', x: 940, y: 619, width: 424, height: 522, at: 0.8, depth: 1.2, angle: 0, over: 3},
+  {name: 'earbuds', x: 664, y: 879, width: 324, height: 219, at: 1, depth: 1.4, angle: 0, over: -5}
 ];
 const PATIENCE = 4000;   // ms to wait for pictures that are still loading
 

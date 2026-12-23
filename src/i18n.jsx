@@ -64,7 +64,7 @@ const TEXT = {
         {name: 'Arena Multimedia', years: '2018 – 2020', detail: 'Graphic Design'},
         {name: 'University of Labour and Social Affairs', years: '2017 – 2021', detail: 'Bachelor’s degree in Psychology'}
       ],
-      collage: 'Linh Vu at work, with a photo of the Ho Chi Minh Mausoleum in Hanoi, a laptop and a mouse'
+      collage: 'Linh Vu at work, with a photo of the Ho Chi Minh Mausoleum in Hanoi, a laptop, a mouse and a pair of earbuds'
     },
     linkedin: 'Contact me at'
   },
@@ -131,7 +131,7 @@ const TEXT = {
         {name: 'Arena Multimedia', years: '2018 – 2020', detail: 'Thiết kế đồ họa'},
         {name: 'Đại học Lao động – Xã hội', years: '2017 – 2021', detail: 'Cử nhân Tâm lý học'}
       ],
-      collage: 'Linh Vũ đang làm việc, cùng ảnh Lăng Chủ tịch Hồ Chí Minh ở Hà Nội, laptop và chuột'
+      collage: 'Linh Vũ đang làm việc, cùng ảnh Lăng Chủ tịch Hồ Chí Minh ở Hà Nội, laptop, chuột và tai nghe'
     },
     linkedin: 'Liên hệ với tôi qua'
   }
