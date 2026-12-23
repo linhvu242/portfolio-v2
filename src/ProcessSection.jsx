@@ -13,8 +13,11 @@ const HOLD = 0.8;    // scroll length of each step, in viewports
 const ENTER = 0.35;  // the opening starts by itself once the stage has come up to this height
 /* When each part appears after the opening starts, in seconds: [start, length].
    Light comes in, the headline lights up from its foot, then the content arrives. */
-const LINE = [0, 1], OPEN = [0.8, 2.4], LIT = [1.2, 2.4], NOTE_LIT = [2.4, 1.2], OFF = [3.9, 1.5], GLASS = [3.9, 1.7];
-const DONE = 5.7;
+const LINE = [0, 1.4], OPEN = [1.2, 2.4], LIT = [1.6, 2.4], NOTE_LIT = [2.8, 1.2];
+const CLOSE = [4.1, 1.7];   // the two masses come back together, leaving the line
+const GLASS = [4.9, 1.8];   // the glass appears while the line is still lit
+const FADE = [6.6, 2.8];    // then the line goes out, slowly
+const DONE = 9.4;
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
@@ -51,7 +54,7 @@ export default function ProcessSection() {
       last = now;
       clock += delta;
       const still = reduced.matches, goal = step * 90;
-      if (time >= 0) time = still ? DONE : Math.min(DONE, time + delta * (moved > 0.15 ? 3 : 1));   // hurry when the reader scrolls on
+      if (time >= 0) time = still ? DONE : Math.min(DONE, time + delta * (moved > 0.15 ? 1.8 : 1));   // hurry when the reader scrolls on
       turn = still || Math.abs(goal - turn) < 0.05 ? goal : turn + (goal - turn) * (1 - Math.exp(-delta * 4.5));
       const t = Math.max(0, time), open = glide(t, OPEN), arrive = glide(t, GLASS);
       const m = moved * moved * (3 - 2 * moved);
@@ -70,7 +73,7 @@ export default function ProcessSection() {
       arc.setAttribute('transform', `rotate(${(turn - 135).toFixed(2)} 719.5 719.5)`);
       // The headline drops into place as the light opens, then leaves upwards with the scroll.
       title.style.transform = `translateY(${((1 - open) * place.drop - m * place.lift).toFixed(1)}px)`;
-      curtain?.draw({line: glide(t, LINE), open, off: glide(t, OFF), beam: 0, time: still ? 0 : clock});
+      curtain?.draw({line: glide(t, LINE), open: open * (1 - glide(t, CLOSE)), off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
       if (visible && !still && time >= 0 && (time < DONE || turn !== goal)) wake();
       else last = 0;
     };
