@@ -106,24 +106,26 @@
 }
 .hero-rule {
   transform-origin:50% 50%;
-  animation:hero-line-x-reveal var(--hero-line-duration, 1.6s) var(--hero-motion-ease, cubic-bezier(.22,.61,.36,1)) both;
+  animation:hero-line-x-reveal var(--hero-line-duration) var(--hero-motion-ease, var(--reveal-ease)) both;
 }
 .hero-rule-mid { animation-delay:var(--hero-line-delay, .18s); }
 .hero-grid-line {
   transform-origin:50% 50%;
-  animation:hero-line-y-reveal var(--hero-line-duration, 1.6s) var(--hero-motion-ease, cubic-bezier(.22,.61,.36,1)) both;
+  animation:hero-line-y-reveal var(--hero-line-duration) var(--hero-motion-ease, var(--reveal-ease)) both;
 }
 /* The clock of the glass plays the entrance 2.2 times as fast (PAGE_PACE in morphClock.js), so the
    shared timing of reveal.css is stretched by as much here. The playground sets its own values. */
 .hero-artboard {
   --pace:2.2;
-  --hero-content-delay:2.6s;
+  --hero-line-duration:calc(var(--reveal-rule)*var(--pace));
+  --hero-line-delay:.4s;
+  --hero-content-delay:2.2s;
   --hero-content-duration:calc(var(--reveal-text)*var(--pace));
 }
 .hero-title-source { visibility:hidden; }
 .hero-title-svg.is-soft-in {
-  --reveal-turn:1.54s;
-  --reveal-gap:.13s;
+  --reveal-turn:2.64s;
+  --reveal-gap:.22s;
   --soft-wait:calc(var(--hero-content-delay) - 1s);
 }
 .hero-content-reveal,
@@ -133,12 +135,12 @@
 .hero-portrait,
 .hero-graphic {
   opacity:0;
-  animation:open-down var(--hero-content-duration) var(--hero-motion-ease, var(--reveal-ease)) var(--hero-content-delay) both;
+  animation:open-soft var(--hero-content-duration) var(--hero-motion-ease, var(--reveal-ease)) var(--hero-content-delay) both;
 }
-.hero-ui-reveal { animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .18s)); }
-.hero-meta-reveal { animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .54s)); }
-.hero-portrait { animation-duration:calc(var(--reveal-image)*var(--pace)); animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .18s)); }
-.hero-graphic { animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .36s)); }
+.hero-ui-reveal { animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .3s)); }
+.hero-meta-reveal { animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .9s)); }
+.hero-portrait { animation-duration:calc(var(--reveal-image)*var(--pace)); animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .3s)); }
+.hero-graphic { animation-delay:calc(var(--hero-content-delay) + var(--hero-content-stagger, .6s)); }
 .hero-char-mode {
   opacity:1;
   clip-path:none;
@@ -285,33 +287,15 @@
 /* Final state: no navbar hover effect; one blinking marker only. */
 .hero-available::before { content: none !important; animation: none !important; }
 
-/* Availability sequence: reveal the label after Hero text, then blink only its marker. */
+/* "Available" opens like the rest of the bottom row; its marker blinks once it is there. The blinking
+   never ends, so the clock of the glass does not speed it up: this delay is in real seconds. */
 .hero-available {
-  opacity: 0 !important;
-  animation: hero-available-reveal .42s cubic-bezier(.22,.61,.36,1)
-    calc(var(--hero-content-delay, 2.05s) + var(--hero-content-duration, .48s) + var(--hero-content-stagger, .45s)) both !important;
-}
-@keyframes hero-available-reveal {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  animation: open-soft var(--hero-content-duration) var(--hero-motion-ease, var(--reveal-ease))
+    calc(var(--hero-content-delay) + var(--hero-content-stagger, .9s)) both !important;
 }
 .hero-availability-marker {
   opacity: 0;
-  animation: hero-availability-blink 1.15s steps(1, end)
-    calc(var(--hero-content-delay, 2.05s) + var(--hero-content-duration, .48s) + var(--hero-content-stagger, .45s) + .42s)
-    infinite;
-}
-
-/* Reveal Available with a mask so its delayed animation is not blocked by opacity. */
-.hero-available {
-  opacity: 1 !important;
-  clip-path: inset(0 100% 0 0);
-  animation: hero-available-reveal .42s cubic-bezier(.22,.61,.36,1)
-    calc(var(--hero-content-delay, 2.05s) + var(--hero-content-duration, .48s) + var(--hero-content-stagger, .45s)) both !important;
-}
-@keyframes hero-available-reveal {
-  from { clip-path: inset(0 100% 0 0); transform: translateY(4px); }
-  to { clip-path: inset(0 0 0 0); transform: translateY(0); }
+  animation: hero-availability-blink 1.15s steps(1, end) 2.7s infinite;
 }
 
 /* Figma node 987:10106: About becomes disabled gray on hover. */

@@ -23,14 +23,14 @@
 .process-section.is-cut :is(.process-dial>svg,.process-label){visibility:hidden}
 
 /* The content waits for the cube and then comes in with the movement of the Hero. */
-.site-footer :is(.site-footer-marks,.site-footer-start,.site-footer-contact>*,.site-footer-bar>*){opacity:0;clip-path:inset(-20% -5% 100% -5%);transition:opacity .25s,clip-path 0s .25s,background .2s}
-.site-footer.is-landed :is(.site-footer-marks,.site-footer-start,.site-footer-contact>*,.site-footer-bar>*){opacity:1;clip-path:inset(-20% -5% -20% -5%);transition:opacity var(--reveal-text) var(--reveal-ease) var(--wait,0s),clip-path var(--reveal-text) var(--reveal-ease) var(--wait,0s),background .2s}
-.site-footer .site-footer-marks{clip-path:none!important}   /* has no height of its own */
-.site-footer .site-footer-start{--wait:.5s}
-.site-footer-contact>*{--wait:.5s}
-.site-footer-contact>:nth-child(2){--wait:.58s}
-.site-footer-contact>:nth-child(3){--wait:.66s}
-.site-footer-bar>*{--wait:.8s}
+.site-footer :is(.site-footer-marks,.site-footer-start,.site-footer-contact>*,.site-footer-bar>*){opacity:0;transition:opacity .25s,background .2s}
+.site-footer.is-landed :is(.site-footer-marks,.site-footer-start,.site-footer-contact>*,.site-footer-bar>*){opacity:1;transition:background .2s;animation:open-soft var(--reveal-text) var(--reveal-ease) var(--wait,0s) both}
+.site-footer .site-footer-marks{inset:0;position:absolute;pointer-events:none}
+.site-footer .site-footer-start{--wait:.8s}
+.site-footer .site-footer-contact>*{--wait:.8s;padding-block:.2em;margin-block:-.2em}   /* room for the descenders under the mask */
+.site-footer .site-footer-contact>:nth-child(2){--wait:.94s}
+.site-footer .site-footer-contact>:nth-child(3){--wait:1.08s}
+.site-footer-bar>*{--wait:1.4s}
 
 .site-footer-bar{display:flex;justify-content:space-between;white-space:nowrap}
 .site-footer-bar>*{display:flex;align-items:center;padding:calc(16*var(--u))}
@@ -44,12 +44,11 @@
 .site-footer-name{display:flex;align-items:center;justify-content:space-between}
 .site-footer-name span:first-child{width:calc(920*var(--u))}
 .site-footer-name span:last-child{width:calc(410.108*var(--u))}
-/* Timing of the Figma timeline. */
-.site-footer-sign.is-drawn:before,.site-footer-sign.is-drawn:after{opacity:1;transform:none;transition:opacity .55s ease-out,transform .55s ease-out}
-.site-footer-sign.is-drawn:after{transition-duration:.58s;transition-delay:.12s}
-.site-footer-name{--soft-wait:.35s}
+.site-footer-sign.is-drawn:before,.site-footer-sign.is-drawn:after{opacity:1;transform:none;transition:opacity var(--reveal-rule) var(--reveal-ease),transform var(--reveal-rule) var(--reveal-ease)}
+.site-footer-sign.is-drawn:after{transition-delay:.18s}
+.site-footer-name{--soft-wait:.6s}
 @media(prefers-reduced-motion:reduce){
-  .site-footer :is(.site-footer-marks,.site-footer-start,.site-footer-contact>*,.site-footer-bar>*){opacity:1;clip-path:none;transition:none}
+  .site-footer :is(.site-footer-marks,.site-footer-start,.site-footer-contact>*,.site-footer-bar>*){opacity:1;transition:none;animation:none!important}
   .site-footer-sign:before,.site-footer-sign:after{opacity:1;transform:none;transition:none!important}
 }
 

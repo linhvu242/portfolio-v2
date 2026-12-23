@@ -1,22 +1,23 @@
 /*
  * How content comes in, the same for the Hero, Works and the footer (Process has its own opening):
  *   large titles         soft-letter    flat, soft and coloured, then sharp and white (as in Process)
- *   text, small, buttons open-down      opens from the top
- *   pictures             open-down      the same, slower
+ *   text, small, buttons open-soft      opens from the top, with a soft edge
+ *   pictures             open-soft      the same, slower
  *   rules                draw-x/draw-y  drawn from the middle
  */
 :root{
-  --reveal-ease:cubic-bezier(.22,.61,.36,1);
-  --reveal-text:.62s;
-  --reveal-image:.9s;
-  --reveal-rule:.73s;
-  --reveal-turn:.7s;    /* one letter of a title */
-  --reveal-gap:.06s;    /* from one letter to the next */
+  --reveal-ease:cubic-bezier(.45,.05,.15,1);
+  --reveal-text:1.2s;
+  --reveal-image:1.9s;
+  --reveal-rule:1.5s;
+  --reveal-turn:1.2s;   /* one letter of a title */
+  --reveal-gap:.1s;     /* from one letter to the next */
 }
-/* A little room around the box, so descenders and overhanging letters are not cut off. */
-@keyframes open-down{
-  from{opacity:0;clip-path:inset(-20% -5% 100% -5%)}
-  to{opacity:1;clip-path:inset(-20% -5% -20% -5%)}
+/* The mask is gone at the end, so it cuts off no descender, underline or focus ring. */
+@keyframes open-soft{
+  from{opacity:0;mask:linear-gradient(#000 40%,transparent 60%) 0 100%/100% 250% no-repeat}
+  99.9%{opacity:1;mask:linear-gradient(#000 40%,transparent 60%) 0 0/100% 250% no-repeat}
+  to{opacity:1;mask:none}
 }
 @keyframes draw-x{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
 @keyframes draw-y{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
