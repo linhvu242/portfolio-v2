@@ -9,6 +9,12 @@ const STORAGE_KEY = 'portfolio-language';
 /** The About page has an address of its own; the rest is one page. */
 export const isAbout = () => /^\/about\/?$/.test(window.location.pathname);
 
+/* When the work as a designer began: the years on the About page count up by themselves each time this month comes round.
+   The CVs are fixed files and have their own number. */
+const WORK_SINCE = {year: 2021, month: 12};
+const fullYears = ({year, month}, now = new Date()) => now.getFullYear() - year - (now.getMonth() + 1 < month ? 1 : 0);
+const YEARS = fullYears(WORK_SINCE);
+
 const TEXT = {
   en: {
     pageTitle: 'Lingg Vu — Product Designer',
@@ -45,7 +51,7 @@ const TEXT = {
     nav: {label: 'Main', home: 'Home', about: 'About', work: 'Works', process: 'Process', contact: 'Contact'},
     about: {
       pageTitle: 'About — Lingg Vu',
-      intro: 'I’m Linh Vu, born in 1999 and based in Hanoi, Vietnam. A product designer with 5 years in e-commerce, fintech and B2B operations software, I make complex workflows simple and use AI to optimize how I work.',
+      intro: `I’m Linh Vu, born in 1999 and based in Hanoi, Vietnam. A product designer with ${YEARS} years in e-commerce, fintech and B2B operations software, I make complex workflows simple and use AI to optimize how I work.`,
       cv: 'Download CV',
       experience: 'Experience',
       jobs: [
@@ -112,7 +118,7 @@ const TEXT = {
     nav: {label: 'Chính', home: 'Trang chủ', about: 'Giới thiệu', work: 'Dự án', process: 'Quy trình', contact: 'Liên hệ'},
     about: {
       pageTitle: 'Giới thiệu — Lingg Vu',
-      intro: 'Tôi là Linh Vũ, sinh năm 1999, sống tại Hà\u00a0Nội, Việt\u00a0Nam. Là nhà thiết kế sản phẩm với 5 năm kinh nghiệm trong thương mại điện tử, fintech và phần mềm vận hành B2B, tôi đơn giản hóa quy trình phức tạp và ứng dụng AI để tối ưu cách làm việc.',
+      intro: `Tôi là Linh Vũ, sinh năm 1999, sống tại Hà\u00a0Nội, Việt\u00a0Nam. Là nhà thiết kế sản phẩm với ${YEARS} năm kinh nghiệm trong thương mại điện tử, fintech và phần mềm vận hành B2B, tôi đơn giản hóa quy trình phức tạp và ứng dụng AI để tối ưu cách làm việc.`,
       cv: 'Tải CV',
       experience: 'Kinh nghiệm',
       jobs: [
