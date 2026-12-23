@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import './footer.css';
 
-const EMAIL = 'hi.linggvu@gmail.com';
+const EMAIL = 'Hi.linhvu@gmail.com';
 
 /* Figma frame 1125:12528. The rules draw outwards from the middle, then the name fades in;
    it plays each time the name comes into view. */
