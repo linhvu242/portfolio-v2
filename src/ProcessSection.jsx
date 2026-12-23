@@ -15,13 +15,13 @@ const HOLD = 0.4;    // scroll length of each step, in viewports: the whole circ
 const ENTER = 0.35;  // the opening starts once the stage has come up to this height
 /* The opening is scrubbed by the scroll, so scrolling back up plays it backwards.
    When each part plays on its own clock, 0 to DONE: [start, length].
-   Light comes in and parts. Once the opening is wide enough to hold it, the headline shows in the
-   middle of the screen, and goes straight on up as the light keeps opening. Then the top half of the
-   circle appears and grows, and comes up whole while the headline leaves. */
-const LINE = [0, 1.1], OPEN = [0.9, 2];
-const SPREAD = [2.2, 3.2];   // the opening goes all the way, up and down
-const LIT = 1.5;             // how long the headline takes to show, once there is room for it
-const RISE = [1.2, 1.8];     // it starts up this long after it began to show, and takes this long
+   Light comes in and parts, and the headline shows in the middle of the screen as soon as the two
+   edges begin to draw apart, uncovered by them. It goes up as the light keeps opening. Then the top
+   half of the circle appears and grows, and comes up whole while the headline leaves. */
+const LINE = [0, 0.9], OPEN = [0.6, 1.4];
+const SPREAD = [1.7, 3.4];   // the opening goes all the way, up and down
+const TEXT = [1.3, 1];       // the headline shows
+const RISE = [2.8, 2.2];     // and goes up to the top
 const SHOW = [5.2, 1.4];     // the half circle appears
 const GROW = [5.2, 2.4];     // and grows to the size of the drawing
 const FADE = [5, 1.8];       // the light goes out, slowly
@@ -84,8 +84,8 @@ export default function ProcessSection() {
     const turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, out = -1;
-    let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, out = -1, mask = '';
+    let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, tall: 0, height: 0};
     try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
 
     const read = () => {
@@ -106,7 +106,7 @@ export default function ProcessSection() {
       // Follows the scroll, a little softened, in both directions.
       if (still) time = DONE;
       else if (time < 0 || Math.abs(want - time) < 0.01) time = want;
-      else time += (want - time) * (1 - Math.exp(-delta * 6));
+      else time += (want - time) * (1 - Math.exp(-delta * 9));
       shown = still || Math.abs(progress - shown) < 0.001 ? progress : shown + (progress - shown) * (1 - Math.exp(-delta * 7));
       const t = time, open = glide(t, OPEN), grow = glide(t, GROW), settle = glide(t, SETTLE);
       // With reduced motion nothing plays: the headline shows first, and scrolling on swaps it for the dial.
@@ -127,9 +127,9 @@ export default function ProcessSection() {
       arc.style.opacity = shown > 0.001 ? 1 : 0;
       ticks.forEach((tick, i) => tick.style.setProperty('--on', clamp((turned - TICKS[i].angle) / 6 + (i ? 0 : 1)).toFixed(3)));
       // The headline shows in the middle, goes to the top to make room, and leaves upwards as the circle comes up.
-      const up = still ? 1 - words : glide(t, [place.lit + RISE[0], RISE[1]]);
+      const up = still ? 1 - words : glide(t, RISE);
       title.style.transform = `translateY(${((1 - up) * place.middle - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
-      const come = still ? 1 : clamp((t - place.lit) / LIT), go = still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
+      const come = still ? 1 : clamp((t - TEXT[0]) / TEXT[1]), go = still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
       if (out >= 0) revealed(come - out);
       out = come;
       parts.forEach((part, i) => {
@@ -146,7 +146,12 @@ export default function ProcessSection() {
         if (!effect.words) part.parentElement.style.setProperty('--clear', clamp((v - 0.35) / 0.65).toFixed(3));   // as clear-grain in reveal.css
         if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
       });
-      curtain?.draw({line: glide(t, LINE), open, full: glide(t, SPREAD), off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
+      // The headline is uncovered as far as the light has opened above and below the middle (as the curtain draws it).
+      const full = glide(t, SPREAD);
+      const reach = (mix(0.004 + 0.014 * open, 0.72, full) + mix(0.003 + 0.055 * open, 0.16, full) * open) * place.height;
+      const edge = still || reach >= place.tall / 2 + 24 ? '' : `linear-gradient(transparent calc(50% - ${(reach + 24).toFixed(0)}px), #000 calc(50% - ${reach.toFixed(0)}px), #000 calc(50% + ${reach.toFixed(0)}px), transparent calc(50% + ${(reach + 24).toFixed(0)}px))`;
+      if (edge !== mask) { mask = edge; title.style.maskImage = title.style.webkitMaskImage = edge; }
+      curtain?.draw({line: glide(t, LINE), open, full, off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
       if (visible && !still && (time !== want || shown !== progress)) wake();
       else last = 0;
     };
@@ -162,10 +167,7 @@ export default function ProcessSection() {
       // Its middle stays near the foot of the screen, so only the upper half shows (also on a narrow screen).
       const halfTop = Math.max(foot + 72 * k, height * 0.36, height * 0.95 - half * 0.472) - half * 0.028;
       const base = Math.max(size, half);
-      // There is room once the two edges stand clear above and below the headline (as the curtain draws them).
-      let lit = SPREAD[0];
-      while (lit < SPREAD[0] + SPREAD[1] && mix(0.018, 0.72, glide(lit, SPREAD)) * height < tall / 2 + 0.03 * height) lit += 0.05;
-      place = {base, half, halfTop, size, top, rise: height * 0.3, lift: height * 0.16, middle: (height - tall) / 2 - title.offsetTop, lit};
+      place = {base, half, halfTop, size, top, rise: height * 0.3, lift: height * 0.16, middle: (height - tall) / 2 - title.offsetTop, tall, height};
       dial.dataset.fit = (size / base).toFixed(4);
       dial.style.setProperty('--fit', dial.dataset.fit);
       dial.style.width = `${base}px`;
