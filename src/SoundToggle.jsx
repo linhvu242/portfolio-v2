@@ -120,7 +120,7 @@ export default function SoundToggle() {
 
     const options = {capture: true, passive: true};
     const listeners = [[window, 'pointerdown', down], [window, 'pointerup', up], [window, 'pointercancel', cancel],
-      [window, 'click', keyed], [window, 'touchend', touched], [window, 'keydown', typed], [document, 'visibilitychange', apply]];
+      [window, 'click', keyed], [window, 'click', touched], [window, 'touchend', touched], [window, 'keydown', typed], [document, 'visibilitychange', apply]];
     listeners.forEach(([target, name, run]) => target.addEventListener(name, run, options));
     start();
     return () => {

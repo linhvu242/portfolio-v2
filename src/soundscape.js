@@ -8,10 +8,11 @@
  */
 import {createClicks} from './clickSounds';
 
-const MUSIC_LEVEL = 0.4, AIR_LEVEL = 0.07, SLIDE_LEVEL = 0.007;
-export const CLICK_LEVEL = 0.18;
+const MUSIC_LEVEL = 0.25, AIR_LEVEL = 0.07, SLIDE_LEVEL = 0.007;
+export const CLICK_LEVEL = 0.11;
 const AIR_LOW = 400, AIR_HIGH = 950;    // Hz, the pitch of the air when faint and when loud
 const SLIDE_LOW = 277.18, SLIDE_HIGH = 329.63;   // Hz, both in every chord's scale
+const START_FADE = 0.45;   // seconds until the music is there: slower, and whoever turns it on thinks it is not
 const CHORD_FADE = 3.5;    // seconds from one chord to the next
 const CHORD_LENGTH = 12;   // seconds a chord is held before the other one of its section
 const BEAT = 0.46;         // seconds between the notes of a phrase
@@ -61,8 +62,7 @@ export function createSoundscape(context) {
   echo.buffer = noiseBuffer(context, 3.2, t => (1 - t) ** 3, 2);
   echo.connect(limiter);
 
-  const music = gainNode(context, 0, limiter, gainNode(context, 0.5, echo));
-  music.gain.setTargetAtTime(MUSIC_LEVEL, context.currentTime, 1.2);
+  const music = gainNode(context, MUSIC_LEVEL, limiter, gainNode(context, 0.5, echo));
   // Past the limiter, which opens too slowly for the very first click.
   const click = createClicks(context, gainNode(context, CLICK_LEVEL, volume, gainNode(context, 0.15, echo)));
 
@@ -110,7 +110,7 @@ export function createSoundscape(context) {
       pad.sources.forEach(source => source.stop(now + CHORD_FADE * 2));
     }
     const level = gainNode(context, 0, music);
-    level.gain.setTargetAtTime(1, now, CHORD_FADE / 3);
+    level.gain.setTargetAtTime(1, now, (pad ? CHORD_FADE : START_FADE) / 3);
     const sources = CHORDS[name][chord].flatMap((frequency, i) => {
       const voice = context.createOscillator();
       const loudness = gainNode(context, PAD_LEVELS[i], panner(context, PAD_SIDES[i], level));
