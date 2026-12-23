@@ -6,7 +6,7 @@
  *   decay   how fast it dies away, in seconds; `attack` how fast it comes
  */
 export const CLICK_SOUNDS = [
-  {id: 'drop', name: 'Tích trong', note: 'tiếng đang dùng, nhỏ và gọn', strikes: [
+  {id: 'drop', name: 'Tích trong', note: 'nhỏ và gọn', strikes: [
     {tone: 'sine', from: 1650, to: 1200, glide: 0.06, level: 1, attack: 0.003, decay: 0.018}]},
   {id: 'mouse', name: 'Chuột máy tính', note: 'lách cách, nhấn rồi nhả', strikes: [
     {noise: 'bandpass', from: 3200, q: 1.2, level: 4, decay: 0.004},
@@ -30,7 +30,7 @@ export const CLICK_SOUNDS = [
     {tone: 'sine', from: 210, to: 110, glide: 0.05, level: 1.5, attack: 0.004, decay: 0.03},
     {noise: 'lowpass', from: 900, q: 0.5, level: 0.7, decay: 0.01}]},
   // Water: the tick of the drop as it lands, then the bubble it leaves, whose pitch rises as it closes.
-  {id: 'water-small', water: true, name: 'Giọt nhỏ', note: 'tách, cao và rất gọn', strikes: [
+  {id: 'water-small', water: true, name: 'Giọt nhỏ', note: 'tiếng đang dùng, cao và rất gọn', strikes: [
     {noise: 'highpass', from: 4500, q: 0.7, level: 0.35, decay: 0.002},
     {tone: 'sine', from: 1050, to: 2300, glide: 0.045, level: 0.95, attack: 0.002, decay: 0.017}]},
   {id: 'water-cup', water: true, name: 'Rơi vào ly', note: 'chạm mặt nước rồi mới tủm', strikes: [
@@ -51,7 +51,7 @@ export const CLICK_SOUNDS = [
     {at: 0.034, tone: 'sine', from: 400, to: 980, glide: 0.08, level: 1, attack: 0.012, decay: 0.028}]}
 ];
 
-const DEFAULT_SOUND = 'drop';
+const DEFAULT_SOUND = 'water-small';
 const STORAGE_KEY = 'portfolio-click-sound';
 
 /** The one tried out in this browser on ?view=click-sounds, or else the one of the page. */
