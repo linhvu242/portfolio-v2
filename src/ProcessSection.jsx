@@ -15,13 +15,15 @@ const HOLD = 0.4;    // scroll length of each step, in viewports: the whole circ
 const ENTER = 0.35;  // the opening starts once the stage has come up to this height
 /* The opening is scrubbed by the scroll, so scrolling back up plays it backwards.
    When each part plays on its own clock, 0 to DONE: [start, length].
-   Light comes in and parts, quickly at first. As soon as the opening can hold the headline, it shows
-   in the middle of the screen, and goes up as the light keeps opening. Then the top half of the circle
-   appears and grows, and comes up whole while the headline leaves. */
+   Light comes in and parts, quickly at first. Once the opening stands clear, the headline shows in
+   the middle of the screen, letter after letter, and only when it is all there goes up. Then the top
+   half of the circle appears and grows, and comes up whole while the headline leaves. */
 const LINE = [0, 0.8], OPEN = [0.5, 1.2];
 const SPREAD = [0.9, 3.2];   // the opening goes all the way, up and down
-const LIT = 0.8;             // how long the headline takes to show, once there is room for it
-const RISE = [2.8, 2.2];     // and goes up to the top
+const ROOM = 0.11;           // the headline starts when the light reaches this far above and below the middle, in stage heights
+const LIT = 2.2;             // how long it takes to show
+const PACE = 1.4;            // and never less than this many seconds, however fast the scroll
+const RISE = [3.4, 1.8];     // then it goes up to the top
 const SHOW = [5.2, 1.4];     // the half circle appears
 const GROW = [5.2, 2.4];     // and grows to the size of the drawing
 const FADE = [5, 1.8];       // the light goes out, slowly
@@ -86,7 +88,7 @@ export default function ProcessSection() {
     const turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, out = -1;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, raised = 0;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
     try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
 
@@ -129,11 +131,17 @@ export default function ProcessSection() {
       arc.style.opacity = shown > 0.001 ? 1 : 0;
       ticks.forEach((tick, i) => tick.style.setProperty('--on', clamp((turned - TICKS[i].angle) / 6 + (i ? 0 : 1)).toFixed(3)));
       // The headline shows in the middle, goes to the top to make room, and leaves upwards as the circle comes up.
-      const up = still ? 1 - words : glide(t, RISE);
+      // The letters follow the scroll softly and at a bounded pace, so a notch of the wheel does not throw them in at once.
+      const ease = 1 - Math.exp(-delta * 6), follow = (from, to, most) => Math.abs(to - from) < 0.002 ? to : from + Math.max(-most, Math.min(most, (to - from) * ease));
+      const past = t >= SHOW[0];   // scrolled on to the dial: catch up
+      const goal = still ? 1 : clamp((t - place.lit) / LIT), before = typed;
+      typed = still ? goal : follow(typed, goal, delta / (past ? 0.3 : PACE));
+      const rise = still ? 1 - words : typed > 0.995 || past ? glide(t, RISE) : 0;
+      raised = still ? rise : follow(raised, rise, delta / 0.6);
+      const up = raised;
       title.style.transform = `translateY(${((1 - up) * place.middle - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
-      const come = still ? 1 : clamp((t - place.lit) / LIT), go = still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
-      if (out >= 0) revealed(come - out);
-      out = come;
+      const come = typed, go = still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
+      revealed(come - before);
       parts.forEach((part, i) => {
         const ease = effect.ease || (v => v);
         const came = ease(turn(come, i)), left = ease(turn(go, i));
@@ -149,7 +157,7 @@ export default function ProcessSection() {
         if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
       });
       curtain?.draw({line: glide(t, LINE), open, full: spread(t), off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
-      if (visible && !still && (time !== want || shown !== progress)) wake();
+      if (visible && !still && (time !== want || shown !== progress || typed !== goal || raised !== rise)) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };
@@ -164,9 +172,9 @@ export default function ProcessSection() {
       // Its middle stays near the foot of the screen, so only the upper half shows (also on a narrow screen).
       const halfTop = Math.max(foot + 72 * k, height * 0.36, height * 0.95 - half * 0.472) - half * 0.028;
       const base = Math.max(size, half);
-      // There is room once the two edges stand clear above and below the headline (as the curtain draws them).
+      // When the two edges stand ROOM clear of the middle (as the curtain draws them).
       let lit = SPREAD[0];
-      while (lit < SPREAD[0] + SPREAD[1] && mix(0.018, 0.72, spread(lit)) * height < tall / 2 + 0.015 * height) lit += 0.02;
+      while (lit < SPREAD[0] + SPREAD[1] && mix(0.004 + 0.014 * glide(lit, OPEN), 0.72, spread(lit)) < ROOM) lit += 0.02;
       place = {base, half, halfTop, size, top, rise: height * 0.3, lift: height * 0.16, middle: (height - tall) / 2 - title.offsetTop, lit};
       dial.dataset.fit = (size / base).toFixed(4);
       dial.style.setProperty('--fit', dial.dataset.fit);
