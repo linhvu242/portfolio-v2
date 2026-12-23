@@ -5,38 +5,32 @@ import {listenToReveals} from './revealSound';
 import {useLanguage} from './i18n';
 import './sound.css';
 
-const STORAGE_KEY = 'portfolio-sound';
 const FADE = 0.4;          // seconds, when the sound is turned off or the tab is left
 const LOOK_EVERY = 200;    // ms between two looks at the section in view
 const FAST_REVEAL = 1.2;   // titles per second that follow the scroll, at which the sweep is at its loudest
 const TOGETHER = 1500;     // ms
 const TAP_SLOP = 10;       // px a finger may move and still tap
 
-const savedSound = () => {
-  try { return localStorage.getItem(STORAGE_KEY) !== 'off'; } catch (error) { return true; }
-};
-
 /** The section under the middle of the screen. */
 const sectionInView = () => ['contact', 'process', 'work', 'top'].find(id =>
   document.getElementById(id)?.getBoundingClientRect().top <= innerHeight / 2);
 
 /*
- * The button that turns the music and the clicks on and off. A browser plays no sound before the visitor
- * has pressed something, so the first press anywhere on the page starts the music.
+ * The button that turns the music and the clicks on and off. The music starts with the page where the browser
+ * lets it. Most play no sound before the visitor has touched the page, so there the first click, tap, swipe or
+ * key starts it.
  */
 export default function SoundToggle() {
   const {text} = useLanguage();
-  const [on, setOn] = useState(savedSound);
+  const [on, setOn] = useState(true);   // at every visit: turning it off lasts until the page is left
   const [playing, setPlaying] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
   const onRef = useRef(on);
   const applyRef = useRef(() => {});
   const pressRef = useRef(() => {});
+  const wokeRef = useRef(false);   // the press under way is the one that started the sound
 
-  useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off'); } catch (error) { /* storage unavailable */ }
-    applyRef.current();
-  }, [on]);
+  useEffect(() => applyRef.current(), [on]);
 
   useEffect(() => {
     let context = null, sound = null, timer = 0, sleep = 0, nextPhrase = 0;
@@ -45,6 +39,7 @@ export default function SoundToggle() {
     const wanted = () => onRef.current && !document.hidden;
 
     const look = () => {
+      if (context.state !== 'running') return;   // its clock stands still, and all would sound at once later
       const now = performance.now();
       sound.setSection(sectionInView());
       if (now > nextPhrase) {
@@ -87,17 +82,23 @@ export default function SoundToggle() {
       }
     });
 
-    const pressed = () => {
-      if (!onRef.current) return;
+    /** Starts the sound unless it is off or already plays. Returns whether it already played. */
+    const start = () => {
+      if (!onRef.current) return false;
       if (!context) {
         const Context = window.AudioContext || window.webkitAudioContext;
-        if (!Context) return;
+        if (!Context) return false;
         context = new Context();
         sound = createSoundscape(context);
-        context.onstatechange = () => setPlaying(context.state === 'running');
-        apply();
-      } else if (context.state !== 'running') apply();
-      sound.click(chosenClick());
+        context.onstatechange = () => { setPlaying(context.state === 'running'); if (wanted()) look(); };
+      } else if (context.state === 'running') return true;
+      apply();
+      return false;
+    };
+    const pressed = () => {
+      if (!onRef.current) return;
+      wokeRef.current = !start();
+      sound?.click(chosenClick());
     };
     pressRef.current = pressed;
     // A mouse sounds as it goes down. A finger may be about to scroll, so it sounds as it is lifted.
@@ -113,10 +114,15 @@ export default function SoundToggle() {
     const cancel = event => press.delete(event.pointerId);
     const keyed = event => { if (event.isTrusted && event.detail === 0) pressed(); };   // Enter or Space on a button
 
+    // Neither sounds itself. Enter and Space on the button are left to its click.
+    const touched = () => start();
+    const typed = event => { if (!event.target.closest?.('.sound-toggle')) start(); };
+
     const options = {capture: true, passive: true};
     const listeners = [[window, 'pointerdown', down], [window, 'pointerup', up], [window, 'pointercancel', cancel],
-      [window, 'click', keyed], [document, 'visibilitychange', apply]];
+      [window, 'click', keyed], [window, 'touchend', touched], [window, 'keydown', typed], [document, 'visibilitychange', apply]];
     listeners.forEach(([target, name, run]) => target.addEventListener(name, run, options));
+    start();
     return () => {
       listeners.forEach(([target, name, run]) => target.removeEventListener(name, run, options));
       stopReveals();
@@ -136,6 +142,8 @@ export default function SoundToggle() {
   }, []);
 
   const toggle = () => {
+    // Whoever presses it while the browser still holds the sound back wants to hear it, not to turn it off.
+    if (on && wokeRef.current) return;
     onRef.current = !on;
     setOn(!on);
     pressRef.current();   // within the press itself, or the browser would not let the sound start

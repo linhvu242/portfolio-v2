@@ -8,9 +8,9 @@
  */
 import {createClicks} from './clickSounds';
 
-const MUSIC_LEVEL = 0.4, AIR_LEVEL = 0.15, SLIDE_LEVEL = 0.014;
+const MUSIC_LEVEL = 0.4, AIR_LEVEL = 0.07, SLIDE_LEVEL = 0.007;
 export const CLICK_LEVEL = 0.18;
-const AIR_LOW = 400, AIR_HIGH = 1300;   // Hz, the pitch of the air when faint and when loud
+const AIR_LOW = 400, AIR_HIGH = 950;    // Hz, the pitch of the air when faint and when loud
 const SLIDE_LOW = 277.18, SLIDE_HIGH = 329.63;   // Hz, both in every chord's scale
 const CHORD_FADE = 3.5;    // seconds from one chord to the next
 const CHORD_LENGTH = 12;   // seconds a chord is held before the other one of its section
@@ -164,7 +164,7 @@ export function createSoundscape(context) {
 
   /** For a title that comes in by itself: like --reveal-ease, fastest after a third of the time. */
   function sweep(seconds) {
-    const now = context.currentTime, peak = now + seconds * 0.33;
+    const now = context.currentTime, peak = now + seconds * 0.4;
     const {levels, air: tone, slide, sources} = makeSweep();
     levels.forEach(level => {
       level.setValueAtTime(0, now);
