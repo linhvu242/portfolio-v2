@@ -1,0 +1,13 @@
+/* Four bars at the lower right, above the settings button of the Hero: moving while there is sound, flat when it is off. */
+.sound-toggle{position:fixed;z-index:50;right:12px;bottom:64px;width:44px;height:44px;padding:0;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px}
+.sound-toggle span{width:2px;height:16px;background:currentColor;transform:scaleY(.125);transition:transform .3s}
+.sound-toggle:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.sound-toggle.is-playing span{animation:sound-bar 1.1s ease-in-out infinite alternate}
+.sound-toggle.is-playing span:nth-child(2){animation-duration:.8s;animation-delay:-.5s}
+.sound-toggle.is-playing span:nth-child(3){animation-duration:1.3s;animation-delay:-.9s}
+.sound-toggle.is-playing span:nth-child(4){animation-duration:.95s;animation-delay:-.3s}
+@keyframes sound-bar{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){
+  .sound-toggle.is-playing span{animation:none;transform:scaleY(.5)}
+  .sound-toggle.is-playing span:nth-child(even){transform:scaleY(1)}
+}

@@ -8,6 +8,7 @@ import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import usePortfolioScroll from './usePortfolioScroll';
 import ProcessSection from './ProcessSection';
 import SiteFooter from './SiteFooter';
+import SoundToggle from './SoundToggle';
 import './style.css';
 import MotionPlayground from './MotionPlayground';
 import {attachGlassHover} from './glassHover';
@@ -138,6 +139,7 @@ function App(){
  return <>
     <CursorLineTrail/>
     <GlassHover/>
+    <SoundToggle/>
    <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label={text.close}>×</button>

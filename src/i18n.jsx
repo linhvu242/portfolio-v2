@@ -37,6 +37,7 @@ const TEXT = {
     rights: 'All rights reserved 2026',
     close: 'Close',
     language: 'Language',
+    sound: 'Sound',
     about: 'I’m Lingg Vu, a Product Designer with 5 years of experience. I turn complex workflows into clear, intuitive digital experiences.',
     linkedin: 'Contact me at'
   },
@@ -79,6 +80,7 @@ const TEXT = {
     rights: 'Bảo lưu mọi quyền 2026',
     close: 'Đóng',
     language: 'Ngôn ngữ',
+    sound: 'Âm thanh',
     about: 'Tôi là Lingg Vu, nhà thiết kế sản phẩm với 5 năm kinh nghiệm. Tôi biến những quy trình phức tạp thành trải nghiệm số rõ ràng, trực quan.',
     linkedin: 'Liên hệ với tôi qua'
   }
