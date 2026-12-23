@@ -28,7 +28,7 @@ const TICKS = Array.from({length: 72}, (_, i) => ({angle: i * 5, length: i % 6 ?
 
 /* The headline: the four effects of codrops/ScrollBlurTypography (MIT), scrubbed by the same scroll as
    the rest of the opening. Each letter (each word for the fourth) has its turn, in reading order.
-   `from` is how a part looks before its turn; v goes 0 to 1 over the turn. ?chu=2, 3 or 4 picks another. */
+   `from` is how a part looks before its turn; v goes 0 to 1 over the turn. The third is the one in use; ?chu=1, 2 or 4 shows another. */
 const px = (v, most) => `blur(${((1 - v) * most).toFixed(3)}em)`;
 const EFFECTS = {
   1: {stagger: 0.05, show: v => clamp(v * 2.5), filter: v => `${px(v, 0.2)} brightness(${v})`},
@@ -57,7 +57,7 @@ export default function ProcessSection() {
   useEffect(() => {
     const track = trackRef.current, stage = stageRef.current, canvas = canvasRef.current, title = titleRef.current, dial = dialRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const effect = EFFECTS[new URLSearchParams(window.location.search).get('chu')] || EFFECTS[1];
+    const effect = EFFECTS[new URLSearchParams(window.location.search).get('chu')] || EFFECTS[3];
     const letters = [...title.querySelectorAll('.process-letter')];
     if (effect.words) letters.forEach(letter => { letter.style.opacity = 1; });
     const parts = effect.words ? [...title.querySelectorAll('.process-word')] : letters, seen = parts.map(() => '');
