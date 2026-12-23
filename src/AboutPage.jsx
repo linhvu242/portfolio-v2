@@ -11,8 +11,35 @@ import './about.css';
 /* One CV for each language of the page. */
 const CV = {en: '/cv/Linh-Vu-CV-EN.pdf', vi: '/cv/Linh-Vu-CV-VN.pdf'};
 
+const TITLE = 1.45;   // seconds from the start of the title until it is nearly done and the next line may follow
+const STEP = 0.18;    // from one line to the next
+const HURRIED = {wait: 0.3, step: 0.1};   // once the visitor scrolls: the longest wait for what is above, and a quicker pace
+
+/* Everything comes in one after the other from the top down. A section that is reached while the ones above are
+   still coming in lines up behind them. */
+function createQueue() {
+  let free = 0;   // when the next line may start, ms
+  let batch = -Infinity;   // when the last sections arrived; those that arrive together keep their order
+  return section => {
+    const now = performance.now(), title = section.querySelector('h1');
+    const items = [...section.querySelectorAll('.about-item')];
+    const scrolled = window.scrollY > 0, step = scrolled ? HURRIED.step : STEP;
+    let wait = Math.max(0, free - now) / 1000;
+    if (scrolled && now - batch > 50) wait = Math.min(wait, HURRIED.wait);
+    batch = now;
+    if (title) wait = parseFloat(getComputedStyle(title).getPropertyValue('--soft-wait')) - STEP;
+    section.style.setProperty('--wait', `${wait.toFixed(2)}s`);
+    items.forEach((item, i) => {
+      if (title && i === 1) wait += TITLE;   // the label stands above the title, the rest below it
+      item.style.setProperty('--wait', `${wait.toFixed(2)}s`);
+      wait += step;
+    });
+    free = now + wait * 1000;
+  };
+}
+
 function Entry({name, role, years, children}) {
-  return <article className="about-entry">
+  return <article className="about-entry about-item">
     {name && <h3>{name}</h3>}
     <div className="about-entry-row"><p className="about-entry-role">{role}</p><p className="about-entry-years">{years}</p></div>
     <p>{children}</p>
@@ -31,14 +58,7 @@ export default function AboutPage() {
     if (!target) { window.location.assign(`/#${id}`); return; }   // on the home page
     lenisRef.current?.scrollTo(target, {immediate: window.matchMedia('(prefers-reduced-motion: reduce)').matches});
   };
-  // What is on the screen at first waits for the title, as in the Hero. The rest comes in when it is scrolled to.
-  useEffect(() => {
-    const parts = [...textRef.current.children];
-    parts.forEach(part => part.classList.toggle('is-first', part.getBoundingClientRect().top < window.innerHeight));
-    const timer = setTimeout(() => parts.forEach(part => part.classList.remove('is-first')), 5000);
-    const stop = enterOnScreen(parts, '8%');
-    return () => { clearTimeout(timer); stop(); };
-  }, []);
+  useEffect(() => enterOnScreen([...textRef.current.children], '8%', createQueue()), []);
   return <><main id="top" className="about-page">
     <header className="about-bar">
       <a className="about-logo" href="/" aria-label={nav.home}>L</a>
@@ -57,21 +77,21 @@ export default function AboutPage() {
     <div className="about-main">
       <div ref={textRef} className="about-text">
         <section className="about-intro">
-          <p className="about-label">({nav.about})</p>
+          <p className="about-label about-item">({nav.about})</p>
           {/* In capitals here and not by the stylesheet: glassText.js draws the letters as they are written. */}
           <h1 className="is-soft-in" aria-label={about.intro}><SoftText key={language} text={about.intro.toLocaleUpperCase(language)}/></h1>
-          <a className="about-cv" href={CV[language]} download>{about.cv}</a>
+          <a className="about-cv about-item" href={CV[language]} download>{about.cv}</a>
         </section>
         <section>
-          <h2 className="about-label">({about.experience})</h2>
+          <h2 className="about-label about-item">({about.experience})</h2>
           {about.jobs.map(({name, role, years, detail}) => <Entry key={name} name={name} role={role} years={years}>{detail}</Entry>)}
         </section>
         <section>
-          <h2 className="about-label">({about.skills})</h2>
-          <div className="about-skills">{about.skillLines.map(line => <p key={line}>{line}</p>)}</div>
+          <h2 className="about-label about-item">({about.skills})</h2>
+          <div className="about-skills about-item">{about.skillLines.map(line => <p key={line}>{line}</p>)}</div>
         </section>
         <section>
-          <h2 className="about-label">({about.education})</h2>
+          <h2 className="about-label about-item">({about.education})</h2>
           <div className="about-schools">
             {about.schools.map(({name, years, detail}) => <Entry key={name} role={name} years={years}>{detail}</Entry>)}
           </div>
