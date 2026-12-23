@@ -6,6 +6,11 @@
 /* Faint until the light reaches it, then lit from the foot upwards, the way the light opens. */
 .process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(60px,4.17vw);width:min(1074px,calc(100% - 32px));margin:0 auto;padding-bottom:.18em;text-align:center;text-wrap:balance;font:700 clamp(30px,4.31vw,62px)/1 "Neue Montreal","Helvetica Neue","Arimo Variable",Arimo,Arial,sans-serif;letter-spacing:0;color:transparent;background:linear-gradient(to top,#fff calc(var(--lit)*135% - 35%),rgb(255 255 255/.13) calc(var(--lit)*135%));-webkit-background-clip:text;background-clip:text}
 @media(min-width:700px){.process-title span{display:block}}
+/* The two squares of the design, level with the middle of the circle; they come in with the names of the steps. */
+.process-marks{position:absolute;inset:0;pointer-events:none;opacity:var(--labels)}
+.process-marks:before,.process-marks:after{content:'';position:absolute;top:50%;translate:0 -50%;width:clamp(6px,.694vw,10px);aspect-ratio:1;background:#fff;left:min(24px,1.667vw)}
+.process-marks:after{left:auto;right:min(24px,1.667vw)}
+@media(max-width:699px){.process-marks{display:none}}
 .process-dial{position:absolute;left:50%;top:0;aspect-ratio:1;container-type:inline-size;transform-origin:50% 0}
 .process-pool,.process-object{opacity:var(--glass)}
 .process-dial>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}

@@ -5,11 +5,12 @@ import './process.css';
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
 const STEPS = ['Discover', 'Design', 'Build', 'Validation'];
-const HEADLINE = ['My process connects research,', 'strategy and design. I start by', 'understanding the problem'];
-const MOVE = 0.3;    // scroll length before the first step, in viewports
+const HEADLINE = ['My process connects research,', 'strategy and design. I start by', 'understanding the problem.'];
+const INTRO = 3;     // scroll length of the opening, in viewports
 const HOLD = 0.8;    // scroll length of each step, in viewports
-const ENTER = 0.35;  // the opening starts by itself once the stage has come up to this height
-/* When each part plays after the opening starts, in seconds: [start, length].
+const ENTER = 0.35;  // the opening starts once the stage has come up to this height
+/* The opening is scrubbed by the scroll, so scrolling back up plays it backwards.
+   When each part plays on its own clock, 0 to DONE: [start, length].
    Light comes in and the headline lights up from its foot; both go out; the glass comes up large,
    then draws back to its place as the circle is drawn around it. */
 const LINE = [0, 1.1], OPEN = [0.9, 2], LIT = [1.7, 2.4];
@@ -42,15 +43,15 @@ export default function ProcessSection() {
     const track = trackRef.current, stage = stageRef.current, canvas = canvasRef.current, title = titleRef.current, dial = dialRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const circle = dial.querySelector('.process-circle'), arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, step = 0, progress = 0, shown = 0, lead = 0;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0;
     let place = {base: 0, big: 0, bigTop: 0, size: 0, top: 0, drop: 0};
     try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
 
     const read = () => {
       const height = stage.offsetHeight, top = -track.getBoundingClientRect().top;
-      if (time < 0 && top > -ENTER * height) time = 0;
+      want = clamp((top / height + ENTER) / (INTRO + ENTER)) * DONE;
       lead = top / height;
-      progress = clamp((top - MOVE * height) / (HOLD * STEPS.length * height));
+      progress = clamp((top - INTRO * height) / (HOLD * STEPS.length * height));
       const next = Math.min(STEPS.length - 1, Math.floor(progress * STEPS.length));
       if (next !== step) { step = next; setActive(next); }
     };
@@ -60,9 +61,12 @@ export default function ProcessSection() {
       last = now;
       clock += delta;
       const still = reduced.matches;
-      if (time >= 0) time = still ? DONE : Math.min(DONE, time + delta * (lead > 0.15 ? 2 : 1));   // hurry when the reader scrolls on
+      // Follows the scroll, a little softened, in both directions.
+      if (still) time = DONE;
+      else if (time < 0 || Math.abs(want - time) < 0.01) time = want;
+      else time += (want - time) * (1 - Math.exp(-delta * 6));
       shown = still || Math.abs(progress - shown) < 0.001 ? progress : shown + (progress - shown) * (1 - Math.exp(-delta * 7));
-      const t = Math.max(0, time), open = glide(t, OPEN), arrive = glide(t, GLASS), back = glide(t, SHRINK);
+      const t = time, open = glide(t, OPEN), arrive = glide(t, GLASS), back = glide(t, SHRINK);
       // With reduced motion nothing plays: the headline shows first, and scrolling on swaps it for the dial.
       const words = still ? (lead < 0.15 ? 1 : 0) : 1 - glide(t, GONE);
       const size = mix(place.big * mix(0.6, 1, arrive), place.size, back);
@@ -84,7 +88,7 @@ export default function ProcessSection() {
       title.style.transform = `translateY(${((1 - open) * place.drop).toFixed(1)}px)`;
       title.style.opacity = words.toFixed(4);
       curtain?.draw({line: glide(t, LINE), open, full: glide(t, SPREAD), off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
-      if (visible && !still && time >= 0 && (time < DONE || shown !== progress)) wake();
+      if (visible && !still && (time !== want || shown !== progress)) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };
@@ -131,15 +135,16 @@ export default function ProcessSection() {
 
   const goTo = index => {
     const height = stageRef.current.offsetHeight;
-    const top = window.scrollY + trackRef.current.getBoundingClientRect().top + (MOVE + HOLD * (index + 0.6)) * height;
+    const top = window.scrollY + trackRef.current.getBoundingClientRect().top + (INTRO + HOLD * (index + 0.6)) * height;
     window.scrollTo({top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   };
 
   return <section id="process" className="process-section" aria-label="Process">
-    <div ref={trackRef} className="process-track" style={{'--length': 1 + MOVE + HOLD * STEPS.length}}>
+    <div ref={trackRef} className="process-track" style={{'--length': 1 + INTRO + HOLD * STEPS.length}}>
       <div ref={stageRef} className="process-stage">
         <canvas ref={canvasRef} className="process-curtain" aria-hidden="true"/>
         <h2 ref={titleRef} className="process-title">{HEADLINE.map(line => <span key={line}>{line} </span>)}</h2>
+        <div className="process-marks" aria-hidden="true"/>
         <div ref={dialRef} className="process-dial">
           <svg viewBox="0 0 850 850" aria-hidden="true">
             <circle className="process-circle" cx="425" cy="425" r="425" pathLength="1" transform="rotate(-90 425 425)"/>
