@@ -92,8 +92,8 @@ export function attachGlassHover(label) {
   const aim = target => {
     const free = target instanceof Element && !target.closest(COVERS) && !label.closest('[inert]');   // inert: the page is being changed
     mouse.on = free;
-    lens.media = free ? target.closest('.work-design-card')?.querySelector('.work-design-media') ?? null : null;
-    if (lens.media) {   // the card is a little larger than the picture, which may still be coming in
+    lens.media = free ? target.closest('.work-design-media') ?? null : null;
+    if (lens.media) {   // it may still be coming in
       const box = lens.media.getBoundingClientRect();
       if (mouse.x < box.left || mouse.x > box.right || mouse.y < box.top || mouse.y > box.bottom || getComputedStyle(lens.media).opacity < 0.6) lens.media = null;
       else label.style.setProperty('--ring', `${(2 * VIEW * box.height).toFixed(1)}px`);

@@ -12,9 +12,10 @@
  *   large        80       44
  *   display     250       64    "Works" only
  *
- * Three sizes of the design stand beside these, the first two for the desktop only: the text keeps the rest of its style.
+ * Some sizes of the design stand beside these, all but the last for the desktop only: the text keeps the rest of its style.
  *   nav          14             the menu, the small text around the Hero, [B], the last line of the footer
- *   spec         14             the facts of a project: RELEASE 2025
+ *   spec         14             the kind of a project, under its picture
+ *   name         16             the name of a project, under its picture
  *   links        62       40    the menu of the footer
  *
  * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
@@ -40,7 +41,7 @@
   --font-display:"Arimo Variable",Arimo,Arial,sans-serif;
   --weight-display:500; --size-display:250; --phone-display:64; --spacing-display:-4.6;
 
-  --size-nav:14; --size-spec:14; --size-links:62; --phone-links:40;
+  --size-nav:14; --size-spec:14; --size-name:16; --size-links:62; --phone-links:40;
 
   --track-body:calc(1em*var(--spacing-body)/var(--size-body));
   --track-label:calc(1em*var(--spacing-label)/var(--size-label));
@@ -75,6 +76,7 @@
     --text-display:calc(1px*var(--size-display));
     --text-nav:calc(1px*var(--size-nav)/var(--board-scale,1));
     --text-spec:calc(1px*var(--size-spec)/var(--board-scale,1));
+    --text-name:calc(1px*var(--size-name)/var(--board-scale,1));
     --text-links:calc(1px*var(--size-links)/var(--board-scale,1));
   }
 }

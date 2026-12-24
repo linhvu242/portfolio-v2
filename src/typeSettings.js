@@ -23,7 +23,8 @@ export const STYLES = [
 /* Sizes of the design for some texts of a style, on a desktop only where they have no `phone`; the rest of the style holds for them too. */
 export const SIZES = [
   {key: 'nav', name: 'Chữ nhỏ (menu, Hero, bản quyền)', size: [10, 40]},
-  {key: 'spec', name: 'Thông số dự án', size: [10, 40]},
+  {key: 'spec', name: 'Loại dự án dưới ảnh', size: [10, 40]},
+  {key: 'name', name: 'Tên dự án dưới ảnh', size: [10, 60]},
   {key: 'links', name: 'Menu lớn cuối trang', size: [24, 120], phone: [20, 64]}
 ];
 
@@ -52,10 +53,8 @@ export const TEXTS = {
   'work-title': {name: 'Dự án / Works', page: 'Trang chủ', tag: 'H2', style: 'display'},
   'work-count': {name: 'Số (03)', page: 'Trang chủ', tag: 'LABEL', style: 'large', phone: 'sub'},
   'work-mark': {name: 'Ký hiệu [B]', page: 'Trang chủ', tag: 'LABEL', style: 'label', size: 'nav'},
-  'work-name': {name: 'Tên dự án (Lotus Expert, Fimar, OOTD)', page: 'Trang chủ', tag: 'H3', style: 'section'},
-  'work-text': {name: 'Mô tả dự án', page: 'Trang chủ', tag: 'P', style: 'body'},
-  'work-label': {name: 'Nhãn thông số (Ra mắt, Lĩnh vực…)', page: 'Trang chủ', tag: 'LABEL', style: 'label', size: 'spec'},
-  'work-value': {name: 'Giá trị thông số (2025…)', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'spec'},
+  'work-caption': {name: 'Tên dự án (Lotus Expert, Fimar, OOTD)', page: 'Trang chủ', tag: 'H3', style: 'sub', size: 'name'},
+  'work-type': {name: 'Loại dự án dưới ảnh', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'spec'},
   'dialog-name': {name: 'Tên trong khung bật lên', page: 'Trang chủ', tag: 'H2', style: 'sub'},
   'dialog-text': {name: 'Chữ trong khung bật lên', page: 'Trang chủ', tag: 'P', style: 'body'},
   'process-title': {name: 'Câu tiêu đề phần Process', page: 'Trang chủ', tag: 'H2', style: 'section'},
