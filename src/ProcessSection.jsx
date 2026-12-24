@@ -300,7 +300,7 @@ export default function ProcessSection() {
         <div ref={dialRef} className="process-dial">
           {ORBIT ? <OrbitDisc steps={text.steps} active={active} goTo={goTo}>
           <div className="process-object">
-            {near && !glassFailed && <Suspense fallback={null}><ProcessGlass step={active} onFail={() => setGlassFailed(true)}/></Suspense>}
+            {near && !glassFailed && <Suspense fallback={null}><ProcessGlass step={active} cool={1} onFail={() => setGlassFailed(true)}/></Suspense>}
           </div>
           </OrbitDisc> : <>
           <svg viewBox="0 0 1250 1250" aria-hidden="true">
