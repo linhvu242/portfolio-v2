@@ -3,7 +3,7 @@ import {createProcessCurtain} from './processCurtain';
 import GlassLink from './GlassLink';
 import {OrbitDisc, ORBIT, OrbitArrows, OrbitWords, createOrbit, runLight} from './ProcessOrbit';
 import {useLanguage} from './i18n';
-import {revealed} from './revealSound';
+import {revealed, revealing} from './revealSound';
 import './process.css';
 import './reveal.css';
 import {isStill} from './pageTransition';
@@ -73,6 +73,8 @@ const NAME = [0.9, 0.9], UNNAME = [0, 0.6];                  // the title comes 
 const FROM = 1.7, SHOWING = 3.2, READ = ORBIT ? 2.4 : 0;   // where it starts, and how many seconds it takes
 const END = DONE + LEAD + READ;
 const INTRO = 3 * (END / DONE) + 0.35 * (END / DONE - 1);    // scroll length of the opening, in viewports: the same pace either way
+const BREATH = 2.4;   // seconds of the sound that goes with the headline of the draft
+const RIM_LIGHT = new URLSearchParams(window.location.search).has('vien');   // the draft's light as split along the rim, instead of as smoke
 /* After the last step the orbit draws together and is gone, over SHRINK viewports. The stage stands LEAVE viewports
    longer than the steps, and the footer comes up over it (see process-orbit.css), so no empty screen goes by. */
 const SHRINK = 0.6, LEAVE = ORBIT ? 1.1 : 0;
@@ -136,7 +138,7 @@ export default function ProcessSection() {
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
     const orbit = ORBIT ? createOrbit(stage, dial, title) : null, stopLight = ORBIT ? runLight(stage, dial) : null;
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0, gone = 0, left = 0;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0, gone = 0, left = 0, breathed = -Infinity;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
     try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
 
@@ -199,10 +201,16 @@ export default function ProcessSection() {
       const up = raised;
       let off = glide(t, FADE);
       let lens = null;
-      if (orbit) ({off, lens} = orbit(o, still, words, place, left));
+      if (orbit) {
+        ({off, lens} = orbit(o, still, words, place, left));
+        lens.fill = shown;
+        lens.rim = RIM_LIGHT;
+      }
       else title.style.transform = `translateY(${((1 - up) * place.middle - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
       const come = typed, go = orbit ? 0 : still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
-      revealed(come - before);
+      // The headline of the draft comes in slowly by itself: one breath as its first words show, not again while scrolling to and fro.
+      if (!orbit) revealed(come - before);
+      else if (before === 0 && come > 0 && !past && !still && now - breathed > BREATH * 2000) { breathed = now; revealing(BREATH); }
       headline(come, go);
       // The title follows the scroll at a bounded pace too.
       if (naming) {

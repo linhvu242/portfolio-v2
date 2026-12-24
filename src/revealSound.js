@@ -2,12 +2,18 @@
  * Tells the sound of the page when a large title comes in, so that a sweep of air goes with it.
  *   By itself: a title that plays its animation is noticed as its first letter starts.
  *   By the scroll: a title that is scrubbed reports with `revealed` how much of it came out in this frame.
+ *   By a call: a title that the scroll only sets off, and that then comes in by itself, says so with `revealing`.
  */
 let listener = null;
 
 /** share: the part (0 to 1) of a title that came out since the last frame */
 export function revealed(share) {
   if (share > 0) listener?.moved(share);
+}
+
+/** seconds: how long the title that now begins to come in will take */
+export function revealing(seconds) {
+  listener?.starts(seconds);
 }
 
 const TITLE = 'soft-letter';   // the animation of reveal.css that only the large titles have
@@ -41,7 +47,10 @@ export function listenToReveals({starts, moved}) {
     if (!width || bottom < 0 || top > innerHeight || !isFresh(target)) return;
     starts(secondsLeft(letters.at(-1)));
   };
-  listener = {moved: share => { if (!reduced.matches) moved(share); }};
+  listener = {
+    moved: share => { if (!reduced.matches) moved(share); },
+    starts: seconds => { if (!reduced.matches) starts(seconds); }
+  };
   document.addEventListener('animationstart', onStart);
   return () => {
     listener = null;

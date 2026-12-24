@@ -1,3 +1,5 @@
+import {LENS, SMOKE} from './orbitLight';
+
 /* The light of the Process section: a level line that opens between two curved masses of dark,
    pinched in the middle where the glass stands. It then goes out, leaving one beam that goes into
    the glass and comes out on the far side split into a fan of colours. */
@@ -60,83 +62,6 @@ void main(){
   gl_FragColor=vec4(max(c,0.),1.);
 }`;
 
-/* The inner edge of the draft orbit's disc, as that of a lens: veils of split light lie along it, soft as if out of focus.
-   One gathering of light, a smaller one across from it, and a faint blue haze further in. How deep each veil hangs and how
-   bright it is wanders along the rim and in time, so the light flows rather than turns. The middle stays black for the glass. */
-const LENS = `
-precision highp float;
-uniform vec2 uMiddle;
-uniform float uRadius, uOn, uTime, uGrain;
-
-float hash(vec2 p){
-  vec3 q=fract(vec3(p.xyx)*.1031);
-  q+=dot(q,q.yzx+33.33);
-  return fract((q.x+q.y)*q.z);
-}
-float apart(float a,float b){return abs(mod(a-b+3.14159265,6.2831853)-3.14159265);}
-// Smooth noise, 0..1; its slope has no breaks.
-float drift(vec2 p){
-  vec2 i=floor(p),f=p-i;
-  f=f*f*f*(f*(f*6.-15.)+10.);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);
-}
-// The same along the rim, without a seam: it is read on a circle that slides with time.
-float along(float a,float size,vec2 from){
-  vec2 p=vec2(cos(a),sin(a))*size+from;
-  return .65*drift(p)+.35*drift(p*1.9+7.3);
-}
-// From the rim inwards: pale yellow, orange, red, magenta, violet, blue. As in the glass.
-vec3 hue(float w){
-  vec3 c=mix(vec3(1.,.80,.42),vec3(1.,.42,.08),smoothstep(0.,.24,w));
-  c=mix(c,vec3(.98,.10,.12),smoothstep(.18,.42,w));
-  c=mix(c,vec3(.66,.08,.62),smoothstep(.38,.60,w));
-  c=mix(c,vec3(.24,.18,1.),smoothstep(.54,.76,w));
-  return mix(c,vec3(.03,.42,1.),smoothstep(.72,1.,w));
-}
-float gather(float a,float at,float wide){float d=min(apart(a,at)/wide,1.);return .5+.5*cos(d*3.14159265);}
-// A veil at one angle. x: how much light gathers there, y: how deep it hangs.
-vec2 hang(float a,float turn,vec2 slide){
-  float body=gather(a,turn,1.85)+.55*gather(a,turn+3.05,1.15);
-  return vec2(body,body*(.45+1.25*along(a,1.05,slide)));
-}
-// The colours leave at angles of their own, so they part along the rim as well: from is the first one's, to the last one's.
-// inset, split: how far in it lies at its deepest, and its colours after it. blur: how far out of focus.
-float veil(float r,float w,vec2 from,vec2 to,float inset,float split,float blur){
-  vec2 at=mix(from,to,w);
-  float d=(r-.988+at.y*(inset+split*w))/(.004+at.y*(blur+split*(.10+.16*w)));
-  d*=d>0.?1.2:.62;             // feathers inwards
-  return exp(-d*d)*at.x*at.x;
-}
-void main(){
-  vec2 p=(gl_FragCoord.xy-uMiddle)/uRadius;
-  float r=length(p);
-  if(r>1.||r<.3)discard;
-  float a=atan(p.y,p.x);
-  float turn=.9-uTime*.10+.34*sin(uTime*.19)+.16*sin(uTime*.31+2.);
-  vec3 c=vec3(0.);
-  if(r>.45){
-    vec2 slide=vec2(uTime*.055,-uTime*.041);
-    vec2 s1=slide+vec2(11.7,5.3),s2=slide+vec2(23.4,10.6),s3=slide+vec2(35.1,15.9);
-    float t2=turn-.45+.22*sin(uTime*.23),t3=turn+.50+.26*sin(uTime*.17+1.),b=a-.08,e=a+.08;
-    vec2 b1=hang(b,turn,s1),e1=hang(e,turn,s1),b2=hang(b,t2,s2),e2=hang(e,t2,s2),b3=hang(b,t3,s3),e3=hang(e,t3,s3);
-    vec3 glow=smoothstep(.02,.66,vec3(along(a+.4,1.3,s1.yx+3.1),along(a+.4,1.3,s2.yx+3.1),along(a+.4,1.3,s3.yx+3.1)))*vec3(2.5,1.25,1.5);
-    for(int i=0;i<12;i++){
-      float w=(float(i)+.5)/12.;
-      c+=hue(w)*(1.25-.45*w)*(veil(r,w,b1,e1,.008,.150,.007)*glow.x+veil(r,w,b2,e2,.070,.105,.010)*glow.y+veil(r,w,b3,e3,.004,.050,.004)*glow.z);
-    }
-    c/=12.;
-  }
-  float main_=gather(a,turn,2.3),other=gather(a,turn+3.05,1.4);
-  float in_=(1.-r)/.34;
-  c+=vec3(.04,.12,.42)*(main_*.38+other*.18)*exp(-in_*in_*1.5);
-  c*=smoothstep(1.,.970,r)*uOn;
-  c=1.-exp(-c*1.05);
-  // The grain of the titles: it lies in the light only.
-  float grain=hash(floor(gl_FragCoord.xy/uGrain));
-  c*=1.12-.42*grain;
-  gl_FragColor=vec4(c,0.);
-}`;
-
 function link(gl, fragment) {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]]) {
@@ -164,11 +89,11 @@ export function createProcessCurtain(canvas) {
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const at = Object.fromEntries(['uSize', 'uLine', 'uOpen', 'uFull', 'uOff', 'uBeam', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
-  let edge = null, scale = 1;   // the lens: made when it is first needed
-  const drawLens = ({on, radius}, time) => {
+  let edge = null, scale = 1;   // the light in the disc: made when it is first needed
+  const drawLens = ({on, radius, fill, rim}, time) => {
     if (!edge) {
-      const made = link(gl, LENS);
-      edge = {program: made, at: Object.fromEntries(['uMiddle', 'uRadius', 'uOn', 'uTime', 'uGrain'].map(name => [name, gl.getUniformLocation(made, name)]))};
+      const made = link(gl, rim ? LENS : SMOKE);
+      edge = {program: made, at: Object.fromEntries(['uMiddle', 'uRadius', 'uOn', 'uTime', 'uGrain', 'uFill'].map(name => [name, gl.getUniformLocation(made, name)]))};
     }
     const x = canvas.width / 2, y = canvas.height / 2, reach = radius * scale;
     gl.useProgram(edge.program);
@@ -176,6 +101,7 @@ export function createProcessCurtain(canvas) {
     gl.uniform1f(edge.at.uRadius, reach);
     gl.uniform1f(edge.at.uOn, on);
     gl.uniform1f(edge.at.uTime, time);
+    gl.uniform1f(edge.at.uFill, fill);
     gl.uniform1f(edge.at.uGrain, Math.max(1, Math.round(scale * .6)));
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
@@ -196,7 +122,8 @@ export function createProcessCurtain(canvas) {
       gl.uniform2f(at.uSize, canvas.width, canvas.height);
     },
     /* line: the line is drawn; open: the two masses part; full: they go on until the screen is all light; off: the light goes out; beam: how
-       far the beam has travelled into the glass and out of it. All 0..1. lens: the lit edge of the disc, how much of it and its radius in px. */
+       far the beam has travelled into the glass and out of it. All 0..1. lens: the light in the disc of the draft orbit, how much of it, its
+       radius in px, how far the steps have filled it, and whether it is the rim or the smoke. */
     draw({line, open, full, off, beam, time, lens}) {
       gl.uniform1f(at.uLine, line);
       gl.uniform1f(at.uOpen, open);
