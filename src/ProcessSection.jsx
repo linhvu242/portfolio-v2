@@ -221,7 +221,7 @@ export default function ProcessSection() {
     <div ref={trackRef} className="process-track" style={{'--length': 1 + INTRO + HOLD * STEPS}}>
       <div ref={stageRef} className="process-stage">
         <canvas ref={canvasRef} className="process-curtain" aria-hidden="true"/>
-        <h2 ref={titleRef} className="process-title" aria-label={text.headline.join(' ')}>
+        <h2 ref={titleRef} data-text="process-title" className="process-title" aria-label={text.headline.join(' ')}>
           {text.headline.map(line => <span key={line} className="process-line" aria-hidden="true">
             {line.split(' ').map((word, w) => <React.Fragment key={w}>
               <span className="process-word">{[...word].map((letter, i) => <span key={i} className="process-grain soft-grain"><span className="process-letter">{letter}</span></span>)}</span>{' '}
@@ -238,7 +238,7 @@ export default function ProcessSection() {
           <div className="process-object">
             {near && !glassFailed && <Suspense fallback={null}><ProcessGlass step={active} onFail={() => setGlassFailed(true)}/></Suspense>}
           </div>
-          {text.steps.map((name, index) => <button key={index} type="button" className={`process-label glass-link at-${index}`}
+          {text.steps.map((name, index) => <button key={index} data-text="process-step" type="button" className={`process-label glass-link at-${index}`}
             aria-current={active === index ? 'step' : undefined} onClick={() => goTo(index)}><GlassLink>{name}</GlassLink></button>)}
         </div>
       </div>

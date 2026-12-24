@@ -35,12 +35,12 @@ export default function SiteMenu({onGo, current, className = ''}) {
         <button type="button" className="site-menu-button is-open" aria-label={text.close} onClick={close}><span className="site-menu-icon" aria-hidden="true"/></button>
       </div>
       <nav aria-label={nav.label}>
-        {LINKS.map(([id, href]) => <a key={id} href={href} aria-current={id === current ? 'page' : undefined}
+        {LINKS.map(([id, href]) => <a key={id} data-text="phone-menu" href={href} aria-current={id === current ? 'page' : undefined}
           onClick={event => choose(event, id)}>{nav[id]}</a>)}
       </nav>
       <div className="site-menu-language" role="group" aria-label={text.language}>
-        <button type="button" lang="en" aria-pressed={language === 'en'} onClick={() => speak('en')}>English</button>
-        <button type="button" lang="vi" aria-pressed={language === 'vi'} onClick={() => speak('vi')}>Tiếng Việt</button>
+        <button data-text="phone-menu" type="button" lang="en" aria-pressed={language === 'en'} onClick={() => speak('en')}>English</button>
+        <button data-text="phone-menu" type="button" lang="vi" aria-pressed={language === 'vi'} onClick={() => speak('vi')}>Tiếng Việt</button>
       </div>
     </dialog>, document.body)}
   </>;

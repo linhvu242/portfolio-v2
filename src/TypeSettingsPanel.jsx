@@ -1,11 +1,14 @@
 import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {createPortal} from 'react-dom';
-import {FONTS, STYLES, WEIGHTS, getType, isChanged, resetType, setType, subscribeType} from './typeSettings';
+import {FONTS, STYLES, TAGS, TEXTS, WEIGHTS, getType, isChanged, resetType, setType, subscribeType, tagNote, tagOf} from './typeSettings';
 import useCompact from './useCompact';
 import './glass-settings.css';
 import './type-settings.css';
 
 const TITLES = STYLES.filter(({key}) => key !== 'body').map(({key}) => `--font-${key}`);
+
+const PAGES = ['Trang chủ', 'Trang About', 'Cả hai trang'];
+const sizeOfTag = (tag, values, compact) => values[`--${compact ? 'phone' : 'size'}-${TAGS[tag].style}`];
 
 /* The panel that tunes the fonts and sizes of type.css. A tool for the owner, see tuning.js; not translated. */
 export default function TypeSettingsPanel() {
@@ -17,8 +20,9 @@ export default function TypeSettingsPanel() {
   const [note, setNote] = useState('');
   const change = (name, value) => { setType({[name]: value}); setNote(''); };
   const titleFont = TITLES.every(name => values[name] === values[TITLES[0]]) ? values[TITLES[0]] : '';
+  const warning = tagNote();
   const copy = async () => {
-    const text = JSON.stringify(values, null, 2);
+    const text = JSON.stringify(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== '')), null, 2);   // of the tags only the chosen ones
     try {
       await navigator.clipboard.writeText(text);
       setNote('Đã sao chép. Dán vào khung chat để đặt làm mặc định.');
@@ -28,7 +32,7 @@ export default function TypeSettingsPanel() {
   };
   return createPortal(<>
     {tags && <HeadingTags/>}
-    {hover && <HoverTag compact={compact}/>}
+    {hover && <HoverTag compact={compact} values={values}/>}
     <div className="glass-settings type-settings" data-lenis-prevent>
       {open && <div id="type-settings-panel" className="glass-settings-panel" role="group" aria-label="Cài đặt chữ">
         <label className="type-settings-font">
@@ -40,12 +44,12 @@ export default function TypeSettingsPanel() {
         </label>
         <fieldset>
           <legend>Kiểu chữ</legend>
-          {STYLES.map(({key, name, size, phone, lines = true, uses}) => <details key={key}>
+          {STYLES.map(({key, name, size, phone, lines = true}) => <details key={key}>
             <summary>
               <span>{name}</span>
               <span className="type-settings-now">{WEIGHTS[values[`--weight-${key}`]]} · {values[`--${compact ? 'phone' : 'size'}-${key}`]}px</span>
             </summary>
-            <ul>{uses.map(([tag, where]) => <li key={where}><b data-tag={tag}>{tag}</b>{where}</li>)}</ul>
+            <ul>{Object.keys(TEXTS).filter(id => tagOf(id, compact).style === key).map(id => <li key={id}><b data-tag={tagOf(id).tag}>{tagOf(id).tag}</b>{TEXTS[id].name}</li>)}</ul>
             <div className="type-settings-pair">
               <label>Font<select data-changed={isChanged(`--font-${key}`)} value={values[`--font-${key}`]} onChange={event => change(`--font-${key}`, event.target.value)}>
                 {FONTS.map(font => <option key={font}>{font}</option>)}
@@ -61,11 +65,28 @@ export default function TypeSettingsPanel() {
           </details>)}
           <p className="glass-settings-note">LINGG VU (H1 của trang chủ) và logo là hình vẽ nên không đổi theo bảng này.</p>
         </fieldset>
+        <fieldset>
+          <legend>Thẻ</legend>
+          <details>
+            <summary><span>Thẻ của từng chữ</span><span className="type-settings-now">{Object.keys(TEXTS).filter(id => isChanged(`tag:${id}`)).length || 'chưa'} đổi</span></summary>
+            {PAGES.map(page => <React.Fragment key={page}>
+              <p className="glass-settings-note">{page}</p>
+              {Object.entries(TEXTS).filter(([, text]) => text.page === page).map(([id, {name, tag}]) => <label key={id} className="type-settings-tag">
+                {name}
+                <select data-changed={isChanged(`tag:${id}`)} value={values[`tag:${id}`]} onChange={event => change(`tag:${id}`, event.target.value)}>
+                  <option value="">{tag} (như cũ)</option>
+                  {Object.keys(TAGS).map(choice => <option key={choice} value={choice}>{choice}, cỡ {sizeOfTag(choice, values, compact)}</option>)}
+                </select>
+              </label>)}
+            </React.Fragment>)}
+          </details>
+        </fieldset>
+        {warning && <p className="type-settings-warning">{warning}</p>}
         <label className="glass-settings-check type-settings-tags">
-          <input type="checkbox" checked={hover} onChange={event => setHover(event.target.checked)}/> Rê chuột vào chữ để xem thẻ
+          <input type="checkbox" checked={hover} onChange={event => setHover(event.target.checked)}/> Rê chuột để xem thẻ, bấm vào chữ để đổi thẻ
         </label>
         <label className="glass-settings-check type-settings-tags">
-          <input type="checkbox" checked={tags} onChange={event => setTags(event.target.checked)}/> Hiện thẻ H1, H2, H3 trên trang
+          <input type="checkbox" checked={tags} onChange={event => setTags(event.target.checked)}/> Hiện thẻ của mọi chữ trên trang
         </label>
         <p className="glass-settings-note" role="status">{note || 'Thay đổi chỉ lưu trong trình duyệt này. Bấm "Sao chép" để gửi lại số.'}</p>
       </div>}
@@ -103,7 +124,10 @@ function Row({name, label, here, range: [min, max], step, unit, times = 1, value
 /** The size on the screen, px: the Hero and Works are drawings scaled as a whole. */
 const sizeOf = css => Number((parseFloat(css.fontSize) * (parseFloat(css.getPropertyValue('--board-scale')) || 1)).toFixed(1));
 
-/* A label on every heading on the screen, with its tag and size. */
+/** Not while it waits to come in, or is gone. */
+const isSeen = text => text.checkVisibility?.({opacityProperty: true, visibilityProperty: true}) !== false && text.querySelector('.process-letter')?.style.opacity !== '0';
+
+/* A label on every text on the screen: over a heading with its size, and only the tag, beside it, for the rest. */
 function HeadingTags() {
   const ref = useRef(null);
   useEffect(() => {
@@ -111,23 +135,24 @@ function HeadingTags() {
     let frame = 0;
     const draw = () => {
       const seen = new Set();
-      document.querySelectorAll('#root :is(main,footer) :is(h1,h2,h3)').forEach(text => {
+      document.querySelectorAll('#root :is([data-text],h1.sr-only)').forEach(text => {
         // The H1 of the home page is only there to be read out; what is seen of it is the drawing.
         const drawing = text.matches('h1.sr-only') && text.parentElement.querySelector('.soft-wordmark');
         const box = (drawing || text).getBoundingClientRect();
         if (!box.width || box.bottom < 0 || box.top > window.innerHeight || box.right < 0 || box.left > window.innerWidth) return;
-        if (text.querySelector('.process-letter')?.style.opacity === '0') return;   // not on the screen yet, or gone
+        if (!drawing && !isSeen(text)) return;
         seen.add(text);
         let label = labels.get(text);
         if (!label) {
           label = document.createElement('span');
-          label.dataset.tag = text.tagName;
           ref.current.append(label);
           labels.set(text, label);
         }
-        const words = `${text.tagName} · ${drawing ? 'hình vẽ' : `${sizeOf(getComputedStyle(text))}px`}`;
+        const tag = drawing ? 'H1' : tagOf(text.dataset.text).tag;
+        const words = tag === 'P' ? 'P' : `${tag} · ${drawing ? 'hình vẽ' : `${sizeOf(getComputedStyle(text))}px`}`;
+        label.dataset.tag = tag;
         if (label.textContent !== words) label.textContent = words;
-        label.style.transform = `translate(${Math.max(0, box.left).toFixed(1)}px,${Math.max(0, box.top - 20).toFixed(1)}px)`;
+        label.style.transform = `translate(${Math.max(0, tag === 'P' ? box.left - 20 : box.left).toFixed(1)}px,${Math.max(0, tag === 'P' ? box.top : box.top - 20).toFixed(1)}px)`;
       });
       labels.forEach((label, text) => { if (!seen.has(text)) { label.remove(); labels.delete(text); } });
       frame = requestAnimationFrame(draw);
@@ -138,14 +163,17 @@ function HeadingTags() {
   return <div ref={ref} className="heading-tags" aria-hidden="true"/>;
 }
 
-const TAG_NAMES = {H1: 'Tên trang', H2: 'Tên phần', H3: 'Tên mục', P: 'Đoạn văn', A: 'Liên kết', BUTTON: 'Nút bấm'};
-const UNITS = 'h1,h2,h3,p,a,button,dt,dd,small,.hero-text,.work-design-count,.soft-wordmark';   // what is pointed at as one text
-
-/* The text under the mouse, framed, with its tag and style. Found by its place and not as the target of the mouse:
-   the letters of the titles let the mouse through, and the cube lies over the text. */
-function HoverTag({compact}) {
+/* The text under the mouse, framed, with its tag and style; a click on it opens the choice of tags. Found by its place
+   and not as the target of the mouse: the letters of the titles let the mouse through, and the cube lies over the text. */
+function HoverTag({compact, values}) {
   const frameRef = useRef(null);
   const labelRef = useRef(null);
+  const cardRef = useRef(null);
+  const drawRef = useRef(() => {});
+  const passRef = useRef(false);   // a click of ours that the page has to get
+  const [picked, setPicked] = useState(null);   // {text, id, x, y}
+  const pickedRef = useRef(null);
+  pickedRef.current = picked;
   useEffect(() => {
     const frame = frameRef.current, label = labelRef.current;
     const mouse = {x: -1, y: -1};
@@ -158,61 +186,113 @@ function HoverTag({compact}) {
       return range.getBoundingClientRect();
     };
     const find = () => {
-      const root = document.querySelector('dialog[open]') || document.getElementById('root');
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), texts = new Set(root.querySelectorAll('.soft-wordmark'));
-      while (walker.nextNode()) {
-        const parent = walker.currentNode.parentElement;
-        if (walker.currentNode.data.trim() && !parent.closest('.sr-only,.glass-view,dialog:not([open])')) texts.add(parent.closest(UNITS) || parent);
-      }
+      if (document.querySelector('dialog[open]')) return null;   // it lies over the labels; its texts are in the list of the panel
       let found = null, least = Infinity;
-      texts.forEach(text => {
+      document.querySelectorAll('#root :is([data-text],.soft-wordmark)').forEach(text => {
         const box = boxOf(text), size = box.width * box.height;
-        if (!size || size >= least || mouse.x < box.left || mouse.x > box.right || mouse.y < box.top || mouse.y > box.bottom) return;
-        if (text.checkVisibility?.({opacityProperty: true, visibilityProperty: true}) === false || text.querySelector('.process-letter')?.style.opacity === '0') return;
-        found = {text, box};
+        if (!size || size >= least || mouse.x < box.left || mouse.x > box.right || mouse.y < box.top || mouse.y > box.bottom || !isSeen(text)) return;
+        found = text;
         least = size;
       });
       return found;
     };
     const draw = () => {
       waiting = 0;
-      const found = find();
-      frame.hidden = label.hidden = !found;
-      if (!found) return;
-      const {text, box} = found;
-      const drawing = text.matches('.soft-wordmark'), tag = drawing ? (text.closest('.hero-artboard') ? 'H1' : '–') : text.tagName;
-      const css = getComputedStyle(text), key = css.getPropertyValue('--type-style').trim();
-      const style = STYLES.find(entry => entry.key === key), values = getType();
-      const words = [TAG_NAMES[tag] ? `${tag} · ${TAG_NAMES[tag]}` : 'Chữ thường, không phải tiêu đề'];
-      if (drawing) words.push('hình vẽ');
-      else if (style) words.push(style.name, `${values[`--font-${key}`]} ${WEIGHTS[css.fontWeight] ?? css.fontWeight} ${key === 'display' ? sizeOf(css) : values[`--${compact ? 'phone' : 'size'}-${key}`]}px`);   // "Works" follows the window
-      label.dataset.tag = tag;
-      label.textContent = words.join('  |  ');
+      const text = pickedRef.current?.text.isConnected ? pickedRef.current.text : find();
+      frame.hidden = !text;
+      label.hidden = !text || Boolean(pickedRef.current);
+      if (!text) return;
+      const box = boxOf(text);
       Object.assign(frame.style, {transform: `translate(${box.left - 4}px,${box.top - 4}px)`, width: `${box.width + 8}px`, height: `${box.height + 8}px`});
+      if (label.hidden) return;
+      const id = text.dataset.text;
+      if (id) {
+        const {tag, style: key} = tagOf(id, compact), css = getComputedStyle(text), now = getType();
+        label.dataset.tag = tag;
+        label.textContent = [`${tag} · ${TAGS[tag].name}`, STYLES.find(style => style.key === key).name,
+          `${now[`--font-${key}`]} ${WEIGHTS[css.fontWeight] ?? css.fontWeight} ${key === 'display' ? sizeOf(css) : now[`--${compact ? 'phone' : 'size'}-${key}`]}px`].join('  |  ');   // "Works" follows the window
+      } else {
+        const title = text.closest('.hero-artboard');
+        label.dataset.tag = title ? 'H1' : 'P';
+        label.textContent = title ? 'H1 · Tên trang  |  hình vẽ, không đổi được' : 'Hình vẽ, không có thẻ';
+      }
       // Under the text, or over it where there is no room, so it covers none of it.
       const under = box.bottom + 8, x = Math.max(8, Math.min(window.innerWidth - label.offsetWidth - 8, box.left - 4));
       const y = under + label.offsetHeight < window.innerHeight ? under : Math.max(8, box.top - label.offsetHeight - 8);
       label.style.transform = `translate(${x}px,${y}px)`;
     };
     const wake = () => { if (!waiting) waiting = requestAnimationFrame(draw); };
+    drawRef.current = wake;
+    const isTool = event => Boolean(event.target.closest?.('.glass-settings,dialog'));
     const move = event => {
-      const away = event.target.closest?.('.glass-settings');
+      const away = isTool(event);
       mouse.x = away ? -1 : event.clientX;
       mouse.y = away ? -1 : event.clientY;
       wake();
     };
+    // While this is on, a press on a text is for its tag: no link opens and the cube does not break.
+    const press = event => {
+      if (passRef.current || isTool(event)) return;
+      move(event);
+      if (find()) event.stopPropagation();
+    };
+    const click = event => {
+      if (passRef.current || isTool(event)) return;
+      if (event.detail) move(event);   // 0: from the keyboard, which has no place
+      const text = event.detail ? find() : event.target.closest('[data-text]');
+      if (!text) { setPicked(null); return; }
+      event.preventDefault();
+      event.stopPropagation();
+      if (!text.dataset.text) { setPicked(null); return; }
+      const box = boxOf(text), high = 280;   // px of the card, with its note
+      // Beside the open panel, or over it where there is no room, as on a phone.
+      const panel = document.querySelector('#type-settings-panel')?.getBoundingClientRect().right ?? 0;
+      const left = panel + 296 < window.innerWidth ? panel + 8 : 8;
+      setPicked({text, id: text.dataset.text, x: Math.max(left, Math.min(window.innerWidth - 288, box.left - 4)),
+        y: Math.max(8, box.bottom + 8 + high < window.innerHeight ? box.bottom + 8 : box.top - 8 - high > 0 ? box.top - 8 - high : window.innerHeight - high - 8)});
+    };
+    const key = event => { if (event.key === 'Escape') setPicked(null); };
     const leave = () => { mouse.x = mouse.y = -1; wake(); };
     window.addEventListener('pointermove', move, {passive: true});
-    window.addEventListener('pointerdown', move, {passive: true});
+    window.addEventListener('pointerdown', press, true);
+    window.addEventListener('click', click, true);
+    window.addEventListener('keydown', key);
     window.addEventListener('scroll', wake, {passive: true});
+    window.addEventListener('resize', wake);
     document.documentElement.addEventListener('mouseleave', leave);
     return () => {
       cancelAnimationFrame(waiting);
       window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerdown', move);
+      window.removeEventListener('pointerdown', press, true);
+      window.removeEventListener('click', click, true);
+      window.removeEventListener('keydown', key);
       window.removeEventListener('scroll', wake);
+      window.removeEventListener('resize', wake);
       document.documentElement.removeEventListener('mouseleave', leave);
     };
   }, [compact]);
-  return <div className="heading-tags hover-tag" aria-hidden="true"><i ref={frameRef} hidden/><span ref={labelRef} hidden/></div>;
+  useEffect(() => { drawRef.current(); }, [picked, values]);
+  useEffect(() => { if (picked) cardRef.current?.focus(); }, [picked]);
+
+  const follow = () => {   // the link or button itself, which a click no longer reaches
+    passRef.current = true;
+    (picked.text.matches('a,button') ? picked.text : picked.text.querySelector('button[aria-pressed=false]'))?.click();
+    passRef.current = false;
+    setPicked(null);
+  };
+  const chosen = picked && values[`tag:${picked.id}`], text = picked && TEXTS[picked.id], warning = tagNote();
+  return <>
+    <div className="heading-tags hover-tag" aria-hidden="true"><i ref={frameRef} hidden/><span ref={labelRef} hidden/></div>
+    {picked && <div ref={cardRef} tabIndex={-1} className="glass-settings type-picker" role="dialog" aria-label={`Chọn thẻ cho ${text.name}`} style={{left: picked.x, top: picked.y}}>
+      <div className="type-picker-head"><strong>{text.name}</strong><button type="button" aria-label="Đóng" onClick={() => setPicked(null)}>×</button></div>
+      <div className="type-picker-tags">
+        {Object.entries(TAGS).map(([tag, {name}]) => <button key={tag} type="button" aria-pressed={chosen === tag} onClick={() => setType({[`tag:${picked.id}`]: tag})}>
+          <b data-tag={tag}>{tag}</b><span>{name}</span><span>{sizeOfTag(tag, values, compact)}px</span>
+        </button>)}
+      </div>
+      <button type="button" className="type-picker-reset" aria-pressed={!chosen} onClick={() => setType({[`tag:${picked.id}`]: ''})}>Như cũ ({text.tag}, {STYLES.find(style => style.key === (compact && text.phone || text.style)).name.toLowerCase()})</button>
+      {chosen && warning && <p className="type-settings-warning">{warning}</p>}
+      {picked.text.matches('a,button,.about-language') && <button type="button" className="type-picker-follow" onClick={follow}>Bấm nút / mở link này</button>}
+    </div>}
+  </>;
 }

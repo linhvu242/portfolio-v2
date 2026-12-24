@@ -49,8 +49,8 @@ export default function SiteFooter({onAction, ownCube = false}) {
     <div className="site-footer-marks" aria-hidden="true"/>
     <div className="site-footer-main">
       <div className="site-footer-pitch">
-        <h2 className={landed ? 'is-soft-in' : undefined} aria-label={text.pitch}><SoftText key={text.pitch} text={text.pitch}/></h2>
-        <a className="site-footer-start glass-link" href={`mailto:${EMAIL}`}><span className="glass-line">{text.start}</span><img src="/figma/footer-arrow.svg" width="22" height="22" alt=""/></a>
+        <h2 data-text="footer-title" className={landed ? 'is-soft-in' : undefined} aria-label={text.pitch}><SoftText key={text.pitch} text={text.pitch}/></h2>
+        <a data-text="footer-start" className="site-footer-start glass-link" href={`mailto:${EMAIL}`}><span className="glass-line">{text.start}</span><img src="/figma/footer-arrow.svg" width="22" height="22" alt=""/></a>
       </div>
       <div ref={slotRef} className="site-footer-slot" aria-hidden="true">
         {ownCube && <div className="site-footer-cube">
@@ -58,21 +58,21 @@ export default function SiteFooter({onAction, ownCube = false}) {
         </div>}
       </div>
       <address className="site-footer-contact">
-        <small>{text.contactLabel}</small>
-        <a className="glass-link" href="tel:+84369286896"><GlassLink>+84 369286896</GlassLink></a>
-        <a className="glass-link" href={`mailto:${EMAIL}`}><GlassLink>{EMAIL}</GlassLink></a>
+        <p data-text="footer-label">{text.contactLabel}</p>
+        <a data-text="footer-contact" className="glass-link" href="tel:+84369286896"><GlassLink>+84 369286896</GlassLink></a>
+        <a data-text="footer-contact" className="glass-link" href={`mailto:${EMAIL}`}><GlassLink>{EMAIL}</GlassLink></a>
       </address>
     </div>
     <div className="site-footer-bar">
       <nav aria-label={text.sections.footer}>
-        <button className="glass-link" onClick={() => onAction('about')}><GlassLink>{text.footerNav.about}</GlassLink></button>
-        <button className="glass-link" onClick={() => onAction('work')}><GlassLink>{text.footerNav.work}</GlassLink></button>
-        <button className="glass-link" onClick={() => onAction('process')}><GlassLink>{text.footerNav.process}</GlassLink></button>
+        <button data-text="footer-menu" className="glass-link" onClick={() => onAction('about')}><GlassLink>{text.footerNav.about}</GlassLink></button>
+        <button data-text="footer-menu" className="glass-link" onClick={() => onAction('work')}><GlassLink>{text.footerNav.work}</GlassLink></button>
+        <button data-text="footer-menu" className="glass-link" onClick={() => onAction('process')}><GlassLink>{text.footerNav.process}</GlassLink></button>
       </nav>
       <div>
-        <span>{text.credit}</span>
-        <span>{text.rights}</span>
-        <button className="glass-link" onClick={() => onAction('top')}><GlassLink>{text.footerNav.top}</GlassLink></button>
+        <p data-text="footer-note">{text.credit}</p>
+        <p data-text="footer-note">{text.rights}</p>
+        <button data-text="footer-menu" className="glass-link" onClick={() => onAction('top')}><GlassLink>{text.footerNav.top}</GlassLink></button>
       </div>
     </div>
     <div ref={signRef} className={`site-footer-sign${landed && signSeen ? ' is-drawn is-soft-in' : ''}`}>

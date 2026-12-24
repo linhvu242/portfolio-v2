@@ -211,14 +211,14 @@ export default function WorkSelection({scale,compact=false,onAction}) {
     </aside>}
     <div className="work-design-stage">
     <div className="work-design-board" style={compact?undefined:{transform:'scale('+scale+')'}}>
-      <h2 ref={title} className="work-design-title is-soft-scrubbed" aria-label={text.works}><SoftText key={text.works} text={text.works}/></h2>
-      <div className="work-enter work-design-heads"><span ref={count} className="work-design-count is-soft-scrubbed" role="img" aria-label="(03)"><SoftText text="(03)"/></span><span className="work-design-index">[B]</span></div>
+      <h2 ref={title} data-text="work-title" className="work-design-title is-soft-scrubbed" aria-label={text.works}><SoftText key={text.works} text={text.works}/></h2>
+      <div className="work-enter work-design-heads"><p ref={count} data-text="work-count" className="work-design-count is-soft-scrubbed"><span className="sr-only">(03)</span><SoftText text="(03)"/></p><p data-text="work-mark" className="work-design-index">[B]</p></div>
       <div className="work-design-rule work-design-rule-top work-enter"/>
       <article className="work-design-info work-enter" style={swapped?{'--first':'0s'}:undefined}>
         <div className="work-design-corners" aria-hidden="true"><i/><i/></div>
         <div className="work-design-info-content">
-          <h3 key={`title-${active}`}>{project.title}</h3><p key={`text-${active}`}>{text.projects[active].long}</p>
-          <dl>{[['release','2025'],['industry',project.tags[1]],['service',project.tags[0]],['type',project.tags[1]]].map(([label,value])=><div key={label}><dt>{text.details[label]}</dt><dd key={active}>{text.tags[value]??value}</dd></div>)}</dl>
+          <h3 key={`title-${active}`} data-text="work-name">{project.title}</h3><p key={`text-${active}`} data-text="work-text">{text.projects[active].long}</p>
+          <dl>{[['release','2025'],['industry',project.tags[1]],['service',project.tags[0]],['type',project.tags[1]]].map(([label,value])=><div key={label}><dt data-text="work-label">{text.details[label]}</dt><dd key={active} data-text="work-value">{text.tags[value]??value}</dd></div>)}</dl>
         </div>
       </article>
       <div className="work-design-gallery work-enter" onScroll={handleGalleryScroll}>

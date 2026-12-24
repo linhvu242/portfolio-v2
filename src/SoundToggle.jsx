@@ -158,7 +158,7 @@ export default function SoundToggle({page}) {
     pressRef.current();   // within the press itself, or the browser would not let the sound start
   };
 
-  return <button type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}${waiting ? ' is-waiting' : ''}${atEnd ? ' is-at-end' : ''}`} aria-pressed={on && !waiting}
+  return <button data-text="sound" type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}${waiting ? ' is-waiting' : ''}${atEnd ? ' is-at-end' : ''}`} aria-pressed={on && !waiting}
     onClick={toggle}>
     {waiting ? text.soundWaits : text.sound}
     <svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true">

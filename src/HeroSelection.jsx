@@ -172,6 +172,9 @@ function DisplayTitle({layer, compact}) {
 }
 
 const RIGHT_OF_AVAILABLE = 1440 - 928;   // ends just before the line at 944
+/* The names of the texts for the panel of the type, see TEXTS in typeSettings.js. */
+const NAMES = {'789:1227':'hero-intro','789:1234':'hero-mark','789:1247':'hero-time','789:1250':'hero-available','789:1246':'hero-scroll',
+  '789:1229':'menu','789:1230':'menu','789:1231':'menu','789:1232':'menu','789:1219':'menu'};
 const MENU = ['789:1229','789:1230','789:1231'];
 
 /* The largest size at which the intro of `length` letters fits into `room`. A letter is about half as wide as it is high,
@@ -187,11 +190,14 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   const isIntro = layer.id === INTRO;
   const isLogo = layer.id === '789:1274';
   // The drawing sets its lines at 1. The sizes and line heights in use are those of type.css, on the same spot.
-  const size = isIntro ? `min(var(--text-section), ${fittingSize(layer.text.trim().length, height-431).toFixed(2)}px)`   // stays clear of the bottom row on a short window
+  const fit = isIntro && !compact ? fittingSize(layer.text.trim().length, height-431).toFixed(2) : 0;
+  const size = isIntro ? `min(var(--text-section), ${fit}px)`   // stays clear of the bottom row on a short window
     : isLogo ? `${layer.size}px` : 'var(--text-body)';
   const line = isIntro ? 'var(--lines-section)' : isLogo ? 1 : 'var(--lines-body)';
   // The intro hangs from its first line; the others keep the middle of their line, whatever the size.
   const drop = isIntro ? `(${line} - 1)*${size}/2` : `${line}*${size}/2 - ${layer.size/2}px`;
+  // Another tag chosen in the panel brings its own size (--tag-size), and keeps the place.
+  const place = drop.replaceAll('var(--text-body)', 'var(--tag-size,var(--text-body))').replaceAll('var(--lines-body)', 'var(--tag-lines,var(--lines-body))');
   const isLiveTime = layer.id === '789:1247';
   const isRight = ['789:1219','789:1246'].includes(layer.id);   // these end at the right margin, whatever the size
   const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);
@@ -203,9 +209,9 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   const color = colorOf(layer.segments[0]?.fill[0]);
   // On a phone the stylesheet places and sizes the text.
   const style = compact ? {...type, color, opacity:layer.opacity} : {
-    ...(inRow ? {position:'static'} : isRight ? {right:24} : bottom && !isLiveTime ? {right:RIGHT_OF_AVAILABLE} : {left:layer.x}), top:`calc(${layer.y + (bottom ? height-900 : 0)}px - (${drop}))`,
+    ...(inRow ? {position:'static'} : isRight ? {right:24} : bottom && !isLiveTime ? {right:RIGHT_OF_AVAILABLE} : {left:layer.x}), top:`calc(${layer.y + (bottom ? height-900 : 0)}px - (${place}))`,
     width:bottom || isRight || inRow ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
-    ...type, fontSize:size, lineHeight:line,
+    ...type, fontSize:size, lineHeight:line, '--most':isIntro ? `${fit}px` : undefined,
     textAlign:layer.align.toLowerCase(),
     textIndent: isIntro ? leading * layer.size * .278 : undefined,
     color,
@@ -231,17 +237,17 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
     {action ? <span className="glass-line">{renderedContent}</span> : renderedContent}
   </>;
   const classes = 'hero-text absolute select-text ' + motionClass + (isIntro ? ' hero-intro' : '') + ' ' + (action ? ' glass-link' : '') + (isMenu ? ' hero-nav-hover' : '') + (layer.id === '789:1250' ? ' hero-available' : '') + textModeClass;
-  if (links[layer.id]) return <a className={classes} style={style} href={links[layer.id]}
+  if (links[layer.id]) return <a data-text={NAMES[layer.id]} className={classes} style={style} href={links[layer.id]}
     onClick={event => {
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       event.preventDefault();
       if(window.location.hash !== links[layer.id]) window.history.pushState(null, '', links[layer.id]);
       onAction(action);
     }}>{contentWithMarkers}</a>;
-  if (action) return <button className={classes} type="button" style={style}
+  if (action) return <button data-text={NAMES[layer.id]} className={classes} type="button" style={style}
     onClick={()=>{if(!window.getSelection()?.toString())onAction(action)}}>{contentWithMarkers}</button>;
-  const Tag = isIntro ? 'p' : 'div';
-  return <Tag className={classes} style={style}>{contentWithMarkers}</Tag>;
+  const Tag = isLogo ? 'div' : 'p';
+  return <Tag data-text={NAMES[layer.id]} className={classes} style={style}>{contentWithMarkers}</Tag>;
 }
 
 /* `glass` swaps the centrepiece (the motion playground passes its own); the site uses the default. */

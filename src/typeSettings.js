@@ -5,23 +5,80 @@
  */
 const KEY = 'type-settings-v2';
 
-/* Which text has which size, and the heading it is for browsers and search engines. A tag says what a text is and not
-   how large it is, so one size can hold several. Keep in step with the pages. */
 export const STYLES = [
-  {key: 'large', name: 'Tiêu đề lớn', size: [40, 140], phone: [24, 72],
-   uses: [['H2', '"Cùng nhau hợp tác" ở cuối trang'], ['–', 'Số (03) cạnh chữ Dự án (trên máy tính)']]},
-  {key: 'section', name: 'Tiêu đề vừa', size: [24, 80], phone: [18, 48],
-   uses: [['H2', 'Câu tiêu đề phần Process'], ['H3', 'Tên dự án (Lotus Expert, Fimar, OOTD)'],
-     ['P', 'Đoạn giới thiệu đầu trang (trên máy tính)'], ['–', 'Số điện thoại, email ở cuối trang']]},
-  {key: 'sub', name: 'Tiêu đề nhỏ', size: [16, 48], phone: [14, 36],
-   uses: [['P', 'Đoạn giới thiệu trang About'], ['P', 'Đoạn giới thiệu đầu trang (trên điện thoại)'],
-     ['H2', 'Tên trong khung bật lên khi bấm dự án'], ['–', 'Số (03) trên điện thoại']]},
-  {key: 'body', name: 'Chữ nội dung', size: [12, 24], phone: [12, 22],
-   uses: [['H1', '"(Giới thiệu)" ở đầu trang About'], ['H2', '"(Kinh nghiệm)", "(Kỹ năng)", "(Học vấn)"'],
-     ['H3', 'Tên công ty, tên trường'], ['P', 'Mô tả dự án, nội dung trang About'], ['–', 'Menu, nút bấm, chú thích, dòng cuối trang']]},
+  {key: 'large', name: 'Tiêu đề lớn', size: [40, 140], phone: [24, 72]},
+  {key: 'section', name: 'Tiêu đề vừa', size: [24, 80], phone: [18, 48]},
+  {key: 'sub', name: 'Tiêu đề nhỏ', size: [16, 48], phone: [14, 36]},
+  {key: 'body', name: 'Chữ nội dung', size: [12, 24], phone: [12, 22]},
   // Outside the four levels.
-  {key: 'display', name: 'Chữ Dự án / Works (riêng)', size: [100, 330], phone: [40, 90], lines: false, uses: [['H2', 'Tên phần Dự án']]}
+  {key: 'display', name: 'Chữ Dự án / Works (riêng)', size: [100, 330], phone: [40, 90], lines: false}
 ];
+
+/* The tags to choose from. A text that gets another one takes the style that goes with it. */
+export const TAGS = {
+  H1: {name: 'Tên trang', style: 'large'},
+  H2: {name: 'Tên phần', style: 'section'},
+  H3: {name: 'Tên mục', style: 'sub'},
+  P: {name: 'Nội dung', style: 'body'}
+};
+
+/* Every text of the site by its data-text, with the tag and style it comes with (`phone`: another style there). A tag
+   says what a text is and not how large it is, so a style can hold several. Links, buttons and labels are content: P.
+   What is chosen in the panel only changes the look; the element itself is changed in the page once it is final. */
+export const TEXTS = {
+  'hero-intro': {name: 'Đoạn giới thiệu đầu trang', page: 'Trang chủ', tag: 'P', style: 'section', phone: 'sub'},
+  'hero-mark': {name: 'Ký hiệu [A]', page: 'Trang chủ', tag: 'P', style: 'body'},
+  'hero-time': {name: 'Giờ hiện tại', page: 'Trang chủ', tag: 'P', style: 'body'},
+  'hero-available': {name: 'Sẵn sàng nhận việc', page: 'Trang chủ', tag: 'P', style: 'body'},
+  'hero-scroll': {name: 'Cuộn', page: 'Trang chủ', tag: 'P', style: 'body'},
+  'work-title': {name: 'Dự án / Works', page: 'Trang chủ', tag: 'H2', style: 'display'},
+  'work-count': {name: 'Số (03)', page: 'Trang chủ', tag: 'P', style: 'large', phone: 'sub'},
+  'work-mark': {name: 'Ký hiệu [B]', page: 'Trang chủ', tag: 'P', style: 'body'},
+  'work-name': {name: 'Tên dự án (Lotus Expert, Fimar, OOTD)', page: 'Trang chủ', tag: 'H3', style: 'section'},
+  'work-text': {name: 'Mô tả dự án', page: 'Trang chủ', tag: 'P', style: 'body'},
+  'work-label': {name: 'Nhãn thông số (Ra mắt, Lĩnh vực…)', page: 'Trang chủ', tag: 'P', style: 'body'},
+  'work-value': {name: 'Giá trị thông số (2025…)', page: 'Trang chủ', tag: 'P', style: 'body'},
+  'dialog-name': {name: 'Tên trong khung bật lên', page: 'Trang chủ', tag: 'H2', style: 'sub'},
+  'dialog-text': {name: 'Chữ trong khung bật lên', page: 'Trang chủ', tag: 'P', style: 'body'},
+  'process-title': {name: 'Câu tiêu đề phần Process', page: 'Trang chủ', tag: 'H2', style: 'section'},
+  'process-step': {name: 'Tên các bước Process', page: 'Trang chủ', tag: 'P', style: 'body'},
+  'about-title': {name: '(Giới thiệu) ở đầu trang', page: 'Trang About', tag: 'H1', style: 'body'},
+  'about-lead': {name: 'Đoạn giới thiệu', page: 'Trang About', tag: 'P', style: 'sub'},
+  'about-cv': {name: 'Tải CV', page: 'Trang About', tag: 'P', style: 'body'},
+  'about-section': {name: '(Kinh nghiệm), (Kỹ năng), (Học vấn)', page: 'Trang About', tag: 'H2', style: 'body'},
+  'about-company': {name: 'Tên công ty', page: 'Trang About', tag: 'H3', style: 'body'},
+  'about-school': {name: 'Tên trường', page: 'Trang About', tag: 'H3', style: 'body'},
+  'about-role': {name: 'Chức danh', page: 'Trang About', tag: 'P', style: 'body'},
+  'about-years': {name: 'Năm làm việc, năm học', page: 'Trang About', tag: 'P', style: 'body'},
+  'about-text': {name: 'Mô tả công việc, kỹ năng', page: 'Trang About', tag: 'P', style: 'body'},
+  'menu': {name: 'Menu trên cùng', page: 'Cả hai trang', tag: 'P', style: 'body'},
+  'phone-menu': {name: 'Menu mở ra trên điện thoại', page: 'Cả hai trang', tag: 'P', style: 'body'},
+  'sound': {name: 'Âm thanh', page: 'Cả hai trang', tag: 'P', style: 'body'},
+  'footer-title': {name: 'Cùng nhau hợp tác', page: 'Cả hai trang', tag: 'H2', style: 'large'},
+  'footer-start': {name: 'Nút Bắt đầu dự án', page: 'Cả hai trang', tag: 'P', style: 'body'},
+  'footer-label': {name: '(Liên hệ)', page: 'Cả hai trang', tag: 'P', style: 'body'},
+  'footer-contact': {name: 'Số điện thoại, email', page: 'Cả hai trang', tag: 'P', style: 'section'},
+  'footer-menu': {name: 'Menu cuối trang', page: 'Cả hai trang', tag: 'P', style: 'body'},
+  'footer-note': {name: 'Dòng bản quyền', page: 'Cả hai trang', tag: 'P', style: 'body'}
+};
+const TAG_DEFAULTS = Object.fromEntries(Object.keys(TEXTS).map(id => [`tag:${id}`, '']));   // '': as the page comes
+
+/** The tag of a text and the key of its style, as chosen in the panel or as the page comes. */
+export function tagOf(id, compact = false) {
+  const text = TEXTS[id], chosen = changed[`tag:${id}`];
+  return chosen ? {tag: chosen, style: TAGS[chosen].style} : {tag: text.tag, style: compact && text.phone || text.style};
+}
+
+/** What is unusual about the H1s as they are chosen now; nothing is wrong with the look then, only for Google. */
+export function tagNote() {
+  const ones = Object.keys(TEXTS).filter(id => tagOf(id).tag === 'H1').map(id => TEXTS[id].page);
+  const shared = ones.filter(page => page === 'Cả hai trang').length;
+  const about = ones.filter(page => page === 'Trang About').length + shared;
+  if (ones.includes('Trang chủ') || shared) return 'Lưu ý: trang chủ đã có H1 là LINGG VU. Mỗi trang chỉ nên có một H1 để Google hiểu đúng.';
+  if (about > 1) return 'Lưu ý: trang About đang có nhiều H1. Mỗi trang chỉ nên có một.';
+  if (!about) return 'Lưu ý: trang About đang không có H1. Mỗi trang nên có một.';
+  return '';
+}
 
 /* The first of each is what the page comes with. All have the marks of Vietnamese and the weights of WEIGHTS. */
 const GOOGLE = ['Inter', 'Be Vietnam Pro', 'Manrope', 'Plus Jakarta Sans', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
@@ -33,10 +90,11 @@ export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bo
 
 const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]);
 let defaults = {};
-let changed = {};   // only what differs from the defaults: {'--size-section': 52, '--font-section': 'Inter'}
+let changed = {};   // only what differs from the defaults: {'--size-section': 52, '--font-section': 'Inter', 'tag:work-name': 'H2'}
 const listeners = new Set();
 let snapshot = {};
 let timer = 0;
+const tagSheet = document.createElement('style');
 
 function loadFont(name) {
   if (!GOOGLE.includes(name)) return;
@@ -59,15 +117,24 @@ function settle() {
   }, 80);
 }
 
+/* --fit and --most: where a text is drawn smaller or has only so much room, see process.css and HeroSelection.jsx. */
+const ruleOf = (id, key) => `[data-text="${id}"]{--tag-size:var(--text-${key});--tag-lines:var(--lines-${key});--type-style:${key}!important;`
+  + `font-family:var(--font-${key})!important;font-weight:var(--weight-${key})!important;letter-spacing:var(--track-${key})!important;`
+  + `font-size:min(var(--text-${key})/var(--fit,1),var(--most,9999px))!important;line-height:var(--lines-${key})!important}`;
+
 function apply() {
   const {style} = document.documentElement;
+  const rules = [];
   for (const name in defaults) {
-    if (!(name in changed)) style.removeProperty(name);
+    if (name in TAG_DEFAULTS) { if (changed[name]) rules.push(ruleOf(name.slice(4), TAGS[changed[name]].style)); }
+    else if (!(name in changed)) style.removeProperty(name);
     else if (name in FONT_DEFAULTS) {
       loadFont(changed[name]);
       style.setProperty(name, `"${OWN[changed[name]] ?? changed[name]}",Arial,sans-serif`);
     } else style.setProperty(name, changed[name]);
   }
+  tagSheet.textContent = rules.join('\n');
+  document.head.append(tagSheet);   // last, after the sheets of the page
   snapshot = {...defaults, ...changed};
   settle();
 }
@@ -75,12 +142,12 @@ function apply() {
 /** Once, before the page is drawn: reads the values of type.css and puts the saved ones over them. */
 export function startType() {
   const css = getComputedStyle(document.documentElement);
-  defaults = {...FONT_DEFAULTS, ...Object.fromEntries(NUMBERS.map(name => [name, parseFloat(css.getPropertyValue(name))]))};
+  defaults = {...FONT_DEFAULTS, ...TAG_DEFAULTS, ...Object.fromEntries(NUMBERS.map(name => [name, parseFloat(css.getPropertyValue(name))]))};
   let saved;
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (error) { /* storage unavailable or not ours */ }
   for (const name in defaults) {
     const value = saved?.[name];
-    if (name in FONT_DEFAULTS ? FONTS.includes(value) : Number.isFinite(value)) changed[name] = value;
+    if (name in FONT_DEFAULTS ? FONTS.includes(value) : name in TAG_DEFAULTS ? value in TAGS : Number.isFinite(value)) changed[name] = value;
   }
   apply();
 }

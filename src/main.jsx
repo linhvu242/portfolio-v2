@@ -153,13 +153,13 @@ function App(){
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label={text.close}>×</button>
     {modal?.startsWith('work-') && projects[Number(modal.slice(5))] && <>
-      <h2>{projects[Number(modal.slice(5))].title}</h2>
+      <h2 data-text="dialog-name">{projects[Number(modal.slice(5))].title}</h2>
       <img className="project-preview" src={projects[Number(modal.slice(5))].image} alt=""/>
-      <p>{text.projects[Number(modal.slice(5))].short}</p>
+      <p data-text="dialog-text">{text.projects[Number(modal.slice(5))].short}</p>
     </>}
-    {modal==='project'&&<><h2>Lotus Expert</h2><img className="project-preview" src="/figma/lotus-expert-full.webp" alt="Lotus Expert"/><p>{text.projects[0].short}</p></>}
-    {modal==='language'&&<><h2>{text.language}</h2><div className="choices"><button lang="en" aria-pressed={language==='en'} onClick={()=>{setLanguage('en');setModal(null)}}>English</button><button lang="vi" aria-pressed={language==='vi'} onClick={()=>{setLanguage('vi');setModal(null)}}>Tiếng Việt</button></div></>}
-    {modal==='linkedin'&&<><h2>LinkedIn</h2><p>{text.linkedin} <a href="mailto:Hi.linhvu@gmail.com">Hi.linhvu@gmail.com</a>.</p></>}
+    {modal==='project'&&<><h2 data-text="dialog-name">Lotus Expert</h2><img className="project-preview" src="/figma/lotus-expert-full.webp" alt="Lotus Expert"/><p data-text="dialog-text">{text.projects[0].short}</p></>}
+    {modal==='language'&&<><h2 data-text="dialog-name">{text.language}</h2><div className="choices"><button data-text="dialog-text" lang="en" aria-pressed={language==='en'} onClick={()=>{setLanguage('en');setModal(null)}}>English</button><button data-text="dialog-text" lang="vi" aria-pressed={language==='vi'} onClick={()=>{setLanguage('vi');setModal(null)}}>Tiếng Việt</button></div></>}
+    {modal==='linkedin'&&<><h2 data-text="dialog-name">LinkedIn</h2><p data-text="dialog-text">{text.linkedin} <a href="mailto:Hi.linhvu@gmail.com">Hi.linhvu@gmail.com</a>.</p></>}
    </dialog>
    <div className="sr-only">{text.pageTitle}</div>
  </>;

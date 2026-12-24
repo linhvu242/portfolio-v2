@@ -48,9 +48,9 @@ function createQueue() {
 function Entry({name, role, years, children}) {
   const Role = name ? 'p' : 'h3';
   return <article className="about-entry about-item">
-    {name && <h3 className="about-entry-name">{name}</h3>}
-    <div className="about-entry-row"><Role className="about-entry-role">{role}</Role><p className="about-entry-years">{years}</p></div>
-    <p>{children}</p>
+    {name && <h3 data-text="about-company" className="about-entry-name">{name}</h3>}
+    <div className="about-entry-row"><Role data-text={name ? 'about-role' : 'about-school'} className="about-entry-role">{role}</Role><p data-text="about-years" className="about-entry-years">{years}</p></div>
+    <p data-text="about-text">{children}</p>
   </article>;
 }
 
@@ -77,36 +77,36 @@ export default function AboutPage() {
       </a>
       {compact ? <SiteMenu onGo={goTo} current="about"/> : <>
       <nav aria-label={nav.label}>
-        <a href="/about" aria-current="page">{nav.about}</a>
-        <a className="glass-link" href="/#work"><GlassLink>{nav.work}</GlassLink></a>
-        <a className="glass-link" href="/#process"><GlassLink>{nav.process}</GlassLink></a>
+        <a data-text="menu" href="/about" aria-current="page">{nav.about}</a>
+        <a data-text="menu" className="glass-link" href="/#work"><GlassLink>{nav.work}</GlassLink></a>
+        <a data-text="menu" className="glass-link" href="/#process"><GlassLink>{nav.process}</GlassLink></a>
       </nav>
-      <div className="about-language" role="group" aria-label={text.language}>
+      <div data-text="menu" className="about-language" role="group" aria-label={text.language}>
         <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
         <span aria-hidden="true">/</span>
         <button type="button" lang="vi" aria-label="Tiếng Việt" aria-pressed={language === 'vi'} onClick={() => setLanguage('vi')}>VN</button>
       </div>
-      <a className="about-contact glass-link" href="#contact" onClick={event => { event.preventDefault(); goTo('contact'); }}><GlassLink>{nav.contact}</GlassLink></a>
+      <a data-text="menu" className="about-contact glass-link" href="#contact" onClick={event => { event.preventDefault(); goTo('contact'); }}><GlassLink>{nav.contact}</GlassLink></a>
       </>}
     </header>
     <div className="about-main">
       <div ref={textRef} className="about-text">
         <section className="about-intro">
-          <h1 className="about-label about-item">({nav.about})</h1>
+          <h1 data-text="about-title" className="about-label about-item">({nav.about})</h1>
           {/* In capitals here and not by the stylesheet: glassText.js draws the letters as they are written. */}
-          <p className="about-lead is-soft-in"><span className="sr-only">{about.intro}</span><SoftText key={language} text={about.intro.toLocaleUpperCase(language)}/></p>
-          <a className="about-cv about-item" href={CV[language]} download>{about.cv}</a>
+          <p data-text="about-lead" className="about-lead is-soft-in"><span className="sr-only">{about.intro}</span><SoftText key={language} text={about.intro.toLocaleUpperCase(language)}/></p>
+          <a data-text="about-cv" className="about-cv about-item" href={CV[language]} download>{about.cv}</a>
         </section>
         <section>
-          <h2 className="about-label about-item">({about.experience})</h2>
+          <h2 data-text="about-section" className="about-label about-item">({about.experience})</h2>
           {about.jobs.map(({name, role, years, detail}) => <Entry key={name} name={name} role={role} years={years}>{detail}</Entry>)}
         </section>
         <section>
-          <h2 className="about-label about-item">({about.skills})</h2>
-          <div className="about-skills about-item">{about.skillLines.map(line => <p key={line}>{line}</p>)}</div>
+          <h2 data-text="about-section" className="about-label about-item">({about.skills})</h2>
+          <div className="about-skills about-item">{about.skillLines.map(line => <p key={line} data-text="about-text">{line}</p>)}</div>
         </section>
         <section>
-          <h2 className="about-label about-item">({about.education})</h2>
+          <h2 data-text="about-section" className="about-label about-item">({about.education})</h2>
           <div className="about-schools">
             {about.schools.map(({name, years, detail}) => <Entry key={name} role={name} years={years}>{detail}</Entry>)}
           </div>

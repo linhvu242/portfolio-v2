@@ -11,7 +11,8 @@
 .site-footer-start img{display:block}
 /* Starts at 968 of 1440 as drawn; a wider fallback font grows to the left instead of off the page. */
 .site-footer-contact{position:absolute;right:calc(24*var(--u));min-width:calc(448*var(--u));top:calc(min(133.5*var(--u),14.83svh) + 37*var(--u));display:flex;flex-direction:column;align-items:flex-start;gap:calc(8*var(--u));font-style:normal}
-.site-footer-contact small{font-size:inherit;color:#666}
+.site-footer p{margin:0}
+.site-footer-contact p{color:#666}
 .site-footer-contact a{font:var(--weight-section) var(--text-section)/var(--lines-section) var(--font-section);letter-spacing:var(--track-section);--type-style:section;white-space:nowrap}
 
 /* Where the cube of the Process section comes to rest, see footerFall.js. */
