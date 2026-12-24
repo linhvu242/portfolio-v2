@@ -8,7 +8,7 @@ const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAGMENT = `
 precision highp float;
 uniform vec2 uSize;
-uniform float uLine, uOpen, uFull, uOff, uBeam, uTime, uStudio;
+uniform float uLine, uOpen, uFull, uOff, uBeam, uTime, uStudio, uWords;
 
 float bell(float d,float w){return exp(-d*d/(w*w));}
 float hash(vec2 p){
@@ -37,8 +37,8 @@ void main(){
     // Two soft lamps out at the sides, the left one higher and brighter: from pale grey over many steps down to nearly black.
     vec2 p=vec2(gl_FragCoord.x/uSize.x*2.-1.,gl_FragCoord.y/uSize.y-.5);
     float sway=.03*sin(uTime*.21);
-    // On a narrow screen the headline reaches to the sides, so there they stand above and below it, slantwise.
-    float narrow=smoothstep(1.35,.75,uSize.x/uSize.y);
+    // Where the headline reaches out to the sides, they stand above and below it instead, slantwise.
+    float narrow=smoothstep(.52,.74,uWords);
     vec4 left=mix(vec4(-1.12,.13,.58,.62),vec4(-.75,.46,1.05,.27),narrow),right=mix(vec4(1.12,-.12,.56,.60),vec4(.85,-.48,1.,.24),narrow);   // xy, reach
     vec2 l=(p-left.xy-vec2(0.,sway))/left.zw,q=(p-right.xy-vec2(0.,sway))/right.zw;
     float lamps=.80*exp(-dot(l,l))+.62*exp(-dot(q,q));
@@ -100,7 +100,7 @@ export function createProcessCurtain(canvas, studio = false) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const at = Object.fromEntries(['uSize', 'uLine', 'uOpen', 'uFull', 'uOff', 'uBeam', 'uTime', 'uStudio'].map(name => [name, gl.getUniformLocation(program, name)]));
+  const at = Object.fromEntries(['uSize', 'uLine', 'uOpen', 'uFull', 'uOff', 'uBeam', 'uTime', 'uStudio', 'uWords'].map(name => [name, gl.getUniformLocation(program, name)]));
   gl.uniform1f(at.uStudio, studio ? 1 : 0);
   let edge = null, scale = 1;   // the light in the disc: made when it is first needed
   const drawLens = ({on, radius, fill, rim}, time) => {
@@ -127,12 +127,14 @@ export function createProcessCurtain(canvas, studio = false) {
   };
 
   return {
-    resize(width, height, ratio) {
+    /* words: how much of the width the headline takes, 0..1 */
+    resize(width, height, ratio, words = 0) {
       scale = ratio;
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(at.uSize, canvas.width, canvas.height);
+      gl.uniform1f(at.uWords, words);
     },
     /* line: the line is drawn; open: the two masses part; full: they go on until the screen is all light; off: the light goes out; beam: how
        far the beam has travelled into the glass and out of it. All 0..1. lens: the light in the disc of the draft orbit, how much of it, its

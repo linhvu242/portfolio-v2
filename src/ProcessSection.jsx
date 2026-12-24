@@ -241,7 +241,9 @@ export default function ProcessSection() {
       dial.dataset.fit = (size / base).toFixed(4);
       dial.style.setProperty('--fit', dial.dataset.fit);
       dial.style.width = `${base}px`;
-      curtain?.resize(width, height, Math.min(1.25, window.devicePixelRatio || 1));
+      const words = [...title.querySelectorAll('.process-word')];
+      const across = Math.max(...words.map(word => word.offsetLeft + word.offsetWidth)) - Math.min(...words.map(word => word.offsetLeft));
+      curtain?.resize(width, height, Math.min(1.25, window.devicePixelRatio || 1), across / width);
       read();
       wake();
     };
