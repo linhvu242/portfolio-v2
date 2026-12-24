@@ -198,7 +198,8 @@ export default function ProcessSection() {
       raised = still ? rise : follow(raised, rise, delta / 0.6);
       const up = raised;
       let off = glide(t, FADE);
-      if (orbit) off = orbit(o, still, words, place, left);
+      let lens = null;
+      if (orbit) ({off, lens} = orbit(o, still, words, place, left));
       else title.style.transform = `translateY(${((1 - up) * place.middle - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
       const come = typed, go = orbit ? 0 : still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
       revealed(come - before);
@@ -209,8 +210,8 @@ export default function ProcessSection() {
         naming(named, 0);
         name.style.opacity = (1 - glide(s, UNNAME)).toFixed(3);
       }
-      curtain?.draw({line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock});
-      if (visible && !still && (time !== want || shown !== progress || left !== gone || typed !== goal || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
+      curtain?.draw({line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock, lens});
+      if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || left !== gone || typed !== goal || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };

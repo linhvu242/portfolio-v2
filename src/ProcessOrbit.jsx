@@ -71,7 +71,8 @@ export function runLight(stage, dial) {
   return () => { cancelAnimationFrame(frame); views.disconnect(); };
 }
 
-/* Drives the opening. Returns a function of the clock, which says how far the light behind has gone out. */
+/* Drives the opening. Returns a function of the clock, which says how far the light behind has gone out and what of the
+   lens is lit. */
 export function createOrbit(stage, dial, title) {
   const lines = [...dial.querySelectorAll('.orbit-line')], heads = [...dial.querySelectorAll('.orbit-head')];
   const set = (name, value) => stage.style.setProperty(name, value.toFixed(4));
@@ -126,7 +127,11 @@ export function createOrbit(stage, dial, title) {
     title.style.opacity = (1 - melt).toFixed(3);
     title.style.visibility = melt < 1 ? '' : 'hidden';
     title.style.filter = melt > 0 && melt < 1 ? `blur(${(9 * melt).toFixed(2)}px)` : '';
-    return still ? 1 - words : .8 * glide(t, DIM) + .2 * glide(t, DARK);
+    return {
+      off: still ? 1 - words : .8 * glide(t, DIM) + .2 * glide(t, DARK),
+      // The rim as the edge of a lens, drawn by the curtain behind.
+      lens: {on: lit * lit * (3 - 2 * lit) * (1 - clamp((left - .35) / .5)), radius: radius * scale}
+    };
   };
 }
 
@@ -154,7 +159,6 @@ export function OrbitDisc({steps, active, goTo, children}) {
       {LINES.map(line => <circle key={line.d} className="orbit-head" r="4"/>)}
       <path className="orbit-arc" d={LINES[0].d} pathLength="1"/>
     </svg>
-    <div className="orbit-beam" style={{rotate: `${active * 90}deg`}} aria-hidden="true"><i/><b/></div>
     {children}
     <div className="orbit-ring">
       {steps.map((name, i) => <button key={i} type="button" className="orbit-dot" style={{...at(i * 90), '--at': i}}

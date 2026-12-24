@@ -13,13 +13,6 @@
 .orbit-arc{stroke:#fff;stroke-width:calc(1.5*var(--line,.36));stroke-dasharray:var(--turn) 2;opacity:var(--run)}
 .orbit-head{fill:url(#orbit-tip)}
 .is-orbit .process-object{left:15.5%;top:20.5%;width:69%}
-/* A thin white ray goes into the glass and leaves it as a fan of colours, onto the dot of the step being read; it turns
-   to the next one as the strong ring touches it. Behind the glass, as wide as the disc. The fan points up; the ray comes from below, off to the left. */
-.orbit-beam{position:absolute;inset:var(--edge);pointer-events:none;opacity:var(--settle);transition:rotate 1.2s cubic-bezier(.6,0,.2,1)}
-.orbit-beam b{position:absolute;inset:0;border-radius:50%;opacity:calc(.9*var(--settle));background:conic-gradient(from -7.5deg,transparent,rgb(255 44 22/.6) 2.6deg,rgb(255 132 36/.85) 4.6deg,rgb(255 230 120/.95) 6.2deg,rgb(130 244 180/.9) 7.8deg,rgb(60 184 255/.95) 9.4deg,rgb(58 86 255/.85) 11.2deg,rgb(168 70 240/.5) 13deg,transparent 15deg);-webkit-mask:radial-gradient(closest-side,transparent 6%,#000 34%,rgb(0 0 0/.82) 50%,rgb(0 0 0/.34) 78%,rgb(0 0 0/.08) 98%,transparent);mask:radial-gradient(closest-side,transparent 6%,#000 34%,rgb(0 0 0/.82) 50%,rgb(0 0 0/.34) 78%,rgb(0 0 0/.08) 98%,transparent);animation:beam-sways 7s ease-in-out infinite alternate}
-.orbit-beam i{position:absolute;left:0;top:50%;width:50%;height:calc(18px/var(--fit,1));translate:0 -50%;rotate:-55deg;transform-origin:100% 50%;background:linear-gradient(90deg,transparent 2%,rgb(255 255 255/.65) 34%,#fff) 50%/100% calc(1.5px/var(--fit,1)) no-repeat,radial-gradient(farthest-side at 100% 50%,rgb(214 226 255/.22),transparent)}
-@keyframes beam-sways{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
-@media(prefers-reduced-motion:reduce){.orbit-beam{transition:none}.orbit-beam b{animation:none}}
 /* The words stand around the disc, --r from the middle of the screen. */
 .orbit-words{--gap:min(136px,(50vw - var(--r,0px) - 156px)/2);position:absolute;inset:0;pointer-events:none;opacity:var(--settle);font:var(--weight-action) 16px/1.2 var(--font-action);color:#fff}
 .orbit-label,.orbit-slot{position:absolute;white-space:nowrap}
