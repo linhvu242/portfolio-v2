@@ -68,8 +68,11 @@ const ORBIT = new URLSearchParams(window.location.search).get('process') === '2'
    holds it there. The light then goes on to open, the title leaves, and the rest plays as above, LEAD later. */
 const LEAD = ORBIT ? 2.6 : 0;
 const PINCH = 0.55, PINCHED = [0.4, 1.2], PART = [0, 1.2];   // how far the light opens for the title, then the rest
-const NAME = [0.9, 0.9], UNNAME = [0, 0.9];                  // the title comes on the clock, and leaves LEAD later
-const END = DONE + LEAD;
+const NAME = [0.9, 0.9], UNNAME = [0, 0.6];                  // the title comes on the clock, and fades LEAD later
+/* There the headline does not follow the scroll: once the light stands open it shows in its own time, word
+   by word in no order, and the circle waits READ longer for it. */
+const FROM = 1.7, SHOWING = 3.2, READ = ORBIT ? 1.6 : 0;   // where it starts, and how many seconds it takes
+const END = DONE + LEAD + READ;
 const INTRO = 3 * (END / DONE) + 0.35 * (END / DONE - 1);    // scroll length of the opening, in viewports: the same pace either way
 // Fast as it starts and slowing to the end, so there is soon room between the edges.
 const spread = time => 1 - (1 - clamp((time - SPREAD[0]) / SPREAD[1])) ** 2;
@@ -99,14 +102,23 @@ export default function ProcessSection() {
     if (effect.words) letters.forEach(letter => { letter.style.opacity = 1; });
     if (effect.words && name) name.querySelectorAll('.process-letter').forEach(letter => { letter.style.opacity = 1; });
     // Sweeps the effect over one block of text: `come` brings it in, `go` takes it out, both 0 to 1.
-    const sweeper = block => {
+    // With `scattered`, the words take their turns in no order and fade in as they sharpen.
+    const sweeper = (block, scattered) => {
       const parts = [...block.querySelectorAll(effect.words ? '.process-word' : '.process-letter')], seen = parts.map(() => '');
       const whole = TURN + effect.stagger * (parts.length - 1);   // the whole sweep
-      const turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
+      let turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
+      if (scattered) {
+        const words = [...block.querySelectorAll('.process-word')];
+        const chance = i => (Math.sin((i + 1) * 12.9898) * 43758.5453) % 1;
+        const order = words.map((word, i) => i).sort((a, b) => chance(a) - chance(b));
+        // Each turn starts somewhere in the first 0.65 of the sweep and lasts the rest.
+        const starts = parts.map(part => order.indexOf(words.indexOf(part.closest('.process-word'))) / Math.max(1, words.length - 1) * 0.65);
+        turn = (sweep, i) => clamp((sweep - starts[i]) / 0.35);
+      }
       return (come, go) => parts.forEach((part, i) => {
         const ease = effect.ease || (v => v);
         const came = ease(turn(come, i)), left = ease(turn(go, i));
-        const v = Math.round(came * (1 - left) * 100) / 100, opacity = Math.round(effect.show(came) * (1 - left) * 100) / 100;
+        const v = Math.round(came * (1 - left) * 100) / 100, opacity = Math.round((scattered ? came : effect.show(came)) * (1 - left) * 100) / 100;
         const key = `${v} ${opacity}`;
         if (key === seen[i]) return;
         seen[i] = key;
@@ -118,7 +130,7 @@ export default function ProcessSection() {
         if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
       });
     };
-    const headline = sweeper(title), naming = name && sweeper(name);
+    const headline = sweeper(title, ORBIT), naming = name && sweeper(name);
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
     const orbit = ORBIT ? createOrbit(stage, dial, title) : null;
@@ -174,26 +186,27 @@ export default function ProcessSection() {
       // The headline shows in the middle, goes to the top to make room, and leaves upwards as the circle comes up.
       // The letters follow the scroll softly and at a bounded pace, so a notch of the wheel does not throw them in at once.
       const ease = 1 - Math.exp(-delta * 6), follow = (from, to, most) => Math.abs(to - from) < 0.002 ? to : from + Math.max(-most, Math.min(most, (to - from) * ease));
-      const past = s >= (orbit ? 3.5 : SHOW[0]);   // scrolled on to the dial: catch up
-      const goal = still ? 1 : clamp((s - place.lit) / LIT), before = typed;
-      typed = still ? goal : follow(typed, goal, delta / (past ? 0.3 : PACE));
+      const o = s - READ;   // the orbit's own clock
+      const past = orbit ? o >= 3.5 : s >= SHOW[0];   // scrolled on to the dial: catch up
+      const goal = still ? 1 : orbit ? +(s >= FROM) : clamp((s - place.lit) / LIT), before = typed;
+      typed = still ? goal : follow(typed, goal, delta / (past ? 0.3 : orbit ? SHOWING : PACE));
       const rise = still ? 1 - words : typed > 0.995 || past ? glide(t, RISE) : 0;
       raised = still ? rise : follow(raised, rise, delta / 0.6);
       const up = raised;
       let off = glide(t, FADE);
-      if (orbit) off = orbit(s, still, words, place);
+      if (orbit) off = orbit(o, still, words, place);
       else title.style.transform = `translateY(${((1 - up) * place.middle - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
       const come = typed, go = orbit ? 0 : still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
       revealed(come - before);
       headline(come, go);
       // The title follows the scroll at a bounded pace too.
       if (naming) {
-        const due = still ? 0 : glide(t, NAME) * (1 - glide(s, UNNAME));
-        named = follow(named, due, delta / 0.5);
+        named = follow(named, still ? 0 : glide(t, NAME), delta / 0.5);
         naming(named, 0);
+        name.style.opacity = (1 - glide(s, UNNAME)).toFixed(3);
       }
       curtain?.draw({line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock});
-      if (visible && !still && (time !== want || shown !== progress || typed !== goal || raised !== rise || (naming && named !== (glide(time, NAME) * (1 - glide(time - LEAD, UNNAME)))))) wake();
+      if (visible && !still && (time !== want || shown !== progress || typed !== goal || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };
