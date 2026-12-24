@@ -28,25 +28,28 @@ const LINES = [
 ];
 // From 145 above the middle to 145 below, in the units of the lines.
 const LIGHT = [[0, .5], [.5, .2], [1, .03]], RIM_LIGHT = [[0, .24], [.5, .18], [1, .13]];
-const SUNK = .22;   // what is left of the outer lines, once drawn, where the running light is not
-/* A soft light runs round each of them without end. `turn`: seconds for a round. Of the two that leave the screen
-   above and below, both ends of the gradient shine, so there is nearly always some of it to be seen. */
-// The one on the rim is held back, so the strong ring stands out.
-const RUNS = [{rx: 100, ry: 100, turn: 9, peak: .5}, {rx: 100, ry: 192, turn: 22, peak: .9, both: true}, {rx: 245, ry: 245, turn: 30, peak: .9, both: true}];
-const glowOf = ({peak, both}) => {
-  const glow = [[.6, 0], [.82, peak * .3], [1, peak]];
-  return both ? [...glow.map(([at, much]) => [1 - at, much]).reverse(), ...glow] : glow;
-};
+const SUNK = .32;   // what is left of the outer lines, once drawn, where the running light is not
+/* Two short streaks of light, across from each other, run clockwise along a line, from above the screen to below it
+   on the right and up again on the left. First on the ellipse, then on the widest circle, and over again. The rim
+   has none: there the strong ring is the light. */
+const RUNS = [{rx: 100, ry: 192}, {rx: 245, ry: 245}];
+const TURN = 5, FROM = 10, TO = 170;   // seconds for one line, and the way it goes in that time, in degrees from the top
+// Across the line's box, so along the curve only the last 28 degrees at each end are lit, softly.
+const STREAK = [[0, .95], [.02, .4], [.06, 0], [.94, 0], [.98, .4], [1, .95]];
 
 /** Moves the light along the lines while they are on the screen. Returns the clean-up. */
 export function runLight(stage, dial) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const lights = [...dial.querySelectorAll('.orbit-run')].map(line => ({line, gradient: dial.querySelector(`#${line.id}-light`)}));
   let frame = 0, last = 0, clock = 0;
-  const place = () => lights.forEach(({line, gradient}, i) => {
-    const angle = clock / RUNS[i].turn * 360 % 360 - 90;
-    gradient.setAttribute('gradientTransform', `scale(${line.getAttribute('rx')} ${line.getAttribute('ry')}) rotate(${angle.toFixed(2)})`);
-  });
+  const place = () => {
+    const shown = lights.filter(({line}) => line.style.display !== 'none');   // on a phone only the ellipse
+    const now = clock / TURN, turn = Math.floor(now) % shown.length, way = now % 1;
+    shown.forEach(({line, gradient}, i) => {
+      line.setAttribute('stroke-opacity', i === turn ? Math.min(1, 9 * Math.min(way, 1 - way)).toFixed(3) : 0);
+      if (i === turn) gradient.setAttribute('gradientTransform', `scale(${line.getAttribute('rx')} ${line.getAttribute('ry')}) rotate(${(mix(FROM, TO, way) - 90).toFixed(2)})`);
+    });
+  };
   const run = now => {
     frame = requestAnimationFrame(run);
     const delta = last ? Math.min((now - last) / 1000, .05) : 0;
@@ -70,7 +73,7 @@ export function createOrbit(stage, dial, title) {
   const lines = [...dial.querySelectorAll('.orbit-line')], heads = [...dial.querySelectorAll('.orbit-head')];
   const set = (name, value) => stage.style.setProperty(name, value.toFixed(4));
   const disc = dial.querySelector('.orbit-disc');
-  const widest = dial.querySelector('#orbit-run-2');
+  const widest = dial.querySelector('#orbit-run-1');
   let known = null, radius = 0;
   return (t, still, words, place) => {
     if (place !== known) {   // the screen has another size
@@ -134,8 +137,8 @@ export function OrbitDisc({steps, active, goTo, children}) {
         <linearGradient id="orbit-rim-light" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="100">
           {stops(RIM_LIGHT)}
         </linearGradient>
-        {RUNS.map((light, i) => <linearGradient key={i} id={`orbit-run-${i}-light`} gradientUnits="userSpaceOnUse" x1="-1" y1="0" x2="1" y2="0">
-          {stops(glowOf(light))}
+        {RUNS.map((run, i) => <linearGradient key={i} id={`orbit-run-${i}-light`} gradientUnits="userSpaceOnUse" x1="-1" y1="0" x2="1" y2="0">
+          {stops(STREAK)}
         </linearGradient>)}
         <radialGradient id="orbit-tip"><stop offset="0" stopColor="#fff"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></radialGradient>
       </defs>
