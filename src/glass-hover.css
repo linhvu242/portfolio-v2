@@ -6,7 +6,7 @@
 .glass-text{position:fixed;top:0;left:0;z-index:9990;pointer-events:none;visibility:hidden}
 
 /* The word and the ring over a work picture, in place of the mouse. Under it the picture gives way, see Cloth.jsx. */
-.glass-view{display:grid;place-items:center;box-sizing:border-box;width:60px;height:60px;border:1.5px solid #fff;border-radius:50%;box-shadow:0 0 6px rgb(0 0 0/.35),inset 0 0 6px rgb(0 0 0/.35);position:fixed;top:0;left:0;z-index:9998;pointer-events:none;color:#fff;font:var(--weight-action) var(--text-action)/1 var(--font-action);letter-spacing:var(--track-action);--type-style:action;text-shadow:0 0 2px rgb(0 0 0/.5),0 0 14px rgb(0 0 0/.8);opacity:0;transition:opacity .6s}
+.glass-view{display:grid;place-items:center;box-sizing:border-box;width:60px;height:60px;border:1px solid rgb(255 255 255/.55);border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0/.3),transparent);position:fixed;top:0;left:0;z-index:9998;pointer-events:none;color:#fff;font:var(--weight-action) var(--text-action)/1 var(--font-action);letter-spacing:var(--track-action);--type-style:action;text-shadow:0 0 2px rgb(0 0 0/.5),0 0 14px rgb(0 0 0/.8);opacity:0;transition:opacity .6s}
 .is-viewing .glass-view{opacity:1;transition-duration:.3s}
 .cursor-line-trail{transition:opacity .3s}
 .is-viewing .cursor-line-trail{opacity:0}
