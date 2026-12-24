@@ -13,6 +13,7 @@ export default function TypeSettingsPanel() {
   const compact = useCompact();
   const [open, setOpen] = useState(false);
   const [tags, setTags] = useState(false);
+  const [hover, setHover] = useState(false);
   const [note, setNote] = useState('');
   const change = (name, value) => { setType({[name]: value}); setNote(''); };
   const titleFont = TITLES.every(name => values[name] === values[TITLES[0]]) ? values[TITLES[0]] : '';
@@ -27,6 +28,7 @@ export default function TypeSettingsPanel() {
   };
   return createPortal(<>
     {tags && <HeadingTags/>}
+    {hover && <HoverTag compact={compact}/>}
     <div className="glass-settings type-settings" data-lenis-prevent>
       {open && <div id="type-settings-panel" className="glass-settings-panel" role="group" aria-label="Cài đặt chữ">
         <label className="type-settings-font">
@@ -41,16 +43,16 @@ export default function TypeSettingsPanel() {
           {STYLES.map(({key, name, size, phone, lines = true, uses}) => <details key={key}>
             <summary>
               <span>{name}</span>
-              <span className="type-settings-now">{values[`--${compact ? 'phone' : 'size'}-${key}`]}px</span>
+              <span className="type-settings-now">{WEIGHTS[values[`--weight-${key}`]]} · {values[`--${compact ? 'phone' : 'size'}-${key}`]}px</span>
             </summary>
             <ul>{uses.map(([tag, where]) => <li key={where}><b data-tag={tag}>{tag}</b>{where}</li>)}</ul>
             <div className="type-settings-pair">
-              <select aria-label="Font" data-changed={isChanged(`--font-${key}`)} value={values[`--font-${key}`]} onChange={event => change(`--font-${key}`, event.target.value)}>
+              <label>Font<select data-changed={isChanged(`--font-${key}`)} value={values[`--font-${key}`]} onChange={event => change(`--font-${key}`, event.target.value)}>
                 {FONTS.map(font => <option key={font}>{font}</option>)}
-              </select>
-              <select aria-label="Độ đậm" data-changed={isChanged(`--weight-${key}`)} value={values[`--weight-${key}`]} onChange={event => change(`--weight-${key}`, Number(event.target.value))}>
+              </select></label>
+              <label>Độ đậm<select data-changed={isChanged(`--weight-${key}`)} value={values[`--weight-${key}`]} onChange={event => change(`--weight-${key}`, Number(event.target.value))}>
                 {Object.entries(WEIGHTS).map(([weight, label]) => <option key={weight} value={weight}>{label}</option>)}
-              </select>
+              </select></label>
             </div>
             <Row name={`--size-${key}`} label="Cỡ chữ máy tính" here={!compact} range={size} step={1} unit="px" values={values} onChange={change}/>
             <Row name={`--phone-${key}`} label="Cỡ chữ điện thoại" here={compact} range={phone} step={1} unit="px" values={values} onChange={change}/>
@@ -59,6 +61,9 @@ export default function TypeSettingsPanel() {
           </details>)}
           <p className="glass-settings-note">LINGG VU (H1 của trang chủ) và logo là hình vẽ nên không đổi theo bảng này.</p>
         </fieldset>
+        <label className="glass-settings-check type-settings-tags">
+          <input type="checkbox" checked={hover} onChange={event => setHover(event.target.checked)}/> Rê chuột vào chữ để xem thẻ
+        </label>
         <label className="glass-settings-check type-settings-tags">
           <input type="checkbox" checked={tags} onChange={event => setTags(event.target.checked)}/> Hiện thẻ H1, H2, H3 trên trang
         </label>
@@ -128,4 +133,83 @@ function HeadingTags() {
     return () => { cancelAnimationFrame(frame); labels.forEach(label => label.remove()); };
   }, []);
   return <div ref={ref} className="heading-tags" aria-hidden="true"/>;
+}
+
+const TAG_NAMES = {H1: 'Tên trang', H2: 'Tên phần', H3: 'Tên mục', P: 'Đoạn văn', A: 'Liên kết', BUTTON: 'Nút bấm'};
+const UNITS = 'h1,h2,h3,p,a,button,dt,dd,small,.hero-text,.work-design-count,.soft-wordmark';   // what is pointed at as one text
+
+/* The text under the mouse, framed, with its tag and style. Found by its place and not as the target of the mouse:
+   the letters of the titles let the mouse through, and the cube lies over the text. */
+function HoverTag({compact}) {
+  const frameRef = useRef(null);
+  const labelRef = useRef(null);
+  useEffect(() => {
+    const frame = frameRef.current, label = labelRef.current;
+    const mouse = {x: -1, y: -1};
+    const range = document.createRange();
+    let waiting = 0;
+    const boxOf = text => {
+      // The letters that come in one by one have wide margins of their own, see .soft-grain.
+      if (text.matches('.soft-wordmark') || text.querySelector('.soft-grain')) return text.getBoundingClientRect();
+      range.selectNodeContents(text);
+      return range.getBoundingClientRect();
+    };
+    const find = () => {
+      const root = document.querySelector('dialog[open]') || document.getElementById('root');
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), texts = new Set(root.querySelectorAll('.soft-wordmark'));
+      while (walker.nextNode()) {
+        const parent = walker.currentNode.parentElement;
+        if (walker.currentNode.data.trim() && !parent.closest('.sr-only,.glass-view,dialog:not([open])')) texts.add(parent.closest(UNITS) || parent);
+      }
+      let found = null, least = Infinity;
+      texts.forEach(text => {
+        const box = boxOf(text), size = box.width * box.height;
+        if (!size || size >= least || mouse.x < box.left || mouse.x > box.right || mouse.y < box.top || mouse.y > box.bottom) return;
+        if (text.checkVisibility?.({opacityProperty: true, visibilityProperty: true}) === false || text.querySelector('.process-letter')?.style.opacity === '0') return;
+        found = {text, box};
+        least = size;
+      });
+      return found;
+    };
+    const draw = () => {
+      waiting = 0;
+      const found = find();
+      frame.hidden = label.hidden = !found;
+      if (!found) return;
+      const {text, box} = found;
+      const drawing = text.matches('.soft-wordmark'), tag = drawing ? (text.closest('.hero-artboard') ? 'H1' : '–') : text.tagName;
+      const css = getComputedStyle(text), key = css.getPropertyValue('--type-style').trim();
+      const style = STYLES.find(entry => entry.key === key), values = getType();
+      const words = [TAG_NAMES[tag] ? `${tag} · ${TAG_NAMES[tag]}` : 'Chữ thường, không phải tiêu đề'];
+      if (drawing) words.push('hình vẽ');
+      else if (style) words.push(style.name, `${values[`--font-${key}`]} ${WEIGHTS[css.fontWeight] ?? css.fontWeight} ${values[`--${compact ? 'phone' : 'size'}-${key}`]}px`);
+      label.dataset.tag = tag;
+      label.textContent = words.join('  |  ');
+      Object.assign(frame.style, {transform: `translate(${box.left - 4}px,${box.top - 4}px)`, width: `${box.width + 8}px`, height: `${box.height + 8}px`});
+      // Under the text, or over it where there is no room, so it covers none of it.
+      const under = box.bottom + 8, x = Math.max(8, Math.min(window.innerWidth - label.offsetWidth - 8, box.left - 4));
+      const y = under + label.offsetHeight < window.innerHeight ? under : Math.max(8, box.top - label.offsetHeight - 8);
+      label.style.transform = `translate(${x}px,${y}px)`;
+    };
+    const wake = () => { if (!waiting) waiting = requestAnimationFrame(draw); };
+    const move = event => {
+      const away = event.target.closest?.('.glass-settings');
+      mouse.x = away ? -1 : event.clientX;
+      mouse.y = away ? -1 : event.clientY;
+      wake();
+    };
+    const leave = () => { mouse.x = mouse.y = -1; wake(); };
+    window.addEventListener('pointermove', move, {passive: true});
+    window.addEventListener('pointerdown', move, {passive: true});
+    window.addEventListener('scroll', wake, {passive: true});
+    document.documentElement.addEventListener('mouseleave', leave);
+    return () => {
+      cancelAnimationFrame(waiting);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerdown', move);
+      window.removeEventListener('scroll', wake);
+      document.documentElement.removeEventListener('mouseleave', leave);
+    };
+  }, [compact]);
+  return <div className="heading-tags hover-tag" aria-hidden="true"><i ref={frameRef} hidden/><span ref={labelRef} hidden/></div>;
 }

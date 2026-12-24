@@ -187,7 +187,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false}) {
   // A style of type.css. The logo is a mark and keeps its own font.
   const kind = !isIntro ? 'body' : compact ? 'sub' : 'section';
   const type = isLogo ? {fontFamily:'"Arimo Variable", Arial, sans-serif', fontWeight:500}
-    : {fontFamily:`var(--font-${kind})`, fontWeight:`var(--weight-${kind})`, letterSpacing:`var(--track-${kind})`};
+    : {fontFamily:`var(--font-${kind})`, fontWeight:`var(--weight-${kind})`, letterSpacing:`var(--track-${kind})`, '--type-style':kind};
   const leading = layer.text.match(/^ +/)?.[0].length || 0;
   const color = colorOf(layer.segments[0]?.fill[0]);
   // On a phone the stylesheet places and sizes the text.

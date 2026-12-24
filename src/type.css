@@ -12,6 +12,7 @@
  * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
  * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15. Sizes grow with the window like the drawing and
  * never fall under the phone size. --spacing is the space between letters in px at the size for 1440 px, and grows with the text.
+ * --type-style, set wherever a style is used, only tells the panel its name.
  */
 :root{
   --font-body:"Google Sans Flex Variable",Arial,sans-serif;

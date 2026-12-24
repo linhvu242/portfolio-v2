@@ -19,9 +19,9 @@ body{margin:0;background:#010101}
 .webgl .ring-canvas{width:100%;height:100%;position:relative;overflow:hidden}
 .webgl canvas,.webgl img{width:100%;height:100%;display:block;object-fit:contain}
 .solid-layer{background:#010101;pointer-events:none}
-dialog{background:#101010;color:#fff;border:1px solid #343434;padding:28px;width:min(620px,calc(100% - 32px));max-height:85svh;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body)}
+dialog{background:#101010;color:#fff;border:1px solid #343434;padding:28px;width:min(620px,calc(100% - 32px));max-height:85svh;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body}
 dialog::backdrop{background:rgba(0,0,0,.75)}
-dialog h2{font:var(--weight-sub) var(--text-sub)/var(--lines-sub) var(--font-sub);letter-spacing:var(--track-sub);margin:28px 0 16px}
+dialog h2{font:var(--weight-sub) var(--text-sub)/var(--lines-sub) var(--font-sub);letter-spacing:var(--track-sub);--type-style:sub;margin:28px 0 16px}
 dialog a{text-decoration:underline;color:inherit}
 .close{float:right;font-size:24px}
 .project-preview{width:100%;max-height:45vh;object-fit:contain}
