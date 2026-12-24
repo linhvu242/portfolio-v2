@@ -1,4 +1,4 @@
-/* The light in the disc of the draft orbit, drawn by processCurtain.js. Two of them: SMOKE is shown, LENS with ?vien in the address. */
+/* The light in the disc of the orbit, drawn by processCurtain.js. Two of them: SMOKE is shown, LENS with ?vien in the address. */
 
 /* A thin luminous smoke that flows inside the disc as in a hollow glass ball: it keeps to the rim, in a few veils that have an
    edge on one side and dissolve on the other. Its colours are those of the glass: blue, with orange, red and pink in places.
@@ -67,7 +67,7 @@ void main(){
   gl_FragColor=vec4(c,0.);
 }`;
 
-/* The inner edge of the draft orbit's disc, as that of a lens: veils of split light lie along it, soft as if out of focus.
+/* The inner edge of the orbit's disc, as that of a lens: veils of split light lie along it, soft as if out of focus.
    One gathering of light, a smaller one across from it, and a faint blue haze further in. How deep each veil hangs and how
    bright it is wanders along the rim and in time, so the light flows rather than turns. The middle stays black for the glass. */
 export const LENS = `

@@ -10,7 +10,7 @@
 .process-grain{display:inline-block}
 .process-letter{display:inline-block;opacity:0}
 .process-stage{--show:0}
-/* The title of the orbit draft, where the light is pinched. */
+/* The title of the orbit, where the light is pinched. */
 .process-name{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:50%;translate:0 -50%;margin:0;text-align:center;font:var(--weight-section) clamp(30px,2.917vw,42px)/1.1 var(--font-section);letter-spacing:var(--track-section);color:#fff}
 .process-name-line{display:block}
 /* The two squares of the design; they come in with the circle. */

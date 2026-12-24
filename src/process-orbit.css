@@ -1,4 +1,4 @@
-/* The draft at ?process=2, see ProcessOrbit.jsx. */
+/* See ProcessOrbit.jsx. */
 .process-stage{--settle:0;--turn:0;--run:0;--soft:0;--dots:0}
 .is-orbit{margin-bottom:-100vh;margin-bottom:-100svh}   /* the footer comes up over the stage while it still stands */
 .is-orbit .process-marks{display:none}

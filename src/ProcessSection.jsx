@@ -7,6 +7,7 @@ import {revealed, revealing} from './revealSound';
 import './process.css';
 import './reveal.css';
 import {isStill} from './pageTransition';
+import {asked} from './tuning';
 
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
@@ -63,7 +64,7 @@ const TURN = 0.5;   // length of one turn, next to the stagger between turns (th
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
 const mix = (a, b, t) => a + (b - a) * t;
-/* The orbit draft opens with a title of its own: the light stops while it is still pinched in the middle and
+/* The orbit opens with a title of its own: the light stops while it is still pinched in the middle and
    holds it there. The light then goes on to open, the title leaves, and the rest plays as above, LEAD later. */
 const LEAD = ORBIT ? 2.6 : 0;
 const PINCH = 0.55, PINCHED = [0.4, 1.2], PART = [0, 1.2];   // how far the light opens for the title, then the rest
@@ -73,8 +74,8 @@ const NAME = [0.9, 0.9], UNNAME = [0, 0.6];                  // the title comes 
 const FROM = 1.7, SHOWING = 3.2, READ = ORBIT ? 2.4 : 0;   // where it starts, and how many seconds it takes
 const END = DONE + LEAD + READ;
 const INTRO = 3 * (END / DONE) + 0.35 * (END / DONE - 1);    // scroll length of the opening, in viewports: the same pace either way
-const BREATH = 2.4;   // seconds of the sound that goes with the headline of the draft
-const RIM_LIGHT = new URLSearchParams(window.location.search).has('vien');   // the draft's light as split along the rim, instead of as smoke
+const BREATH = 2.4;   // seconds of the sound that goes with the headline of the orbit
+const RIM_LIGHT = asked('vien') !== null;   // the orbit's light as split along the rim, instead of as smoke
 /* After the last step the orbit draws together and is gone, over SHRINK viewports. The stage stands LEAVE viewports
    longer than the steps, and the footer comes up over it (see process-orbit.css), so no empty screen goes by. */
 const SHRINK = 0.6, LEAVE = ORBIT ? 1.1 : 0;
@@ -101,7 +102,7 @@ export default function ProcessSection() {
   useEffect(() => {
     const track = trackRef.current, stage = stageRef.current, canvas = canvasRef.current, title = titleRef.current, name = nameRef.current, dial = dialRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const effect = EFFECTS[new URLSearchParams(window.location.search).get('chu')] || EFFECTS[3];
+    const effect = EFFECTS[asked('chu')] || EFFECTS[3];
     const letters = [...title.querySelectorAll('.process-letter')];
     if (effect.words) letters.forEach(letter => { letter.style.opacity = 1; });
     if (effect.words && name) name.querySelectorAll('.process-letter').forEach(letter => { letter.style.opacity = 1; });
@@ -208,7 +209,7 @@ export default function ProcessSection() {
       }
       else title.style.transform = `translateY(${((1 - up) * place.middle - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
       const come = typed, go = orbit ? 0 : still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
-      // The headline of the draft comes in slowly by itself: one breath as its first words show, not again while scrolling to and fro.
+      // The headline of the orbit comes in slowly by itself: one breath as its first words show, not again while scrolling to and fro.
       if (!orbit) revealed(come - before);
       else if (before === 0 && come > 0 && !past && !still && now - breathed > BREATH * 2000) { breathed = now; revealing(BREATH); }
       headline(come, go);
@@ -278,7 +279,7 @@ export default function ProcessSection() {
 
   const goTo = index => {
     const height = stageRef.current.offsetHeight;
-    const top = window.scrollY + trackRef.current.getBoundingClientRect().top + (INTRO + HOLD * (index + (ORBIT ? 0.04 : 0.6))) * height;   // in the draft, where the strong ring has just touched its dot
+    const top = window.scrollY + trackRef.current.getBoundingClientRect().top + (INTRO + HOLD * (index + (ORBIT ? 0.04 : 0.6))) * height;   // in the orbit, where the strong ring has just touched its dot
     window.scrollTo({top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   };
 

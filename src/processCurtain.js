@@ -89,7 +89,7 @@ function link(gl, fragment) {
   return program;
 }
 
-/** studio: the light of the draft orbit, with more contrast than that of the dial */
+/** studio: the light of the orbit, with more contrast than that of the dial */
 export function createProcessCurtain(canvas, studio = false) {
   const gl = canvas.getContext('webgl', {alpha: true, premultipliedAlpha: true, antialias: false, depth: false});
   if (!gl) throw new Error('WebGL is not available');
@@ -137,7 +137,7 @@ export function createProcessCurtain(canvas, studio = false) {
       gl.uniform1f(at.uWords, words);
     },
     /* line: the line is drawn; open: the two masses part; full: they go on until the screen is all light; off: the light goes out; beam: how
-       far the beam has travelled into the glass and out of it. All 0..1. lens: the light in the disc of the draft orbit, how much of it, its
+       far the beam has travelled into the glass and out of it. All 0..1. lens: the light in the disc of the orbit, how much of it, its
        radius in px, how far the steps have filled it, and whether it is the rim or the smoke. */
     draw({line, open, full, off, beam, time, lens}) {
       gl.uniform1f(at.uLine, line);

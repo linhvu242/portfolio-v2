@@ -1,7 +1,10 @@
-/* The panels that tune the effects are not for visitors: they show with ?caidat in the address, and on the
-   ?view= pages. Without them the page keeps to the built-in values and ignores any saved in this browser. */
-const params = new URLSearchParams(window.location.search);
-export const TUNING = params.has('caidat') || params.has('view');
+/* The panels that tune the effects are not for visitors. The published site has none of them: nothing in the address opens
+   one, and values saved in the browser are ignored, so everyone sees what is in the code. They exist on the preview
+   addresses of Vercel and while developing. There the panels of the cube and of the type show by themselves; the others
+   show with ?caidat in the address, and on the ?view= pages. */
+export const TUNE_PAGE = import.meta.env.DEV || window.location.hostname.endsWith('-linhvu0224-4767s-projects.vercel.app');
 
-/* The panels of the cube and of the type also show by themselves on the preview addresses of Vercel, never on the published site. */
-export const TUNE_PAGE = TUNING || window.location.hostname.endsWith('-linhvu0224-4767s-projects.vercel.app');
+const params = new URLSearchParams(TUNE_PAGE ? window.location.search : '');
+/** What the address asks for, to compare one version with another: always null on the published site. */
+export const asked = name => params.get(name);
+export const TUNING = TUNE_PAGE && (params.has('caidat') || params.has('view'));

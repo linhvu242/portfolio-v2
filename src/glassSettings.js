@@ -4,6 +4,8 @@
  * "Copy" in the panel exports JSON that can be pasted back into GLASS_DEFAULTS.
  */
 
+import {TUNE_PAGE} from './tuning';
+
 export const SHOW_GLASS_SETTINGS = false; // set to false to hide the settings button for visitors
 
 export const GLASS_DEFAULTS = {
@@ -47,6 +49,7 @@ const KEY = 'glass-cube-settings-v1';
 const listeners = new Set();
 
 function load() {
+  if (!TUNE_PAGE) return {};
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     return saved && typeof saved === 'object' ? saved : {};

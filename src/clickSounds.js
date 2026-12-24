@@ -5,6 +5,8 @@
  *   noise   the filter; `from` is its frequency and `q` how narrow it is
  *   decay   how fast it dies away, in seconds; `attack` how fast it comes
  */
+import {TUNE_PAGE} from './tuning';
+
 export const CLICK_SOUNDS = [
   {id: 'drop', name: 'Tích trong', note: 'nhỏ và gọn', strikes: [
     {tone: 'sine', from: 1650, to: 1200, glide: 0.06, level: 1, attack: 0.003, decay: 0.018}]},
@@ -57,7 +59,7 @@ const STORAGE_KEY = 'portfolio-click-sound';
 /** The one tried out in this browser on ?view=click-sounds, or else the one of the page. */
 export function chosenClick() {
   let id = null;
-  try { id = localStorage.getItem(STORAGE_KEY); } catch (error) { /* storage unavailable */ }
+  if (TUNE_PAGE) try { id = localStorage.getItem(STORAGE_KEY); } catch (error) { /* storage unavailable */ }
   return CLICK_SOUNDS.some(sound => sound.id === id) ? id : DEFAULT_SOUND;
 }
 

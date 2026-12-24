@@ -20,7 +20,7 @@ import AboutPage from './AboutPage';
 import {loadCollage} from './AboutCollage';
 import PageCurtain from './PageCurtain';
 import TypeSettingsPanel from './TypeSettingsPanel';
-import {TUNE_PAGE} from './tuning';
+import {TUNE_PAGE, asked} from './tuning';
 import {startType} from './typeSettings';
 import {navigate, usePage} from './pageTransition';
 import './bua';
@@ -179,9 +179,9 @@ function Site(){
    {TUNE_PAGE&&<TypeSettingsPanel/>}
  </>;
 }
-const view = new URLSearchParams(window.location.search).get('view');
+const view = asked('view');
 if(TUNE_PAGE)startType();
 const standaloneWork = view === 'work-867';
 createRoot(document.getElementById('root')).render(<LanguageProvider>{standaloneWork
   ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>
-  : new URLSearchParams(location.search).get('view')==='keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : view === 'click-sounds' ? <Suspense fallback={null}><ClickSoundPicker/></Suspense> : <Site/>}</LanguageProvider>);
+  : view === 'keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : view === 'click-sounds' ? <Suspense fallback={null}><ClickSoundPicker/></Suspense> : <Site/>}</LanguageProvider>);

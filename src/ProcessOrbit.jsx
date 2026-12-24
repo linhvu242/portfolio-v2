@@ -1,15 +1,16 @@
 import React from 'react';
 import {isStill} from './pageTransition';
+import {asked} from './tuning';
 import './process-orbit.css';
 
-/* A draft of the steps as an orbit, shown at ?process=2: a disc with the glass in it and four dots that stand
+/* The steps as an orbit: a disc with the glass in it and four dots that stand
    still on its rim, one for each step; the step's name above, what it is about below, and the section and
    number at the sides. The rim is two rings, one on the other: a faint one, always whole, and a strong one that
    grows with the scroll from the dot at the top. Each dot it touches opens the next step.
    The opening: the headline melts into the light, and once it is gone the disc spreads out of the middle; then
    the lines draw themselves in white, the dots come in one by one, and last the glass and the words. */
-/** The draft, to compare it with the dial. */
-export const ORBIT = new URLSearchParams(window.location.search).get('process') === '2';
+/** The dial that stood here before still shows at ?process=1 on the previews. */
+export const ORBIT = asked('process') !== '1';
 
 const at = angle => ({left: `${(50 + 50 * Math.sin(angle * Math.PI / 180)).toFixed(3)}%`, top: `${(50 - 50 * Math.cos(angle * Math.PI / 180)).toFixed(3)}%`});
 const mix = (a, b, t) => a + (b - a) * t;
