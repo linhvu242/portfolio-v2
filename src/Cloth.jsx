@@ -1,6 +1,7 @@
 /*
  * A picture of Works as a piece of silk: it hangs from its two upper corners, folds, gives way under the mouse and swings
- * when the row moves (clothSheet.js). It covers the plain <img> beside it, which stays where there is no WebGL.
+ * when the row moves (clothSheet.js). Round the mouse it is seen through a drop of glass, which draws its edges apart
+ * into the colours of the cube. It covers the plain <img> beside it, which stays where there is no WebGL.
  */
 import React, {useEffect, useRef} from 'react';
 import * as THREE from 'three';
@@ -13,7 +14,7 @@ const CANVAS = 1240;       // px across
 const THREADS = 240;       // of the weave, from side to side
 
 /** The look and the movement; tuned in the panel of WorkSelection.jsx. */
-export const SILK = {enabled: true, gravity: 1.2, slack: .022, damping: .022, wind: .35, depth: .13, radius: .36, sway: .3, folds: 1, shine: .22, weave: .05};
+export const SILK = {enabled: true, gravity: 1.2, slack: .022, damping: .022, wind: .35, depth: .13, radius: .36, sway: .3, folds: 1, shine: .22, weave: .05, glass: .032, glassSize: .42, glassBend: .12};
 
 const VERTEX = `
   varying vec2 vUv; varying vec3 vNormal; varying vec3 vPlace;
@@ -22,10 +23,38 @@ const VERTEX = `
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
   }`;
 const FRAGMENT = `
-  uniform sampler2D tex;uniform vec2 crop,threads;uniform float folds,shine,weave,eye;
+  uniform sampler2D tex;uniform vec2 crop,threads;uniform float folds,shine,weave,eye,aspect;
+  uniform vec4 drop;uniform vec3 glass;uniform vec2 pull;   // drop: place, reach, how much of it is there; glass: split, bend, time
   varying vec2 vUv;varying vec3 vNormal;varying vec3 vPlace;
+  vec3 picture(vec2 uv){return texture2D(tex,(clamp(uv,.002,.998)-.5)*crop+.5).rgb;}   // fills its frame, as with object-fit:cover
+  // From the inside of an edge outwards, the colours of the cube: amber, orange, magenta, blue, pale blue.
+  vec3 tint(float t){
+    vec3 a=mix(vec3(1.,.62,.2),vec3(1.,.2,.08),smoothstep(0.,.28,t));
+    a=mix(a,vec3(.72,.1,.72),smoothstep(.28,.52,t));
+    a=mix(a,vec3(.08,.3,1.),smoothstep(.52,.76,t));
+    return mix(a,vec3(.3,.72,1.),smoothstep(.76,1.,t));
+  }
+  vec3 through(vec2 uv){
+    vec2 at=vPlace.xy*eye/(eye-vPlace.z)-drop.xy;   // from the mouse, in heights of the picture
+    float far=length(at),in_=1.-smoothstep(0.,1.,far/drop.z);
+    if(drop.w<.004||in_<=0.)return picture(uv);
+    in_*=drop.w;
+    vec2 wave=vec2(sin(at.y*17.+glass.z*1.3),cos(at.x*15.-glass.z*1.1))*.16;
+    vec2 way=at/(far+.09)+wave*smoothstep(0.,.1,far)+pull*.6,unit=vec2(1./aspect,1.);
+    vec2 bent=uv-at*unit*in_*glass.y;
+    vec2 apart=way*unit*in_*glass.x;
+    vec3 sum=vec3(0.),all=vec3(0.),plain=vec3(0.);
+    float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;
+    for(int i=0;i<14;i++){
+      float t=clamp((float(i)+.5+grain*.8)/14.,0.,1.);
+      vec3 w=tint(t);
+      vec3 seen=picture(bent+apart*(t*2.-1.));
+      sum+=w*seen;all+=w;plain+=seen/14.;                 // even surfaces keep their colour, only edges come apart
+    }
+    return max(plain+(sum/all-plain)*vec3(1.7,.5,1.9),0.);   // less green than a rainbow: blue, violet, orange
+  }
   void main(){
-    vec4 c=texture2D(tex,(vUv-.5)*crop+.5);   // fills its frame, as with object-fit:cover
+    vec4 c=vec4(through(vUv),1.);
     vec3 n=normalize(vNormal);if(!gl_FrontFacing)n=-n;
     vec3 light=normalize(vec3(-.55,.5,.75)),see=normalize(vec3(0.,0.,eye)-vPlace);
     float flat_=light.z,lit=dot(n,light)-flat_;               // 0 where it hangs flat: the picture keeps its own colours there
@@ -52,7 +81,8 @@ export default function Cloth({src, turn, settingsRef, enabled}) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 20);
     camera.position.z = EYE;
     const geometry = new THREE.PlaneGeometry(1, 1, GRID.cols, GRID.rows);
-    const uniforms = {tex: {value: null}, crop: {value: new THREE.Vector2(1, 1)}, threads: {value: new THREE.Vector2(THREADS, THREADS * .8)}, folds: {value: 1}, shine: {value: 0}, weave: {value: 0}, eye: {value: EYE}};
+    const uniforms = {tex: {value: null}, crop: {value: new THREE.Vector2(1, 1)}, threads: {value: new THREE.Vector2(THREADS, THREADS * .8)}, folds: {value: 1}, shine: {value: 0}, weave: {value: 0}, eye: {value: EYE},
+      aspect: {value: 1}, drop: {value: new THREE.Vector4(0, 0, 1, 0)}, glass: {value: new THREE.Vector3()}, pull: {value: new THREE.Vector2()}};
     const material = new THREE.ShaderMaterial({uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide});
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false;
@@ -90,6 +120,10 @@ export default function Cloth({src, turn, settingsRef, enabled}) {
       geometry.computeVertexNormals();
       const shape = aspect * texture.image.height / texture.image.width, tall = 1 + 2 * ROOM;
       uniforms.crop.value.set(Math.min(1, shape), Math.min(1, 1 / shape));
+      uniforms.aspect.value = aspect;
+      uniforms.drop.value.set(push.x, push.y, settings.glassSize, settings.glass || settings.glassBend ? push.on : 0);
+      uniforms.glass.value.set(settings.glass, settings.glassBend, lens.time);
+      if (over) uniforms.pull.value.set(lens.pull.x, -lens.pull.y);
       uniforms.folds.value = settings.folds;
       uniforms.shine.value = settings.shine;
       uniforms.weave.value = settings.weave * Math.min(1, Math.max(0, box.width * devicePixelRatio / THREADS - 1.5));   // too fine for a small picture
