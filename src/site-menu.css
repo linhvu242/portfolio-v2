@@ -1,0 +1,36 @@
+/* The header menu on a phone, see SiteMenu.jsx. The bar of the sheet lies exactly over the header, so only the
+   word and the icon of the button seem to change. */
+.site-menu-button{display:flex;align-items:center;gap:10px;height:52px;margin:0 -16px 0 0;padding:0 16px;border:0;background:none;color:#fff;font:400 var(--text-small)/var(--lines-small) var(--font-text);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.site-menu-button:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+.site-menu-icon{position:relative;width:20px;height:8px}
+.site-menu-icon:before,.site-menu-icon:after{content:'';position:absolute;left:0;right:0;height:1.5px;background:currentColor}
+.site-menu-icon:before{top:0}
+.site-menu-icon:after{bottom:0}
+.is-open .site-menu-icon:before{top:3px;rotate:45deg}
+.is-open .site-menu-icon:after{bottom:3.5px;rotate:-45deg}
+
+.site-menu{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#010101;color:#fff;overflow-y:auto;overscroll-behavior:contain}
+.site-menu[open]{display:flex;flex-direction:column}
+.site-menu::backdrop{background:none}
+html:has(.site-menu[open]){overflow-y:hidden}
+.site-menu-bar{flex:none;display:flex;align-items:center;justify-content:space-between;height:53px;padding:0 16px;border-bottom:1px solid #343434}
+.site-menu-bar svg{width:17px}
+.site-menu nav{padding:12px 16px}
+.site-menu nav a{display:block;padding:12px 0;border-bottom:1px solid #343434;color:#fff;font:700 var(--text-large)/var(--lines-large) var(--font-title);text-decoration:none}
+.site-menu nav a[aria-current]{color:#666}
+.site-menu a:focus-visible,.site-menu-language button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.site-menu-language{display:flex;gap:16px;margin-top:auto;padding:12px 16px 24px}
+.site-menu .site-menu-language button{padding:12px 0;color:#8a8a8a;font:400 var(--text-body)/var(--lines-small) var(--font-text)}
+.site-menu .site-menu-language button[aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:4px}
+
+/* Opens from the top, and the links come in one after the other. Browsers without @starting-style just show it. */
+@media(prefers-reduced-motion:no-preference){
+  .site-menu{clip-path:inset(0 0 100%);transition:clip-path .5s var(--reveal-ease),display .5s allow-discrete,overlay .5s allow-discrete}
+  .site-menu[open]{clip-path:inset(0)}
+  @starting-style{.site-menu[open]{clip-path:inset(0 0 100%)}}
+  .site-menu[open] :is(nav a,.site-menu-language){animation:open-soft .7s var(--reveal-ease) var(--wait,.2s) both}
+  .site-menu nav a:nth-child(2){--wait:.27s}
+  .site-menu nav a:nth-child(3){--wait:.34s}
+  .site-menu nav a:nth-child(4){--wait:.41s}
+  .site-menu .site-menu-language{--wait:.48s}
+}

@@ -46,7 +46,7 @@ const TEXT = {
     language: 'Language',
     sound: 'Sound',
     soundWaits: 'Click for sound',
-    nav: {label: 'Main', home: 'Home', about: 'About', work: 'Works', process: 'Process', contact: 'Contact'},
+    nav: {menu: 'Menu', label: 'Main', home: 'Home', about: 'About', work: 'Works', process: 'Process', contact: 'Contact'},
     about: {
       pageTitle: 'About — Lingg Vu',
       intro: `I’m Linh Vu, born in 1999 and based in Hanoi, Vietnam. A product designer with ${YEARS} years in e-commerce, fintech and B2B operations software, I make complex workflows simple and use AI to optimize how I work.`,
@@ -113,7 +113,7 @@ const TEXT = {
     language: 'Ngôn ngữ',
     sound: 'Âm thanh',
     soundWaits: 'Bấm để nghe',
-    nav: {label: 'Chính', home: 'Trang chủ', about: 'Giới thiệu', work: 'Dự án', process: 'Quy trình', contact: 'Liên hệ'},
+    nav: {menu: 'Menu', label: 'Chính', home: 'Trang chủ', about: 'Giới thiệu', work: 'Dự án', process: 'Quy trình', contact: 'Liên hệ'},
     about: {
       pageTitle: 'Giới thiệu — Lingg Vu',
       intro: `Tôi là Linh Vũ, sinh năm 1999, sống tại Hà\u00a0Nội, Việt\u00a0Nam. Là nhà thiết kế sản phẩm với ${YEARS} năm kinh nghiệm trong thương mại điện tử, fintech và phần mềm vận hành B2B, tôi đơn giản hóa quy trình phức tạp và ứng dụng AI để tối ưu cách làm việc.`,

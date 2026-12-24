@@ -50,10 +50,8 @@
   .about-bar{display:flex;align-items:center;justify-content:space-between;padding:0 16px}
   .about-bar:before{display:none}
   .about-bar>*{position:static;translate:none}
+  .about-page .site-menu-button{padding:0 16px}
   .about-page .about-logo{position:relative;top:auto;left:auto}
-  .about-contact{min-width:0}
-  .about-bar nav{display:contents}
-  .about-bar :is(nav a,.about-language button,.about-contact){padding-block:16px}
   .about-main{display:flex;flex-direction:column;align-items:stretch;gap:32px;padding:24px 16px 64px}
   .about-intro h1{--soft-wait:.9s}
   .about-text section{padding-top:20px}
@@ -65,4 +63,3 @@
   .about-schools{gap:16px;margin-top:16px}
   .about-schools .about-entry{gap:4px}
 }
-@media(max-width:389px){.about-bar{font-size:var(--text-label)}}

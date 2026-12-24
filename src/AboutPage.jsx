@@ -2,8 +2,10 @@ import React, {useEffect, useRef} from 'react';
 import AboutCollage from './AboutCollage';
 import GlassLink from './GlassLink';
 import SiteFooter from './SiteFooter';
+import SiteMenu from './SiteMenu';
 import {SoftText} from './SoftTitle';
 import {useLanguage} from './i18n';
+import useCompact from './useCompact';
 import usePortfolioScroll from './usePortfolioScroll';
 import {enterOnScreen} from './enterOnScreen';
 import {navigate} from './pageTransition';
@@ -54,6 +56,7 @@ function Entry({name, role, years, children}) {
 export default function AboutPage() {
   const {language, text, setLanguage} = useLanguage();
   const {nav, about} = text;
+  const compact = useCompact();
   const textRef = useRef(null);
   const endRef = useRef(null);
   const lenisRef = usePortfolioScroll(false);
@@ -70,6 +73,7 @@ export default function AboutPage() {
       <a className="about-logo" href="/" aria-label={nav.home}>
         <svg viewBox="0 0 18 22" fill="currentColor" aria-hidden="true"><path d="M12.5 3.275v-3h3.689v3zM1.637 21.275V0h4.314v17.675h9.998v3.6z"/></svg>
       </a>
+      {compact ? <SiteMenu onGo={goTo} current="about"/> : <>
       <nav aria-label={nav.label}>
         <a href="/about" aria-current="page">{nav.about}</a>
         <a className="glass-link" href="/#work"><GlassLink>{nav.work}</GlassLink></a>
@@ -81,6 +85,7 @@ export default function AboutPage() {
         <button type="button" lang="vi" aria-label="Tiếng Việt" aria-pressed={language === 'vi'} onClick={() => setLanguage('vi')}>VN</button>
       </div>
       <a className="about-contact glass-link" href="#contact" onClick={event => { event.preventDefault(); goTo('contact'); }}><GlassLink>{nav.contact}</GlassLink></a>
+      </>}
     </header>
     <div className="about-main">
       <div ref={textRef} className="about-text">

@@ -8,6 +8,7 @@ import GlassLens from './GlassLens';
 import GlassSettingsPanel from './GlassSettingsPanel';
 import {useLanguage} from './i18n';
 import {isCompact} from './useCompact';
+import SiteMenu from './SiteMenu';
 import './hero.css';
 import './glass-hover.css';
 
@@ -247,10 +248,14 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
       const layer = translate(find(id), language, text.hero[id]);
       return <HeroText key={id} layer={layer} onAction={onAction} compact/>;
     };
+    const goTo = id => {
+      if (id !== 'about' && window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`);
+      onAction(id);
+    };
     return <div key={motionKey} className="artboard hero-artboard hero-compact" style={{height}}>
       <React.Fragment key="glass">{glass}</React.Fragment>
       <h1 className="sr-only">LINGG VU</h1>
-      <div className="hero-bar hero-bar-top">{['789:1274','789:1229','789:1230','789:1231','789:1232','789:1219'].map(item)}</div>
+      <div className="hero-bar hero-bar-top">{item('789:1274')}<SiteMenu onGo={goTo} className="hero-ui-reveal"/></div>
       <div className="hero-rule hero-rule-top" aria-hidden="true"/>
       <div className="hero-title-row">{['789:1224','789:1225'].map(id => <DisplayTitle key={id} layer={find(id)} compact/>)}</div>
       <div className="hero-rule hero-rule-mid" aria-hidden="true"/>
