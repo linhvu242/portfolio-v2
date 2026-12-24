@@ -13,16 +13,30 @@ const CUBE_ROOM = 150;   // px, the least the cube gets between the title and th
 
 const EMAIL = 'Hi.linhvu@gmail.com';
 
-/* The title and the contact have the same size and stand side by side, with the cube in what is left between them. Where
-   that is too little, the contact goes under the title; where even the email alone is too wide, both get smaller. */
-function fitContact(main) {
-  const title = main.querySelector('h2'), links = [...main.querySelectorAll('.site-footer-contact a')];
+/* The title and the contact stand side by side at the size of the panel, with the cube between them. Where the window is
+   too narrow for that, both get smaller together (--most) and never wrap; on a phone they stand under each other. */
+function fitContact(main, slot) {
+  const title = main.querySelector('h2'), contact = main.querySelector('.site-footer-contact'), links = [...contact.querySelectorAll('a')];
   main.style.removeProperty('--most');
+  main.style.removeProperty('--cube-shift');
   const {paddingLeft, paddingRight, columnGap} = getComputedStyle(main);
-  const room = main.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-  const wide = Math.max(...links.map(link => link.offsetWidth));
-  main.classList.toggle('is-stacked', !isCompact() && title.offsetWidth + wide + 2 * parseFloat(columnGap) + CUBE_ROOM > room);
-  if (wide > room) main.style.setProperty('--most', `${(parseFloat(getComputedStyle(links[0]).fontSize) * room / wide - .1).toFixed(2)}px`);
+  const gap = parseFloat(columnGap), room = main.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+  const parts = [[title], links].map(texts => ({
+    size: parseFloat(getComputedStyle(texts[0]).fontSize), wide: Math.max(...texts.map(text => text.getBoundingClientRect().width))
+  }));
+  const shown = isCompact() ? parts.slice(1) : parts;
+  const free = isCompact() ? room : room - 2 * gap - Math.max(CUBE_ROOM, window.innerWidth * .11);
+  if (shown.reduce((sum, {wide}) => sum + wide, 0) > free) {
+    // The larger one gives way first, should they have been given different sizes.
+    const [small, large] = shown.length > 1 ? [...shown].sort((a, b) => a.size - b.size) : [null, shown[0]];
+    let most = (free - (small?.wide ?? 0)) / large.wide * large.size;
+    if (small && most < small.size) most = free / (small.wide / small.size + large.wide / large.size);
+    main.style.setProperty('--most', `${(most - .1).toFixed(2)}px`);
+  }
+  if (isCompact()) return;
+  // The cube stays in the middle of the page as far as the texts leave it there.
+  const most = contact.offsetLeft - gap - slot.offsetWidth - slot.offsetLeft;
+  main.style.setProperty('--cube-shift', `${Math.max(0, Math.min(most, (main.clientWidth - slot.offsetWidth) / 2 - slot.offsetLeft)).toFixed(1)}px`);
 }
 
 /* Figma frame 1125:12528. Nothing shows until the cube has fallen in; then the content comes in like
@@ -40,7 +54,7 @@ export default function SiteFooter({onAction, ownCube = false}) {
   const [glassFailed, setGlassFailed] = useState(false);
 
   useLayoutEffect(() => {
-    const main = mainRef.current, fit = () => fitContact(main);
+    const main = mainRef.current, fit = () => fitContact(main, slotRef.current);
     fit();
     const observer = new ResizeObserver(fit);   // the window, or another font or size
     [main, ...main.querySelectorAll('h2,.site-footer-contact a')].forEach(part => observer.observe(part));

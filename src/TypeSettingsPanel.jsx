@@ -11,6 +11,20 @@ const FONT_SETS = [['Font mọi tiêu đề', false], ['Font chữ nhỏ', true]
 const PAGES = ['Trang chủ', 'Trang About', 'Cả hai trang'];
 const sizeOfTag = (tag, values, compact) => values[`--${compact ? 'phone' : 'size'}-${TAGS[tag].style}`];
 
+/** The size of the title in the footer on the screen where it is smaller than what is set, as SiteFooter.jsx makes it; else 0. */
+function useFooterSize(set) {
+  const [size, setSize] = useState(0);
+  useEffect(() => {
+    const title = document.querySelector('.site-footer h2');
+    if (!title) return undefined;
+    const observer = new ResizeObserver(() => setSize(sizeOf(getComputedStyle(title))));
+    observer.observe(title);
+    return () => observer.disconnect();
+  }, []);
+  return size && size < set - .1 ? size : 0;
+}
+const FooterNote = ({size, set}) => <p className="type-settings-warning">Ở cuối trang đang hiện {size}px thay vì {set}px: màn hình này không đủ rộng, nên tiêu đề, số điện thoại và email cùng thu nhỏ để không xuống dòng.</p>;
+
 /* The panel that tunes the fonts and sizes of type.css. A tool for the owner, see tuning.js; not translated. */
 export default function TypeSettingsPanel() {
   const values = useSyncExternalStore(subscribeType, getType);
@@ -21,6 +35,8 @@ export default function TypeSettingsPanel() {
   const [note, setNote] = useState('');
   const change = (name, value) => { setType({[name]: value}); setNote(''); };
   const warning = tagNote();
+  const footerStyle = tagOf('footer-title', compact).style, footerSet = values[`--${compact ? 'phone' : 'size'}-${footerStyle}`];
+  const footerSize = useFooterSize(footerSet);
   const copy = async () => {
     const text = JSON.stringify(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== '')), null, 2);   // of the tags only the chosen ones
     try {
@@ -32,7 +48,7 @@ export default function TypeSettingsPanel() {
   };
   return createPortal(<>
     {tags && <HeadingTags/>}
-    {hover && <HoverTag compact={compact} values={values}/>}
+    {hover && <HoverTag compact={compact} values={values} footer={footerSize > 0 && <FooterNote size={footerSize} set={footerSet}/>}/>}
     <div className="glass-settings type-settings" data-lenis-prevent>
       {open && <div id="type-settings-panel" className="glass-settings-panel" role="group" aria-label="Cài đặt chữ">
         {FONT_SETS.map(([label, names]) => {
@@ -63,6 +79,7 @@ export default function TypeSettingsPanel() {
             </div>
             <Row name={`--size-${key}`} label="Cỡ chữ máy tính" here={!compact} range={size} step={1} unit="px" values={values} onChange={change}/>
             <Row name={`--phone-${key}`} label="Cỡ chữ điện thoại" here={compact} range={phone} step={1} unit="px" values={values} onChange={change}/>
+            {footerSize > 0 && key === footerStyle && <FooterNote size={footerSize} set={footerSet}/>}
             {lines && <Row name={`--lines-${key}`} label="Giãn dòng" here range={[100, 200]} step={1} unit="%" times={100} values={values} onChange={change}/>}
             <Row name={`--spacing-${key}`} label="Giãn chữ" here range={key === 'display' ? [-15, 15] : [-5, 10]} step={.1} unit="px" values={values} onChange={change}/>
           </details>)}
@@ -190,7 +207,7 @@ const LABEL = 16;   // px, the height of a label in type-settings.css
 
 /* The text under the mouse, framed, with its tag and style; a click on it opens the choice of tags. Found by its place
    and not as the target of the mouse: the letters of the titles let the mouse through, and the cube lies over the text. */
-function HoverTag({compact, values}) {
+function HoverTag({compact, values, footer}) {
   const frameRef = useRef(null);
   const labelRef = useRef(null);
   const cardRef = useRef(null);
@@ -228,7 +245,7 @@ function HoverTag({compact, values}) {
         const {tag, style: key} = tagOf(id, compact), css = getComputedStyle(text), now = getType();
         label.dataset.tag = tag;
         label.textContent = [TAGS[tag].badge ?? `${tag} · ${TAGS[tag].name}`, ...TAGS[tag].style === key ? [] : [`cỡ của ${STYLES.find(style => style.key === key).name}`],
-          `${now[`--font-${key}`]} ${WEIGHTS[css.fontWeight] ?? css.fontWeight} ${key === 'display' ? sizeOf(css) : now[`--${compact ? 'phone' : 'size'}-${key}`]}px`].join('  |  ');   // "Works" follows the window
+          `${now[`--font-${key}`]} ${WEIGHTS[css.fontWeight] ?? css.fontWeight} ${sizeOf(css)}px`].join('  |  ');
       } else {
         const title = text.closest('.hero-artboard');
         label.dataset.tag = title ? 'H1' : 'P';
@@ -312,6 +329,7 @@ function HoverTag({compact, values}) {
       <button type="button" className="type-picker-reset" aria-pressed={!chosen} onClick={() => setType({[`tag:${picked.id}`]: ''})}>Như cũ ({badgeOf(text.tag)}, {values[`--${compact ? 'phone' : 'size'}-${compact && text.phone || text.style}`]}px)</button>
       <Row name={`--${compact ? 'phone' : 'size'}-${own.key}`} label={`Cỡ chữ của cả nhóm ${own.name}`} here range={compact ? own.phone : own.size} step={1} unit="px"
         values={values} onChange={(name, value) => setType({[name]: value})}/>
+      {['footer-title', 'footer-contact'].includes(picked.id) && footer}
       {chosen && warning && <p className="type-settings-warning">{warning}</p>}
       {picked.text.matches('a,button,.about-language') && <button type="button" className="type-picker-follow" onClick={follow}>Bấm nút / mở link này</button>}
     </div>}

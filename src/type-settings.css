@@ -43,3 +43,4 @@
 .type-picker-tags span:last-child { color: #8b93a0; }
 .type-picker button[aria-pressed="true"] { border-color: #ff8a3d; }
 .type-picker .type-settings-warning { margin: 0; }
+.type-settings details .type-settings-warning { margin: 0 0 12px; }

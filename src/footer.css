@@ -10,14 +10,14 @@
 .site-footer .site-footer-start{display:inline-flex;align-items:center;gap:10px;padding:6px;border-radius:2px;background:#fff;color:#000;font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action;transition:background .2s}
 .site-footer-start img{display:block}
 /* The two lines of the contact stand level with those of the title. It starts at 968 of 1440 as drawn, or further left
-   where it is wider. SiteFooter.jsx sets --most and .is-stacked. */
+   where it is wider. SiteFooter.jsx sets --most and --cube-shift. */
 .site-footer-contact{position:relative;min-width:calc(446*var(--u));display:flex;flex-direction:column;align-items:flex-start;font-style:normal}
 .site-footer p{margin:0}
 .site-footer-contact p{position:absolute;bottom:100%;color:#666;font:var(--weight-label) var(--text-label)/var(--lines-label) var(--font-label);letter-spacing:var(--track-label);--type-style:label}
 .site-footer-contact a{font:var(--weight-large) min(var(--text-large),var(--most,9999px))/var(--lines-large) var(--font-large);letter-spacing:var(--track-large);--type-style:large;white-space:nowrap}
 
 /* Where the cube of the Process section comes to rest, see footerFall.js. */
-.site-footer-slot{position:relative;align-self:center;justify-self:center;width:100%;max-width:calc(400*var(--u));height:100%;max-height:max(calc(330*var(--u)),240px);pointer-events:none}
+.site-footer-slot{position:relative;align-self:center;left:var(--cube-shift,0px);width:100%;max-width:max(calc(280*var(--u)),200px);height:100%;max-height:max(calc(330*var(--u)),240px);pointer-events:none}
 /* A page without the Process section: the cube lies in the footer from the start and only floats, as it does after
    the fall. It fills 51% by 69.2% of its canvas of 616 x 542, see footerFall.js. */
 .has-own-cube .site-footer-slot{container-type:size}
@@ -60,19 +60,11 @@
   .site-footer-sign:before,.site-footer-sign:after{opacity:1;transform:none;transition:none!important}
 }
 
-/* The three do not fit side by side: the contact stands under the title and the cube on the right. */
-@media(min-width:960px){
-  .is-stacked{grid-template-columns:auto minmax(0,1fr);row-gap:40px;align-content:start}
-  .is-stacked .site-footer-slot{justify-self:end;min-height:240px}
-  .is-stacked .site-footer-contact{grid-column:1/-1}
-  .is-stacked .site-footer-contact p{position:static}
-}
-
 @media(max-width:959px){
   .site-footer-marks:before,.site-footer-marks:after{top:16px;left:16px}
   .site-footer-marks:after{left:auto;right:16px}
   .site-footer-main{display:flex;flex-direction:column;align-items:stretch;gap:24px;padding:80px 16px 40px}
-  .site-footer-slot{align-self:stretch;flex:1 0 180px;max-width:none;height:auto;max-height:300px}
+  .site-footer-slot{left:auto;align-self:stretch;flex:1 0 180px;max-width:none;height:auto;max-height:300px}
   .site-footer-pitch h2{margin-bottom:24px}
   .site-footer-contact p{position:static}
   .site-footer-bar{flex-direction:column}
