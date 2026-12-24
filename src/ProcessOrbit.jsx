@@ -17,12 +17,16 @@ const RIM = [5.4, 1.5], LENS = [6.2, 1.6], WIDE = [6.9, 1.9], DOTS = [8, 1.2], G
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
 
-/* The thin circles around the disc, each in the order it is drawn. */
+/* The thin circles around the disc, each in the order it is drawn. `fade` is how its light runs along it,
+   from one point to another: nothing at the ends, bright where `peak` stands (0 to 1). */
 const LINES = [
-  {on: RIM, d: 'M0 -100 A100 100 0 1 1 -.01 -100'},
-  {on: LENS, d: 'M0 -192 A102 192 0 0 1 0 192'}, {on: LENS, d: 'M0 -192 A102 192 0 0 0 0 192'},
-  {on: WIDE, d: 'M-245 0 A245 245 0 0 1 0 -245'}, {on: WIDE, d: 'M-245 0 A245 245 0 0 0 0 245'},
-  {on: WIDE, d: 'M245 0 A245 245 0 0 0 0 -245'}, {on: WIDE, d: 'M245 0 A245 245 0 0 1 0 245'}
+  {on: RIM, d: 'M0 -100 A100 100 0 1 1 -.01 -100', fade: [-80, -80, 80, 80], light: [[0, .95], [.45, .38], [1, .04]]},
+  {on: LENS, d: 'M0 -192 A102 192 0 0 1 0 192', fade: [0, -165, 0, 165], light: [[0, 0], [.33, .8], [.62, .2], [1, 0]]},
+  {on: LENS, d: 'M0 -192 A102 192 0 0 0 0 192', fade: [0, -165, 0, 165], light: [[0, 0], [.38, .2], [.67, .8], [1, 0]]},
+  {on: WIDE, d: 'M-245 0 A245 245 0 0 1 0 -245', fade: [0, -190, 0, 190], light: [[0, 0], [.34, .85], [.7, .16], [1, 0]]},
+  {on: WIDE, d: 'M-245 0 A245 245 0 0 0 0 245', fade: [0, -190, 0, 190], light: [[0, 0], [.34, .85], [.7, .16], [1, 0]]},
+  {on: WIDE, d: 'M245 0 A245 245 0 0 0 0 -245', fade: [0, -190, 0, 190], light: [[0, 0], [.3, .16], [.66, .85], [1, 0]]},
+  {on: WIDE, d: 'M245 0 A245 245 0 0 1 0 245', fade: [0, -190, 0, 190], light: [[0, 0], [.3, .16], [.66, .85], [1, 0]]}
 ];
 
 /* Drives the opening. Returns a function of the clock, which says how far the light behind has gone out. */
@@ -63,15 +67,15 @@ export function OrbitDisc({steps, notes, how, active, goTo, children}) {
     <div className="orbit-disc" aria-hidden="true"/>
     <svg className="orbit-lines" viewBox="-100 -100 200 200" aria-hidden="true">
       <defs>
-        <linearGradient id="orbit-white" gradientUnits="userSpaceOnUse" x1="-90" y1="-190" x2="90" y2="190">
-          <stop offset="0" stopColor="#fff" stopOpacity=".75"/><stop offset=".55" stopColor="#fff" stopOpacity=".12"/><stop offset="1" stopColor="#fff" stopOpacity=".5"/>
-        </linearGradient>
+        {LINES.map(({fade: [x1, y1, x2, y2], light}, i) => <linearGradient key={i} id={`orbit-line-${i}`} gradientUnits="userSpaceOnUse" x1={x1} y1={y1} x2={x2} y2={y2}>
+          {light.map(([at, much]) => <stop key={at} offset={at} stopColor="#fff" stopOpacity={much}/>)}
+        </linearGradient>)}
         <radialGradient id="orbit-tip"><stop offset="0" stopColor="#fff"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></radialGradient>
       </defs>
-      {LINES.map(line => <path key={line.d} className="orbit-line" d={line.d} pathLength="1"/>)}
+      {LINES.map((line, i) => <path key={line.d} className="orbit-line" d={line.d} pathLength="1" stroke={`url(#orbit-line-${i})`}
+        style={i ? undefined : {rotate: `${active * 90}deg`}}/>)}
       {LINES.map(line => <circle key={line.d} className="orbit-head" r="4"/>)}
     </svg>
-    <div className="orbit-rim" style={{rotate: `${active * 90}deg`}} aria-hidden="true"/>
     {children}
     <div className="orbit-words">
       {steps.map((name, i) => <div key={i} className="orbit-text" data-on={i === active || undefined} aria-hidden={i !== active}>
