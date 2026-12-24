@@ -1,8 +1,11 @@
 /* --u is one pixel of the 1440 x 900 design, so the footer scales with the page width like the other sections. */
-.viewport.site-footer{--u:calc(100vw/1440);--line:rgb(255 255 255/.2);height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#010101;color:#fff;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body}
+.viewport.site-footer{margin-top:max(64px,calc(100*var(--u)));--u:calc(100vw/1440);--line:rgb(255 255 255/.2);height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#010101;color:#fff;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body}
 .site-footer :is(a,button){color:inherit;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-decoration:none;cursor:pointer}
 .site-footer :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px}
 .site-footer p{margin:0}
+/* The line that opens the footer. */
+.site-footer:before{content:'';position:absolute;inset:0 0 auto;height:1px;background:var(--line);opacity:0;transform:scaleX(0)}
+.site-footer.is-landed:before{opacity:1;transform:none;transition:opacity var(--reveal-rule) var(--reveal-ease),transform var(--reveal-rule) var(--reveal-ease)}
 .site-footer-marks:before,.site-footer-marks:after{content:'';position:absolute;top:calc(23*var(--u));left:calc(26*var(--u));width:max(6px,calc(10*var(--u)));aspect-ratio:1;background:#fff}
 .site-footer-marks:after{left:auto;right:calc(25*var(--u))}
 
@@ -67,7 +70,7 @@
 @media(prefers-reduced-motion:reduce){
   .site-footer :is(.site-footer-marks,.site-footer-links [data-text],.site-footer-contact>*,.site-footer-bar>*){opacity:1;transition:none;animation:none!important}
   .site-footer-cube{animation:none}
-  .site-footer-sign:before,.site-footer-main:after,.site-footer-links button:not(:last-child):after{opacity:1;transform:none;transition:none!important}
+  .site-footer:before,.site-footer-sign:before,.site-footer-main:after,.site-footer-links button:not(:last-child):after{opacity:1;transform:none;transition:none!important}
   .site-footer-arrow{transition:none}
 }
 

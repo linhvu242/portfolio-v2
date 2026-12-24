@@ -33,9 +33,6 @@ h3.about-entry-role{font-weight:var(--weight-sub)}   /* names stand out from the
 .about-skills{margin-top:calc(12*var(--u))}
 .about-schools{display:grid;gap:calc(14*var(--u));margin-top:calc(21*var(--u))}
 .about-schools .about-entry{gap:calc(4*var(--u));margin:0}
-/* The rule between the page and its footer. */
-.about-end{position:relative;height:1px}
-.about-end:before{content:'';position:absolute;inset:0;background:var(--line);opacity:0}
 @media(hover:hover){.about-cv:hover{text-underline-offset:.35em}}
 
 /* Comes in with the movements of the Hero, one after the other from the top down; AboutPage.jsx sets --wait. The title
@@ -44,8 +41,8 @@ h3.about-entry-role{font-weight:var(--weight-sub)}   /* names stand out from the
 .about-bar>:not(nav),.about-bar nav>*{animation:open-soft var(--reveal-text) var(--reveal-ease) .2s both}
 .about-item{opacity:0}
 .is-in .about-item{animation:open-soft var(--reveal-text) var(--reveal-ease) var(--wait,0s) both}
-.about-end.is-in:before,.about-text .is-in:before{animation:draw-x .85s var(--reveal-ease) var(--wait,0s) both}
-@media(prefers-reduced-motion:reduce){.about-bar:before,.about-bar:after,.about-bar>:not(nav),.about-bar nav>*,.about-text section+section:before,.about-end:before,.about-item{opacity:1;animation:none!important}.about-cv{transition:none}}
+.about-text .is-in:before{animation:draw-x .85s var(--reveal-ease) var(--wait,0s) both}
+@media(prefers-reduced-motion:reduce){.about-bar:before,.about-bar:after,.about-bar>:not(nav),.about-bar nav>*,.about-text section+section:before,.about-item{opacity:1;animation:none!important}.about-cv{transition:none}}
 
 @media(min-width:960px){.about-bar{font-size:var(--text-nav)}}
 

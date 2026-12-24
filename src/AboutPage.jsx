@@ -60,7 +60,6 @@ export default function AboutPage() {
   const {nav, about} = text;
   const compact = useCompact();
   const textRef = useRef(null);
-  const endRef = useRef(null);
   const lenisRef = usePortfolioScroll(false);
   const goTo = section => {
     const id = section === 'about' ? 'top' : section;
@@ -69,7 +68,6 @@ export default function AboutPage() {
     lenisRef.current?.scrollTo(target, {immediate: window.matchMedia('(prefers-reduced-motion: reduce)').matches});
   };
   useEffect(() => enterOnScreen([...textRef.current.children], '8%', createQueue()), []);
-  useEffect(() => enterOnScreen([endRef.current], '8%'), []);
   return <><main id="top" className="about-page">
     <header className="about-bar">
       <a className="about-logo" href="/" aria-label={nav.home}>
@@ -114,7 +112,6 @@ export default function AboutPage() {
       </div>
       <AboutCollage label={about.collage}/>
     </div>
-    <div ref={endRef} className="about-end" aria-hidden="true"/>
   </main>
   <SiteFooter onAction={goTo} ownCube/></>;
 }
