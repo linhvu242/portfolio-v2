@@ -1,14 +1,29 @@
-import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
+import React, {Suspense, lazy, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {attachFall} from './footerFall';
 import {SoftText, SoftWordmark} from './SoftTitle';
 import GlassLink from './GlassLink';
 import {useLanguage} from './i18n';
+import {isCompact} from './useCompact';
 import './footer.css';
 
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 const CUBE = 3;   // the step of the Process section that ends in the cube
 
+const CUBE_ROOM = 150;   // px, the least the cube gets between the title and the contact
+
 const EMAIL = 'Hi.linhvu@gmail.com';
+
+/* The title and the contact have the same size and stand side by side, with the cube in what is left between them. Where
+   that is too little, the contact goes under the title; where even the email alone is too wide, both get smaller. */
+function fitContact(main) {
+  const title = main.querySelector('h2'), links = [...main.querySelectorAll('.site-footer-contact a')];
+  main.style.removeProperty('--most');
+  const {paddingLeft, paddingRight, columnGap} = getComputedStyle(main);
+  const room = main.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+  const wide = Math.max(...links.map(link => link.offsetWidth));
+  main.classList.toggle('is-stacked', !isCompact() && title.offsetWidth + wide + 2 * parseFloat(columnGap) + CUBE_ROOM > room);
+  if (wide > room) main.style.setProperty('--most', `${(parseFloat(getComputedStyle(links[0]).fontSize) * room / wide - .1).toFixed(2)}px`);
+}
 
 /* Figma frame 1125:12528. Nothing shows until the cube has fallen in; then the content comes in like
    that of the Hero. The rules draw outwards from the middle and the name follows, once they are on screen.
@@ -16,6 +31,7 @@ const EMAIL = 'Hi.linhvu@gmail.com';
 export default function SiteFooter({onAction, ownCube = false}) {
   const {text} = useLanguage();
   const footerRef = useRef(null);
+  const mainRef = useRef(null);
   const slotRef = useRef(null);
   const signRef = useRef(null);
   const [landed, setLanded] = useState(false);
@@ -23,6 +39,13 @@ export default function SiteFooter({onAction, ownCube = false}) {
   const [near, setNear] = useState(false);       // the cube is only made when the footer is about to be reached
   const [glassFailed, setGlassFailed] = useState(false);
 
+  useLayoutEffect(() => {
+    const main = mainRef.current, fit = () => fitContact(main);
+    fit();
+    const observer = new ResizeObserver(fit);   // the window, or another font or size
+    [main, ...main.querySelectorAll('h2,.site-footer-contact a')].forEach(part => observer.observe(part));
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => attachFall({
     footer: footerRef.current, slot: slotRef.current,
     onLand: () => setLanded(true), onLeave: () => setLanded(false)
@@ -47,7 +70,7 @@ export default function SiteFooter({onAction, ownCube = false}) {
 
   return <footer ref={footerRef} id="contact" className={`viewport site-footer${ownCube ? ' has-own-cube' : ''}${landed ? ' is-landed' : ''}`} aria-label={text.sections.contact}>
     <div className="site-footer-marks" aria-hidden="true"/>
-    <div className="site-footer-main">
+    <div ref={mainRef} className="site-footer-main">
       <div className="site-footer-pitch">
         <h2 data-text="footer-title" className={landed ? 'is-soft-in' : undefined} aria-label={text.pitch}><SoftText key={text.pitch} text={text.pitch}/></h2>
         <a data-text="footer-start" className="site-footer-start glass-link" href={`mailto:${EMAIL}`}><span className="glass-line">{text.start}</span><img src="/figma/footer-arrow.svg" width="22" height="22" alt=""/></a>

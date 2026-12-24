@@ -4,6 +4,7 @@
  * be written into type.css for everyone (a font from Google then also has to be added to the project).
  */
 const KEY = 'type-settings-v2';
+const LEVEL = 'type-settings-contact';   // set once the contact of the footer has been given the style of its title
 const SPLIT = 'type-settings-split';   // set once the saved numbers have been given to the groups below
 
 export const STYLES = [
@@ -66,7 +67,7 @@ export const TEXTS = {
   'footer-title': {name: 'Cùng nhau hợp tác', page: 'Cả hai trang', tag: 'H2', style: 'large'},
   'footer-start': {name: 'Nút Bắt đầu dự án', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'footer-label': {name: '(Liên hệ)', page: 'Cả hai trang', tag: 'LABEL', style: 'label'},
-  'footer-contact': {name: 'Số điện thoại, email', page: 'Cả hai trang', tag: 'INFO', style: 'section'},
+  'footer-contact': {name: 'Số điện thoại, email', page: 'Cả hai trang', tag: 'INFO', style: 'large'},
   'footer-menu': {name: 'Menu cuối trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'footer-note': {name: 'Dòng bản quyền', page: 'Cả hai trang', tag: 'INFO', style: 'info'}
 };
@@ -171,6 +172,13 @@ export function startType() {
       }
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(SPLIT, '1');
+    }
+    // The contact is as large as the title beside it, also where one of them had another tag.
+    if (!localStorage.getItem(LEVEL)) {
+      const title = changed['tag:footer-title'];
+      if (title) changed['tag:footer-contact'] = title; else delete changed['tag:footer-contact'];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(LEVEL, '1');
     }
   } catch (error) { /* storage unavailable */ }
   apply();
