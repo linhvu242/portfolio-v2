@@ -1,6 +1,7 @@
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createProcessCurtain} from './processCurtain';
 import GlassLink from './GlassLink';
+import {OrbitDisc, OrbitSides} from './ProcessOrbit';
 import {useLanguage} from './i18n';
 import {revealed} from './revealSound';
 import './process.css';
@@ -63,6 +64,7 @@ const TURN = 0.5;   // length of one turn, next to the stagger between turns (th
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
 const mix = (a, b, t) => a + (b - a) * t;
+const ORBIT = new URLSearchParams(window.location.search).get('process') === '2';   // a draft of another layout, to compare
 // Fast as it starts and slowing to the end, so there is soon room between the edges.
 const spread = time => 1 - (1 - clamp((time - SPREAD[0]) / SPREAD[1])) ** 2;
 
@@ -127,8 +129,14 @@ export default function ProcessSection() {
       set('--show', show);
       // The way through the four steps: a quarter of the circle for each, and the ticks it passes light up.
       const turned = shown * 360;
-      arc.style.strokeDasharray = `${turned.toFixed(2)} 360`;
-      arc.style.opacity = shown > 0.001 ? 1 : 0;
+      if (arc) {
+        arc.style.strokeDasharray = `${turned.toFixed(2)} 360`;
+        arc.style.opacity = shown > 0.001 ? 1 : 0;
+      } else {
+        set('--settle', still ? 1 - words : settle);
+        set('--part', clamp(shown * STEPS - step));
+        stage.toggleAttribute('data-settled', still ? !words : settle > 0.05);
+      }
       ticks.forEach((tick, i) => tick.style.setProperty('--on', clamp((turned - TICKS[i].angle) / 6 + (i ? 0 : 1)).toFixed(3)));
       // The headline shows in the middle, goes to the top to make room, and leaves upwards as the circle comes up.
       // The letters follow the scroll softly and at a bounded pace, so a notch of the wheel does not throw them in at once.
@@ -217,7 +225,7 @@ export default function ProcessSection() {
     window.scrollTo({top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   };
 
-  return <section id="process" className="process-section" aria-label={text.sections.process}>
+  return <section id="process" className={`process-section${ORBIT ? ' is-orbit' : ''}`} aria-label={text.sections.process}>
     <div ref={trackRef} className="process-track" style={{'--length': 1 + INTRO + HOLD * STEPS}}>
       <div ref={stageRef} className="process-stage">
         <canvas ref={canvasRef} className="process-curtain" aria-hidden="true"/>
@@ -229,7 +237,13 @@ export default function ProcessSection() {
           </span>)}
         </h2>
         <div className="process-marks" aria-hidden="true"/>
+        {ORBIT && <OrbitSides steps={text.steps} active={active} goTo={goTo} more={text.seeWork}/>}
         <div ref={dialRef} className="process-dial">
+          {ORBIT ? <OrbitDisc steps={text.steps} notes={text.stepNotes} active={active} goTo={goTo}>
+          <div className="process-object">
+            {near && !glassFailed && <Suspense fallback={null}><ProcessGlass step={active} onFail={() => setGlassFailed(true)}/></Suspense>}
+          </div>
+          </OrbitDisc> : <>
           <svg viewBox="0 0 1250 1250" aria-hidden="true">
             <circle className="process-circle" cx="625" cy="625" r="590"/>
             <circle className="process-arc" cx="625" cy="625" r="590" pathLength="360" transform="rotate(-90 625 625)"/>
@@ -240,6 +254,7 @@ export default function ProcessSection() {
           </div>
           {text.steps.map((name, index) => <button key={index} data-text="process-step" type="button" className={`process-label glass-link at-${index}`}
             aria-current={active === index ? 'step' : undefined} onClick={() => goTo(index)}><GlassLink>{name}</GlassLink></button>)}
+          </>}
         </div>
       </div>
     </div>
