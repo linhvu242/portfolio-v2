@@ -455,17 +455,16 @@
 .hero-compact .soft-wordmark{position:relative}
 .hero-compact .hero-rule{flex:none}
 .hero-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--edge)}
-.hero-bar .hero-text{font-size:var(--text-small);line-height:20px;padding:16px 0}   /* the whole height of the bar can be tapped */
+.hero-bar .hero-text{font-size:var(--text-body);line-height:20px;padding:16px 0}   /* the whole height of the bar can be tapped */
 .hero-bar-top .hero-text:first-child{font-size:28px;line-height:52px;padding:0}
 .hero-title-row{flex:none;display:flex;justify-content:space-between;align-items:center;padding:16px var(--edge)}
 .hero-title-word{display:grid}
 .hero-title-word>*{grid-area:1/1;width:100%;height:auto}
-.hero-copy{--intro:clamp(1px*min(18,var(--phone-intro)),min(100vw*var(--phone-intro)/390,3svh*var(--phone-intro)/22.5),32px*var(--phone-intro)/22.5);flex:none;display:grid;padding:16px var(--edge) 0}
+.hero-copy{--intro:min(var(--text-sub),3.2svh);flex:none;display:grid;padding:16px var(--edge) 0}
 .hero-copy>*{grid-area:1/1}
-.hero-copy>.hero-text:first-child{justify-self:start;align-self:start;font-size:var(--text-small);line-height:calc(var(--intro)*var(--lines-intro))}
-.hero-copy>.hero-intro{font-size:var(--intro);line-height:var(--lines-intro);text-indent:3.2em;letter-spacing:-.01em}
+.hero-copy>.hero-text:first-child{justify-self:start;align-self:start;font-size:var(--text-body);line-height:calc(var(--intro)*var(--lines-sub))}
+.hero-copy>.hero-intro{font-size:var(--intro);line-height:var(--lines-sub);text-indent:3.2em;letter-spacing:-.01em}
 .hero-stage{flex:1 1 0;min-height:0;margin:12px var(--edge)}
 .hero-compact .hero-portrait{flex:none;width:80px;height:75px;margin:-75px 0 0 var(--edge)}
 .hero-compact .hero-liquid-glass-interactive{left:0!important;top:auto!important;bottom:20px!important;width:100%!important;height:55%!important}
-@media(max-width:389px){.hero-bar .hero-text{font-size:var(--text-label)}}
 @media(max-width:359px){.hero-compact .hero-portrait{width:60px;height:56px;margin-top:-56px}}

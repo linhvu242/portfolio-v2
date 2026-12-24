@@ -37,17 +37,17 @@ export default function TypeSettingsPanel() {
         </fieldset>
         <fieldset>
           <legend>Cỡ chữ</legend>
-          {STYLES.map(({key, name, size, phone, step = 1, lines, uses}) => <details key={key}>
+          {STYLES.map(({key, name, size, phone, lines = true, uses}) => <details key={key}>
             <summary>
               <span>{name}</span>
               <span className="type-settings-now">{values[`--${compact ? 'phone' : 'size'}-${key}`]}px</span>
             </summary>
             <ul>{uses.map(([tag, where]) => <li key={where}><b data-tag={tag}>{tag}</b>{where}</li>)}</ul>
-            <Row name={`--size-${key}`} label="Máy tính" here={!compact} range={size} step={step} unit="px" values={values} onChange={change}/>
-            <Row name={`--phone-${key}`} label="Điện thoại" here={compact} range={phone} step={step} unit="px" values={values} onChange={change}/>
+            <Row name={`--size-${key}`} label="Máy tính" here={!compact} range={size} step={1} unit="px" values={values} onChange={change}/>
+            <Row name={`--phone-${key}`} label="Điện thoại" here={compact} range={phone} step={1} unit="px" values={values} onChange={change}/>
             {lines && <Row name={`--lines-${key}`} label="Giãn dòng" here range={[1, 2]} step={.05} values={values} onChange={change}/>}
           </details>)}
-          <p className="glass-settings-note">Chữ LINGG VU là hình vẽ (thẻ H1 của trang chủ) nên không đổi theo font.</p>
+          <p className="glass-settings-note">LINGG VU (H1 của trang chủ) và logo là hình vẽ nên không đổi theo bảng này.</p>
         </fieldset>
         <label className="glass-settings-check type-settings-tags">
           <input type="checkbox" checked={tags} onChange={event => setTags(event.target.checked)}/> Hiện thẻ H1, H2, H3 trên trang

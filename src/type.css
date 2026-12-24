@@ -1,47 +1,39 @@
 /*
- * The type of the whole page: two fonts, eight sizes. Every section takes its text from here, and the panel
+ * The type of the whole page: two fonts, two weights, four sizes. Every section takes its text from here, and the panel
  * "Cài đặt chữ" (TypeSettingsPanel.jsx) changes these numbers live. New values for everyone are written in here.
  *
  *             1440 px   phone   line height
- *   label        12       12       1.5    short labels only
- *   small        14       14       1.5    menus, secondary text
- *   body         16       16       1.6    everything read as sentences
- *   sub          24       20       1.4
+ *   body         16       16       1.6    everything that is no title: texts, menus, labels
+ *   sub          24       20       1.4    small titles, and the introduction of the Hero on a phone
  *   section      48       32       1.25
- *   intro        48       22.5     1.25   the introduction of the Hero; it shrinks to stay on one screen
  *   large        80       44       1.2
- *   display     322       82       1      "Works"
  *
  * The line heights leave room for the stacked marks of Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15.
- * Sizes grow with the window like the drawing and never fall under the phone size. On a phone, intro and display are
- * given for a screen 390 px wide and follow its width. Outside the scale are only LINGG VU, which is a drawing, and the logo.
+ * Sizes grow with the window like the drawing and never fall under the phone size. Outside the scale are only
+ * LINGG VU and the logo, which are drawings, and "Works" (display: 200, on a phone 64).
  */
 :root{
   --font-text:"Google Sans Flex Variable",Arial,sans-serif;
   --font-title:"Arimo Variable",Arimo,Arial,sans-serif;
 
-  --size-label:12;    --phone-label:12;      --lines-label:1.5;
-  --size-small:14;    --phone-small:14;      --lines-small:1.5;
+  --weight-title:500;   /* the three title sizes, "Works", and the names on the About page */
+  --weight-text:400;
+
   --size-body:16;     --phone-body:16;       --lines-body:1.6;
   --size-sub:24;      --phone-sub:20;        --lines-sub:1.4;
   --size-section:48;  --phone-section:32;    --lines-section:1.25;
-  --size-intro:48;    --phone-intro:22.5;    --lines-intro:1.25;
   --size-large:80;    --phone-large:44;      --lines-large:1.2;
-  --size-display:322; --phone-display:82;
+  --size-display:200; --phone-display:64;    /* "Works", outside the scale */
 
-  --text-label:calc(1px*var(--phone-label));
-  --text-small:calc(1px*var(--phone-small));
   --text-body:calc(1px*var(--phone-body));
   --text-sub:calc(1px*var(--phone-sub));
   --text-section:calc(1px*var(--phone-section));
   --text-large:calc(1px*var(--phone-large));
-  --text-display:calc(100vw*var(--phone-display)/390);
+  --text-display:calc(100vw*var(--phone-display)/390);   /* given for a screen 390 px wide */
 }
 @media(min-width:700px){
   /* min(): a size set below that of the phone still counts here. */
   :root{
-    --text-label:max(1px*min(var(--phone-label),var(--size-label)),100vw*var(--size-label)/1440);
-    --text-small:max(1px*min(var(--phone-small),var(--size-small)),100vw*var(--size-small)/1440);
     --text-body:max(1px*min(var(--phone-body),var(--size-body)),100vw*var(--size-body)/1440);
     --text-sub:max(1px*min(var(--phone-sub),var(--size-sub)),100vw*var(--size-sub)/1440);
     --text-section:max(1px*min(var(--phone-section),var(--size-section)),100vw*var(--size-section)/1440);
@@ -49,12 +41,9 @@
   }
   /* Drawn at 1440 px and scaled as a whole, so in here the sizes are those of the drawing. */
   .hero-artboard,.work-design-board{
-    --text-label:calc(1px*var(--size-label));
-    --text-small:calc(1px*var(--size-small));
     --text-body:calc(1px*var(--size-body));
     --text-sub:calc(1px*var(--size-sub));
     --text-section:calc(1px*var(--size-section));
-    --text-intro:calc(1px*var(--size-intro));
     --text-large:calc(1px*var(--size-large));
     --text-display:calc(1px*var(--size-display));
   }

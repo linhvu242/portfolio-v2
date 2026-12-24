@@ -18,37 +18,38 @@
 
 /* Work Selection — horizontal gallery and fixed information column. */
 .viewport.work-viewport { position:relative; width:100%; height:auto; overflow:clip; }
-.work-design-wrap { position:relative; width:100%; overflow:clip; background:#010101; }
+/* --head is what stands above the pictures: the title (its capitals are .72 of its size) and the room around it. */
+.work-design-wrap { --head:calc(1px*var(--size-display)*.72 + 142px); position:relative; width:100%; height:calc((var(--head) + 1880px)*var(--work-scale)); overflow:clip; background:#010101; }
 .work-design-stage {
   position:sticky;
-  top:min(0px, calc(100vh - 1050px * var(--work-scale)));
+  top:min(0px, calc(100vh - (var(--head) + 676px) * var(--work-scale)));
   width:100%;
-  height:calc(1050px * var(--work-scale));
+  height:calc((var(--head) + 676px) * var(--work-scale));
   overflow:clip;
 }
-.work-design-board { position:absolute; top:0; left:0; width:1440px; height:1050px; transform-origin:top left; color:#fff; }
+.work-design-board { position:absolute; top:0; left:0; width:1440px; height:calc(var(--head) + 676px); transform-origin:top left; color:#fff; }
 .work-design-title, .work-design-count, .work-design-index { position:absolute; margin:0; white-space:nowrap; }
-.work-design-title { top:60px; left:24px; font:700 var(--text-display)/1 var(--font-title); letter-spacing:-.0186em; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
-.work-design-count { top:98px; left:968px; font:700 var(--text-large)/.91 var(--font-title); }
-.work-design-index { top:263px; right:24px; font:400 var(--text-small)/var(--lines-small) var(--font-text); }
+.work-design-title { top:60px; left:24px; font:var(--weight-title) var(--text-display)/1 var(--font-title); letter-spacing:-.0186em; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
+.work-design-count { top:98px; left:968px; font:var(--weight-title) var(--text-large)/.91 var(--font-title); }
+.work-design-index { top:calc(var(--head) - 111px); right:24px; font:var(--weight-text) var(--text-body)/var(--lines-body) var(--font-text); }
 .work-design-rule { position:absolute; left:0; width:100%; height:1px; pointer-events:none; }
-.work-design-rule-top { top:374px; }
-.work-design-rule-bottom { top:990px; }
+.work-design-rule-top { top:var(--head); }
+.work-design-rule-bottom { top:calc(var(--head) + 616px); }
 .work-design-info {
-  position:absolute; left:944px; top:374px; width:496px; height:616px;
+  position:absolute; left:944px; top:var(--head); width:496px; height:616px;
   border-left:1px solid #343434;
   font-family:var(--font-text);
 }
 .work-design-corners { position:absolute; top:24px; left:24px; right:24px; display:flex; justify-content:space-between; }
 .work-design-corners i { width:10px; height:10px; background:#fff; }
 .work-design-info-content { position:absolute; left:24px; right:24px; bottom:24px; display:flex; flex-direction:column; gap:16px; }
-.work-design-info h3 { margin:0; font:700 var(--text-section)/var(--lines-section) var(--font-title); }
+.work-design-info h3 { margin:0; font:var(--weight-title) var(--text-section)/var(--lines-section) var(--font-title); }
 .work-design-info p { margin:0; text-wrap:pretty; color:#9a9a9d; font-size:var(--text-body); line-height:var(--lines-body); }
-.work-design-info dl { display:flex; flex-direction:column; gap:14px; margin:0; font-size:var(--text-small); line-height:var(--lines-small); }
+.work-design-info dl { display:flex; flex-direction:column; gap:14px; margin:0; font-size:var(--text-body); line-height:var(--lines-body); }
 .work-design-info dl div { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.work-design-info dt { color:#9a9a9d; font-size:var(--text-label); line-height:var(--lines-label); }
+.work-design-info dt { color:#9a9a9d; font-size:var(--text-body); line-height:var(--lines-body); }
 .work-design-info dd { margin:0; color:#fff; text-align:right; }
-.work-design-gallery { position:absolute; left:0; width:944px; top:374px; height:616px; overflow:clip; }
+.work-design-gallery { position:absolute; left:0; width:944px; top:var(--head); height:616px; overflow:clip; }
 .work-design-track { position:absolute; left:-728px; top:0; display:flex; width:max-content; height:100%; will-change:transform; }
 .work-design-card {
   position:relative; flex:0 0 826px; width:826px; height:616px;
