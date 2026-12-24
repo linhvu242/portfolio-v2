@@ -61,6 +61,7 @@
 }
 
 @media(min-width:960px){
+  .site-footer-bar div>*{font-size:var(--text-nav)}
   .site-footer-pitch h2{font-size:min(var(--text-pitch),var(--most,9999px))}
   .site-footer-contact a{font-size:min(var(--text-section),var(--most,9999px))}
 }

@@ -109,7 +109,7 @@ export default function SiteFooter({onAction, ownCube = false}) {
       <div>
         <p data-text="footer-note">{text.credit}</p>
         <p data-text="footer-note">{text.rights}</p>
-        <button data-text="footer-menu" className="glass-link" onClick={() => onAction('top')}><GlassLink>{text.footerNav.top}</GlassLink></button>
+        <button data-text="footer-top" className="glass-link" onClick={() => onAction('top')}><GlassLink>{text.footerNav.top}</GlassLink></button>
       </div>
     </div>
     <div ref={signRef} className={`site-footer-sign${landed && signSeen ? ' is-drawn is-soft-in' : ''}`}>

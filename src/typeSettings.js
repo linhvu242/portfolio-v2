@@ -23,7 +23,7 @@ export const STYLES = [
 
 /* Sizes of the design for some texts of a style, on a desktop only; the rest of the style holds for them too. */
 export const SIZES = [
-  {key: 'nav', name: 'Chữ nhỏ ở menu và Hero', size: [10, 40]},
+  {key: 'nav', name: 'Chữ nhỏ (menu, Hero, bản quyền)', size: [10, 40]},
   {key: 'spec', name: 'Thông số dự án', size: [10, 40]},
   {key: 'pitch', name: 'Cùng nhau hợp tác', size: [24, 140]}
 ];
@@ -78,7 +78,8 @@ export const TEXTS = {
   'footer-label': {name: '(Liên hệ)', page: 'Cả hai trang', tag: 'LABEL', style: 'label'},
   'footer-contact': {name: 'Số điện thoại, email', page: 'Cả hai trang', tag: 'INFO', style: 'large', size: 'section'},
   'footer-menu': {name: 'Menu cuối trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
-  'footer-note': {name: 'Dòng bản quyền', page: 'Cả hai trang', tag: 'INFO', style: 'info'}
+  'footer-note': {name: 'Dòng bản quyền', page: 'Cả hai trang', tag: 'INFO', style: 'info', size: 'nav'},
+  'footer-top': {name: 'Về đầu trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'}
 };
 /** What a tag is called in the panel. */
 export const badgeOf = tag => TAGS[tag].badge ?? tag;
