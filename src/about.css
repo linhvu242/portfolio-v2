@@ -44,7 +44,10 @@ h3.about-entry-role{font-weight:var(--weight-sub)}   /* names stand out from the
 .about-text .is-in:before{animation:draw-x .85s var(--reveal-ease) var(--wait,0s) both}
 @media(prefers-reduced-motion:reduce){.about-bar:before,.about-bar:after,.about-bar>:not(nav),.about-bar nav>*,.about-text section+section:before,.about-item{opacity:1;animation:none!important}.about-cv{transition:none}}
 
-@media(min-width:960px){.about-bar{font-size:var(--text-nav)}}
+@media(min-width:960px){
+  .about-bar{font-size:var(--text-nav)}
+  .about-page .about-lead{font-size:var(--text-section);line-height:var(--lines-section)}   /* as large as the introduction of the Hero */
+}
 
 @media(max-width:959px){
   .about-bar{display:flex;align-items:center;justify-content:space-between;padding:0 16px}

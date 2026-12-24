@@ -60,7 +60,7 @@ export const TEXTS = {
   'process-title': {name: 'Câu tiêu đề phần Process', page: 'Trang chủ', tag: 'H2', style: 'section'},
   'process-step': {name: 'Tên các bước Process', page: 'Trang chủ', tag: 'ACTION', style: 'action'},
   'about-title': {name: '(Giới thiệu) ở đầu trang', page: 'Trang About', tag: 'H1', style: 'label'},
-  'about-lead': {name: 'Đoạn giới thiệu', page: 'Trang About', tag: 'P', style: 'sub'},
+  'about-lead': {name: 'Đoạn giới thiệu', page: 'Trang About', tag: 'P', style: 'sub', size: 'section'},
   'about-cv': {name: 'Tải CV', page: 'Trang About', tag: 'ACTION', style: 'action'},
   'about-section': {name: '(Kinh nghiệm), (Kỹ năng), (Học vấn)', page: 'Trang About', tag: 'H2', style: 'label'},
   'about-company': {name: 'Tên công ty', page: 'Trang About', tag: 'H3', style: 'info'},

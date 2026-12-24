@@ -92,7 +92,7 @@ export default function AboutPage() {
         <section className="about-intro">
           <h1 data-text="about-title" className="about-label about-item">({nav.about})</h1>
           {/* In capitals here and not by the stylesheet: glassText.js draws the letters as they are written. */}
-          <p data-text="about-lead" className="about-lead is-soft-in"><span className="sr-only">{about.intro}</span><SoftText key={language} text={about.intro.toLocaleUpperCase(language)}/></p>
+          <p data-text="about-lead" className="about-lead is-soft-in"><span className="sr-only">{about.intro}</span><SoftText key={language} text={about.intro}/></p>
           <a data-text="about-cv" className="about-cv about-item" href={CV[language]} download>{about.cv}</a>
         </section>
         <section>
