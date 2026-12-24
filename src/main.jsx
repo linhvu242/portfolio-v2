@@ -9,6 +9,7 @@ import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import useCompact from './useCompact';
 import usePortfolioScroll from './usePortfolioScroll';
 import ProcessSection from './ProcessSection';
+import {ORBIT} from './ProcessOrbit';
 import SiteFooter from './SiteFooter';
 import SoundToggle from './SoundToggle';
 import './style.css';
@@ -123,7 +124,7 @@ function Stage({section,onAction,lenisRef}) {
    <WorkSelection compact={compact} scale={scale} onAction={onAction} lenisRef={lenisRef}/>
  </section>;
  if(section.id==='process')return <ProcessSection/>;
- return <SiteFooter onAction={onAction}/>;
+ return <SiteFooter onAction={onAction} direct={ORBIT}/>;
 }
 
 function App(){

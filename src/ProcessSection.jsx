@@ -1,7 +1,7 @@
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createProcessCurtain} from './processCurtain';
 import GlassLink from './GlassLink';
-import {OrbitDisc, OrbitArrows, OrbitWords, createOrbit, runLight} from './ProcessOrbit';
+import {OrbitDisc, ORBIT, OrbitArrows, OrbitWords, createOrbit, runLight} from './ProcessOrbit';
 import {useLanguage} from './i18n';
 import {revealed} from './revealSound';
 import './process.css';
@@ -63,7 +63,6 @@ const TURN = 0.5;   // length of one turn, next to the stagger between turns (th
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
 const mix = (a, b, t) => a + (b - a) * t;
-const ORBIT = new URLSearchParams(window.location.search).get('process') === '2';   // a draft of another layout, to compare
 /* The orbit draft opens with a title of its own: the light stops while it is still pinched in the middle and
    holds it there. The light then goes on to open, the title leaves, and the rest plays as above, LEAD later. */
 const LEAD = ORBIT ? 2.6 : 0;
@@ -74,6 +73,9 @@ const NAME = [0.9, 0.9], UNNAME = [0, 0.6];                  // the title comes 
 const FROM = 1.7, SHOWING = 3.2, READ = ORBIT ? 2.4 : 0;   // where it starts, and how many seconds it takes
 const END = DONE + LEAD + READ;
 const INTRO = 3 * (END / DONE) + 0.35 * (END / DONE - 1);    // scroll length of the opening, in viewports: the same pace either way
+/* After the last step the orbit draws together and is gone, over SHRINK viewports. The stage stands LEAVE viewports
+   longer than the steps, and the footer comes up over it (see process-orbit.css), so no empty screen goes by. */
+const SHRINK = 0.6, LEAVE = ORBIT ? 1.1 : 0;
 // Fast as it starts and slowing to the end, so there is soon room between the edges.
 const spread = time => 1 - (1 - clamp((time - SPREAD[0]) / SPREAD[1])) ** 2;
 
@@ -134,7 +136,7 @@ export default function ProcessSection() {
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
     const orbit = ORBIT ? createOrbit(stage, dial, title) : null, stopLight = ORBIT ? runLight(stage, dial) : null;
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0, gone = 0, left = 0;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
     try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
 
@@ -143,6 +145,7 @@ export default function ProcessSection() {
       want = clamp((top / height + ENTER) / (INTRO + ENTER)) * END;
       lead = top / height;
       progress = clamp((top - INTRO * height) / (HOLD * STEPS * height));
+      gone = orbit ? clamp((top - (INTRO + HOLD * STEPS) * height) / (SHRINK * height)) : 0;
       const next = Math.min(STEPS - 1, Math.floor(progress * STEPS));
       if (next !== step) { step = next; setActive(next); }
     };
@@ -158,6 +161,7 @@ export default function ProcessSection() {
       else if (time < 0 || Math.abs(want - time) < 0.01) time = want;
       else time += (want - time) * (1 - Math.exp(-delta * 9));
       shown = still || Math.abs(progress - shown) < 0.001 ? progress : shown + (progress - shown) * (1 - Math.exp(-delta * 7));
+      left = still || Math.abs(gone - left) < 0.001 ? gone : left + (gone - left) * (1 - Math.exp(-delta * 9));
       // t is the clock of the opening; s is the same clock for all that follows the title.
       const t = time, s = t - LEAD;
       const open = ORBIT ? PINCH * glide(t, PINCHED) + (1 - PINCH) * glide(s, PART) : glide(t, OPEN), grow = glide(t, GROW), settle = glide(t, SETTLE);
@@ -194,7 +198,7 @@ export default function ProcessSection() {
       raised = still ? rise : follow(raised, rise, delta / 0.6);
       const up = raised;
       let off = glide(t, FADE);
-      if (orbit) off = orbit(o, still, words, place);
+      if (orbit) off = orbit(o, still, words, place, left);
       else title.style.transform = `translateY(${((1 - up) * place.middle - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
       const come = typed, go = orbit ? 0 : still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
       revealed(come - before);
@@ -206,7 +210,7 @@ export default function ProcessSection() {
         name.style.opacity = (1 - glide(s, UNNAME)).toFixed(3);
       }
       curtain?.draw({line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock});
-      if (visible && !still && (time !== want || shown !== progress || typed !== goal || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
+      if (visible && !still && (time !== want || shown !== progress || left !== gone || typed !== goal || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };
@@ -268,7 +272,7 @@ export default function ProcessSection() {
   };
 
   return <section id="process" className={`process-section${ORBIT ? ' is-orbit' : ''}`} aria-label={text.sections.process}>
-    <div ref={trackRef} className="process-track" style={{'--length': 1 + INTRO + HOLD * STEPS}}>
+    <div ref={trackRef} className="process-track" style={{'--length': 1 + INTRO + HOLD * STEPS + LEAVE}}>
       <div ref={stageRef} className="process-stage">
         <canvas ref={canvasRef} className="process-curtain" aria-hidden="true"/>
         <h2 ref={titleRef} data-text="process-title" className="process-title" aria-label={text.headline.join(' ')}>

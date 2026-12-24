@@ -6,6 +6,7 @@
  * Scrolling back up lifts it into the circle again.
  */
 const LET_GO = 0.6, TAKE_BACK = 0.35;   // how much of the screen the footer covers when it falls / goes back
+const EARLY = 0.2, BACK = 0.08;        // the same where no cube has to fall and nothing should be waited for
 const FALL = 0.72, LIFT = 0.55;         // seconds
 const PATIENCE = 1500;                  // ms to wait for a cube that is still loading
 const CUBE_WIDE = 0.51, CUBE_HIGH = 0.692;   // the cube within its canvas
@@ -14,9 +15,11 @@ const CIRCLE_FOOT = 0.972;                    // foot of the circle within the b
 const mix = (a, b, t) => a + (b - a) * t;
 const soft = t => t * t * (3 - 2 * t);
 
-/** `slot` is the element in the footer that the cube comes to rest in. Returns the clean-up. */
-export function attachFall({footer, slot, onLand, onLeave}) {
-  const section = document.querySelector('.process-section');
+/** `slot` is the element in the footer that the cube comes to rest in. With `direct` no cube falls, and the footer
+    shows its content as soon as it comes up. Returns the clean-up. */
+export function attachFall({footer, slot, direct, onLand, onLeave}) {
+  const letGo = direct ? EARLY : LET_GO, takeBack = direct ? BACK : TAKE_BACK;
+  const section = direct ? null : document.querySelector('.process-section');
   const stage = section?.querySelector('.process-stage');
   const dial = section?.querySelector('.process-dial');
   const cube = section?.querySelector('.process-object');
@@ -90,8 +93,8 @@ export function attachFall({footer, slot, onLand, onLeave}) {
       land(true);
       return;
     }
-    if (seen >= LET_GO && (state === 'home' || state === 'lifting')) { enter(cube ? 'waiting' : 'home', now); if (cube) wake(); else land(true); }
-    else if (seen < TAKE_BACK) {
+    if (seen >= letGo && (state === 'home' || state === 'lifting')) { enter(cube ? 'waiting' : 'home', now); if (cube) wake(); else land(true); }
+    else if (seen < takeBack) {
       land(false);
       if (state === 'waiting') goHome();
       else if (state === 'falling' || state === 'resting') { enter('lifting', now); wake(); }

@@ -8,6 +8,9 @@ import './process-orbit.css';
    grows with the scroll from the dot at the top. Each dot it touches opens the next step.
    The opening: the headline melts into the light, and once it is gone the disc spreads out of the middle; then
    the lines draw themselves in white, the dots come in one by one, and last the glass and the words. */
+/** The draft, to compare it with the dial. */
+export const ORBIT = new URLSearchParams(window.location.search).get('process') === '2';
+
 const at = angle => ({left: `${(50 + 50 * Math.sin(angle * Math.PI / 180)).toFixed(3)}%`, top: `${(50 - 50 * Math.cos(angle * Math.PI / 180)).toFixed(3)}%`});
 const mix = (a, b, t) => a + (b - a) * t;
 const count = i => String(i + 1).padStart(2, '0');
@@ -75,7 +78,8 @@ export function createOrbit(stage, dial, title) {
   const disc = dial.querySelector('.orbit-disc');
   const widest = dial.querySelector('#orbit-run-1');
   let known = null, radius = 0;
-  return (t, still, words, place) => {
+  const glass = dial.querySelector('.process-object');
+  return (t, still, words, place, left) => {
     if (place !== known) {   // the screen has another size
       known = place;
       // The radius of the disc on the screen: the words stand around it, and the lines stay one pixel wide.
@@ -93,10 +97,13 @@ export function createOrbit(stage, dial, title) {
       [[-1, 1], [-1, 0], [1, 0], [1, 1]].forEach(([side, sweep], i) => lines[3 + i].setAttribute('d',
         `M${side * wide} 0 A${wide} ${wide} 0 0 ${sweep} 0 ${(i % 2 ? 1 : -1) * wide}`));
     }
-    const spread = still ? 1 : glide(t, SPREAD), melt = still ? 1 - words : glide(t, MELT), rest = still ? 1 - words : glide(t, REST);
-    const scale = mix(.14, 1, spread), size = place.size;
+    const spread = still ? 1 : glide(t, SPREAD), melt = still ? 1 - words : glide(t, MELT), rest = (still ? 1 - words : glide(t, REST)) * (1 - clamp(left / .4));
+    // At the end it all draws together into the middle; the words are gone first.
+    const closing = still ? 0 : left * left * (3 - 2 * left);
+    const scale = mix(.14, 1, spread) * mix(1, .06, closing), size = place.size;
     dial.style.transform = `translate(-50%, ${(place.top + size * (1 - scale) / 2).toFixed(1)}px) scale(${(size * scale / place.base).toFixed(4)})`;
-    set('--show', still ? 1 - words : glide(t, APPEAR));
+    set('--show', (still ? 1 - words : glide(t, APPEAR)) * (1 - clamp((left - .6) / .4)));
+    glass.style.display = left < 1 ? '' : 'none';   // so it is not drawn any more
     set('--soft', 1 - spread);
     set('--settle', rest);
     set('--dots', still ? 4 : 4 * clamp((t - DOTS[0]) / DOTS[1]));
@@ -104,7 +111,7 @@ export function createOrbit(stage, dial, title) {
     set('--glass', lit);
     const drawn = still ? 1 : glide(t, RUN);
     set('--run', drawn);
-    stage.toggleAttribute('data-drawn', drawn > 0);
+    stage.toggleAttribute('data-drawn', drawn > 0 && left < .4);
     lines.forEach((line, i) => {
       const p = still ? 1 : glide(t, LINES[i].on), head = heads[i];
       line.style.strokeDasharray = `${p.toFixed(4)} 1`;

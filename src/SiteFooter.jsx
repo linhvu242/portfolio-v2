@@ -25,8 +25,9 @@ function fitContact(contact) {
 
 /* Figma frame 1212:17303. Nothing shows until the cube has fallen in; then the content comes in like
    that of the Hero. The rules draw outwards from the middle and the name follows, once they are on screen.
-   `ownCube` is for a page without the Process section, where the cube falls from: it lies in the footer already. */
-export default function SiteFooter({onAction, ownCube = false}) {
+   `ownCube` is for a page without the Process section, where the cube falls from: it lies in the footer already.
+   `direct` is for one that ends without letting go of it: the content does not wait. */
+export default function SiteFooter({onAction, direct = false, ownCube = direct}) {
   const {text} = useLanguage();
   const footerRef = useRef(null);
   const contactRef = useRef(null);
@@ -45,9 +46,9 @@ export default function SiteFooter({onAction, ownCube = false}) {
     return () => observer.disconnect();
   }, []);
   useEffect(() => attachFall({
-    footer: footerRef.current, slot: slotRef.current,
+    footer: footerRef.current, slot: slotRef.current, direct,
     onLand: () => setLanded(true), onLeave: () => setLanded(false)
-  }), []);
+  }), [direct]);
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.intersectionRatio >= 0.3) setSignSeen(true);
