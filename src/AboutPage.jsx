@@ -91,7 +91,6 @@ export default function AboutPage() {
       <div ref={textRef} className="about-text">
         <section className="about-intro">
           <h1 data-text="about-title" className="about-label about-item">({nav.about})</h1>
-          {/* In capitals here and not by the stylesheet: glassText.js draws the letters as they are written. */}
           <p data-text="about-lead" className="about-lead is-soft-in"><span className="sr-only">{about.intro}</span><SoftText key={language} text={about.intro}/></p>
           <a data-text="about-cv" className="about-cv about-item" href={CV[language]} download>{about.cv}</a>
         </section>
@@ -105,9 +104,7 @@ export default function AboutPage() {
         </section>
         <section>
           <h2 data-text="about-section" className="about-label about-item">({about.education})</h2>
-          <div className="about-schools">
-            {about.schools.map(({name, years, detail}) => <Entry key={name} role={name} years={years}>{detail}</Entry>)}
-          </div>
+          {about.schools.map(({name, years, detail}) => <Entry key={name} role={name} years={years}>{detail}</Entry>)}
         </section>
       </div>
       <AboutCollage label={about.collage}/>

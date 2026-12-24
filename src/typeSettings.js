@@ -4,6 +4,7 @@
  * be written into type.css for everyone (a font from Google then also has to be added to the project).
  */
 const KEY = 'type-settings-v2';
+const EVEN = 'type-settings-lines-1225';   // set once the small groups have the same line height again
 const DESIGN = 'type-settings-design-1224';   // set once the sizes of the design have taken the place of the saved ones
 const SPLIT = 'type-settings-split';   // set once the saved numbers have been given to the groups below
 
@@ -201,6 +202,12 @@ export function startType() {
       delete changed['--size-spec'];
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '2');
+    }
+    // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
+    if (!localStorage.getItem(EVEN)) {
+      for (const {key} of STYLES.filter(({small}) => small)) delete changed[`--lines-${key}`];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(EVEN, '1');
     }
   } catch (error) { /* storage unavailable */ }
   apply();

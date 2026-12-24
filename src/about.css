@@ -17,6 +17,8 @@
 .about-contact{right:calc(18*var(--u));min-width:calc(63.5*var(--u))}
 
 .about-main{display:grid;grid-template-columns:minmax(0,686fr) minmax(0,620fr);column-gap:calc(80*var(--u));align-items:start;padding:calc(42*var(--u)) calc(24*var(--u)) calc(51*var(--u)) calc(30*var(--u))}
+/* The same steps in every section: --near from one line of an entry to the next, --apart from one entry to the next. */
+.about-text{--near:max(6px,calc(8*var(--u)));--apart:max(20px,calc(24*var(--u)))}
 .about-text section{position:relative;padding-top:calc(21*var(--u))}
 .about-text section+section{margin-top:calc(21*var(--u))}
 .about-text .about-intro{padding-top:0}
@@ -24,15 +26,13 @@
 .about-page .about-label{color:#8a8a8a;font:var(--weight-label) var(--text-label)/var(--lines-label) var(--font-label);letter-spacing:var(--track-label);--type-style:label}
 .about-page .about-lead{margin:calc(12*var(--u)) 0;font:var(--weight-sub) var(--text-sub)/var(--lines-sub) var(--font-sub);letter-spacing:var(--track-sub);--type-style:sub;text-wrap:pretty}
 .about-page .about-cv{font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action;display:inline-block;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;transition:text-underline-offset .3s var(--reveal-ease)}
-.about-entry{display:grid;gap:max(4px,calc(8*var(--u)));margin-top:calc(21*var(--u))}
+.about-entry{display:grid;gap:var(--near);margin-top:var(--apart)}
 .about-entry-name{font:var(--weight-sub) var(--text-info)/var(--lines-info) var(--font-info);letter-spacing:var(--track-info);--type-style:info}
-.about-entry-row{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.about-entry-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
 .about-entry-role{font:var(--weight-info) var(--text-info)/var(--lines-info) var(--font-info);letter-spacing:var(--track-info);--type-style:info}
 h3.about-entry-role{font-weight:var(--weight-sub)}   /* names stand out from their text by the weight of the titles */
 .about-entry-years{flex:none;color:#8a8a8a;font:var(--weight-info) var(--text-info)/var(--lines-info) var(--font-info);letter-spacing:var(--track-info);--type-style:info}
-.about-skills{margin-top:calc(12*var(--u))}
-.about-schools{display:grid;gap:calc(14*var(--u));margin-top:calc(21*var(--u))}
-.about-schools .about-entry{gap:calc(4*var(--u));margin:0}
+.about-skills{display:grid;gap:var(--near);margin-top:var(--apart)}
 @media(hover:hover){.about-cv:hover{text-underline-offset:.35em}}
 
 /* Comes in with the movements of the Hero, one after the other from the top down; AboutPage.jsx sets --wait. The title
@@ -61,8 +61,4 @@ h3.about-entry-role{font-weight:var(--weight-sub)}   /* names stand out from the
   .about-text section+section{margin-top:24px}
   .about-page .about-lead{margin:12px 0 8px}
   .about-page .about-cv{font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action;padding-block:12px}
-  .about-entry{gap:6px;margin-top:20px}
-  .about-skills{display:grid;gap:6px;margin-top:12px}
-  .about-schools{gap:16px;margin-top:16px}
-  .about-schools .about-entry{gap:4px}
 }
