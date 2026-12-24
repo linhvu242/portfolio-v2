@@ -60,13 +60,13 @@ void main(){
   gl_FragColor=vec4(max(c,0.),1.);
 }`;
 
-/* The inner edge of the draft orbit's disc, as that of a lens: thin crescents of split light lie along it, one over the
-   other, thick in the middle and running out into the rim. One cluster, a small one across from it, and a faint blue
-   haze further in. They go round slowly. The middle stays black for the glass. */
+/* The inner edge of the draft orbit's disc, as that of a lens: veils of split light lie along it, soft as if out of focus.
+   One gathering of light, a smaller one across from it, and a faint blue haze further in. How deep each veil hangs and how
+   bright it is wanders along the rim and in time, so the light flows rather than turns. The middle stays black for the glass. */
 const LENS = `
 precision highp float;
 uniform vec2 uMiddle;
-uniform float uRadius, uOn, uTime;
+uniform float uRadius, uOn, uTime, uGrain;
 
 float hash(vec2 p){
   vec3 q=fract(vec3(p.xyx)*.1031);
@@ -74,46 +74,67 @@ float hash(vec2 p){
   return fract((q.x+q.y)*q.z);
 }
 float apart(float a,float b){return abs(mod(a-b+3.14159265,6.2831853)-3.14159265);}
+// Smooth noise, 0..1; its slope has no breaks.
+float drift(vec2 p){
+  vec2 i=floor(p),f=p-i;
+  f=f*f*f*(f*(f*6.-15.)+10.);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);
+}
+// The same along the rim, without a seam: it is read on a circle that slides with time.
+float along(float a,float size,vec2 from){
+  vec2 p=vec2(cos(a),sin(a))*size+from;
+  return .65*drift(p)+.35*drift(p*1.9+7.3);
+}
 // From the rim inwards: pale yellow, orange, red, magenta, violet, blue. As in the glass.
 vec3 hue(float w){
-  vec3 c=mix(vec3(1.,.86,.50),vec3(1.,.46,.10),smoothstep(0.,.22,w));
-  c=mix(c,vec3(1.,.13,.10),smoothstep(.18,.40,w));
-  c=mix(c,vec3(.80,.12,.72),smoothstep(.38,.58,w));
-  c=mix(c,vec3(.34,.22,1.),smoothstep(.55,.76,w));
-  return mix(c,vec3(.10,.46,1.),smoothstep(.74,1.,w));
+  vec3 c=mix(vec3(1.,.80,.42),vec3(1.,.42,.08),smoothstep(0.,.24,w));
+  c=mix(c,vec3(.98,.10,.12),smoothstep(.18,.42,w));
+  c=mix(c,vec3(.66,.08,.62),smoothstep(.38,.60,w));
+  c=mix(c,vec3(.24,.18,1.),smoothstep(.54,.76,w));
+  return mix(c,vec3(.03,.42,1.),smoothstep(.72,1.,w));
 }
-// at: its middle; wide: how far it reaches to either side; inset, split: how far in it lies there, and its colours after it.
-vec3 crescent(float r,float a,float at,float wide,float inset,float split,float thin){
-  float d=apart(a,at)/(wide*mix(.35,1.,uOn));
-  if(d>1.)return vec3(0.);
-  float body=pow(.5+.5*cos(d*3.14159265),1.15);
-  vec3 sum=vec3(0.);
-  for(int i=0;i<12;i++){
-    float w=(float(i)+.5)/12.;
-    float line=.982-body*(inset+split*w),soft=thin+split*body*.075;
-    sum+=hue(w)*exp(-pow((r-line)/soft,2.));
-  }
-  return sum*body;
+float gather(float a,float at,float wide){float d=min(apart(a,at)/wide,1.);return .5+.5*cos(d*3.14159265);}
+// A veil at one angle. x: how much light gathers there, y: how deep it hangs.
+vec2 hang(float a,float turn,vec2 slide){
+  float body=gather(a,turn,1.85)+.55*gather(a,turn+3.05,1.15);
+  return vec2(body,body*(.45+1.25*along(a,1.05,slide)));
+}
+// The colours leave at angles of their own, so they part along the rim as well: from is the first one's, to the last one's.
+// inset, split: how far in it lies at its deepest, and its colours after it. blur: how far out of focus.
+float veil(float r,float w,vec2 from,vec2 to,float inset,float split,float blur){
+  vec2 at=mix(from,to,w);
+  float d=(r-.988+at.y*(inset+split*w))/(.004+at.y*(blur+split*(.10+.16*w)));
+  d*=d>0.?1.2:.62;             // feathers inwards
+  return exp(-d*d)*at.x*at.x;
 }
 void main(){
   vec2 p=(gl_FragCoord.xy-uMiddle)/uRadius;
   float r=length(p);
-  if(r>1.||r<.42)discard;
-  float a=atan(p.y,p.x),turn=.9-uTime*.13,sway=sin(uTime*.31),swell=sin(uTime*.23+1.);
-  vec3 c=crescent(r,a,turn,1.35+.12*swell,.012,.100,.0035)*.50;
-  c+=crescent(r,a,turn-.62+.10*sway,.80,.085,.050,.0030)*.30;
-  c+=crescent(r,a,turn+.55-.12*sway,.95,.030,.150,.0030)*.20;
-  c+=crescent(r,a,turn+3.05+.16*sway,.62+.08*swell,.010,.060,.0030)*.42;
-  c+=crescent(r,a,turn+3.42+.10*swell,.42,.050,.035,.0028)*.22;
-  float main_=pow(max(0.,1.-apart(a,turn)/2.1),1.5),other=pow(max(0.,1.-apart(a,turn+3.1)/1.1),1.5);
-  float in_=(1.-r)/.30;
-  c+=vec3(.07,.17,.60)*(main_*.42+other*.20)*exp(-in_*in_*1.6);
-  // The hot edge itself, and a dark hair between it and the ring of the steps.
-  c+=vec3(1.,.95,.88)*(main_*main_*.55+other*other*.35)*exp(-pow((r-.978)/.0035,2.));
-  c*=smoothstep(.996,.980,r)*uOn;
-  c=1.-exp(-c*1.25);
-  c+=(hash(gl_FragCoord.xy)-.5)*.012*smoothstep(0.,.02,max(c.r,c.b));
-  gl_FragColor=vec4(max(c,0.),0.);
+  if(r>1.||r<.3)discard;
+  float a=atan(p.y,p.x);
+  float turn=.9-uTime*.10+.34*sin(uTime*.19)+.16*sin(uTime*.31+2.);
+  vec3 c=vec3(0.);
+  if(r>.45){
+    vec2 slide=vec2(uTime*.055,-uTime*.041);
+    vec2 s1=slide+vec2(11.7,5.3),s2=slide+vec2(23.4,10.6),s3=slide+vec2(35.1,15.9);
+    float t2=turn-.45+.22*sin(uTime*.23),t3=turn+.50+.26*sin(uTime*.17+1.),b=a-.08,e=a+.08;
+    vec2 b1=hang(b,turn,s1),e1=hang(e,turn,s1),b2=hang(b,t2,s2),e2=hang(e,t2,s2),b3=hang(b,t3,s3),e3=hang(e,t3,s3);
+    vec3 glow=smoothstep(.02,.66,vec3(along(a+.4,1.3,s1.yx+3.1),along(a+.4,1.3,s2.yx+3.1),along(a+.4,1.3,s3.yx+3.1)))*vec3(2.5,1.25,1.5);
+    for(int i=0;i<12;i++){
+      float w=(float(i)+.5)/12.;
+      c+=hue(w)*(1.25-.45*w)*(veil(r,w,b1,e1,.008,.150,.007)*glow.x+veil(r,w,b2,e2,.070,.105,.010)*glow.y+veil(r,w,b3,e3,.004,.050,.004)*glow.z);
+    }
+    c/=12.;
+  }
+  float main_=gather(a,turn,2.3),other=gather(a,turn+3.05,1.4);
+  float in_=(1.-r)/.34;
+  c+=vec3(.04,.12,.42)*(main_*.38+other*.18)*exp(-in_*in_*1.5);
+  c*=smoothstep(1.,.970,r)*uOn;
+  c=1.-exp(-c*1.05);
+  // The grain of the titles: it lies in the light only.
+  float grain=hash(floor(gl_FragCoord.xy/uGrain));
+  c*=1.12-.42*grain;
+  gl_FragColor=vec4(c,0.);
 }`;
 
 function link(gl, fragment) {
@@ -147,7 +168,7 @@ export function createProcessCurtain(canvas) {
   const drawLens = ({on, radius}, time) => {
     if (!edge) {
       const made = link(gl, LENS);
-      edge = {program: made, at: Object.fromEntries(['uMiddle', 'uRadius', 'uOn', 'uTime'].map(name => [name, gl.getUniformLocation(made, name)]))};
+      edge = {program: made, at: Object.fromEntries(['uMiddle', 'uRadius', 'uOn', 'uTime', 'uGrain'].map(name => [name, gl.getUniformLocation(made, name)]))};
     }
     const x = canvas.width / 2, y = canvas.height / 2, reach = radius * scale;
     gl.useProgram(edge.program);
@@ -155,6 +176,7 @@ export function createProcessCurtain(canvas) {
     gl.uniform1f(edge.at.uRadius, reach);
     gl.uniform1f(edge.at.uOn, on);
     gl.uniform1f(edge.at.uTime, time);
+    gl.uniform1f(edge.at.uGrain, Math.max(1, Math.round(scale * .6)));
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     gl.enable(gl.SCISSOR_TEST);
