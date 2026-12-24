@@ -18,6 +18,9 @@ import {LanguageProvider, useLanguage} from './i18n';
 import AboutPage from './AboutPage';
 import {loadCollage} from './AboutCollage';
 import PageCurtain from './PageCurtain';
+import TypeSettingsPanel from './TypeSettingsPanel';
+import {TUNE_PAGE} from './tuning';
+import {startType} from './typeSettings';
 import {navigate, usePage} from './pageTransition';
 
 const HeroPreview = lazy(() => import('./hero-preview'));
@@ -171,9 +174,11 @@ function Site(){
    <SoundToggle page={page}/>
    {page==='about' ? <AboutPage/> : <App/>}
    <PageCurtain/>
+   {TUNE_PAGE&&<TypeSettingsPanel/>}
  </>;
 }
 const view = new URLSearchParams(window.location.search).get('view');
+if(TUNE_PAGE)startType();
 const standaloneWork = view === 'work-867';
 createRoot(document.getElementById('root')).render(<LanguageProvider>{standaloneWork
   ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>

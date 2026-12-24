@@ -1,6 +1,6 @@
 /* Sits just over "Scroll" of the Hero, in line with its right edge, and stays there down the page.
    The word and a small wave: the wave runs while there is sound, and all of it dims when it is off. */
-.sound-toggle{position:fixed;z-index:50;right:max(6px,calc(100vw*24/1440 - 10px));bottom:max(16px,calc(100vw*32/1440));height:36px;padding:0 10px;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;display:flex;align-items:center;gap:8px;font:400 var(--text-label)/var(--lines-small) var(--font-text);transition:opacity .3s,bottom .4s var(--reveal-ease)}
+.sound-toggle{position:fixed;z-index:50;right:max(6px,calc(100vw*24/1440 - 10px));bottom:max(16px,calc(100vw*32/1440));height:36px;padding:0 10px;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;display:flex;align-items:center;gap:8px;font:400 var(--text-label)/var(--lines-label) var(--font-text);transition:opacity .3s,bottom .4s var(--reveal-ease)}
 /* In the middle of the strip under the footer's last rule: half of the bottom margin of .site-footer-sign, less half of the button. */
 .sound-toggle.is-at-end{bottom:calc(100vw*18.5/1440 - 18px)}
 @media(max-width:699px){.sound-toggle{bottom:48px;height:36px;background:#010101;border-radius:18px;mix-blend-mode:normal}.sound-toggle:before{content:'';position:absolute;inset:-4px}.sound-toggle.is-at-end{bottom:-6px;background:none}}   /* over the last line of the Hero */

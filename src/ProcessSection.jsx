@@ -186,6 +186,7 @@ export default function ProcessSection() {
     const lost = event => { event.preventDefault(); curtain = null; canvas.hidden = true; };
     const sizes = new ResizeObserver(resize);
     sizes.observe(stage);
+    sizes.observe(title);
     const views = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) { read(); wake(); }

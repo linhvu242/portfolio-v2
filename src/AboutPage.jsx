@@ -26,7 +26,7 @@ function createQueue() {
   let free = 0;   // when the next line may start, ms
   let batch = -Infinity;   // when the last sections arrived; those that arrive together keep their order
   return section => {
-    const now = performance.now(), title = section.querySelector('h1');
+    const now = performance.now(), title = section.querySelector('.about-lead');
     const items = [...section.querySelectorAll('.about-item')];
     const scrolled = window.scrollY > 0, step = scrolled ? HURRIED.step : STEP, rule = scrolled ? HURRIED.rule : RULE;
     let wait = Math.max(0, free - now) / 1000;
@@ -44,10 +44,12 @@ function createQueue() {
   };
 }
 
+/* A school has no line above it, so its own name is the heading. */
 function Entry({name, role, years, children}) {
+  const Role = name ? 'p' : 'h3';
   return <article className="about-entry about-item">
-    {name && <h3>{name}</h3>}
-    <div className="about-entry-row"><p className="about-entry-role">{role}</p><p className="about-entry-years">{years}</p></div>
+    {name && <h3 className="about-entry-name">{name}</h3>}
+    <div className="about-entry-row"><Role className="about-entry-role">{role}</Role><p className="about-entry-years">{years}</p></div>
     <p>{children}</p>
   </article>;
 }
@@ -90,9 +92,9 @@ export default function AboutPage() {
     <div className="about-main">
       <div ref={textRef} className="about-text">
         <section className="about-intro">
-          <p className="about-label about-item">({nav.about})</p>
+          <h1 className="about-label about-item">({nav.about})</h1>
           {/* In capitals here and not by the stylesheet: glassText.js draws the letters as they are written. */}
-          <h1 className="is-soft-in" aria-label={about.intro}><SoftText key={language} text={about.intro.toLocaleUpperCase(language)}/></h1>
+          <p className="about-lead is-soft-in"><span className="sr-only">{about.intro}</span><SoftText key={language} text={about.intro.toLocaleUpperCase(language)}/></p>
           <a className="about-cv about-item" href={CV[language]} download>{about.cv}</a>
         </section>
         <section>

@@ -37,7 +37,7 @@
 .site-footer .site-footer-contact>:nth-child(3){--wait:1.08s}
 .site-footer-bar>*{--wait:1.4s}
 
-.site-footer-bar{display:flex;justify-content:space-between;white-space:nowrap;font-size:var(--text-label)}
+.site-footer-bar{display:flex;justify-content:space-between;white-space:nowrap;font-size:var(--text-label);line-height:var(--lines-label)}
 .site-footer-bar>*{display:flex;align-items:center;padding:8px calc(16*var(--u))}
 .site-footer-bar nav{gap:calc(47*var(--u));padding-left:calc(25*var(--u))}
 .site-footer-bar div{gap:calc(68*var(--u))}

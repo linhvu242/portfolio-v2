@@ -177,18 +177,20 @@ function HeroText({layer, height, onAction, textMode='block', compact=false}) {
   const isIntro = layer.id === INTRO;
   const isLogo = layer.id === '789:1274';
   // The drawing sets its lines at 1. The sizes and line heights in use are those of type.css, on the same spot.
-  const size = isIntro ? Math.min(48, (height-431)/6.25) : layer.size;   // five lines of the intro stay clear of the bottom row on a short window
-  const line = isIntro ? 1.25 : isLogo ? 1 : 1.5;
+  const size = isIntro ? `min(var(--text-intro), ${(height-431)/6.25}px)`   // five lines of the intro stay clear of the bottom row on a short window
+    : isLogo ? `${layer.size}px` : 'var(--text-small)';
+  const line = isIntro ? 'var(--lines-intro)' : isLogo ? 1 : 'var(--lines-small)';
+  // The intro hangs from its first line; the others keep the middle of their line, whatever the size.
+  const drop = isIntro ? `(${line} - 1)*${size}/2` : `${line}*${size}/2 - ${layer.size/2}px`;
   const weight = layer.font?.variationSettings?.wght ?? (layer.font?.style.includes('Bold') ? 700 : layer.font?.style.includes('Medium') ? 500 : 400);
   const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);
-  const family = isMenu
-    ? '"Google Sans Flex Variable", Arial, sans-serif'
-    : '"Arimo Variable", Arial, sans-serif';
+  const family = isLogo ? '"Arimo Variable", Arial, sans-serif'   // a mark, so it stays when the titles get another font
+    : isMenu ? 'var(--font-text)' : 'var(--font-title)';
   const leading = layer.text.match(/^ +/)?.[0].length || 0;
   const color = colorOf(layer.segments[0]?.fill[0]);
   // On a phone the stylesheet places and sizes the text.
   const style = compact ? {fontFamily:family, fontWeight:weight, color, opacity:layer.opacity} : {
-    left:layer.x, top:layer.y + (bottom ? height-900 : 0) - (line-1)*size/2,
+    left:layer.x, top:`calc(${layer.y + (bottom ? height-900 : 0)}px - (${drop}))`,
     width:bottom ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
     fontFamily:family,
     fontSize:size, fontWeight:weight, lineHeight:line,
@@ -228,7 +230,8 @@ function HeroText({layer, height, onAction, textMode='block', compact=false}) {
     }}>{contentWithMarkers}</a>;
   if (action) return <button className={classes} type="button" style={style}
     onClick={()=>{if(!window.getSelection()?.toString())onAction(action)}}>{contentWithMarkers}</button>;
-  return <div className={classes} style={style}>{contentWithMarkers}</div>;
+  const Tag = isIntro ? 'p' : 'div';
+  return <Tag className={classes} style={style}>{contentWithMarkers}</Tag>;
 }
 
 /* `glass` swaps the centrepiece (the motion playground passes its own); the site uses the default. */

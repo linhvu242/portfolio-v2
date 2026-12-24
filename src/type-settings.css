@@ -1,0 +1,24 @@
+/* The panel for the type stands on the left; that of the cube is on the right. */
+.type-settings { right: auto; left: 16px; align-items: flex-start; }
+.type-settings-font { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
+.type-settings :is(select, input[type="number"]) { font: inherit; color: inherit; background: #161a20; border: 1px solid #2a303a; border-radius: 6px; padding: 4px 6px; }
+.type-settings select { min-width: 0; padding: 7px 8px; }
+.type-settings :is(select, summary):focus-visible { outline: 2px solid #3d8bff; outline-offset: 2px; }
+.type-settings input[type="number"] { width: 64px; margin-right: 4px; text-align: right; }
+.type-settings details { border-bottom: 1px solid #1f242c; }
+.type-settings summary { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; cursor: pointer; list-style: none; }
+.type-settings summary::-webkit-details-marker { display: none; }
+.type-settings summary:before { content: '›'; color: #8b93a0; transition: rotate .15s; }
+.type-settings details[open] summary:before { rotate: 90deg; }
+.type-settings summary span:first-of-type { flex: 1; }
+.type-settings-now { color: #8b93a0; font-variant-numeric: tabular-nums; }
+.type-settings ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 5px; font-size: 12px; color: #b9c0ca; }
+.type-settings li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: start; }
+.type-settings-tags { margin: 14px 0 0; }
+.type-settings [data-changed="true"] label { color: #ff8a3d; }
+.type-settings li b, .heading-tags span { border-radius: 4px; background: #3a414d; color: #fff; font-weight: 600; text-align: center; }
+:is(.type-settings li b, .heading-tags span)[data-tag="H1"] { background: #d9480f; }
+:is(.type-settings li b, .heading-tags span)[data-tag="H2"] { background: #1c62d6; }
+:is(.type-settings li b, .heading-tags span)[data-tag="H3"] { background: #1b7f4b; }
+.heading-tags { position: fixed; inset: 0; z-index: 2147482000; overflow: hidden; pointer-events: none; }
+.heading-tags span { position: absolute; left: 0; top: 0; padding: 1px 6px; font: 600 11px/16px 'Google Sans Flex Variable', Arial, sans-serif; white-space: nowrap; }

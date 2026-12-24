@@ -22,13 +22,13 @@
 .about-text .about-intro{padding-top:0}
 .about-text section+section:before{content:'';position:absolute;inset:0 0 auto;height:1px;background:var(--line);opacity:0}
 .about-page .about-label{color:#8a8a8a;font:400 var(--text-small)/var(--lines-small) var(--font-text)}
-.about-intro h1{margin:calc(12*var(--u)) 0;font:700 var(--text-sub)/var(--lines-sub) var(--font-title);text-wrap:pretty}
+.about-page .about-lead{margin:calc(12*var(--u)) 0;font:700 var(--text-sub)/var(--lines-sub) var(--font-title);text-wrap:pretty}
 .about-page .about-cv{display:inline-block;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;transition:text-underline-offset .3s var(--reveal-ease)}
 .about-entry{display:grid;gap:max(4px,calc(8*var(--u)));margin-top:calc(21*var(--u))}
-.about-entry h3{font:700 var(--text-body)/var(--lines-small) var(--font-title)}
+.about-entry-name{font:700 var(--text-body)/var(--lines-small) var(--font-title)}
 .about-entry-row{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.about-entry-role{font-weight:500}
-.about-entry-years{flex:none;color:#8a8a8a;font-size:var(--text-label);line-height:var(--lines-small)}
+.about-entry-role{font:500 var(--text-body)/var(--lines-body) var(--font-text)}
+.about-entry-years{flex:none;color:#8a8a8a;font-size:var(--text-label);line-height:var(--lines-label)}
 .about-skills{margin-top:calc(12*var(--u))}
 .about-schools{display:grid;gap:calc(14*var(--u));margin-top:calc(21*var(--u))}
 .about-schools .about-entry{gap:calc(4*var(--u));margin:0}
@@ -39,7 +39,7 @@
 
 /* Comes in with the movements of the Hero, one after the other from the top down; AboutPage.jsx sets --wait. The title
    is a whole paragraph, so its letters follow each other much closer than those of a name. */
-.about-intro h1{--soft-wait:.5s;--reveal-gap:.006s}
+.about-lead{--soft-wait:.5s;--reveal-gap:.006s}
 .about-bar>:not(nav),.about-bar nav>*{animation:open-soft var(--reveal-text) var(--reveal-ease) .2s both}
 .about-item{opacity:0}
 .is-in .about-item{animation:open-soft var(--reveal-text) var(--reveal-ease) var(--wait,0s) both}
@@ -53,10 +53,10 @@
   .about-page .site-menu-button{padding:0 16px}
   .about-page .about-logo{position:relative;top:auto;left:auto}
   .about-main{display:flex;flex-direction:column;align-items:stretch;gap:32px;padding:24px 16px 64px}
-  .about-intro h1{--soft-wait:.9s}
+  .about-lead{--soft-wait:.9s}
   .about-text section{padding-top:20px}
   .about-text section+section{margin-top:24px}
-  .about-intro h1{margin:12px 0 8px}
+  .about-page .about-lead{margin:12px 0 8px}
   .about-page .about-cv{padding-block:12px}
   .about-entry{gap:6px;margin-top:20px}
   .about-skills{display:grid;gap:6px;margin-top:12px}

@@ -10,7 +10,7 @@ import {createGlassText} from './glassText';
 import {PAGE_LEAVING} from './pageTransition';
 import './glass-hover.css';
 
-const TITLES = '.work-design-title, .work-design-count, .process-title, .site-footer-pitch h2, .site-footer-name, .about-intro h1';
+const TITLES = '.work-design-title, .work-design-count, .process-title, .site-footer-pitch h2, .site-footer-name, .about-lead';
 const LETTERS = '.soft-grain';
 const COVERS = 'dialog, aside, .glass-settings';   // over these the page below stays as it is
 const IN = 10, OUT = 5;      // speed of a letter: about .3s in, .6s out

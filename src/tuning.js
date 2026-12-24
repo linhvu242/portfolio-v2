@@ -3,5 +3,5 @@
 const params = new URLSearchParams(window.location.search);
 export const TUNING = params.has('caidat') || params.has('view');
 
-/* The panel of the cube also shows by itself on the preview addresses of Vercel, never on the published site. */
-export const TUNE_CUBE = TUNING || window.location.hostname.endsWith('-linhvu0224-4767s-projects.vercel.app');
+/* The panels of the cube and of the type also show by themselves on the preview addresses of Vercel, never on the published site. */
+export const TUNE_PAGE = TUNING || window.location.hostname.endsWith('-linhvu0224-4767s-projects.vercel.app');
