@@ -8,8 +8,8 @@
 .process-dial>.orbit-lines{inset:var(--edge);width:calc(100% - 2*var(--edge));height:calc(100% - 2*var(--edge));overflow:visible;pointer-events:none;border-radius:0}
 .orbit-lines{will-change:opacity}   /* a layer of its own: the light running along it is drawn again every frame, the disc is not */
 .orbit-line,.orbit-run,.orbit-arc{fill:none;stroke-width:var(--line,.36)}
-.orbit-run{opacity:var(--run);stroke-width:calc(1.3*var(--line,.36))}
-.orbit-arc{stroke:#fff;stroke-width:calc(2.5*var(--line,.36));stroke-dasharray:var(--turn) 2;opacity:var(--settle)}
+.orbit-run{opacity:var(--run)}
+.orbit-arc{stroke:#fff;stroke-width:calc(1.5*var(--line,.36));stroke-dasharray:var(--turn) 2;opacity:var(--settle)}
 .orbit-head{fill:url(#orbit-tip)}
 .is-orbit .process-object{left:15.5%;top:20.5%;width:69%}
 /* The words stand around the disc, --r from the middle of the screen. */
