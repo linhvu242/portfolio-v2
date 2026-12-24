@@ -7,7 +7,7 @@ const LEAN = 0.38;                 // how far the glass turns towards the mouse,
 const MOST = 2200;                 // widest drawing, px
 
 /* The glass shapes of the Process section. `step` is 0..3; changing it starts the transition. */
-export default function ProcessGlass({step, onFail, streak = 0, cool = 0, light}) {
+export default function ProcessGlass({step, onFail, streak = 0, light}) {
   const hostRef = useRef(null);
   const sceneRef = useRef(null);
   const wakeRef = useRef(null);
@@ -22,7 +22,7 @@ export default function ProcessGlass({step, onFail, streak = 0, cool = 0, light}
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
     let scene;
     try {
-      scene = createProcessScene(canvas, stepRef.current, streak, cool);
+      scene = createProcessScene(canvas, stepRef.current, streak);
     } catch (error) {
       onFail?.();
       return undefined;

@@ -1,8 +1,8 @@
 /* The light in the disc of the draft orbit, drawn by processCurtain.js. Two of them: SMOKE is shown, LENS with ?vien in the address. */
 
 /* A thin luminous smoke that flows inside the disc as in a hollow glass ball: it keeps to the rim, in a few veils that have an
-   edge on one side and dissolve on the other. Blue and violet, with a trace of warm light at the very rim. uFill lets it reach a
-   little further in with the steps. The middle stays black for the glass. */
+   edge on one side and dissolve on the other. Its colours are those of the glass: blue, with orange, red and pink in places.
+   uFill lets it reach a little further in with the steps. The middle stays black for the glass. */
 export const SMOKE = `
 precision highp float;
 uniform vec2 uMiddle;
@@ -35,26 +35,31 @@ void main(){
   vec2 v=vec2(drift(q*1.05+w*1.9+vec2(1.7,t*.045)),drift(q*1.05+w*1.9+vec2(-t*.038,9.2)))-.5;
   float f=drift(q*.75+v*1.55+vec2(4.4,t*.03));
   float wisps=drift(q*2.4+v*4.2+w*2.);
-  // A veil: from its edge it thins out to one side.
-  float x=fract(f*2.5+.15);
-  float sheet=x*x*smoothstep(1.,.84,x);
+  // A veil: from its edge it thins out to one side. The edge splits the light, as the wedges in the glass do.
+  vec3 x=fract(f*2.5+.15+vec3(.075,0.,-.075));
+  vec3 sheet=x*x*smoothstep(1.,.84,x);
   float thick=smoothstep(.30,.72,drift(q*.8+w*1.6+vec2(t*.04,21.)));
 
   // How far in it reaches.
   float hole=mix(.76,.64,uFill)+.30*(w.x+v.y);
   float near=smoothstep(hole,hole+.34,r);
-  float light=near*(sheet*(.25+.75*thick)*(.45+.9*wisps)*1.75+.34*thick*wisps);
+  vec3 light=near*(sheet*(.25+.75*thick)*(.45+.9*wisps)*1.75+.34*thick*wisps);
   // The ball itself, seen at its rim.
   float a=atan(p.y,p.x);
   float lit=.5+.5*sin(a+t*.09+1.6*w.x);
   float rim=pow(r,16.)*(.16+.80*lit*lit*(.4+thick));
   light=(light*.62+rim*.85)*mix(.92,1.05,uFill);
 
-  vec3 c=mix(vec3(.20,.16,.86),vec3(.24,.42,1.),smoothstep(.05,.45,light));
-  c=mix(c,vec3(.52,.70,1.),smoothstep(.50,1.2,light))*light;
-  // At the rim the light splits a little: orange and pink outside.
-  float split=smoothstep(.945,.985,r)*pow(lit,3.);
-  c+=vec3(.95,.34,.20)*split*.26*(.3+thick)+vec3(.70,.12,.60)*smoothstep(.88,.95,r)*smoothstep(1.,.95,r)*pow(lit,3.)*.22*(.3+thick);
+  // The colours of the glass: blue all over, ice where it is brightest, and here and there a pool of red and one of pink.
+  float all_=dot(light,vec3(.3,.4,.3));
+  vec3 c=mix(vec3(.08,.31,1.),vec3(.50,.74,1.),smoothstep(.28,1.05,all_));
+  float red=smoothstep(.62,.84,drift(q*1.1+v*1.4+vec2(31.,t*.035))),pink=smoothstep(.60,.84,drift(q*1.0+w*1.8+vec2(-t*.03,47.)));
+  c=mix(c,vec3(.95,.22,.62),pink*.80);
+  c=mix(c,vec3(1.,.30,.10),red*.85);
+  c*=light;
+  // At the rim the light splits once more: orange outside, pink next to it.
+  float split=pow(lit,3.)*(.3+thick);
+  c+=vec3(1.,.42,.12)*smoothstep(.945,.985,r)*split*.30+vec3(.72,.14,.50)*smoothstep(.88,.95,r)*smoothstep(1.,.95,r)*split*.20;
   c*=smoothstep(1.,.978,r)*uOn;
   c=1.-exp(-c*1.15);
   // The grain of the titles: it lies in the light only.

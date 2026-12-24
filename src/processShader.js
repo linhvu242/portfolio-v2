@@ -26,8 +26,6 @@ export const PROCESS_FRAGMENT = /* glsl */`
   uniform vec3 uGlint[2];        // xy, strength
   uniform float uStreak;         // 1 = dark glass crossed by long streaks of split light; 0 = the glass of the cube
 
-  uniform float uCool;           // 1 = lit by the blue and violet smoke around it, 0 = the colours of the cube of the Hero
-
   uniform vec3 uHover;           // xy of the mouse in units, strength 0..1
   uniform float uLight;          // strength of the beam that comes in level from the left, 0..1
 
@@ -84,9 +82,8 @@ export const PROCESS_FRAGMENT = /* glsl */`
 
   // From here on q is a point of the block in the space of the cube.
   vec3 pools(vec3 q, vec3 n) {
-    const vec3 ice = vec3(0.66, 0.78, 0.95);
-    vec3 blue = mix(vec3(0.06, 0.19, 0.42), vec3(0.09, 0.18, 0.43), uCool);
-    vec3 red = mix(vec3(0.86, 0.17, 0.07), vec3(0.38, 0.17, 0.52), uCool), pink = mix(vec3(0.66, 0.17, 0.46), vec3(0.33, 0.21, 0.60), uCool);
+    const vec3 blue = vec3(0.06, 0.19, 0.42), ice = vec3(0.66, 0.78, 0.95);
+    const vec3 red = vec3(0.86, 0.17, 0.07), pink = vec3(0.66, 0.17, 0.46);
     float side = 0.35 + 0.65 * abs(dot(n, normalize(vec3(0.62, 0.38, -0.68))));
     float under = 0.3 + 0.7 * abs(dot(n, normalize(vec3(-0.2, -0.8, -0.55))));
     vec2 low = vec2(dot(q.xy, vec2(-0.55, -0.835)), dot(q.xy, vec2(0.60, -0.80)));
@@ -119,12 +116,6 @@ export const PROCESS_FRAGMENT = /* glsl */`
     return vec3(smoothstep(0.62, 0.0, w), 1.0 - abs(2.0 * w - 1.0) * 0.95, smoothstep(0.38, 1.0, w));
   }
 
-  // Takes the split light towards the smoke: red and orange turn to a quiet rose and violet, yellow to ice, green to blue.
-  vec3 cooled(vec3 c) {
-    float warm = max(c.r - c.b, 0.0), leaf = max(c.g - max(c.b, c.r * 0.6), 0.0);
-    return mix(c, vec3(c.r - 0.42 * warm, c.g - 0.45 * leaf - 0.08 * warm, c.b + 0.26 * warm + 0.35 * leaf), uCool);
-  }
-
   vec3 behind(vec2 xy) {
     vec2 uv = (xy * uUnit) / uBuffer + 0.5, h = 0.004 * uUnit / uBuffer;
     return 0.25 * (texture2D(uBehind, uv + h).rgb + texture2D(uBehind, uv - h).rgb
@@ -145,7 +136,7 @@ export const PROCESS_FRAGMENT = /* glsl */`
     vec2 at = (far * uAboveTurn).xy * vec2(1.0, -1.0) * CUBE_REACH / uAboveReach;
     vec3 c = pools(vec3(at, -0.35), vec3(0.0, 0.0, 1.0));
     c += vec3(beams(at, -0.03), beams(at, 0.0), beams(at, 0.03));
-    c = cooled(c) * 0.45 + vec3(0.80, 0.86, 0.90) * 0.6 * smoothstep(0.03, 0.0, next);
+    c = c * 0.45 + vec3(0.80, 0.86, 0.90) * 0.6 * smoothstep(0.03, 0.0, next);
     return c * smoothstep(0.0, 0.05, end - t) * exp(-t * 1.6);
   }
 
@@ -230,18 +221,11 @@ export const PROCESS_FRAGMENT = /* glsl */`
       }
     }
     vec3 rgb = sum / weight + ghost;
-    rgb = cooled(max(mix(vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))), rgb, 1.1), 0.0));
+    rgb = max(mix(vec3(dot(rgb, vec3(0.2126, 0.7152, 0.0722))), rgb, 1.1), 0.0);
     rgb *= smoothstep(-0.06, 0.40, max(rgb.r, max(rgb.g, rgb.b)));   // black between the lights
     rgb += seen * 0.75 * (1.0 - 0.6 * min(max(rgb.r, max(rgb.g, rgb.b)), 1.0));
 
     rgb += mirrored(p * uTurn + uPlace, reflect(vec3(0.0, 0.0, -1.0), n * uTurn)) * 0.5;
-
-    if (uCool > 0.0) {
-      // The smoke shines on the glass from all around: on its outer parts, more where a face turns outwards.
-      vec2 out_ = (p * uTurn + uPlace).xy;
-      float far = length(out_), facing = 0.5 + 0.5 * dot((n * uTurn).xy, out_ / (far + 0.05));
-      rgb += uCool * mix(vec3(0.05, 0.09, 0.34), vec3(0.13, 0.08, 0.32), smoothstep(-0.5, 0.7, out_.x + out_.y)) * smoothstep(0.15, 1.25, far) * facing * 0.45;
-    }
 
     if (uStreak > 0.0) rgb = mix(rgb, rgb * 0.28 + streaks(p, n), uStreak);
 
