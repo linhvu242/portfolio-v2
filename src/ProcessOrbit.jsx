@@ -1,12 +1,11 @@
 import React from 'react';
 import './process-orbit.css';
 
-/* A draft of the steps as an orbit, shown at ?process=2: a disc with the glass in it, a dot on its rim for
-   each step, and the steps before and after at the sides. The rim turns so the step being read stands at
-   the same place.
+/* A draft of the steps as an orbit, shown at ?process=2: a disc with the glass in it and a dot on its rim
+   for each step; the step's name above, what it is about below, and the section and number at the sides.
    The opening: the disc spreads out of the middle while the headline melts into the light, then the lines
    draw themselves in white, the dots come in one by one, and last the glass and the words. */
-const FIRST = 135;   // where the step being read stands, degrees clockwise from the top: the four dots take the four corners
+const FIRST = 0;   // where the step being read stands, degrees clockwise from the top: the four dots stand top, right, bottom and left
 const at = angle => ({left: `${(50 + 50 * Math.sin(angle * Math.PI / 180)).toFixed(3)}%`, top: `${(50 - 50 * Math.cos(angle * Math.PI / 180)).toFixed(3)}%`});
 const mix = (a, b, t) => a + (b - a) * t;
 const count = i => String(i + 1).padStart(2, '0');
@@ -46,6 +45,12 @@ export function createOrbit(stage, dial, title) {
     }
     const spread = still ? 1 : glide(t, SPREAD), melt = still ? 1 - words : glide(t, MELT), rest = still ? 1 - words : glide(t, REST);
     const scale = mix(.14, 1, spread), size = place.size;
+    // The radius of the disc on the screen: the words stand around it, and the lines stay one pixel wide.
+    const radius = disc.offsetWidth * size / place.base / 2;
+    if (radius > 0) {
+      stage.style.setProperty('--r', `${radius.toFixed(1)}px`);
+      dial.style.setProperty('--line', (100 / radius).toFixed(3));
+    }
     dial.style.transform = `translate(-50%, ${(place.top + size * (1 - scale) / 2).toFixed(1)}px) scale(${(size * scale / place.base).toFixed(4)})`;
     set('--show', still ? 1 - words : glide(t, APPEAR));
     set('--soft', 1 - spread);
@@ -72,7 +77,7 @@ export function createOrbit(stage, dial, title) {
 }
 
 /* Inside the dial, which rises and settles with the opening of the section. */
-export function OrbitDisc({steps, notes, how, active, goTo, children}) {
+export function OrbitDisc({steps, active, goTo, children}) {
   return <>
     <div className="orbit-disc" aria-hidden="true"/>
     <svg className="orbit-lines" viewBox="-100 -100 200 200" aria-hidden="true">
@@ -86,14 +91,6 @@ export function OrbitDisc({steps, notes, how, active, goTo, children}) {
       {LINES.map(line => <circle key={line.d} className="orbit-head" r="4"/>)}
     </svg>
     {children}
-    <div className="orbit-words">
-      {steps.map((name, i) => <div key={i} className="orbit-text" data-on={i === active || undefined} aria-hidden={i !== active}>
-        <span className="orbit-count">{count(i)} / {count(steps.length - 1)}</span>
-        <strong>{name}</strong>
-        <p>{notes[i]}</p>
-        <ul>{how[i].map(line => <li key={line}>{line}</li>)}</ul>
-      </div>)}
-    </div>
     <div className="orbit-ring">
       <div className="orbit-dots" style={{rotate: `${-active * 90}deg`}}>
         {steps.map((name, i) => <button key={i} type="button" className="orbit-dot" style={{...at(FIRST + i * 90), '--at': i}}
@@ -103,15 +100,15 @@ export function OrbitDisc({steps, notes, how, active, goTo, children}) {
   </>;
 }
 
-/* Around the dial, on the stage: the steps beside, the arrows and the way to the work. */
-export function OrbitSides({steps, active, goTo, more}) {
-  const side = (to, way, arrow, label) => <>
-    <button type="button" className={`orbit-arrow is-${way}`} disabled={to < 0 || to >= steps.length} aria-label={label} onClick={() => goTo(to)}>{arrow}</button>
-    {steps[to] && <button type="button" className={`orbit-side is-${way}`} onClick={() => goTo(to)}>{steps[to]}</button>}
-  </>;
-  return <div className="orbit-sides">
-    {side(active - 1, 'before', '←', steps[active - 1] || steps[0])}
-    {side(active + 1, 'after', '→', steps[active + 1] || steps[steps.length - 1])}
-    <a className="orbit-more" href="#work">{more} <span aria-hidden="true">→</span></a>
+/* Around the dial, on the stage. */
+export function OrbitWords({label, steps, about, active}) {
+  const each = (name, lines) => <div className={`orbit-slot is-${name}`}>
+    {lines.map((line, i) => <span key={i} className="orbit-text" data-on={i === active || undefined} aria-hidden={i !== active}>{line}</span>)}
+  </div>;
+  return <div className="orbit-words">
+    <span className="orbit-label" aria-hidden="true">{label}</span>
+    {each('name', steps)}
+    {each('number', steps.map((name, i) => count(i)))}
+    {each('about', about)}
   </div>;
 }

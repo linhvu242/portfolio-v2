@@ -1,7 +1,7 @@
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createProcessCurtain} from './processCurtain';
 import GlassLink from './GlassLink';
-import {OrbitDisc, OrbitSides, createOrbit} from './ProcessOrbit';
+import {OrbitDisc, OrbitWords, createOrbit} from './ProcessOrbit';
 import {useLanguage} from './i18n';
 import {revealed} from './revealSound';
 import './process.css';
@@ -268,9 +268,9 @@ export default function ProcessSection() {
           </span>)}
         </p>}
         <div className="process-marks" aria-hidden="true"/>
-        {ORBIT && <OrbitSides steps={text.steps} active={active} goTo={goTo} more={text.seeWork}/>}
+        {ORBIT && <OrbitWords label={text.sections.process} steps={text.steps} about={text.stepAbout} active={active}/>}
         <div ref={dialRef} className="process-dial">
-          {ORBIT ? <OrbitDisc steps={text.steps} notes={text.stepNotes} how={text.stepHow} active={active} goTo={goTo}>
+          {ORBIT ? <OrbitDisc steps={text.steps} active={active} goTo={goTo}>
           <div className="process-object">
             {near && !glassFailed && <Suspense fallback={null}><ProcessGlass step={active} onFail={() => setGlassFailed(true)}/></Suspense>}
           </div>
