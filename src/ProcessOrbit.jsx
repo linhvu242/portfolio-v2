@@ -154,6 +154,7 @@ export function OrbitDisc({steps, active, goTo, children}) {
       {LINES.map(line => <circle key={line.d} className="orbit-head" r="4"/>)}
       <path className="orbit-arc" d={LINES[0].d} pathLength="1"/>
     </svg>
+    <div className="orbit-beam" style={{rotate: `${active * 90}deg`}} aria-hidden="true"><i/><b/></div>
     {children}
     <div className="orbit-ring">
       {steps.map((name, i) => <button key={i} type="button" className="orbit-dot" style={{...at(i * 90), '--at': i}}
