@@ -1,42 +1,89 @@
 import React from 'react';
+import {isStill} from './pageTransition';
 import './process-orbit.css';
 
-/* A draft of the steps as an orbit, shown at ?process=2: a disc with the glass in it and a dot on its rim
-   for each step; the step's name above, what it is about below, and the section and number at the sides.
-   The opening: the disc spreads out of the middle while the headline melts into the light, then the lines
-   draw themselves in white, the dots come in one by one, and last the glass and the words. */
-const FIRST = 0;   // where the step being read stands, degrees clockwise from the top: the four dots stand top, right, bottom and left
+/* A draft of the steps as an orbit, shown at ?process=2: a disc with the glass in it and four dots that stand
+   still on its rim, one for each step; the step's name above, what it is about below, and the section and
+   number at the sides. The rim is two rings, one on the other: a faint one, always whole, and a strong one that
+   grows with the scroll from the dot at the top. Each dot it touches opens the next step.
+   The opening: the headline melts into the light, and once it is gone the disc spreads out of the middle; then
+   the lines draw themselves in white, the dots come in one by one, and last the glass and the words. */
 const at = angle => ({left: `${(50 + 50 * Math.sin(angle * Math.PI / 180)).toFixed(3)}%`, top: `${(50 - 50 * Math.cos(angle * Math.PI / 180)).toFixed(3)}%`});
 const mix = (a, b, t) => a + (b - a) * t;
 const count = i => String(i + 1).padStart(2, '0');
 
 /* [start, length] on the clock of the opening, see ProcessSection. */
-const SPREAD = [3.6, 2], APPEAR = [3.6, .7], MELT = [3.7, 1.7], DIM = [3.9, 2.4], DARK = [8.2, 2.2];
-const RIM = [5.4, 1.5], LENS = [6.2, 1.6], WIDE = [6.9, 1.9], DOTS = [8, 1.2], GLASS = [8.2, 2.2], REST = [8.7, 1.5];
+const SPREAD = [3.6, 2], APPEAR = [3.6, .7], MELT = [2.7, .9], DIM = [3.9, 2.4], DARK = [8.2, 2.2];
+const RIM = [5.4, 1.5], LENS = [6.2, 1.6], WIDE = [6.9, 1.9], DOTS = [8, 1.2], GLASS = [8.2, 2.2], REST = [8.7, 1.5], RUN = [8.4, 2];
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
 
-/* The thin circles around the disc, each in the order it is drawn. Their light falls from the top of the
-   screen to its foot, soft at the top and nearly gone below. */
+/* The thin circles around the disc, each in the order it is drawn. Drawn, the outer ones sink into the dark but for
+   the light running along them; the rim keeps enough of its own to be seen all the way round. */
 const LINES = [
   {on: RIM, d: 'M0 -100 A100 100 0 1 1 -.01 -100'},
   {on: LENS, d: 'M0 -192 A100 192 0 0 1 0 192'}, {on: LENS, d: 'M0 -192 A100 192 0 0 0 0 192'},
   {on: WIDE, d: 'M-245 0 A245 245 0 0 1 0 -245'}, {on: WIDE, d: 'M-245 0 A245 245 0 0 0 0 245'},
   {on: WIDE, d: 'M245 0 A245 245 0 0 0 0 -245'}, {on: WIDE, d: 'M245 0 A245 245 0 0 1 0 245'}
 ];
-const LIGHT = [[0, .5], [.5, .2], [1, .03]];   // from 145 above the middle to 145 below, in the units of the lines
+// From 145 above the middle to 145 below, in the units of the lines.
+const LIGHT = [[0, .5], [.5, .2], [1, .03]], RIM_LIGHT = [[0, .24], [.5, .18], [1, .13]];
+const SUNK = .22;   // what is left of the outer lines, once drawn, where the running light is not
+/* A soft light runs round each of them without end. `turn`: seconds for a round. Of the two that leave the screen
+   above and below, both ends of the gradient shine, so there is nearly always some of it to be seen. */
+// The one on the rim is held back, so the strong ring stands out.
+const RUNS = [{rx: 100, ry: 100, turn: 9, peak: .5}, {rx: 100, ry: 192, turn: 22, peak: .9, both: true}, {rx: 245, ry: 245, turn: 30, peak: .9, both: true}];
+const glowOf = ({peak, both}) => {
+  const glow = [[.6, 0], [.82, peak * .3], [1, peak]];
+  return both ? [...glow.map(([at, much]) => [1 - at, much]).reverse(), ...glow] : glow;
+};
+
+/** Moves the light along the lines while they are on the screen. Returns the clean-up. */
+export function runLight(stage, dial) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const lights = [...dial.querySelectorAll('.orbit-run')].map(line => ({line, gradient: dial.querySelector(`#${line.id}-light`)}));
+  let frame = 0, last = 0, clock = 0;
+  const place = () => lights.forEach(({line, gradient}, i) => {
+    const angle = clock / RUNS[i].turn * 360 % 360 - 90;
+    gradient.setAttribute('gradientTransform', `scale(${line.getAttribute('rx')} ${line.getAttribute('ry')}) rotate(${angle.toFixed(2)})`);
+  });
+  const run = now => {
+    frame = requestAnimationFrame(run);
+    const delta = last ? Math.min((now - last) / 1000, .05) : 0;
+    last = now;
+    if (reduced.matches || isStill() || !stage.hasAttribute('data-drawn')) return;
+    clock += delta;
+    place();
+  };
+  const views = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame);
+    last = 0;
+    if (entry.isIntersecting) frame = requestAnimationFrame(run);
+  });
+  place();
+  views.observe(stage);
+  return () => { cancelAnimationFrame(frame); views.disconnect(); };
+}
 
 /* Drives the opening. Returns a function of the clock, which says how far the light behind has gone out. */
 export function createOrbit(stage, dial, title) {
   const lines = [...dial.querySelectorAll('.orbit-line')], heads = [...dial.querySelectorAll('.orbit-head')];
   const set = (name, value) => stage.style.setProperty(name, value.toFixed(4));
   const disc = dial.querySelector('.orbit-disc');
-  let reach = 0;
+  const widest = dial.querySelector('#orbit-run-2');
+  let known = null, radius = 0;
   return (t, still, words, place) => {
-    // The widest circle just meets the sides of the screen, whatever its shape. In the units of the lines, the disc is 100.
-    const wide = Math.round(stage.clientWidth / 2 / (disc.offsetWidth * place.size / place.base / 2) * 1000 - 5) / 10;
-    if (wide !== reach && wide > 0) {
-      reach = wide;
+    if (place !== known) {   // the screen has another size
+      known = place;
+      // The radius of the disc on the screen: the words stand around it, and the lines stay one pixel wide.
+      radius = parseFloat(getComputedStyle(disc).width) * place.size / place.base / 2 || 1;
+      stage.style.setProperty('--r', `${radius.toFixed(1)}px`);
+      dial.style.setProperty('--line', (100 / radius).toFixed(3));
+      // The widest circle touches the sides of the screen with the outside of its line. In the units of the lines, the disc is 100.
+      const wide = Math.round((stage.clientWidth / 2 - .5) / radius * 1e4) / 100;
+      widest.setAttribute('rx', wide);
+      widest.setAttribute('ry', wide);
+      widest.style.display = wide < 150 ? 'none' : '';
       // On a narrow screen it would be a second ring close around the disc, so it is left out.
       lines.slice(3).forEach(line => { line.style.display = wide < 150 ? 'none' : ''; });
       heads.slice(3).forEach(head => { head.style.display = wide < 150 ? 'none' : ''; });
@@ -45,12 +92,6 @@ export function createOrbit(stage, dial, title) {
     }
     const spread = still ? 1 : glide(t, SPREAD), melt = still ? 1 - words : glide(t, MELT), rest = still ? 1 - words : glide(t, REST);
     const scale = mix(.14, 1, spread), size = place.size;
-    // The radius of the disc on the screen: the words stand around it, and the lines stay one pixel wide.
-    const radius = disc.offsetWidth * size / place.base / 2;
-    if (radius > 0) {
-      stage.style.setProperty('--r', `${radius.toFixed(1)}px`);
-      dial.style.setProperty('--line', (100 / radius).toFixed(3));
-    }
     dial.style.transform = `translate(-50%, ${(place.top + size * (1 - scale) / 2).toFixed(1)}px) scale(${(size * scale / place.base).toFixed(4)})`;
     set('--show', still ? 1 - words : glide(t, APPEAR));
     set('--soft', 1 - spread);
@@ -58,11 +99,13 @@ export function createOrbit(stage, dial, title) {
     set('--dots', still ? 4 : 4 * clamp((t - DOTS[0]) / DOTS[1]));
     const lit = still ? 1 - words : clamp((t - GLASS[0]) / GLASS[1]);
     set('--glass', lit);
-    stage.toggleAttribute('data-settled', rest > .05);
+    const drawn = still ? 1 : glide(t, RUN);
+    set('--run', drawn);
+    stage.toggleAttribute('data-drawn', drawn > 0);
     lines.forEach((line, i) => {
       const p = still ? 1 : glide(t, LINES[i].on), head = heads[i];
       line.style.strokeDasharray = `${p.toFixed(4)} 1`;
-      line.style.opacity = p > 0 ? 1 : 0;
+      line.style.opacity = p > 0 ? (LINES[i].on === RIM ? 1 : mix(1, SUNK, drawn)).toFixed(3) : 0;
       head.style.opacity = p > 0 && p < 1 ? Math.min(1, 4 * Math.min(p, 1 - p)) : 0;
       if (p > 0 && p < 1) {
         const at = line.getPointAtLength(p * line.getTotalLength());
@@ -71,10 +114,13 @@ export function createOrbit(stage, dial, title) {
     });
     title.style.transform = `translateY(${place.middle.toFixed(1)}px)`;
     title.style.opacity = (1 - melt).toFixed(3);
+    title.style.visibility = melt < 1 ? '' : 'hidden';
     title.style.filter = melt > 0 && melt < 1 ? `blur(${(9 * melt).toFixed(2)}px)` : '';
     return still ? 1 - words : .8 * glide(t, DIM) + .2 * glide(t, DARK);
   };
 }
+
+const stops = list => list.map(([at, much]) => <stop key={at} offset={at} stopColor="#fff" stopOpacity={much}/>);
 
 /* Inside the dial, which rises and settles with the opening of the section. */
 export function OrbitDisc({steps, active, goTo, children}) {
@@ -83,19 +129,25 @@ export function OrbitDisc({steps, active, goTo, children}) {
     <svg className="orbit-lines" viewBox="-100 -100 200 200" aria-hidden="true">
       <defs>
         <linearGradient id="orbit-light" gradientUnits="userSpaceOnUse" x1="0" y1="-145" x2="0" y2="145">
-          {LIGHT.map(([at, much]) => <stop key={at} offset={at} stopColor="#fff" stopOpacity={much}/>)}
+          {stops(LIGHT)}
         </linearGradient>
+        <linearGradient id="orbit-rim-light" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="100">
+          {stops(RIM_LIGHT)}
+        </linearGradient>
+        {RUNS.map((light, i) => <linearGradient key={i} id={`orbit-run-${i}-light`} gradientUnits="userSpaceOnUse" x1="-1" y1="0" x2="1" y2="0">
+          {stops(glowOf(light))}
+        </linearGradient>)}
         <radialGradient id="orbit-tip"><stop offset="0" stopColor="#fff"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></radialGradient>
       </defs>
-      {LINES.map(line => <path key={line.d} className="orbit-line" d={line.d} pathLength="1" stroke="url(#orbit-light)"/>)}
+      {LINES.map(line => <path key={line.d} className="orbit-line" d={line.d} pathLength="1" stroke={`url(#${line.on === RIM ? 'orbit-rim-light' : 'orbit-light'})`}/>)}
+      {RUNS.map(({rx, ry}, i) => <ellipse key={i} id={`orbit-run-${i}`} className="orbit-run" rx={rx} ry={ry} stroke={`url(#orbit-run-${i}-light)`}/>)}
       {LINES.map(line => <circle key={line.d} className="orbit-head" r="4"/>)}
+      <path className="orbit-arc" d={LINES[0].d} pathLength="1"/>
     </svg>
     {children}
     <div className="orbit-ring">
-      <div className="orbit-dots" style={{rotate: `${-active * 90}deg`}}>
-        {steps.map((name, i) => <button key={i} type="button" className="orbit-dot" style={{...at(FIRST + i * 90), '--at': i}}
-          aria-label={name} aria-current={i === active ? 'step' : undefined} onClick={() => goTo(i)}/>)}
-      </div>
+      {steps.map((name, i) => <button key={i} type="button" className="orbit-dot" style={{...at(i * 90), '--at': i}}
+        aria-label={name} aria-current={i === active ? 'step' : undefined} onClick={() => goTo(i)}/>)}
     </div>
   </>;
 }
@@ -111,4 +163,15 @@ export function OrbitWords({label, steps, about, active}) {
     {each('number', steps.map((name, i) => count(i)))}
     {each('about', about)}
   </div>;
+}
+
+/* At the two sides of the screen: a step back and a step on. */
+export function OrbitArrows({steps, active, goTo}) {
+  const arrow = (way, to, d) => <button type="button" className={`orbit-arrow is-${way}`} disabled={!steps[to]} aria-label={steps[to] || steps[active]} onClick={() => goTo(to)}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d}/></svg>
+  </button>;
+  return <>
+    {arrow('back', active - 1, 'M21 12H3.5M11 4.5 3.5 12l7.5 7.5')}
+    {arrow('on', active + 1, 'M3 12h17.5M13 4.5l7.5 7.5-7.5 7.5')}
+  </>;
 }

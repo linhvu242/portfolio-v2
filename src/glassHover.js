@@ -46,8 +46,11 @@ function gradientOf(path) {
   return gradient;
 }
 
-// A letter still coming in, or gone again, belongs to its own animation.
+// A letter still coming in, or gone again, belongs to its own animation. So does one whose whole title is fading or
+// gone: the glass would draw it at full strength over what has taken its place.
 function atRest(ink) {
+  const title = ink.closest(TITLES);
+  if (title && getComputedStyle(title).opacity < 0.99) return false;
   const {opacity, filter} = getComputedStyle(ink);
   return opacity > 0.99 && (filter === 'none' || filter.startsWith('blur(0px) brightness(1)'));
 }

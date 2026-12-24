@@ -1,7 +1,7 @@
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createProcessCurtain} from './processCurtain';
 import GlassLink from './GlassLink';
-import {OrbitDisc, OrbitWords, createOrbit} from './ProcessOrbit';
+import {OrbitDisc, OrbitArrows, OrbitWords, createOrbit, runLight} from './ProcessOrbit';
 import {useLanguage} from './i18n';
 import {revealed} from './revealSound';
 import './process.css';
@@ -71,7 +71,7 @@ const PINCH = 0.55, PINCHED = [0.4, 1.2], PART = [0, 1.2];   // how far the ligh
 const NAME = [0.9, 0.9], UNNAME = [0, 0.6];                  // the title comes on the clock, and fades LEAD later
 /* There the headline does not follow the scroll: once the light stands open it shows in its own time, word
    by word in no order, and the circle waits READ longer for it. */
-const FROM = 1.7, SHOWING = 3.2, READ = ORBIT ? 1.6 : 0;   // where it starts, and how many seconds it takes
+const FROM = 1.7, SHOWING = 3.2, READ = ORBIT ? 2.4 : 0;   // where it starts, and how many seconds it takes
 const END = DONE + LEAD + READ;
 const INTRO = 3 * (END / DONE) + 0.35 * (END / DONE - 1);    // scroll length of the opening, in viewports: the same pace either way
 // Fast as it starts and slowing to the end, so there is soon room between the edges.
@@ -133,7 +133,7 @@ export default function ProcessSection() {
     const headline = sweeper(title, ORBIT), naming = name && sweeper(name);
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
-    const orbit = ORBIT ? createOrbit(stage, dial, title) : null;
+    const orbit = ORBIT ? createOrbit(stage, dial, title) : null, stopLight = ORBIT ? runLight(stage, dial) : null;
     let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
     try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
@@ -177,7 +177,7 @@ export default function ProcessSection() {
       }
       // The way through the four steps: a quarter of the circle for each, and the ticks it passes light up.
       const turned = shown * 360;
-      if (orbit) set('--part', clamp(shown * STEPS - step));
+      if (orbit) set('--turn', shown);
       else {
         arc.style.strokeDasharray = `${turned.toFixed(2)} 360`;
         arc.style.opacity = shown > 0.001 ? 1 : 0;
@@ -250,6 +250,7 @@ export default function ProcessSection() {
     reduced.addEventListener('change', wake);
     return () => {
       cancelAnimationFrame(frame);
+      stopLight?.();
       sizes.disconnect();
       views.disconnect();
       arrivals.disconnect();
@@ -262,7 +263,7 @@ export default function ProcessSection() {
 
   const goTo = index => {
     const height = stageRef.current.offsetHeight;
-    const top = window.scrollY + trackRef.current.getBoundingClientRect().top + (INTRO + HOLD * (index + 0.6)) * height;
+    const top = window.scrollY + trackRef.current.getBoundingClientRect().top + (INTRO + HOLD * (index + (ORBIT ? 0.04 : 0.6))) * height;   // in the draft, where the strong ring has just touched its dot
     window.scrollTo({top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   };
 
@@ -282,6 +283,7 @@ export default function ProcessSection() {
         </p>}
         <div className="process-marks" aria-hidden="true"/>
         {ORBIT && <OrbitWords label={text.sections.process} steps={text.steps} about={text.stepAbout} active={active}/>}
+        {ORBIT && <OrbitArrows steps={text.steps} active={active} goTo={goTo}/>}
         <div ref={dialRef} className="process-dial">
           {ORBIT ? <OrbitDisc steps={text.steps} active={active} goTo={goTo}>
           <div className="process-object">
