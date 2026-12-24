@@ -140,7 +140,7 @@ export default function ProcessSection() {
     const orbit = ORBIT ? createOrbit(stage, dial, title) : null, stopLight = ORBIT ? runLight(stage, dial) : null;
     let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0, gone = 0, left = 0, breathed = -Infinity;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
-    try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
+    try { curtain = createProcessCurtain(canvas, ORBIT); } catch (error) { canvas.hidden = true; }
 
     const read = () => {
       const height = stage.offsetHeight, top = -track.getBoundingClientRect().top;

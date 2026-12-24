@@ -8,7 +8,7 @@ const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAGMENT = `
 precision highp float;
 uniform vec2 uSize;
-uniform float uLine, uOpen, uFull, uOff, uBeam, uTime;
+uniform float uLine, uOpen, uFull, uOff, uBeam, uTime, uStudio;
 
 float bell(float d,float w){return exp(-d*d/(w*w));}
 float hash(vec2 p){
@@ -32,9 +32,20 @@ void main(){
   band=mix(band,exp(-pow(v/.0022,2.))+.30*exp(-v/.016),1.-smoothstep(0.,.22,uOpen));
   float across=mix(.30,.60,smoothstep(0.,.95,u));
   float drawn=smoothstep(uLine*1.25,uLine*1.25-.25,u);
-  float light=band*mix(.92*exp(-pow(u/.85,2.)),across,smoothstep(0.,.3,uOpen))*drawn*mix(1.,.6,uFull)*(1.-uOff);
-  light*=1.-.55*uFull*exp(-pow((gl_FragCoord.y/uSize.y-.5)/.24,2.)-pow(u/.8,2.));   // darker behind the headline, in the middle
-  vec3 c=vec3(.004)+vec3(.975,.985,1.)*light;
+  float field=across*mix(1.,.6,uFull)*(1.-.55*uFull*exp(-pow((gl_FragCoord.y/uSize.y-.5)/.24,2.)-pow(u/.8,2.)));   // darker behind the headline, in the middle
+  if(uStudio>0.){
+    // Two soft lamps out at the sides, the left one higher and brighter: from pale grey over many steps down to nearly black.
+    vec2 p=vec2(gl_FragCoord.x/uSize.x*2.-1.,gl_FragCoord.y/uSize.y-.5);
+    float sway=.03*sin(uTime*.21);
+    // On a narrow screen the headline reaches to the sides, so there they stand above and below it, slantwise.
+    float narrow=smoothstep(1.35,.75,uSize.x/uSize.y);
+    vec4 left=mix(vec4(-1.12,.13,.58,.62),vec4(-.75,.46,1.05,.27),narrow),right=mix(vec4(1.12,-.12,.56,.60),vec4(.85,-.48,1.,.24),narrow);   // xy, reach
+    vec2 l=(p-left.xy-vec2(0.,sway))/left.zw,q=(p-right.xy-vec2(0.,sway))/right.zw;
+    float lamps=.80*exp(-dot(l,l))+.62*exp(-dot(q,q));
+    field=mix(across*1.12,.012+lamps,uFull);
+  }
+  float light=band*mix(.92*exp(-pow(u/.85,2.)),field,smoothstep(0.,.3,uOpen))*drawn*(1.-uOff);
+  vec3 c=vec3(.004)+mix(vec3(.975,.985,1.),vec3(1.),uStudio)*light;
 
   /* the beam: white on its way in, a fan of colours on its way out */
   if(uBeam>0.){
@@ -78,7 +89,8 @@ function link(gl, fragment) {
   return program;
 }
 
-export function createProcessCurtain(canvas) {
+/** studio: the light of the draft orbit, with more contrast than that of the dial */
+export function createProcessCurtain(canvas, studio = false) {
   const gl = canvas.getContext('webgl', {alpha: true, premultipliedAlpha: true, antialias: false, depth: false});
   if (!gl) throw new Error('WebGL is not available');
   const program = link(gl, FRAGMENT);
@@ -88,7 +100,8 @@ export function createProcessCurtain(canvas) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const at = Object.fromEntries(['uSize', 'uLine', 'uOpen', 'uFull', 'uOff', 'uBeam', 'uTime'].map(name => [name, gl.getUniformLocation(program, name)]));
+  const at = Object.fromEntries(['uSize', 'uLine', 'uOpen', 'uFull', 'uOff', 'uBeam', 'uTime', 'uStudio'].map(name => [name, gl.getUniformLocation(program, name)]));
+  gl.uniform1f(at.uStudio, studio ? 1 : 0);
   let edge = null, scale = 1;   // the light in the disc: made when it is first needed
   const drawLens = ({on, radius, fill, rim}, time) => {
     if (!edge) {
