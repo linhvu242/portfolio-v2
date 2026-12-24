@@ -2,8 +2,8 @@
  * What the mouse does to the page, as if a small piece of glass lay under it:
  *   large titles   the letters near it go a little soft, take the colours of the glass and bend, see
  *                  glassText.js; not in the Hero, where only the glass that is there bends them
- *   work pictures  bend in the same way in the shader of WorkSelection.jsx, from `lens`, inside a
- *                  ring with the word "View"
+ *   work pictures  give way like cloth, see Cloth.jsx, which reads `lens`; a ring with the word "View"
+ *                  stands there in place of the mouse
  * Links and buttons are plain CSS, see glass-hover.css. Touch and reduced motion get none of this.
  */
 import {createGlassText} from './glassText';
@@ -19,8 +19,8 @@ const PAD = 0.3;             // em around its ink while it is coloured, see glas
 // From the middle of the glass outwards; the same colours as SPECTRUM in ProcessSection.jsx.
 const RINGS = [[0, [150, 190, 255]], [0.22, [47, 107, 255]], [0.45, [200, 62, 196]], [0.64, [255, 74, 31]], [0.82, [255, 190, 96]], [1, [255, 255, 255]]];
 
-/** Radius of the ring over a work picture, and of the bend inside it, in heights of the picture. */
-export const VIEW = 0.22;
+/** Radius of the ring over a work picture, in heights of the picture. */
+const VIEW = 0.22;
 
 /** The glass in window px, trailing the mouse a little. `media` is the work picture under it, if any;
     `pull` is how far the mouse is ahead, 0 to 0.7. */
