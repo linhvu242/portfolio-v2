@@ -23,6 +23,7 @@ import TypeSettingsPanel from './TypeSettingsPanel';
 import {TUNE_PAGE} from './tuning';
 import {startType} from './typeSettings';
 import {navigate, usePage} from './pageTransition';
+import './bua';
 
 const HeroPreview = lazy(() => import('./hero-preview'));
 const ClickSoundPicker = lazy(() => import('./ClickSoundPicker'));
