@@ -12,9 +12,8 @@
 .is-viewing .cursor-line-trail{opacity:0}
 .is-viewing .work-design-media{cursor:none}
 
-/* Links and buttons: a rule opens from the middle, the label keeps its colour. */
+/* Links and buttons: no line on hover. Reached with the keyboard, a rule opens from the middle so the place is seen. */
 .glass-line{position:relative;display:inline-block}
 .glass-line:after{content:'';position:absolute;left:0;right:0;bottom:-.12em;height:max(1px,.05em);background:currentColor;transform:scaleX(0);transition:transform .6s var(--reveal-ease)}
-@media(hover:hover) and (pointer:fine){.glass-link:hover .glass-line:after{transform:none;transition:transform .3s cubic-bezier(.2,.7,.2,1)}}
 .glass-link:focus-visible .glass-line:after{transform:none}
 @media(prefers-reduced-motion:reduce){.glass-line:after{transition:none!important}}
