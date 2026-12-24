@@ -1,9 +1,12 @@
 /*
- * The type of the whole page: four text styles, and "Works". Every section takes its text from here, and the panel
+ * The type of the whole page: four levels of text, and "Works". The smallest has four groups, each with its own numbers. Every section takes its text from here, and the panel
  * "Cài đặt chữ" (TypeSettingsPanel.jsx) changes these numbers live. New values for everyone are written in here.
  *
  *            desktop   phone (and windows under 960 px)
- *   body         16       16    everything that is no title: texts, menus, labels
+ *   body         16       16    descriptions
+ *   label        16       16    names of sections and facts, marks: (Experience), RELEASE, [A]
+ *   info         16       16    the facts themselves: 2025, a company, the time
+ *   action       16       16    what is clicked: menus, buttons, links
  *   sub          24       20    small titles, and the introduction of the Hero on a phone
  *   section      48       32
  *   large        80       44
@@ -17,6 +20,12 @@
 :root{
   --font-body:"Google Sans Flex Variable",Arial,sans-serif;
   --weight-body:400; --size-body:16; --phone-body:16; --lines-body:1.6; --spacing-body:0;
+  --font-label:"Google Sans Flex Variable",Arial,sans-serif;
+  --weight-label:400; --size-label:16; --phone-label:16; --lines-label:1.6; --spacing-label:0;
+  --font-info:"Google Sans Flex Variable",Arial,sans-serif;
+  --weight-info:400; --size-info:16; --phone-info:16; --lines-info:1.6; --spacing-info:0;
+  --font-action:"Google Sans Flex Variable",Arial,sans-serif;
+  --weight-action:400; --size-action:16; --phone-action:16; --lines-action:1.6; --spacing-action:0;
   --font-sub:"Arimo Variable",Arimo,Arial,sans-serif;
   --weight-sub:500; --size-sub:24; --phone-sub:20; --lines-sub:1.4; --spacing-sub:0;
   --font-section:"Arimo Variable",Arimo,Arial,sans-serif;
@@ -27,12 +36,18 @@
   --weight-display:500; --size-display:200; --phone-display:64; --spacing-display:-3.7;
 
   --track-body:calc(1em*var(--spacing-body)/var(--size-body));
+  --track-label:calc(1em*var(--spacing-label)/var(--size-label));
+  --track-info:calc(1em*var(--spacing-info)/var(--size-info));
+  --track-action:calc(1em*var(--spacing-action)/var(--size-action));
   --track-sub:calc(1em*var(--spacing-sub)/var(--size-sub));
   --track-section:calc(1em*var(--spacing-section)/var(--size-section));
   --track-large:calc(1em*var(--spacing-large)/var(--size-large));
   --track-display:calc(1em*var(--spacing-display)/var(--size-display));
 
   --text-body:calc(1px*var(--phone-body));
+  --text-label:calc(1px*var(--phone-label));
+  --text-info:calc(1px*var(--phone-info));
+  --text-action:calc(1px*var(--phone-action));
   --text-sub:calc(1px*var(--phone-sub));
   --text-section:calc(1px*var(--phone-section));
   --text-large:calc(1px*var(--phone-large));
@@ -43,6 +58,9 @@
      smaller by as much, so on the screen it always has the size given above. "Works" does follow its drawing. */
   :root,.hero-artboard,.work-design-board{
     --text-body:calc(1px*var(--size-body)/var(--board-scale,1));
+    --text-label:calc(1px*var(--size-label)/var(--board-scale,1));
+    --text-info:calc(1px*var(--size-info)/var(--board-scale,1));
+    --text-action:calc(1px*var(--size-action)/var(--board-scale,1));
     --text-sub:calc(1px*var(--size-sub)/var(--board-scale,1));
     --text-section:calc(1px*var(--size-section)/var(--board-scale,1));
     --text-large:calc(1px*var(--size-large)/var(--board-scale,1));

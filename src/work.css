@@ -31,7 +31,7 @@
 .work-design-title, .work-design-count, .work-design-index { position:absolute; margin:0; white-space:nowrap; }
 .work-design-title { top:60px; left:24px; font:var(--weight-display) var(--text-display)/1 var(--font-display);letter-spacing:var(--track-display);--type-style:display; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
 .work-design-count { top:98px; left:968px; font:var(--weight-large) var(--text-large)/.91 var(--font-large);letter-spacing:var(--track-large);--type-style:large; }
-.work-design-index { top:calc(var(--head) - 111px); right:24px; font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body; }
+.work-design-index { top:calc(var(--head) - 111px); right:24px; font:var(--weight-label) var(--text-label)/var(--lines-label) var(--font-label);letter-spacing:var(--track-label);--type-style:label; }
 .work-design-rule { position:absolute; left:0; width:100%; height:1px; pointer-events:none; }
 .work-design-rule-top { top:var(--head); }
 .work-design-rule-bottom { top:calc(var(--head) + 616px); }
@@ -48,8 +48,8 @@
 .work-design-info p { margin:0; text-wrap:pretty; color:#9a9a9d; font-size:var(--text-body); line-height:var(--lines-body); }
 .work-design-info dl { display:flex; flex-direction:column; gap:14px; margin:0; font-size:var(--text-body); line-height:var(--lines-body); }
 .work-design-info dl div { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.work-design-info dt { color:#9a9a9d; font-size:var(--text-body); line-height:var(--lines-body); }
-.work-design-info dd { margin:0; color:#fff; text-align:right; }
+.work-design-info dt { color:#9a9a9d; font:var(--weight-label) var(--text-label)/var(--lines-label) var(--font-label);letter-spacing:var(--track-label);--type-style:label; }
+.work-design-info dd { margin:0; color:#fff; text-align:right; font:var(--weight-info) var(--text-info)/var(--lines-info) var(--font-info);letter-spacing:var(--track-info);--type-style:info; }
 .work-design-gallery { position:absolute; left:0; width:944px; top:var(--head); height:616px; overflow:clip; }
 .work-design-track { position:absolute; left:-728px; top:0; display:flex; width:max-content; height:100%; will-change:transform; }
 .work-design-card {

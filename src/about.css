@@ -4,7 +4,7 @@
 .about-page :is(a,button){color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
 .about-page :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px}
 
-.about-bar{position:relative;height:max(54px,calc(61*var(--u)));font-size:var(--text-body);line-height:var(--lines-body)}
+.about-bar{position:relative;height:max(54px,calc(61*var(--u)));font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action}
 .about-bar:after{content:'';position:absolute;inset:auto 0 0;height:1px;background:var(--line);animation:draw-x var(--reveal-rule) var(--reveal-ease) both}
 .about-bar:before{content:'';position:absolute;top:0;bottom:0;left:calc(944*var(--u));width:1px;background:var(--line);animation:draw-y var(--reveal-rule) var(--reveal-ease) both}
 .about-bar>*{position:absolute;top:44.3%;translate:0 -50%}
@@ -21,15 +21,15 @@
 .about-text section+section{margin-top:calc(21*var(--u))}
 .about-text .about-intro{padding-top:0}
 .about-text section+section:before{content:'';position:absolute;inset:0 0 auto;height:1px;background:var(--line);opacity:0}
-.about-page .about-label{color:#8a8a8a;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body}
+.about-page .about-label{color:#8a8a8a;font:var(--weight-label) var(--text-label)/var(--lines-label) var(--font-label);letter-spacing:var(--track-label);--type-style:label}
 .about-page .about-lead{margin:calc(12*var(--u)) 0;font:var(--weight-sub) var(--text-sub)/var(--lines-sub) var(--font-sub);letter-spacing:var(--track-sub);--type-style:sub;text-wrap:pretty}
-.about-page .about-cv{display:inline-block;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;transition:text-underline-offset .3s var(--reveal-ease)}
+.about-page .about-cv{font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action;display:inline-block;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;transition:text-underline-offset .3s var(--reveal-ease)}
 .about-entry{display:grid;gap:max(4px,calc(8*var(--u)));margin-top:calc(21*var(--u))}
-.about-entry-name{font:var(--weight-sub) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body}
+.about-entry-name{font:var(--weight-sub) var(--text-info)/var(--lines-info) var(--font-info);letter-spacing:var(--track-info);--type-style:info}
 .about-entry-row{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.about-entry-role{font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body}
+.about-entry-role{font:var(--weight-info) var(--text-info)/var(--lines-info) var(--font-info);letter-spacing:var(--track-info);--type-style:info}
 h3.about-entry-role{font-weight:var(--weight-sub)}   /* names stand out from their text by the weight of the titles */
-.about-entry-years{flex:none;color:#8a8a8a;font-size:var(--text-body);line-height:var(--lines-body)}
+.about-entry-years{flex:none;color:#8a8a8a;font:var(--weight-info) var(--text-info)/var(--lines-info) var(--font-info);letter-spacing:var(--track-info);--type-style:info}
 .about-skills{margin-top:calc(12*var(--u))}
 .about-schools{display:grid;gap:calc(14*var(--u));margin-top:calc(21*var(--u))}
 .about-schools .about-entry{gap:calc(4*var(--u));margin:0}
@@ -58,7 +58,7 @@ h3.about-entry-role{font-weight:var(--weight-sub)}   /* names stand out from the
   .about-text section{padding-top:20px}
   .about-text section+section{margin-top:24px}
   .about-page .about-lead{margin:12px 0 8px}
-  .about-page .about-cv{padding-block:12px}
+  .about-page .about-cv{font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action;padding-block:12px}
   .about-entry{gap:6px;margin-top:20px}
   .about-skills{display:grid;gap:6px;margin-top:12px}
   .about-schools{gap:16px;margin-top:16px}

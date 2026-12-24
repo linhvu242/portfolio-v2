@@ -11,6 +11,7 @@ import {isCompact} from './useCompact';
 import SiteMenu from './SiteMenu';
 import './hero.css';
 import './glass-hover.css';
+import {TEXTS} from './typeSettings';
 
 
 const LIQUID_GLASS_IMAGE = '/media/hero-glass-cube.webp';
@@ -189,22 +190,23 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   const action = actionById[layer.id];
   const isIntro = layer.id === INTRO;
   const isLogo = layer.id === '789:1274';
+  // A style of type.css. The logo is a mark and keeps its own font.
+  const text = TEXTS[NAMES[layer.id]];
+  const kind = compact && text?.phone || text?.style;
   // The drawing sets its lines at 1. The sizes and line heights in use are those of type.css, on the same spot.
   const fit = isIntro && !compact ? fittingSize(layer.text.trim().length, height-431).toFixed(2) : 0;
   const size = isIntro ? `min(var(--text-section), ${fit}px)`   // stays clear of the bottom row on a short window
-    : isLogo ? `${layer.size}px` : 'var(--text-body)';
-  const line = isIntro ? 'var(--lines-section)' : isLogo ? 1 : 'var(--lines-body)';
+    : isLogo ? `${layer.size}px` : `var(--text-${kind})`;
+  const line = isIntro ? 'var(--lines-section)' : isLogo ? 1 : `var(--lines-${kind})`;
   // The intro hangs from its first line; the others keep the middle of their line, whatever the size.
   const drop = isIntro ? `(${line} - 1)*${size}/2` : `${line}*${size}/2 - ${layer.size/2}px`;
   // Another tag chosen in the panel brings its own size (--tag-size), and keeps the place.
-  const place = drop.replaceAll('var(--text-body)', 'var(--tag-size,var(--text-body))').replaceAll('var(--lines-body)', 'var(--tag-lines,var(--lines-body))');
+  const place = drop.replaceAll(`var(--text-${kind})`, `var(--tag-size,var(--text-${kind}))`).replaceAll(`var(--lines-${kind})`, `var(--tag-lines,var(--lines-${kind}))`);
   const isLiveTime = layer.id === '789:1247';
   const isRight = ['789:1219','789:1246'].includes(layer.id);   // these end at the right margin, whatever the size
   const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);
-  // A style of type.css. The logo is a mark and keeps its own font.
-  const kind = !isIntro ? 'body' : compact ? 'sub' : 'section';
   const type = isLogo ? {fontFamily:'"Arimo Variable", Arial, sans-serif', fontWeight:500}
-    : {fontFamily:`var(--font-${kind})`, fontWeight:`var(--weight-${kind})`, letterSpacing:`var(--track-${kind})`, '--type-style':kind};
+    : {fontFamily:`var(--font-${kind})`, fontWeight:`var(--weight-${kind})`, letterSpacing:`var(--track-${kind})`, '--type-style':kind, '--own-size':`var(--text-${kind})`};
   const leading = layer.text.match(/^ +/)?.[0].length || 0;
   const color = colorOf(layer.segments[0]?.fill[0]);
   // On a phone the stylesheet places and sizes the text.

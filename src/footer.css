@@ -7,12 +7,12 @@
 
 .site-footer-main{flex:1;position:relative;padding:min(calc(133.5*var(--u)),14.83svh) calc(26*var(--u)) calc(24*var(--u))}
 .site-footer-pitch h2{margin:0 0 calc(34*var(--u));width:5.59em;font:var(--weight-large) var(--text-large)/var(--lines-large) var(--font-large);letter-spacing:var(--track-large);--type-style:large}
-.site-footer .site-footer-start{display:inline-flex;align-items:center;gap:10px;padding:6px;border-radius:2px;background:#fff;color:#000;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body;transition:background .2s}
+.site-footer .site-footer-start{display:inline-flex;align-items:center;gap:10px;padding:6px;border-radius:2px;background:#fff;color:#000;font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action;transition:background .2s}
 .site-footer-start img{display:block}
 /* Starts at 968 of 1440 as drawn; a wider fallback font grows to the left instead of off the page. */
 .site-footer-contact{position:absolute;right:calc(24*var(--u));min-width:calc(448*var(--u));top:calc(min(133.5*var(--u),14.83svh) + 37*var(--u));display:flex;flex-direction:column;align-items:flex-start;gap:calc(8*var(--u));font-style:normal}
 .site-footer p{margin:0}
-.site-footer-contact p{color:#666}
+.site-footer-contact p{color:#666;font:var(--weight-label) var(--text-label)/var(--lines-label) var(--font-label);letter-spacing:var(--track-label);--type-style:label}
 .site-footer-contact a{font:var(--weight-section) var(--text-section)/var(--lines-section) var(--font-section);letter-spacing:var(--track-section);--type-style:section;white-space:nowrap}
 
 /* Where the cube of the Process section comes to rest, see footerFall.js. */
@@ -38,7 +38,8 @@
 .site-footer .site-footer-contact>:nth-child(3){--wait:1.08s}
 .site-footer-bar>*{--wait:1.4s}
 
-.site-footer-bar{display:flex;justify-content:space-between;white-space:nowrap;font-size:var(--text-body);line-height:var(--lines-body)}
+.site-footer-bar{display:flex;justify-content:space-between;white-space:nowrap;font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action}
+.site-footer-bar p{font:var(--weight-info) var(--text-info)/var(--lines-info) var(--font-info);letter-spacing:var(--track-info);--type-style:info}
 .site-footer-bar>*{display:flex;align-items:center;padding:8px calc(16*var(--u))}
 .site-footer-bar nav{gap:calc(47*var(--u));padding-left:calc(25*var(--u))}
 .site-footer-bar div{gap:calc(68*var(--u))}

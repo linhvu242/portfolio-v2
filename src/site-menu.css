@@ -17,11 +17,11 @@ html:has(.site-menu[open]){overflow-y:hidden}
 .site-menu-bar{flex:none;display:flex;align-items:center;justify-content:space-between;height:53px;padding:0 16px;border-bottom:1px solid #343434}
 .site-menu-bar svg{width:17px}
 .site-menu nav{padding:12px 16px}
-.site-menu nav a{display:block;padding:12px 0;color:#fff;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body;text-decoration:none}
+.site-menu nav a{display:block;padding:12px 0;color:#fff;font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action;text-decoration:none}
 .site-menu nav a[aria-current]{color:#666}
 .site-menu a:focus-visible,.site-menu-language button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .site-menu-language{display:flex;gap:16px;margin-top:auto;padding:12px 16px 24px}
-.site-menu .site-menu-language button{padding:12px 0;color:#8a8a8a;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body}
+.site-menu .site-menu-language button{padding:12px 0;color:#8a8a8a;font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action}
 .site-menu .site-menu-language button[aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:4px}
 
 /* Opens from the top, and the links come in one after the other. Browsers without @starting-style just show it. */

@@ -1,11 +1,12 @@
-import React, {useEffect, useRef, useState, useSyncExternalStore} from 'react';
+import React, {useEffect, useId, useRef, useState, useSyncExternalStore} from 'react';
 import {createPortal} from 'react-dom';
-import {FONTS, STYLES, TAGS, TEXTS, WEIGHTS, getType, isChanged, resetType, setType, subscribeType, tagNote, tagOf} from './typeSettings';
+import {FONTS, STYLES, TAGS, TEXTS, WEIGHTS, badgeOf, getType, isChanged, resetType, setType, subscribeType, tagNote, tagOf} from './typeSettings';
 import useCompact from './useCompact';
 import './glass-settings.css';
 import './type-settings.css';
 
-const TITLES = STYLES.filter(({key}) => key !== 'body').map(({key}) => `--font-${key}`);
+const FONT_SETS = [['Font mọi tiêu đề', false], ['Font chữ nhỏ', true]]
+  .map(([label, wanted]) => [label, STYLES.filter(({small = false}) => small === wanted).map(({key}) => `--font-${key}`)]);
 
 const PAGES = ['Trang chủ', 'Trang About', 'Cả hai trang'];
 const sizeOfTag = (tag, values, compact) => values[`--${compact ? 'phone' : 'size'}-${TAGS[tag].style}`];
@@ -19,7 +20,6 @@ export default function TypeSettingsPanel() {
   const [hover, setHover] = useState(false);
   const [note, setNote] = useState('');
   const change = (name, value) => { setType({[name]: value}); setNote(''); };
-  const titleFont = TITLES.every(name => values[name] === values[TITLES[0]]) ? values[TITLES[0]] : '';
   const warning = tagNote();
   const copy = async () => {
     const text = JSON.stringify(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== '')), null, 2);   // of the tags only the chosen ones
@@ -35,13 +35,16 @@ export default function TypeSettingsPanel() {
     {hover && <HoverTag compact={compact} values={values}/>}
     <div className="glass-settings type-settings" data-lenis-prevent>
       {open && <div id="type-settings-panel" className="glass-settings-panel" role="group" aria-label="Cài đặt chữ">
-        <label className="type-settings-font">
-          Font mọi tiêu đề
-          <select value={titleFont} onChange={event => { setType(Object.fromEntries(TITLES.map(name => [name, event.target.value]))); setNote(''); }}>
-            {!titleFont && <option value="" disabled>Nhiều font</option>}
-            {FONTS.map(font => <option key={font}>{font}</option>)}
-          </select>
-        </label>
+        {FONT_SETS.map(([label, names]) => {
+          const shared = names.every(name => values[name] === values[names[0]]) ? values[names[0]] : '';
+          return <label key={label} className="type-settings-font">
+            {label}
+            <select value={shared} onChange={event => { setType(Object.fromEntries(names.map(name => [name, event.target.value]))); setNote(''); }}>
+              {!shared && <option value="" disabled>Nhiều font</option>}
+              {FONTS.map(font => <option key={font}>{font}</option>)}
+            </select>
+          </label>;
+        })}
         <fieldset>
           <legend>Kiểu chữ</legend>
           {STYLES.map(({key, name, size, phone, lines = true}) => <details key={key}>
@@ -49,7 +52,7 @@ export default function TypeSettingsPanel() {
               <span>{name}</span>
               <span className="type-settings-now">{WEIGHTS[values[`--weight-${key}`]]} · {values[`--${compact ? 'phone' : 'size'}-${key}`]}px</span>
             </summary>
-            <ul>{Object.keys(TEXTS).filter(id => tagOf(id, compact).style === key).map(id => <li key={id}><b data-tag={tagOf(id).tag}>{tagOf(id).tag}</b>{TEXTS[id].name}</li>)}</ul>
+            <ul>{Object.keys(TEXTS).filter(id => tagOf(id, compact).style === key).map(id => <li key={id}><b data-tag={tagOf(id).tag}>{badgeOf(tagOf(id).tag)}</b>{TEXTS[id].name}</li>)}</ul>
             <div className="type-settings-pair">
               <label>Font<select data-changed={isChanged(`--font-${key}`)} value={values[`--font-${key}`]} onChange={event => change(`--font-${key}`, event.target.value)}>
                 {FONTS.map(font => <option key={font}>{font}</option>)}
@@ -74,8 +77,8 @@ export default function TypeSettingsPanel() {
               {Object.entries(TEXTS).filter(([, text]) => text.page === page).map(([id, {name, tag}]) => <label key={id} className="type-settings-tag">
                 {name}
                 <select data-changed={isChanged(`tag:${id}`)} value={values[`tag:${id}`]} onChange={event => change(`tag:${id}`, event.target.value)}>
-                  <option value="">{tag} (như cũ)</option>
-                  {Object.keys(TAGS).map(choice => <option key={choice} value={choice}>{choice}, cỡ {sizeOfTag(choice, values, compact)}</option>)}
+                  <option value="">{badgeOf(tag)} (như cũ)</option>
+                  {Object.keys(TAGS).map(choice => <option key={choice} value={choice}>{badgeOf(choice)}, cỡ {sizeOfTag(choice, values, compact)}</option>)}
                 </select>
               </label>)}
             </React.Fragment>)}
@@ -105,6 +108,7 @@ export default function TypeSettingsPanel() {
 function Row({name, label, here, range: [min, max], step, unit, times = 1, values, onChange}) {
   const value = Number((values[name] * times).toFixed(2));   // in the unit of the field
   const save = number => onChange(name, Number((number / times).toFixed(4)));
+  const id = useId();
   const [typing, setTyping] = useState(null);   // what stands in the field while it is no size yet
   const type = event => {
     const text = event.target.value, number = Number(text);
@@ -113,10 +117,10 @@ function Row({name, label, here, range: [min, max], step, unit, times = 1, value
     if (fits) save(number);
   };
   return <div className="glass-settings-row" data-changed={isChanged(name)}>
-    <label htmlFor={`type${name}`}>{label}{here ? '' : ' (không thấy ở cỡ màn hình này)'}</label>
+    <label htmlFor={id}>{label}{here ? '' : ' (không thấy ở cỡ màn hình này)'}</label>
     <span><input type="number" aria-label={`${label}, nhập số`} min={min} max={max} step={step} value={typing ?? value}
       onChange={type} onBlur={() => setTyping(null)}/>{unit}</span>
-    <input id={`type${name}`} type="range" min={min} max={max} step={step} value={value}
+    <input id={id} type="range" min={min} max={max} step={step} value={value}
       onChange={event => { setTyping(null); save(Number(event.target.value)); }}/>
   </div>;
 }
@@ -127,41 +131,62 @@ const sizeOf = css => Number((parseFloat(css.fontSize) * (parseFloat(css.getProp
 /** Not while it waits to come in, or is gone. */
 const isSeen = text => text.checkVisibility?.({opacityProperty: true, visibilityProperty: true}) !== false && text.querySelector('.process-letter')?.style.opacity !== '0';
 
-/* A label on every text on the screen: over a heading with its size, and only the tag, beside it, for the rest. */
+const range = document.createRange();
+/** Where the words are; the element itself can be wider. */
+function boxOf(text) {
+  // The letters that come in one by one have wide margins of their own, see .soft-grain.
+  if (text.matches('.soft-wordmark') || text.querySelector('.soft-grain')) return text.getBoundingClientRect();
+  range.selectNodeContents(text);
+  return range.getBoundingClientRect();
+}
+
+/* A label with the tag and size on every text on the screen, beside it where it covers no other text. */
 function HeadingTags() {
   const ref = useRef(null);
   useEffect(() => {
-    const labels = new Map();
+    const labels = new Map();   // text: {node, words, width}
     let frame = 0;
     const draw = () => {
-      const seen = new Set();
+      const seen = new Map();
       document.querySelectorAll('#root :is([data-text],h1.sr-only)').forEach(text => {
         // The H1 of the home page is only there to be read out; what is seen of it is the drawing.
         const drawing = text.matches('h1.sr-only') && text.parentElement.querySelector('.soft-wordmark');
-        const box = (drawing || text).getBoundingClientRect();
+        const box = boxOf(drawing || text);
         if (!box.width || box.bottom < 0 || box.top > window.innerHeight || box.right < 0 || box.left > window.innerWidth) return;
         if (!drawing && !isSeen(text)) return;
-        seen.add(text);
-        let label = labels.get(text);
-        if (!label) {
-          label = document.createElement('span');
-          ref.current.append(label);
-          labels.set(text, label);
-        }
         const tag = drawing ? 'H1' : tagOf(text.dataset.text).tag;
-        const words = tag === 'P' ? 'P' : `${tag} · ${drawing ? 'hình vẽ' : `${sizeOf(getComputedStyle(text))}px`}`;
-        label.dataset.tag = tag;
-        if (label.textContent !== words) label.textContent = words;
-        label.style.transform = `translate(${Math.max(0, tag === 'P' ? box.left - 20 : box.left).toFixed(1)}px,${Math.max(0, tag === 'P' ? box.top : box.top - 20).toFixed(1)}px)`;
+        seen.set(text, {box, tag, words: `${badgeOf(tag)} · ${drawing ? 'hình vẽ' : `${sizeOf(getComputedStyle(text))}px`}`});
       });
-      labels.forEach((label, text) => { if (!seen.has(text)) { label.remove(); labels.delete(text); } });
+      labels.forEach(({node}, text) => { if (!seen.has(text)) { node.remove(); labels.delete(text); } });
+      seen.forEach(({tag, words}, text) => {
+        if (labels.get(text)?.words === words) return;
+        const node = labels.get(text)?.node ?? ref.current.appendChild(document.createElement('span'));
+        node.dataset.tag = tag;
+        node.textContent = words;
+        labels.set(text, {node, words, width: node.offsetWidth});
+      });
+      const placed = [];
+      seen.forEach(({box}, text) => {
+        const {node, width} = labels.get(text);
+        const isFree = ([x, y]) => {
+          const hits = (other, inset) => x < other.right && x + width > other.left && y < other.bottom - inset && y + LABEL > other.top + inset;
+          if (x < 0 || x + width > window.innerWidth || placed.some(other => hits(other, 0))) return false;
+          for (const [other, {box: words}] of seen) if (other !== text && hits(words, 4)) return false;   // a line has some air above and below
+          return true;
+        };
+        const spots = [[box.left, box.top - LABEL], [box.right - width, box.top - LABEL], [box.right + 6, box.top + 3], [box.left - width - 6, box.top + 3], [box.left, box.bottom]];
+        const [x, y] = spots.find(isFree) ?? [Math.max(0, Math.min(window.innerWidth - width, box.left)), box.top - LABEL];
+        placed.push({left: x, right: x + width, top: y, bottom: y + LABEL});
+        node.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      });
       frame = requestAnimationFrame(draw);
     };
     draw();
-    return () => { cancelAnimationFrame(frame); labels.forEach(label => label.remove()); };
+    return () => { cancelAnimationFrame(frame); labels.forEach(({node}) => node.remove()); };
   }, []);
   return <div ref={ref} className="heading-tags" aria-hidden="true"/>;
 }
+const LABEL = 16;   // px, the height of a label in type-settings.css
 
 /* The text under the mouse, framed, with its tag and style; a click on it opens the choice of tags. Found by its place
    and not as the target of the mouse: the letters of the titles let the mouse through, and the cube lies over the text. */
@@ -177,14 +202,7 @@ function HoverTag({compact, values}) {
   useEffect(() => {
     const frame = frameRef.current, label = labelRef.current;
     const mouse = {x: -1, y: -1};
-    const range = document.createRange();
     let waiting = 0;
-    const boxOf = text => {
-      // The letters that come in one by one have wide margins of their own, see .soft-grain.
-      if (text.matches('.soft-wordmark') || text.querySelector('.soft-grain')) return text.getBoundingClientRect();
-      range.selectNodeContents(text);
-      return range.getBoundingClientRect();
-    };
     const find = () => {
       if (document.querySelector('dialog[open]')) return null;   // it lies over the labels; its texts are in the list of the panel
       let found = null, least = Infinity;
@@ -209,7 +227,7 @@ function HoverTag({compact, values}) {
       if (id) {
         const {tag, style: key} = tagOf(id, compact), css = getComputedStyle(text), now = getType();
         label.dataset.tag = tag;
-        label.textContent = [`${tag} · ${TAGS[tag].name}`, STYLES.find(style => style.key === key).name,
+        label.textContent = [TAGS[tag].badge ?? `${tag} · ${TAGS[tag].name}`, ...TAGS[tag].style === key ? [] : [`cỡ của ${STYLES.find(style => style.key === key).name}`],
           `${now[`--font-${key}`]} ${WEIGHTS[css.fontWeight] ?? css.fontWeight} ${key === 'display' ? sizeOf(css) : now[`--${compact ? 'phone' : 'size'}-${key}`]}px`].join('  |  ');   // "Works" follows the window
       } else {
         const title = text.closest('.hero-artboard');
@@ -244,11 +262,11 @@ function HoverTag({compact, values}) {
       event.preventDefault();
       event.stopPropagation();
       if (!text.dataset.text) { setPicked(null); return; }
-      const box = boxOf(text), high = 280;   // px of the card, with its note
+      const box = boxOf(text), high = 480;   // px of the card, with its note
       // Beside the open panel, or over it where there is no room, as on a phone.
       const panel = document.querySelector('#type-settings-panel')?.getBoundingClientRect().right ?? 0;
-      const left = panel + 296 < window.innerWidth ? panel + 8 : 8;
-      setPicked({text, id: text.dataset.text, x: Math.max(left, Math.min(window.innerWidth - 288, box.left - 4)),
+      const left = panel + 316 < window.innerWidth ? panel + 8 : 8;
+      setPicked({text, id: text.dataset.text, x: Math.max(left, Math.min(window.innerWidth - 308, box.left - 4)),
         y: Math.max(8, box.bottom + 8 + high < window.innerHeight ? box.bottom + 8 : box.top - 8 - high > 0 ? box.top - 8 - high : window.innerHeight - high - 8)});
     };
     const key = event => { if (event.key === 'Escape') setPicked(null); };
@@ -281,16 +299,19 @@ function HoverTag({compact, values}) {
     setPicked(null);
   };
   const chosen = picked && values[`tag:${picked.id}`], text = picked && TEXTS[picked.id], warning = tagNote();
+  const own = picked && STYLES.find(({key}) => key === tagOf(picked.id, compact).style);
   return <>
     <div className="heading-tags hover-tag" aria-hidden="true"><i ref={frameRef} hidden/><span ref={labelRef} hidden/></div>
     {picked && <div ref={cardRef} tabIndex={-1} className="glass-settings type-picker" role="dialog" aria-label={`Chọn thẻ cho ${text.name}`} style={{left: picked.x, top: picked.y}}>
       <div className="type-picker-head"><strong>{text.name}</strong><button type="button" aria-label="Đóng" onClick={() => setPicked(null)}>×</button></div>
       <div className="type-picker-tags">
         {Object.entries(TAGS).map(([tag, {name}]) => <button key={tag} type="button" aria-pressed={chosen === tag} onClick={() => setType({[`tag:${picked.id}`]: tag})}>
-          <b data-tag={tag}>{tag}</b><span>{name}</span><span>{sizeOfTag(tag, values, compact)}px</span>
+          <b data-tag={tag}>{badgeOf(tag)}</b><span>{name}</span><span>{sizeOfTag(tag, values, compact)}px</span>
         </button>)}
       </div>
-      <button type="button" className="type-picker-reset" aria-pressed={!chosen} onClick={() => setType({[`tag:${picked.id}`]: ''})}>Như cũ ({text.tag}, {STYLES.find(style => style.key === (compact && text.phone || text.style)).name.toLowerCase()})</button>
+      <button type="button" className="type-picker-reset" aria-pressed={!chosen} onClick={() => setType({[`tag:${picked.id}`]: ''})}>Như cũ ({badgeOf(text.tag)}, {values[`--${compact ? 'phone' : 'size'}-${compact && text.phone || text.style}`]}px)</button>
+      <Row name={`--${compact ? 'phone' : 'size'}-${own.key}`} label={`Cỡ chữ của cả nhóm ${own.name}`} here range={compact ? own.phone : own.size} step={1} unit="px"
+        values={values} onChange={(name, value) => setType({[name]: value})}/>
       {chosen && warning && <p className="type-settings-warning">{warning}</p>}
       {picked.text.matches('a,button,.about-language') && <button type="button" className="type-picker-follow" onClick={follow}>Bấm nút / mở link này</button>}
     </div>}
