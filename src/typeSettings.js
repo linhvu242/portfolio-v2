@@ -4,7 +4,6 @@
  * be written into type.css for everyone (a font from Google then also has to be added to the project).
  */
 const KEY = 'type-settings-v2';
-const LEVEL = 'type-settings-contact';   // set once the contact of the footer has been given the style of its title
 const DESIGN = 'type-settings-design-1224';   // set once the sizes of the design have taken the place of the saved ones
 const SPLIT = 'type-settings-split';   // set once the saved numbers have been given to the groups below
 
@@ -21,11 +20,11 @@ export const STYLES = [
   {key: 'display', name: 'Chữ Dự án / Works (riêng)', size: [100, 330], phone: [40, 90], lines: false}
 ];
 
-/* Sizes of the design for some texts of a style, on a desktop only; the rest of the style holds for them too. */
+/* Sizes of the design for some texts of a style, on a desktop only where they have no `phone`; the rest of the style holds for them too. */
 export const SIZES = [
   {key: 'nav', name: 'Chữ nhỏ (menu, Hero, bản quyền)', size: [10, 40]},
   {key: 'spec', name: 'Thông số dự án', size: [10, 40]},
-  {key: 'pitch', name: 'Cùng nhau hợp tác', size: [24, 140]}
+  {key: 'links', name: 'Menu lớn cuối trang', size: [24, 120], phone: [20, 64]}
 ];
 
 /* The tags to choose from. A text that gets another one takes the style that goes with it. Below the headings they are
@@ -73,11 +72,10 @@ export const TEXTS = {
   'menu': {name: 'Menu trên cùng', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'},
   'phone-menu': {name: 'Menu mở ra trên điện thoại', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'sound': {name: 'Âm thanh', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
-  'footer-title': {name: 'Cùng nhau hợp tác', page: 'Cả hai trang', tag: 'H2', style: 'large', size: 'pitch'},
-  'footer-start': {name: 'Nút Bắt đầu dự án', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'footer-label': {name: '(Liên hệ)', page: 'Cả hai trang', tag: 'LABEL', style: 'label'},
-  'footer-contact': {name: 'Số điện thoại, email', page: 'Cả hai trang', tag: 'INFO', style: 'large', size: 'section'},
-  'footer-menu': {name: 'Menu cuối trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
+  'footer-contact': {name: 'Số điện thoại, email, LinkedIn', page: 'Cả hai trang', tag: 'INFO', style: 'section'},
+  'footer-menu': {name: 'Menu lớn cuối trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'links'},
+  'footer-time': {name: 'Giờ ở cuối trang', page: 'Cả hai trang', tag: 'INFO', style: 'info', size: 'nav'},
   'footer-note': {name: 'Dòng bản quyền', page: 'Cả hai trang', tag: 'INFO', style: 'info', size: 'nav'},
   'footer-top': {name: 'Về đầu trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'}
 };
@@ -93,7 +91,8 @@ export function tagOf(id, compact = false) {
   const text = TEXTS[id], chosen = changed[`tag:${id}`];
   const style = chosen ? TAGS[chosen].style : compact && text.phone || text.style;
   const designed = !compact && (!chosen || changed[`sized:${id}`]);
-  return {tag: chosen || text.tag, style, size: designed ? text.size ?? text.style : style};   // size: the key of it
+  const own = SIZES.some(({key, phone}) => key === text.size && phone);
+  return {tag: chosen || text.tag, style, size: designed || compact && !chosen && own ? text.size ?? text.style : style};   // size: the key of it
 }
 
 /** What is unusual about the H1s as they are chosen now; nothing is wrong with the look then, only for Google. */
@@ -115,7 +114,7 @@ export const FONTS = [...Object.keys(OWN), ...GOOGLE];
 const FONT_DEFAULTS = Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans Flex' : 'Arimo']));
 export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
-const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.map(({key}) => `--size-${key}`));
+const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.flatMap(({key, phone}) => [`--size-${key}`, ...phone ? [`--phone-${key}`] : []]));
 let defaults = {};
 let changed = {};   // only what differs from the defaults: {'--size-section': 52, '--font-section': 'Inter', 'tag:work-name': 'H2'}
 const listeners = new Set();
@@ -191,13 +190,6 @@ export function startType() {
       }
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(SPLIT, '1');
-    }
-    // The contact is as large as the title beside it, also where one of them had another tag.
-    if (!localStorage.getItem(LEVEL)) {
-      const title = changed['tag:footer-title'];
-      if (title) changed['tag:footer-contact'] = title; else delete changed['tag:footer-contact'];
-      localStorage.setItem(KEY, JSON.stringify(changed));
-      localStorage.setItem(LEVEL, '1');
     }
     // The sizes of the design of December 24 come before the ones set until then. Everything else that was set stays.
     if (!localStorage.getItem(DESIGN)) {

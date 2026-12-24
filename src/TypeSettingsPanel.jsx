@@ -11,11 +11,11 @@ const FONT_SETS = [['Font mọi tiêu đề', false], ['Font chữ nhỏ', true]
 const PAGES = ['Trang chủ', 'Trang About', 'Cả hai trang'];
 const sizeOfTag = (tag, values, compact) => values[`--${compact ? 'phone' : 'size'}-${TAGS[tag].style}`];
 
-/** The size of the title in the footer on the screen where it is smaller than what is set, as SiteFooter.jsx makes it; else 0. */
+/** The size of the contact in the footer on the screen where it is smaller than what is set, as SiteFooter.jsx makes it; else 0. */
 function useFooterSize(set) {
   const [size, setSize] = useState(0);
   useEffect(() => {
-    const title = document.querySelector('.site-footer h2');
+    const title = document.querySelector('.site-footer [data-text=footer-contact]');
     if (!title) return undefined;
     const observer = new ResizeObserver(() => setSize(sizeOf(getComputedStyle(title))));
     observer.observe(title);
@@ -23,7 +23,7 @@ function useFooterSize(set) {
   }, []);
   return size && size < set - .1 ? size : 0;
 }
-const FooterNote = ({size, set}) => <p className="type-settings-warning">Ở cuối trang đang hiện {size}px thay vì {set}px: màn hình này không đủ rộng, nên tiêu đề, số điện thoại và email cùng thu nhỏ để không xuống dòng.</p>;
+const FooterNote = ({size, set}) => <p className="type-settings-warning">Ở cuối trang đang hiện {size}px thay vì {set}px: màn hình này không đủ rộng, nên số điện thoại, email và LinkedIn cùng thu nhỏ để không bị tràn.</p>;
 
 /* The panel that tunes the fonts and sizes of type.css. A tool for the owner, see tuning.js; not translated. */
 export default function TypeSettingsPanel() {
@@ -35,7 +35,7 @@ export default function TypeSettingsPanel() {
   const [note, setNote] = useState('');
   const change = (name, value) => { setType({[name]: value}); setNote(''); };
   const warning = tagNote();
-  const footerStyle = tagOf('footer-title', compact).size, footerSet = values[`--${compact ? 'phone' : 'size'}-${footerStyle}`];
+  const footerStyle = tagOf('footer-contact', compact).size, footerSet = values[`--${compact ? 'phone' : 'size'}-${footerStyle}`];
   const footerSize = useFooterSize(footerSet);
   const copy = async () => {
     const text = JSON.stringify(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== '')), null, 2);   // of the tags only the chosen ones
@@ -83,11 +83,11 @@ export default function TypeSettingsPanel() {
             {lines && <Row name={`--lines-${key}`} label="Giãn dòng" here range={[100, 200]} step={1} unit="%" times={100} values={values} onChange={change}/>}
             <Row name={`--spacing-${key}`} label="Giãn chữ" here range={key === 'display' ? [-15, 15] : [-5, 10]} step={.1} unit="px" values={values} onChange={change}/>
           </details>)}
-          {!compact && SIZES.map(({key, name, size}) => <details key={key}>
-            <summary><span>{name}</span><span className="type-settings-now">{values[`--size-${key}`]}px</span></summary>
-            <ul>{Object.keys(TEXTS).filter(id => tagOf(id).size === key).map(id => <li key={id}><b data-tag={tagOf(id).tag}>{badgeOf(tagOf(id).tag)}</b>{TEXTS[id].name}</li>)}</ul>
-            <Row name={`--size-${key}`} label="Cỡ chữ máy tính" here range={size} step={1} unit="px" values={values} onChange={change}/>
-            {footerSize > 0 && key === footerStyle && <FooterNote size={footerSize} set={footerSet}/>}
+          {SIZES.filter(({phone}) => !compact || phone).map(({key, name, size, phone}) => <details key={key}>
+            <summary><span>{name}</span><span className="type-settings-now">{values[`--${compact ? 'phone' : 'size'}-${key}`]}px</span></summary>
+            <ul>{Object.keys(TEXTS).filter(id => tagOf(id, compact).size === key).map(id => <li key={id}><b data-tag={tagOf(id).tag}>{badgeOf(tagOf(id).tag)}</b>{TEXTS[id].name}</li>)}</ul>
+            <Row name={`--size-${key}`} label="Cỡ chữ máy tính" here={!compact} range={size} step={1} unit="px" values={values} onChange={change}/>
+            {phone && <Row name={`--phone-${key}`} label="Cỡ chữ điện thoại" here={compact} range={phone} step={1} unit="px" values={values} onChange={change}/>}
           </details>)}
           <p className="glass-settings-note">LINGG VU (H1 của trang chủ) và logo là hình vẽ nên không đổi theo bảng này.</p>
         </fieldset>
@@ -332,10 +332,10 @@ function HoverTag({compact, values, footer}) {
           <b data-tag={tag}>{badgeOf(tag)}</b><span>{name}</span><span>{sizeOfTag(tag, values, compact)}px</span>
         </button>)}
       </div>
-      <button type="button" className="type-picker-reset" aria-pressed={!chosen} onClick={() => setType({[`tag:${picked.id}`]: ''})}>Như cũ ({badgeOf(text.tag)}, {values[`--${compact ? 'phone' : 'size'}-${compact ? text.phone || text.style : text.size || text.style}`]}px)</button>
+      <button type="button" className="type-picker-reset" aria-pressed={!chosen} onClick={() => setType({[`tag:${picked.id}`]: ''})}>Như cũ ({badgeOf(text.tag)}, {values[`--${compact ? 'phone' : 'size'}-${compact ? SIZES.some(({key, phone}) => key === text.size && phone) ? text.size : text.phone || text.style : text.size || text.style}`]}px)</button>
       <Row name={`--${compact ? 'phone' : 'size'}-${own.key}`} label={`Cỡ chữ của cả nhóm ${own.name}`} here range={compact ? own.phone : own.size} step={1} unit="px"
         values={values} onChange={(name, value) => setType({[name]: value})}/>
-      {['footer-title', 'footer-contact'].includes(picked.id) && footer}
+      {picked.id === 'footer-contact' && footer}
       {chosen && warning && <p className="type-settings-warning">{warning}</p>}
       {picked.text.matches('a,button,.about-language') && <button type="button" className="type-picker-follow" onClick={follow}>Bấm nút / mở link này</button>}
     </div>}

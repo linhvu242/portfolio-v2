@@ -12,10 +12,10 @@
  *   large        80       44
  *   display     250       64    "Works" only
  *
- * Three sizes of the design stand beside these, for the desktop only: the text keeps the rest of its style.
+ * Three sizes of the design stand beside these, the first two for the desktop only: the text keeps the rest of its style.
  *   nav          14             the menu, the small text around the Hero, [B], the last line of the footer
  *   spec         14             the facts of a project: RELEASE 2025
- *   pitch        48             "Let's work together"
+ *   links        62       40    the menu of the footer
  *
  * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
  * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15. The sizes are fixed
@@ -40,7 +40,7 @@
   --font-display:"Arimo Variable",Arimo,Arial,sans-serif;
   --weight-display:500; --size-display:250; --phone-display:64; --spacing-display:-4.6;
 
-  --size-nav:14; --size-spec:14; --size-pitch:48;
+  --size-nav:14; --size-spec:14; --size-links:62; --phone-links:40;
 
   --track-body:calc(1em*var(--spacing-body)/var(--size-body));
   --track-label:calc(1em*var(--spacing-label)/var(--size-label));
@@ -58,6 +58,7 @@
   --text-sub:calc(1px*var(--phone-sub));
   --text-section:calc(1px*var(--phone-section));
   --text-large:calc(1px*var(--phone-large));
+  --text-links:calc(1px*var(--phone-links));
   --text-display:calc(100vw*var(--phone-display)/390);   /* given for a screen 390 px wide */
 }
 @media(min-width:960px){
@@ -74,6 +75,6 @@
     --text-display:calc(1px*var(--size-display));
     --text-nav:calc(1px*var(--size-nav)/var(--board-scale,1));
     --text-spec:calc(1px*var(--size-spec)/var(--board-scale,1));
-    --text-pitch:calc(1px*var(--size-pitch)/var(--board-scale,1));
+    --text-links:calc(1px*var(--size-links)/var(--board-scale,1));
   }
 }

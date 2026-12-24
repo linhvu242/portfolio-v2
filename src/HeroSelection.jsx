@@ -8,6 +8,7 @@ import GlassLens from './GlassLens';
 import GlassSettingsPanel from './GlassSettingsPanel';
 import {useLanguage} from './i18n';
 import {isCompact} from './useCompact';
+import LiveTime from './LiveTime';
 import SiteMenu from './SiteMenu';
 import './hero.css';
 import './glass-hover.css';
@@ -118,35 +119,6 @@ const heroOrder = [
   '789:1224','789:1225','789:1234','789:1227','789:1247','789:1250','789:1246'
 ];
 
-function getVietnamTime(language) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone:'Asia/Ho_Chi_Minh',
-    hour:'numeric',
-    minute:'2-digit',
-    hourCycle:language === 'vi' ? 'h23' : 'h12'
-  }).formatToParts(new Date());
-  return {
-    hour:parts.find(part => part.type === 'hour')?.value || '',
-    minute:parts.find(part => part.type === 'minute')?.value || '',
-    period:parts.find(part => part.type === 'dayPeriod')?.value || ''
-  };
-}
-
-function LiveHeroTime() {
-  const {language} = useLanguage();
-  const [, tick] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(() => tick(count => count + 1), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  const time = getVietnamTime(language);
-  return <span className="hero-live-time" aria-label={`${time.hour} ${time.minute} ${time.period} GMT plus 7`}>
-    <span>{time.hour}</span>
-    <span className="hero-live-time-colon" aria-hidden="true">:</span>
-    <span>{time.minute}{time.period} GMT+7</span>
-  </span>;
-}
-
 function colorOf(fill) {
   if (!fill || fill.type !== 'SOLID') return '#fff';
   const {r,g,b} = fill.color;
@@ -224,7 +196,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
     ? [{text:layer.text.trimStart(), fill:layer.segments[0]?.fill}]
     : layer.segments;
   const content = isLiveTime
-    ? <LiveHeroTime/>
+    ? <LiveTime/>
     : textMode === 'characters'
       ? segments.flatMap((segment,i) => Array.from(segment.text).map((char,j) =>
           <span key={`${i}-${j}`} className="hero-char" style={{color:colorOf(segment.fill[0]),'--char-index':j}}>{char === ' ' ? '\u00a0' : char}</span>

@@ -36,8 +36,6 @@ const TEXT = {
     ],
     headline: ['My process connects research,', 'strategy and design. I start by', 'understanding the problem.'],
     steps: ['Discover', 'Design', 'Build', 'Validation'],
-    pitch: 'Let’s\u00a0work together',   // on two lines, level with the contact
-    start: 'Start a project',
     contactLabel: '(Contact)',
     footerNav: {about: 'About', work: 'Work', process: 'Process', top: 'Back to top'},
     credit: 'Design by Linggvu',
@@ -103,8 +101,6 @@ const TEXT = {
     ],
     headline: ['Quy trình của tôi kết nối', 'nghiên cứu, chiến lược và thiết kế,', 'bắt đầu từ việc hiểu rõ vấn đề.'],
     steps: ['Khám phá', 'Thiết kế', 'Xây dựng', 'Kiểm chứng'],
-    pitch: 'Cùng\u00a0nhau hợp\u00a0tác',
-    start: 'Bắt đầu dự án',
     contactLabel: '(Liên hệ)',
     footerNav: {about: 'Giới thiệu', work: 'Dự án', process: 'Quy trình', top: 'Về đầu trang'},
     credit: 'Thiết kế bởi Linggvu',
