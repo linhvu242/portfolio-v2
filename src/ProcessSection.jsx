@@ -1,7 +1,7 @@
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createProcessCurtain} from './processCurtain';
 import GlassLink from './GlassLink';
-import {OrbitDisc, OrbitSides} from './ProcessOrbit';
+import {OrbitDisc, OrbitSides, createOrbit} from './ProcessOrbit';
 import {useLanguage} from './i18n';
 import {revealed} from './revealSound';
 import './process.css';
@@ -90,6 +90,7 @@ export default function ProcessSection() {
     const turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
+    const orbit = ORBIT ? createOrbit(stage, dial, title) : null;
     let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, raised = 0;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
     try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
@@ -118,37 +119,38 @@ export default function ProcessSection() {
       // With reduced motion nothing plays: the headline shows first, and scrolling on swaps it for the dial.
       const words = still && lead >= 0.15 ? 0 : 1;
       const show = still ? 1 - words : glide(t, SHOW);
-      const size = mix(place.half * mix(0.62, 1, grow), place.size, settle);
-      const top = mix(place.halfTop + (1 - grow) * place.rise, place.top, settle);
-      dial.style.transform = `translate(-50%, ${top.toFixed(1)}px) scale(${(size / place.base).toFixed(4)})`;
       const set = (name, value) => stage.style.setProperty(name, value.toFixed(4));
-      // Even with the scroll: soft and dim at first, then brighter and sharper to the end.
-      const lit = still ? 1 - words : clamp((t - GLASS[0]) / GLASS[1]);
-      set('--glass', clamp(lit / 0.02) * (0.05 + 0.95 * lit));
-      object.style.filter = lit > 0 && lit < 1 ? `brightness(${(0.6 + 0.4 * lit).toFixed(3)}) blur(${(7 * (1 - lit) ** 1.5).toFixed(2)}px)` : '';
-      set('--show', show);
+      if (!orbit) {
+        const size = mix(place.half * mix(0.62, 1, grow), place.size, settle);
+        const top = mix(place.halfTop + (1 - grow) * place.rise, place.top, settle);
+        dial.style.transform = `translate(-50%, ${top.toFixed(1)}px) scale(${(size / place.base).toFixed(4)})`;
+        // Even with the scroll: soft and dim at first, then brighter and sharper to the end.
+        const lit = still ? 1 - words : clamp((t - GLASS[0]) / GLASS[1]);
+        set('--glass', clamp(lit / 0.02) * (0.05 + 0.95 * lit));
+        object.style.filter = lit > 0 && lit < 1 ? `brightness(${(0.6 + 0.4 * lit).toFixed(3)}) blur(${(7 * (1 - lit) ** 1.5).toFixed(2)}px)` : '';
+        set('--show', show);
+      }
       // The way through the four steps: a quarter of the circle for each, and the ticks it passes light up.
       const turned = shown * 360;
-      if (arc) {
+      if (orbit) set('--part', clamp(shown * STEPS - step));
+      else {
         arc.style.strokeDasharray = `${turned.toFixed(2)} 360`;
         arc.style.opacity = shown > 0.001 ? 1 : 0;
-      } else {
-        set('--settle', still ? 1 - words : settle);
-        set('--part', clamp(shown * STEPS - step));
-        stage.toggleAttribute('data-settled', still ? !words : settle > 0.05);
+        ticks.forEach((tick, i) => tick.style.setProperty('--on', clamp((turned - TICKS[i].angle) / 6 + (i ? 0 : 1)).toFixed(3)));
       }
-      ticks.forEach((tick, i) => tick.style.setProperty('--on', clamp((turned - TICKS[i].angle) / 6 + (i ? 0 : 1)).toFixed(3)));
       // The headline shows in the middle, goes to the top to make room, and leaves upwards as the circle comes up.
       // The letters follow the scroll softly and at a bounded pace, so a notch of the wheel does not throw them in at once.
       const ease = 1 - Math.exp(-delta * 6), follow = (from, to, most) => Math.abs(to - from) < 0.002 ? to : from + Math.max(-most, Math.min(most, (to - from) * ease));
-      const past = t >= SHOW[0];   // scrolled on to the dial: catch up
+      const past = t >= (orbit ? 3.5 : SHOW[0]);   // scrolled on to the dial: catch up
       const goal = still ? 1 : clamp((t - place.lit) / LIT), before = typed;
       typed = still ? goal : follow(typed, goal, delta / (past ? 0.3 : PACE));
       const rise = still ? 1 - words : typed > 0.995 || past ? glide(t, RISE) : 0;
       raised = still ? rise : follow(raised, rise, delta / 0.6);
       const up = raised;
-      title.style.transform = `translateY(${((1 - up) * place.middle - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
-      const come = typed, go = still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
+      let off = glide(t, FADE);
+      if (orbit) off = orbit(t, still, words, place);
+      else title.style.transform = `translateY(${((1 - up) * place.middle - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
+      const come = typed, go = orbit ? 0 : still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
       revealed(come - before);
       parts.forEach((part, i) => {
         const ease = effect.ease || (v => v);
@@ -164,7 +166,7 @@ export default function ProcessSection() {
         if (!effect.words) part.parentElement.style.setProperty('--clear', clamp((v - 0.35) / 0.65).toFixed(3));   // as clear-grain in reveal.css
         if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
       });
-      curtain?.draw({line: glide(t, LINE), open, full: spread(t), off: glide(t, FADE), beam: 0, time: still ? 0 : clock});
+      curtain?.draw({line: glide(t, LINE), open, full: spread(t), off, beam: 0, time: still ? 0 : clock});
       if (visible && !still && (time !== want || shown !== progress || typed !== goal || raised !== rise)) wake();
       else last = 0;
     };
