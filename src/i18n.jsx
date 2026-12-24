@@ -33,6 +33,11 @@ const TEXT = {
     headline: ['My process connects research,', 'strategy and design. I start by', 'understanding the problem.'],
     steps: ['Discover', 'Design', 'Build', 'Validation'],
     stepNotes: ['I study the people, the problem and the context.', 'I turn what I learned into flows and screens.', 'I work with developers to bring it to life.', 'I test with real users, then refine.'],
+    stepHow: [
+      ['Talk with users and the team', 'Look at the product and others like it', 'Write down the problem to solve'],
+      ['Map the user flows', 'Sketch wireframes, then the interface', 'Make a prototype to click through'],
+      ['Prepare components and specs', 'Settle the details with developers', 'Check the build against the design'],
+      ['Watch people try it', 'Note where they get stuck', 'Fix, then test again']],
     seeWork: 'See the work',
     contactLabel: '(Contact)',
     footerNav: {about: 'About', work: 'Work', process: 'Process', top: 'Back to top'},
@@ -96,6 +101,11 @@ const TEXT = {
     headline: ['Quy trình của tôi kết nối', 'nghiên cứu, chiến lược và thiết kế,', 'bắt đầu từ việc hiểu rõ vấn đề.'],
     steps: ['Khám phá', 'Thiết kế', 'Xây dựng', 'Kiểm chứng'],
     stepNotes: ['Tìm hiểu người dùng, vấn đề và bối cảnh.', 'Biến điều đã hiểu thành luồng và giao diện.', 'Cùng lập trình viên đưa thiết kế thành sản phẩm.', 'Thử với người dùng thật rồi tinh chỉnh.'],
+    stepHow: [
+      ['Trò chuyện với người dùng và đội ngũ', 'Xem sản phẩm và các sản phẩm tương tự', 'Ghi rõ vấn đề cần giải quyết'],
+      ['Vẽ luồng người dùng', 'Phác khung màn hình rồi làm giao diện', 'Dựng bản mẫu bấm thử được'],
+      ['Chuẩn bị thành phần và thông số', 'Thống nhất chi tiết với lập trình viên', 'Đối chiếu bản chạy với thiết kế'],
+      ['Quan sát người dùng làm thử', 'Ghi lại chỗ họ bị vướng', 'Sửa rồi thử lại']],
     seeWork: 'Xem dự án',
     contactLabel: '(Liên hệ)',
     footerNav: {about: 'Giới thiệu', work: 'Dự án', process: 'Quy trình', top: 'Về đầu trang'},

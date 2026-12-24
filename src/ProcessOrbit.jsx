@@ -9,7 +9,7 @@ const at = angle => ({left: `${(50 + 50 * Math.sin(angle * Math.PI / 180)).toFix
 const count = i => String(i + 1).padStart(2, '0');
 
 /* Inside the dial, which rises and settles with the opening of the section. */
-export function OrbitDisc({steps, notes, active, goTo, children}) {
+export function OrbitDisc({steps, notes, how, active, goTo, children}) {
   return <>
     <div className="orbit-glow" style={{rotate: `${active * 90}deg`}} aria-hidden="true"/>
     <div className="orbit-disc">
@@ -21,6 +21,7 @@ export function OrbitDisc({steps, notes, active, goTo, children}) {
         <span className="orbit-count">{count(i)} / {count(steps.length - 1)}</span>
         <strong>{name}</strong>
         <p>{notes[i]}</p>
+        <ul>{how[i].map(line => <li key={line}>{line}</li>)}</ul>
       </div>)}
     </div>
     <div className="orbit-ring">

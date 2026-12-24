@@ -239,7 +239,7 @@ export default function ProcessSection() {
         <div className="process-marks" aria-hidden="true"/>
         {ORBIT && <OrbitSides steps={text.steps} active={active} goTo={goTo} more={text.seeWork}/>}
         <div ref={dialRef} className="process-dial">
-          {ORBIT ? <OrbitDisc steps={text.steps} notes={text.stepNotes} active={active} goTo={goTo}>
+          {ORBIT ? <OrbitDisc steps={text.steps} notes={text.stepNotes} how={text.stepHow} active={active} goTo={goTo}>
           <div className="process-object">
             {near && !glassFailed && <Suspense fallback={null}><ProcessGlass step={active} onFail={() => setGlassFailed(true)}/></Suspense>}
           </div>
