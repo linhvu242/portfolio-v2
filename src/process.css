@@ -1,10 +1,10 @@
-.process-section{position:relative;background:#010101;color:#fff;font-family:var(--font-text)}
+.process-section{position:relative;background:#010101;color:#fff;font-family:var(--font-body)}
 .process-track{position:relative;height:calc(var(--length)*100vh);height:calc(var(--length)*100svh)}
 .process-stage{--glass:0;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .process-curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .process-curtain[hidden]{display:none}
 /* Its letters come in and go out one by one, see ProcessSection. */
-.process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(56px,3.89vw);width:min(max(1074px,74.6vw),calc(100% - 32px));margin:0 auto;text-align:center;text-wrap:balance;font:var(--weight-title) var(--text-section)/var(--lines-section) var(--font-title);letter-spacing:0;color:#fff}
+.process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(56px,3.89vw);width:min(max(1074px,74.6vw),calc(100% - 32px));margin:0 auto;text-align:center;text-wrap:balance;font:var(--weight-section) var(--text-section)/var(--lines-section) var(--font-section);letter-spacing:var(--track-section);color:#fff}
 @media(min-width:700px){.process-line{display:block}}   /* each line centred, so the block sits in the middle of the opening */
 .process-word{display:inline-block;white-space:nowrap}
 .process-grain{display:inline-block}
@@ -23,7 +23,7 @@
 .process-circle{stroke:#fff;stroke-opacity:.36;stroke-width:2.4}
 .process-arc{stroke:#fff;stroke-width:2.8}
 .process-tick{--on:0;stroke:#fff;stroke-opacity:calc(.42 + .58*var(--on));stroke-width:2.2}
-.process-label{position:absolute;white-space:nowrap;padding:.5em .9em;border:0;background:none;color:#808080;font:var(--weight-text) calc(var(--text-body)/var(--fit,1))/var(--lines-body) var(--font-text);translate:-50% -50%;text-shadow:0 0 8px #010101,0 0 3px #010101;opacity:var(--show);cursor:pointer;transition:color .5s}
+.process-label{position:absolute;white-space:nowrap;padding:.5em .9em;border:0;background:none;color:#808080;font:var(--weight-body) calc(var(--text-body)/var(--fit,1))/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);translate:-50% -50%;text-shadow:0 0 8px #010101,0 0 3px #010101;opacity:var(--show);cursor:pointer;transition:color .5s}
 .process-label[aria-current]{color:#e0e0e0}
 .process-label:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .process-label.at-0{left:50%;top:8.4%}

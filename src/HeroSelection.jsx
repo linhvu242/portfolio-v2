@@ -182,20 +182,19 @@ function HeroText({layer, height, onAction, textMode='block', compact=false}) {
   const line = isIntro ? 'var(--lines-section)' : isLogo ? 1 : 'var(--lines-body)';
   // The intro hangs from its first line; the others keep the middle of their line, whatever the size.
   const drop = isIntro ? `(${line} - 1)*${size}/2` : `${line}*${size}/2 - ${layer.size/2}px`;
-  const weight = isIntro || isLogo ? 'var(--weight-title)' : 'var(--weight-text)';
   const isRight = ['789:1219','789:1246'].includes(layer.id);   // these end at the right margin, whatever the size
   const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);
-  const family = isLogo ? '"Arimo Variable", Arial, sans-serif'   // a mark, so it stays when the titles get another font
-    : isMenu ? 'var(--font-text)' : 'var(--font-title)';
+  // A style of type.css. The logo is a mark and keeps its own font.
+  const kind = !isIntro ? 'body' : compact ? 'sub' : 'section';
+  const type = isLogo ? {fontFamily:'"Arimo Variable", Arial, sans-serif', fontWeight:500}
+    : {fontFamily:`var(--font-${kind})`, fontWeight:`var(--weight-${kind})`, letterSpacing:`var(--track-${kind})`};
   const leading = layer.text.match(/^ +/)?.[0].length || 0;
   const color = colorOf(layer.segments[0]?.fill[0]);
   // On a phone the stylesheet places and sizes the text.
-  const style = compact ? {fontFamily:family, fontWeight:weight, color, opacity:layer.opacity} : {
+  const style = compact ? {...type, color, opacity:layer.opacity} : {
     ...(isRight ? {right:24} : {left:layer.x}), top:`calc(${layer.y + (bottom ? height-900 : 0)}px - (${drop}))`,
     width:bottom || isRight ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
-    fontFamily:family,
-    fontSize:size, fontWeight:weight, lineHeight:line,
-    letterSpacing:layer.spacing?.value || 0,
+    ...type, fontSize:size, lineHeight:line,
     textAlign:layer.align.toLowerCase(),
     textIndent: isIntro ? leading * layer.size * .278 : undefined,
     color,

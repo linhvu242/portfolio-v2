@@ -1,29 +1,35 @@
 /*
- * The type of the whole page: two fonts, two weights, four sizes. Every section takes its text from here, and the panel
+ * The type of the whole page: four text styles, and "Works". Every section takes its text from here, and the panel
  * "Cài đặt chữ" (TypeSettingsPanel.jsx) changes these numbers live. New values for everyone are written in here.
  *
- *             1440 px   phone   line height
- *   body         16       16       1.6    everything that is no title: texts, menus, labels
- *   sub          24       20       1.4    small titles, and the introduction of the Hero on a phone
- *   section      48       32       1.25
- *   large        80       44       1.2
+ *             1440 px   phone
+ *   body         16       16    everything that is no title: texts, menus, labels
+ *   sub          24       20    small titles, and the introduction of the Hero on a phone
+ *   section      48       32
+ *   large        80       44
+ *   display     200       64    "Works" only
  *
- * The line heights leave room for the stacked marks of Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15.
- * Sizes grow with the window like the drawing and never fall under the phone size. Outside the scale are only
- * LINGG VU and the logo, which are drawings, and "Works" (display: 200, on a phone 64).
+ * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
+ * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15. Sizes grow with the window like the drawing and
+ * never fall under the phone size. --spacing is the space between letters in px at the size for 1440 px, and grows with the text.
  */
 :root{
-  --font-text:"Google Sans Flex Variable",Arial,sans-serif;
-  --font-title:"Arimo Variable",Arimo,Arial,sans-serif;
+  --font-body:"Google Sans Flex Variable",Arial,sans-serif;
+  --weight-body:400; --size-body:16; --phone-body:16; --lines-body:1.6; --spacing-body:0;
+  --font-sub:"Arimo Variable",Arimo,Arial,sans-serif;
+  --weight-sub:500; --size-sub:24; --phone-sub:20; --lines-sub:1.4; --spacing-sub:0;
+  --font-section:"Arimo Variable",Arimo,Arial,sans-serif;
+  --weight-section:500; --size-section:48; --phone-section:32; --lines-section:1.25; --spacing-section:0;
+  --font-large:"Arimo Variable",Arimo,Arial,sans-serif;
+  --weight-large:500; --size-large:80; --phone-large:44; --lines-large:1.2; --spacing-large:0;
+  --font-display:"Arimo Variable",Arimo,Arial,sans-serif;
+  --weight-display:500; --size-display:200; --phone-display:64; --spacing-display:-3.7;
 
-  --weight-title:500;   /* the three title sizes, "Works", and the names on the About page */
-  --weight-text:400;
-
-  --size-body:16;     --phone-body:16;       --lines-body:1.6;
-  --size-sub:24;      --phone-sub:20;        --lines-sub:1.4;
-  --size-section:48;  --phone-section:32;    --lines-section:1.25;
-  --size-large:80;    --phone-large:44;      --lines-large:1.2;
-  --size-display:200; --phone-display:64;    /* "Works", outside the scale */
+  --track-body:calc(1em*var(--spacing-body)/var(--size-body));
+  --track-sub:calc(1em*var(--spacing-sub)/var(--size-sub));
+  --track-section:calc(1em*var(--spacing-section)/var(--size-section));
+  --track-large:calc(1em*var(--spacing-large)/var(--size-large));
+  --track-display:calc(1em*var(--spacing-display)/var(--size-display));
 
   --text-body:calc(1px*var(--phone-body));
   --text-sub:calc(1px*var(--phone-sub));

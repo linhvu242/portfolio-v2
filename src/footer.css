@@ -1,18 +1,18 @@
 /* --u is one pixel of the 1440 x 900 design, so the footer scales with the page width like the other sections. */
-.viewport.site-footer{--u:calc(100vw/1440);height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#010101;color:#fff;font:var(--weight-text) var(--text-body)/var(--lines-body) var(--font-text)}
-.site-footer :is(a,button){color:inherit;background:none;border:0;padding:0;font:inherit;text-decoration:none;cursor:pointer}
+.viewport.site-footer{--u:calc(100vw/1440);height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#010101;color:#fff;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body)}
+.site-footer :is(a,button){color:inherit;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-decoration:none;cursor:pointer}
 .site-footer :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px}
 .site-footer-marks:before,.site-footer-marks:after{content:'';position:absolute;top:calc(23*var(--u));left:calc(26*var(--u));width:max(6px,calc(10*var(--u)));aspect-ratio:1;background:#fff}
 .site-footer-marks:after{left:auto;right:calc(25*var(--u))}
 
 .site-footer-main{flex:1;position:relative;padding:min(calc(133.5*var(--u)),14.83svh) calc(26*var(--u)) calc(24*var(--u))}
-.site-footer-pitch h2{margin:0 0 calc(34*var(--u));width:5.59em;font:var(--weight-title) var(--text-large)/var(--lines-large) var(--font-title)}
-.site-footer .site-footer-start{display:inline-flex;align-items:center;gap:10px;padding:6px;border-radius:2px;background:#fff;color:#000;font:var(--weight-text) var(--text-body)/var(--lines-body) var(--font-title);transition:background .2s}
+.site-footer-pitch h2{margin:0 0 calc(34*var(--u));width:5.59em;font:var(--weight-large) var(--text-large)/var(--lines-large) var(--font-large);letter-spacing:var(--track-large)}
+.site-footer .site-footer-start{display:inline-flex;align-items:center;gap:10px;padding:6px;border-radius:2px;background:#fff;color:#000;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);transition:background .2s}
 .site-footer-start img{display:block}
 /* Starts at 968 of 1440 as drawn; a wider fallback font grows to the left instead of off the page. */
 .site-footer-contact{position:absolute;right:calc(24*var(--u));min-width:calc(448*var(--u));top:calc(min(133.5*var(--u),14.83svh) + 37*var(--u));display:flex;flex-direction:column;align-items:flex-start;gap:calc(8*var(--u));font-style:normal}
 .site-footer-contact small{font-size:inherit;color:#666}
-.site-footer-contact a{font:var(--weight-title) var(--text-section)/var(--lines-section) var(--font-title);white-space:nowrap}
+.site-footer-contact a{font:var(--weight-section) var(--text-section)/var(--lines-section) var(--font-section);letter-spacing:var(--track-section);white-space:nowrap}
 
 /* Where the cube of the Process section comes to rest, see footerFall.js. */
 .site-footer-slot{position:absolute;left:50%;translate:-50% 0;width:calc(400*var(--u));top:min(calc(120*var(--u)),13.3svh);bottom:calc(30*var(--u));max-height:max(calc(330*var(--u)),240px);margin-block:auto;pointer-events:none}

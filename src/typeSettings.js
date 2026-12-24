@@ -3,7 +3,7 @@
  * text from there follows. What is changed is kept in this browser only; "Sao chép" in the panel gives all values, to
  * be written into type.css for everyone (a font from Google then also has to be added to the project).
  */
-const KEY = 'type-settings-v1';
+const KEY = 'type-settings-v2';
 
 /* Which text has which size, and the heading it is for browsers and search engines. A tag says what a text is and not
    how large it is, so one size can hold several. Keep in step with the pages. */
@@ -23,16 +23,17 @@ export const STYLES = [
   {key: 'display', name: 'Chữ Dự án / Works (riêng)', size: [100, 330], phone: [40, 90], lines: false, uses: [['H2', 'Tên phần Dự án']]}
 ];
 
-/* The first of each is what the page comes with. All have the marks of Vietnamese and the weights 400, 500 and 700. */
+/* The first of each is what the page comes with. All have the marks of Vietnamese and the weights of WEIGHTS. */
 const GOOGLE = ['Inter', 'Be Vietnam Pro', 'Manrope', 'Plus Jakarta Sans', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
   'Lexend', 'Work Sans', 'Archivo', 'Bricolage Grotesque', 'Raleway', 'Playfair Display', 'Lora', 'Noto Serif'];
 const OWN = {'Arimo': 'Arimo Variable', 'Google Sans Flex': 'Google Sans Flex Variable'};
 export const FONTS = [...Object.keys(OWN), ...GOOGLE];
-const FONT_DEFAULTS = {'--font-title': 'Arimo', '--font-text': 'Google Sans Flex'};
+const FONT_DEFAULTS = Object.fromEntries(STYLES.map(({key}) => [`--font-${key}`, key === 'body' ? 'Google Sans Flex' : 'Arimo']));
+export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
-const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : []]);
+const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]);
 let defaults = {};
-let changed = {};   // only what differs from the defaults: {'--size-section': 52, '--font-title': 'Inter'}
+let changed = {};   // only what differs from the defaults: {'--size-section': 52, '--font-section': 'Inter'}
 const listeners = new Set();
 let snapshot = {};
 let timer = 0;
@@ -42,7 +43,7 @@ function loadFont(name) {
   const id = `font-${name.replaceAll(' ', '-')}`;
   if (document.getElementById(id)) return;
   const link = Object.assign(document.createElement('link'), {id, rel: 'stylesheet',
-    href: `https://fonts.googleapis.com/css2?family=${name.replaceAll(' ', '+')}:wght@400;500;700&display=swap`});
+    href: `https://fonts.googleapis.com/css2?family=${name.replaceAll(' ', '+')}:wght@400;500;600;700&display=swap`});
   link.onload = settle;
   link.onerror = () => link.remove();   // chosen again, it is tried again
   document.head.append(link);
@@ -90,9 +91,8 @@ function update() {
   listeners.forEach(tell => tell());
 }
 
-export function setType(name, value) {
-  const {[name]: before, ...rest} = changed;
-  changed = value === defaults[name] ? rest : {...rest, [name]: value};
+export function setType(patch) {
+  changed = Object.fromEntries(Object.entries({...changed, ...patch}).filter(([name, value]) => value !== defaults[name]));
   update();
 }
 export function resetType() { changed = {}; update(); }

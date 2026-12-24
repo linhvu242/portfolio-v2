@@ -5,6 +5,8 @@
 .type-settings select { min-width: 0; padding: 7px 8px; }
 .type-settings :is(select, summary):focus-visible { outline: 2px solid #3d8bff; outline-offset: 2px; }
 .type-settings input[type="number"] { width: 64px; margin-right: 4px; text-align: right; }
+.type-settings-pair { display: grid; grid-template-columns: 1fr 106px; gap: 8px; margin-bottom: 12px; }
+.type-settings select[data-changed="true"] { border-color: #ff8a3d; }
 .type-settings details { border-bottom: 1px solid #1f242c; }
 .type-settings summary { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; cursor: pointer; list-style: none; }
 .type-settings summary::-webkit-details-marker { display: none; }
