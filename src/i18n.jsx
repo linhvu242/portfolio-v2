@@ -30,6 +30,7 @@ const TEXT = {
       {short: 'Mobile experience for vehicle rental.'},
       {short: 'Reservation management dashboard.'}
     ],
+    processName: ['Design', 'Process'],
     headline: ['My process connects research,', 'strategy and design. I start by', 'understanding the problem.'],
     steps: ['Discover', 'Design', 'Build', 'Validation'],
     stepNotes: ['I study the people, the problem and the context.', 'I turn what I learned into flows and screens.', 'I work with developers to bring it to life.', 'I test with real users, then refine.'],
@@ -98,6 +99,7 @@ const TEXT = {
       {short: 'Trải nghiệm thuê xe trên di động.'},
       {short: 'Trang quản lý đặt phòng.'}
     ],
+    processName: ['Quy trình', 'thiết kế'],
     headline: ['Quy trình của tôi kết nối', 'nghiên cứu, chiến lược và thiết kế,', 'bắt đầu từ việc hiểu rõ vấn đề.'],
     steps: ['Khám phá', 'Thiết kế', 'Xây dựng', 'Kiểm chứng'],
     stepNotes: ['Tìm hiểu người dùng, vấn đề và bối cảnh.', 'Biến điều đã hiểu thành luồng và giao diện.', 'Cùng lập trình viên đưa thiết kế thành sản phẩm.', 'Thử với người dùng thật rồi tinh chỉnh.'],

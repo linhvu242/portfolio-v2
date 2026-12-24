@@ -11,7 +11,6 @@ import {isStill} from './pageTransition';
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
 const STEPS = 4;     // their names and the headline are in i18n.jsx
-const INTRO = 3;     // scroll length of the opening, in viewports
 const HOLD = 0.4;    // scroll length of each step, in viewports: the whole circle takes about one swipe
 const ENTER = 0.35;  // the opening starts once the stage has come up to this height
 /* The opening is scrubbed by the scroll, so scrolling back up plays it backwards.
@@ -65,8 +64,20 @@ const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
 const mix = (a, b, t) => a + (b - a) * t;
 const ORBIT = new URLSearchParams(window.location.search).get('process') === '2';   // a draft of another layout, to compare
+/* The orbit draft opens with a title of its own: the light stops while it is still pinched in the middle and
+   holds it there. The light then goes on to open, the title leaves, and the rest plays as above, LEAD later. */
+const LEAD = ORBIT ? 2.6 : 0;
+const PINCH = 0.55, PINCHED = [0.4, 1.2], PART = [0, 1.2];   // how far the light opens for the title, then the rest
+const NAME = [0.9, 0.9], UNNAME = [0, 0.9];                  // the title comes on the clock, and leaves LEAD later
+const END = DONE + LEAD;
+const INTRO = 3 * (END / DONE) + 0.35 * (END / DONE - 1);    // scroll length of the opening, in viewports: the same pace either way
 // Fast as it starts and slowing to the end, so there is soon room between the edges.
 const spread = time => 1 - (1 - clamp((time - SPREAD[0]) / SPREAD[1])) ** 2;
+
+// A line of text split into words and letters, each with its own turn.
+const Letters = ({line}) => line.split(' ').map((word, w) => <React.Fragment key={w}>
+  <span className="process-word">{[...word].map((letter, i) => <span key={i} className="process-grain soft-grain"><span className="process-letter">{letter}</span></span>)}</span>{' '}
+</React.Fragment>);
 
 export default function ProcessSection() {
   const {text} = useLanguage();
@@ -74,30 +85,50 @@ export default function ProcessSection() {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const titleRef = useRef(null);
+  const nameRef = useRef(null);
   const dialRef = useRef(null);
   const [active, setActive] = useState(0);
   const [near, setNear] = useState(false);
   const [glassFailed, setGlassFailed] = useState(false);
 
   useEffect(() => {
-    const track = trackRef.current, stage = stageRef.current, canvas = canvasRef.current, title = titleRef.current, dial = dialRef.current;
+    const track = trackRef.current, stage = stageRef.current, canvas = canvasRef.current, title = titleRef.current, name = nameRef.current, dial = dialRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const effect = EFFECTS[new URLSearchParams(window.location.search).get('chu')] || EFFECTS[3];
     const letters = [...title.querySelectorAll('.process-letter')];
     if (effect.words) letters.forEach(letter => { letter.style.opacity = 1; });
-    const parts = effect.words ? [...title.querySelectorAll('.process-word')] : letters, seen = parts.map(() => '');
-    const whole = TURN + effect.stagger * (parts.length - 1);   // the whole sweep
-    const turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
+    if (effect.words && name) name.querySelectorAll('.process-letter').forEach(letter => { letter.style.opacity = 1; });
+    // Sweeps the effect over one block of text: `come` brings it in, `go` takes it out, both 0 to 1.
+    const sweeper = block => {
+      const parts = [...block.querySelectorAll(effect.words ? '.process-word' : '.process-letter')], seen = parts.map(() => '');
+      const whole = TURN + effect.stagger * (parts.length - 1);   // the whole sweep
+      const turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
+      return (come, go) => parts.forEach((part, i) => {
+        const ease = effect.ease || (v => v);
+        const came = ease(turn(come, i)), left = ease(turn(go, i));
+        const v = Math.round(came * (1 - left) * 100) / 100, opacity = Math.round(effect.show(came) * (1 - left) * 100) / 100;
+        const key = `${v} ${opacity}`;
+        if (key === seen[i]) return;
+        seen[i] = key;
+        part.style.opacity = opacity;
+        part.style.filter = v < 1 && opacity > 0 ? effect.filter(v) : 'none';
+        part.style.color = v < 1 ? colour(v) : '';
+        part.style.textShadow = v < 1 && opacity > 0 ? split(v) : 'none';
+        if (!effect.words) part.parentElement.style.setProperty('--clear', clamp((v - 0.35) / 0.65).toFixed(3));   // as clear-grain in reveal.css
+        if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
+      });
+    };
+    const headline = sweeper(title), naming = name && sweeper(name);
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
     const orbit = ORBIT ? createOrbit(stage, dial, title) : null;
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, raised = 0;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
     try { curtain = createProcessCurtain(canvas); } catch (error) { canvas.hidden = true; }
 
     const read = () => {
       const height = stage.offsetHeight, top = -track.getBoundingClientRect().top;
-      want = clamp((top / height + ENTER) / (INTRO + ENTER)) * DONE;
+      want = clamp((top / height + ENTER) / (INTRO + ENTER)) * END;
       lead = top / height;
       progress = clamp((top - INTRO * height) / (HOLD * STEPS * height));
       const next = Math.min(STEPS - 1, Math.floor(progress * STEPS));
@@ -111,11 +142,13 @@ export default function ProcessSection() {
       clock += delta;
       const still = reduced.matches;
       // Follows the scroll, a little softened, in both directions.
-      if (still) time = DONE;
+      if (still) time = END;
       else if (time < 0 || Math.abs(want - time) < 0.01) time = want;
       else time += (want - time) * (1 - Math.exp(-delta * 9));
       shown = still || Math.abs(progress - shown) < 0.001 ? progress : shown + (progress - shown) * (1 - Math.exp(-delta * 7));
-      const t = time, open = glide(t, OPEN), grow = glide(t, GROW), settle = glide(t, SETTLE);
+      // t is the clock of the opening; s is the same clock for all that follows the title.
+      const t = time, s = t - LEAD;
+      const open = ORBIT ? PINCH * glide(t, PINCHED) + (1 - PINCH) * glide(s, PART) : glide(t, OPEN), grow = glide(t, GROW), settle = glide(t, SETTLE);
       // With reduced motion nothing plays: the headline shows first, and scrolling on swaps it for the dial.
       const words = still && lead >= 0.15 ? 0 : 1;
       const show = still ? 1 - words : glide(t, SHOW);
@@ -141,33 +174,26 @@ export default function ProcessSection() {
       // The headline shows in the middle, goes to the top to make room, and leaves upwards as the circle comes up.
       // The letters follow the scroll softly and at a bounded pace, so a notch of the wheel does not throw them in at once.
       const ease = 1 - Math.exp(-delta * 6), follow = (from, to, most) => Math.abs(to - from) < 0.002 ? to : from + Math.max(-most, Math.min(most, (to - from) * ease));
-      const past = t >= (orbit ? 3.5 : SHOW[0]);   // scrolled on to the dial: catch up
-      const goal = still ? 1 : clamp((t - place.lit) / LIT), before = typed;
+      const past = s >= (orbit ? 3.5 : SHOW[0]);   // scrolled on to the dial: catch up
+      const goal = still ? 1 : clamp((s - place.lit) / LIT), before = typed;
       typed = still ? goal : follow(typed, goal, delta / (past ? 0.3 : PACE));
       const rise = still ? 1 - words : typed > 0.995 || past ? glide(t, RISE) : 0;
       raised = still ? rise : follow(raised, rise, delta / 0.6);
       const up = raised;
       let off = glide(t, FADE);
-      if (orbit) off = orbit(t, still, words, place);
+      if (orbit) off = orbit(s, still, words, place);
       else title.style.transform = `translateY(${((1 - up) * place.middle - (still ? 0 : settle) * place.lift).toFixed(1)}px)`;
       const come = typed, go = orbit ? 0 : still ? 1 - words : clamp((t - GONE[0]) / GONE[1]);
       revealed(come - before);
-      parts.forEach((part, i) => {
-        const ease = effect.ease || (v => v);
-        const came = ease(turn(come, i)), left = ease(turn(go, i));
-        const v = Math.round(came * (1 - left) * 100) / 100, opacity = Math.round(effect.show(came) * (1 - left) * 100) / 100;
-        const key = `${v} ${opacity}`;
-        if (key === seen[i]) return;
-        seen[i] = key;
-        part.style.opacity = opacity;
-        part.style.filter = v < 1 && opacity > 0 ? effect.filter(v) : 'none';
-        part.style.color = v < 1 ? colour(v) : '';
-        part.style.textShadow = v < 1 && opacity > 0 ? split(v) : 'none';
-        if (!effect.words) part.parentElement.style.setProperty('--clear', clamp((v - 0.35) / 0.65).toFixed(3));   // as clear-grain in reveal.css
-        if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
-      });
-      curtain?.draw({line: glide(t, LINE), open, full: spread(t), off, beam: 0, time: still ? 0 : clock});
-      if (visible && !still && (time !== want || shown !== progress || typed !== goal || raised !== rise)) wake();
+      headline(come, go);
+      // The title follows the scroll at a bounded pace too.
+      if (naming) {
+        const due = still ? 0 : glide(t, NAME) * (1 - glide(s, UNNAME));
+        named = follow(named, due, delta / 0.5);
+        naming(named, 0);
+      }
+      curtain?.draw({line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock});
+      if (visible && !still && (time !== want || shown !== progress || typed !== goal || raised !== rise || (naming && named !== (glide(time, NAME) * (1 - glide(time - LEAD, UNNAME)))))) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };
@@ -233,11 +259,14 @@ export default function ProcessSection() {
         <canvas ref={canvasRef} className="process-curtain" aria-hidden="true"/>
         <h2 ref={titleRef} data-text="process-title" className="process-title" aria-label={text.headline.join(' ')}>
           {text.headline.map(line => <span key={line} className="process-line" aria-hidden="true">
-            {line.split(' ').map((word, w) => <React.Fragment key={w}>
-              <span className="process-word">{[...word].map((letter, i) => <span key={i} className="process-grain soft-grain"><span className="process-letter">{letter}</span></span>)}</span>{' '}
-            </React.Fragment>)}
+            <Letters line={line}/>
           </span>)}
         </h2>
+        {ORBIT && <p ref={nameRef} className="process-name" aria-label={text.processName.join(' ')}>
+          {text.processName.map(line => <span key={line} className="process-name-line" aria-hidden="true">
+            <Letters line={line}/>
+          </span>)}
+        </p>}
         <div className="process-marks" aria-hidden="true"/>
         {ORBIT && <OrbitSides steps={text.steps} active={active} goTo={goTo} more={text.seeWork}/>}
         <div ref={dialRef} className="process-dial">
