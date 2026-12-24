@@ -205,6 +205,11 @@ export function startType() {
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '1');
     }
+    if (localStorage.getItem(DESIGN) === '1') {   // the facts of a project were changed in the design once more
+      delete changed['--size-spec'];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '2');
+    }
   } catch (error) { /* storage unavailable */ }
   apply();
 }
