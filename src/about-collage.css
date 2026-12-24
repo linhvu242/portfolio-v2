@@ -5,4 +5,4 @@
 .about-collage.is-plain .about-piece{animation:piece-clears 1.5s var(--reveal-ease) calc(.2s + var(--at)) both}
 @keyframes piece-clears{from{opacity:0;scale:1.08;filter:blur(1.4vw)}40%{opacity:1}to{opacity:1;scale:1;filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.about-collage .about-piece{opacity:1!important;animation:none!important}}
-@media(max-width:699px){.about-collage{order:-1;margin:0}}
+@media(max-width:959px){.about-collage{order:-1;margin:0}}

@@ -3,7 +3,7 @@
 .sound-toggle{position:fixed;z-index:50;right:max(6px,calc(100vw*24/1440 - 10px));bottom:max(16px,calc(100vw*32/1440));height:36px;padding:0 10px;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;display:flex;align-items:center;gap:8px;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body;transition:opacity .3s,bottom .4s var(--reveal-ease)}
 /* In the middle of the strip under the footer's last rule: half of the bottom margin of .site-footer-sign, less half of the button. */
 .sound-toggle.is-at-end{bottom:calc(100vw*18.5/1440 - 18px)}
-@media(max-width:699px){.sound-toggle{bottom:48px;height:36px;background:#010101;border-radius:18px;mix-blend-mode:normal}.sound-toggle:before{content:'';position:absolute;inset:-4px}.sound-toggle.is-at-end{bottom:-6px;background:none}}   /* over the last line of the Hero */
+@media(max-width:959px){.sound-toggle{bottom:48px;height:36px;background:#010101;border-radius:18px;mix-blend-mode:normal}.sound-toggle:before{content:'';position:absolute;inset:-4px}.sound-toggle.is-at-end{bottom:-6px;background:none}}   /* over the last line of the Hero */
 .sound-toggle[aria-pressed=false]{opacity:.35}
 .sound-toggle.is-waiting{opacity:1;animation:sound-waits 1.4s ease-in-out infinite alternate}
 @keyframes sound-waits{to{opacity:.45}}

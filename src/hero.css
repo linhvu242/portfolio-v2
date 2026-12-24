@@ -448,6 +448,9 @@
   pointer-events: none;
 }
 
+/* The three links on the left of the menu, as far apart on the screen at every scale of the drawing. */
+.hero-menu{position:absolute;z-index:2;left:378px;top:24px;height:0;display:flex;align-items:center;gap:calc(32px/var(--board-scale,1))}
+
 /* Phones: the parts of the drawing in one column, at reading size. The glass measures .hero-stage
    and the text (MorphGlass, paintScene), so nothing in here but the artboard may be positioned. */
 .hero-viewport .artboard.hero-compact{--edge:16px;inset:0;width:100%;transform:none;display:flex;flex-direction:column}

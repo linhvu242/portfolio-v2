@@ -2,7 +2,7 @@
  * The type of the whole page: four text styles, and "Works". Every section takes its text from here, and the panel
  * "Cài đặt chữ" (TypeSettingsPanel.jsx) changes these numbers live. New values for everyone are written in here.
  *
- *             1440 px   phone
+ *            desktop   phone (and windows under 960 px)
  *   body         16       16    everything that is no title: texts, menus, labels
  *   sub          24       20    small titles, and the introduction of the Hero on a phone
  *   section      48       32
@@ -10,8 +10,8 @@
  *   display     200       64    "Works" only
  *
  * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
- * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15. Sizes grow with the window like the drawing and
- * never fall under the phone size. --spacing is the space between letters in px at the size for 1440 px, and grows with the text.
+ * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15. The sizes are fixed
+ * and do not follow the window. --spacing is the space between letters in px at the desktop size; on a phone it shrinks with the text.
  * --type-style, set wherever a style is used, only tells the panel its name.
  */
 :root{
@@ -38,20 +38,14 @@
   --text-large:calc(1px*var(--phone-large));
   --text-display:calc(100vw*var(--phone-display)/390);   /* given for a screen 390 px wide */
 }
-@media(min-width:700px){
-  /* min(): a size set below that of the phone still counts here. */
-  :root{
-    --text-body:max(1px*min(var(--phone-body),var(--size-body)),100vw*var(--size-body)/1440);
-    --text-sub:max(1px*min(var(--phone-sub),var(--size-sub)),100vw*var(--size-sub)/1440);
-    --text-section:max(1px*min(var(--phone-section),var(--size-section)),100vw*var(--size-section)/1440);
-    --text-large:max(1px*min(var(--phone-large),var(--size-large)),100vw*var(--size-large)/1440);
-  }
-  /* Drawn at 1440 px and scaled as a whole, so in here the sizes are those of the drawing. */
-  .hero-artboard,.work-design-board{
-    --text-body:calc(1px*var(--size-body));
-    --text-sub:calc(1px*var(--size-sub));
-    --text-section:calc(1px*var(--size-section));
-    --text-large:calc(1px*var(--size-large));
+@media(min-width:960px){
+  /* The drawings of the Hero and Works are scaled as a whole (--board-scale). Their text is not: it is set larger or
+     smaller by as much, so on the screen it always has the size given above. "Works" does follow its drawing. */
+  :root,.hero-artboard,.work-design-board{
+    --text-body:calc(1px*var(--size-body)/var(--board-scale,1));
+    --text-sub:calc(1px*var(--size-sub)/var(--board-scale,1));
+    --text-section:calc(1px*var(--size-section)/var(--board-scale,1));
+    --text-large:calc(1px*var(--size-large)/var(--board-scale,1));
     --text-display:calc(1px*var(--size-display));
   }
 }

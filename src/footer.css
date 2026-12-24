@@ -57,7 +57,13 @@
   .site-footer-sign:before,.site-footer-sign:after{opacity:1;transform:none;transition:none!important}
 }
 
-@media(max-width:699px){
+/* The three do not fit side by side here: the contact stands under the title and the cube on the right. */
+@media(min-width:960px) and (max-width:1339px){
+  .site-footer-contact{position:static;margin-top:48px}
+  .site-footer-slot{left:auto;right:calc(80*var(--u));translate:none}
+}
+
+@media(max-width:959px){
   .site-footer-marks:before,.site-footer-marks:after{top:16px;left:16px}
   .site-footer-marks:after{left:auto;right:16px}
   .site-footer-main{display:flex;flex-direction:column;gap:24px;padding:80px 16px 40px}

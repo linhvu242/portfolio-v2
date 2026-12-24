@@ -97,7 +97,7 @@ function LiquidGlassImage() {
 const heroText = textLayers.filter(layer => layer.y < 900);
 const LANGUAGE = '789:1232', INTRO = '789:1227';
 const find = id => heroText.find(layer => layer.id === id);
-/** The layer with the words of the chosen language, in the place they need. */
+/** The layer with the words of the chosen language. */
 function translate(layer, language, words) {
   if (layer.id === LANGUAGE) {   // the language in use is the white one
     const [en, vn] = layer.segments;
@@ -105,7 +105,7 @@ function translate(layer, language, words) {
   }
   if (!words) return layer;
   const text = layer.text.match(/^ */)[0] + words.text;   // the intro is set in by its leading spaces
-  return {...layer, x:words.x ?? layer.x, text, segments:[{...layer.segments[0], text}]};
+  return {...layer, text, segments:[{...layer.segments[0], text}]};
 }
 const actionById = {
   '789:1219':'contact', '789:1229':'about', '789:1230':'work',
@@ -113,7 +113,7 @@ const actionById = {
 };
 const links = {'789:1219':'#contact','789:1230':'#work','789:1231':'#process','789:1246':'#work'};
 const heroOrder = [
-  '789:1274','789:1229','789:1230','789:1231','789:1232','789:1219',
+  '789:1274','789:1232','789:1219',
   '789:1224','789:1225','789:1234','789:1227','789:1247','789:1250','789:1246'
 ];
 
@@ -171,17 +171,28 @@ function DisplayTitle({layer, compact}) {
   return compact ? <div className="hero-title-word" style={bounds}>{words}</div> : words;
 }
 
-function HeroText({layer, height, onAction, textMode='block', compact=false}) {
+const RIGHT_OF_AVAILABLE = 1440 - 928;   // ends just before the line at 944
+const MENU = ['789:1229','789:1230','789:1231'];
+
+/* The largest size at which the intro of `length` letters fits into `room`. A letter is about half as wide as it is high,
+   the box 915 wide, the first line set in by 409 and the last one half empty. All in px of the drawing. */
+function fittingSize(length, room) {
+  const a = 1.25*length*.5/915, b = 1.25*(409/915 + .5);
+  return (Math.sqrt(b*b + 4*a*Math.max(0, room)) - b)/(2*a);
+}
+
+function HeroText({layer, height, onAction, textMode='block', compact=false, inRow=false}) {
   const bottom = ['789:1247','789:1250','789:1246'].includes(layer.id);
   const action = actionById[layer.id];
   const isIntro = layer.id === INTRO;
   const isLogo = layer.id === '789:1274';
   // The drawing sets its lines at 1. The sizes and line heights in use are those of type.css, on the same spot.
-  const size = isIntro ? `min(var(--text-section), ${(height-431)/6.25}px)`   // five lines of the intro stay clear of the bottom row on a short window
+  const size = isIntro ? `min(var(--text-section), ${fittingSize(layer.text.trim().length, height-431).toFixed(2)}px)`   // stays clear of the bottom row on a short window
     : isLogo ? `${layer.size}px` : 'var(--text-body)';
   const line = isIntro ? 'var(--lines-section)' : isLogo ? 1 : 'var(--lines-body)';
   // The intro hangs from its first line; the others keep the middle of their line, whatever the size.
   const drop = isIntro ? `(${line} - 1)*${size}/2` : `${line}*${size}/2 - ${layer.size/2}px`;
+  const isLiveTime = layer.id === '789:1247';
   const isRight = ['789:1219','789:1246'].includes(layer.id);   // these end at the right margin, whatever the size
   const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);
   // A style of type.css. The logo is a mark and keeps its own font.
@@ -192,8 +203,8 @@ function HeroText({layer, height, onAction, textMode='block', compact=false}) {
   const color = colorOf(layer.segments[0]?.fill[0]);
   // On a phone the stylesheet places and sizes the text.
   const style = compact ? {...type, color, opacity:layer.opacity} : {
-    ...(isRight ? {right:24} : {left:layer.x}), top:`calc(${layer.y + (bottom ? height-900 : 0)}px - (${drop}))`,
-    width:bottom || isRight ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
+    ...(inRow ? {position:'static'} : isRight ? {right:24} : bottom && !isLiveTime ? {right:RIGHT_OF_AVAILABLE} : {left:layer.x}), top:`calc(${layer.y + (bottom ? height-900 : 0)}px - (${drop}))`,
+    width:bottom || isRight || inRow ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
     ...type, fontSize:size, lineHeight:line,
     textAlign:layer.align.toLowerCase(),
     textIndent: isIntro ? leading * layer.size * .278 : undefined,
@@ -203,7 +214,6 @@ function HeroText({layer, height, onAction, textMode='block', compact=false}) {
   const segments = isIntro
     ? [{text:layer.text.trimStart(), fill:layer.segments[0]?.fill}]
     : layer.segments;
-  const isLiveTime = layer.id === '789:1247';
   const content = isLiveTime
     ? <LiveHeroTime/>
     : textMode === 'characters'
@@ -269,7 +279,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     </div>;
   }
   return <div key={motionKey} className="artboard hero-artboard"
-    style={{height,transform:`translate(-50%, -50%) scale(${scale})`,...motionStyle}}>
+    style={{height,'--board-scale':scale,transform:`translate(-50%, -50%) scale(${scale})`,...motionStyle}}>
     <div className="hero-rule hero-rule-top" style={{top:53}} aria-hidden="true"/>
     <div className="hero-rule hero-rule-mid" style={{top:331}} aria-hidden="true"/>
     <div className="hero-grid-line hero-grid-reveal" style={{left:944,height}} aria-hidden="true"/>
@@ -279,6 +289,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
 
     <React.Fragment key="glass">{glass}</React.Fragment>
     <h1 className="sr-only">LINGG VU</h1>
+    <div className="hero-menu">{MENU.map(id => <HeroText key={id} layer={translate(find(id), language, text.hero[id])} height={height} onAction={onAction} inRow/>)}</div>
     {heroOrder.map(id=>{
       const layer=translate(find(id), language, text.hero[id]);
       if(id==='789:1224'||id==='789:1225')return <DisplayTitle key={id} layer={layer}/>;

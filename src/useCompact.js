@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react';
 
-/* Phones get a layout of their own instead of the 1440 px drawing scaled down. The same width is used in the
-   stylesheets: @media(max-width:699px). */
-const COMPACT = '(max-width: 699px)';
+/* Phones and narrow windows get a layout of their own instead of the 1440 px drawing scaled down. The same width is used in the
+   stylesheets: @media(max-width:959px). */
+const COMPACT = '(max-width: 959px)';
 
 export const isCompact = () => window.matchMedia(COMPACT).matches;
 

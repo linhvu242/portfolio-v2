@@ -19,12 +19,12 @@
 /* Work Selection — horizontal gallery and fixed information column. */
 .viewport.work-viewport { position:relative; width:100%; height:auto; overflow:clip; }
 /* --head is what stands above the pictures: the title (its capitals are .72 of its size) and the room around it. */
-.work-design-wrap { --head:calc(1px*var(--size-display)*.72 + 142px); position:relative; width:100%; height:calc((var(--head) + 1880px)*var(--work-scale)); overflow:clip; background:#010101; }
+.work-design-wrap { --head:calc(1px*var(--size-display)*.72 + 142px); position:relative; width:100%; height:calc((var(--head) + 1880px)*var(--board-scale)); overflow:clip; background:#010101; }
 .work-design-stage {
   position:sticky;
-  top:min(0px, calc(100vh - (var(--head) + 676px) * var(--work-scale)));
+  top:min(0px, calc(100vh - (var(--head) + 676px) * var(--board-scale)));
   width:100%;
-  height:calc((var(--head) + 676px) * var(--work-scale));
+  height:calc((var(--head) + 676px) * var(--board-scale));
   overflow:clip;
 }
 .work-design-board { position:absolute; top:0; left:0; width:1440px; height:calc(var(--head) + 676px); transform-origin:top left; color:#fff; }
@@ -87,7 +87,7 @@
 }
 
 /* Phones: one column. The gallery is swiped, and the text under it follows the picture in view. */
-@media (max-width:699px) {
+@media (max-width:959px) {
   .work-design-wrap { height:auto; }
   .work-design-stage { position:relative; top:auto; height:auto; overflow:visible; }
   .work-design-board { position:relative; width:100%; height:auto; display:flex; flex-direction:column; padding:32px 0 0; }

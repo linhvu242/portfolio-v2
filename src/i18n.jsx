@@ -75,12 +75,12 @@ const TEXT = {
   vi: {
     pageTitle: 'Lingg Vu — Nhà thiết kế sản phẩm',
     pageDescription: 'Lingg Vu — Nhà thiết kế sản phẩm. Dự án chọn lọc và quy trình thiết kế.',
-    // By layer of figma-text.json. `x` where the longer words need another place in the menu.
+    // By layer of figma-text.json.
     hero: {
       '789:1229': {text: 'Giới thiệu'},
-      '789:1230': {text: 'Dự án', x: 479},
-      '789:1231': {text: 'Quy trình', x: 555},
-      '789:1219': {text: 'Liên hệ', x: 1368},
+      '789:1230': {text: 'Dự án'},
+      '789:1231': {text: 'Quy trình'},
+      '789:1219': {text: 'Liên hệ'},
       '789:1227': {text: 'Nhà thiết kế sản phẩm với 5 năm kinh nghiệm. Tôi biến quy trình phức tạp thành trải nghiệm số rõ ràng, trực quan.'},
       '789:1250': {text: 'Sẵn sàng nhận việc'},
       '789:1246': {text: 'Cuộn'}

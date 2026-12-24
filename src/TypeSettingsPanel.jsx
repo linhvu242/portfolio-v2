@@ -100,6 +100,9 @@ function Row({name, label, here, range: [min, max], step, unit, times = 1, value
   </div>;
 }
 
+/** The size on the screen, px: the Hero and Works are drawings scaled as a whole. */
+const sizeOf = css => Number((parseFloat(css.fontSize) * (parseFloat(css.getPropertyValue('--board-scale')) || 1)).toFixed(1));
+
 /* A label on every heading on the screen, with its tag and size. */
 function HeadingTags() {
   const ref = useRef(null);
@@ -122,7 +125,7 @@ function HeadingTags() {
           ref.current.append(label);
           labels.set(text, label);
         }
-        const words = `${text.tagName} · ${drawing ? 'hình vẽ' : `${Number(parseFloat(getComputedStyle(text).fontSize).toFixed(1))}px`}`;
+        const words = `${text.tagName} · ${drawing ? 'hình vẽ' : `${sizeOf(getComputedStyle(text))}px`}`;
         if (label.textContent !== words) label.textContent = words;
         label.style.transform = `translate(${Math.max(0, box.left).toFixed(1)}px,${Math.max(0, box.top - 20).toFixed(1)}px)`;
       });
@@ -182,7 +185,7 @@ function HoverTag({compact}) {
       const style = STYLES.find(entry => entry.key === key), values = getType();
       const words = [TAG_NAMES[tag] ? `${tag} · ${TAG_NAMES[tag]}` : 'Chữ thường, không phải tiêu đề'];
       if (drawing) words.push('hình vẽ');
-      else if (style) words.push(style.name, `${values[`--font-${key}`]} ${WEIGHTS[css.fontWeight] ?? css.fontWeight} ${values[`--${compact ? 'phone' : 'size'}-${key}`]}px`);
+      else if (style) words.push(style.name, `${values[`--font-${key}`]} ${WEIGHTS[css.fontWeight] ?? css.fontWeight} ${key === 'display' ? sizeOf(css) : values[`--${compact ? 'phone' : 'size'}-${key}`]}px`);   // "Works" follows the window
       label.dataset.tag = tag;
       label.textContent = words.join('  |  ');
       Object.assign(frame.style, {transform: `translate(${box.left - 4}px,${box.top - 4}px)`, width: `${box.width + 8}px`, height: `${box.height + 8}px`});

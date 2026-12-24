@@ -47,7 +47,7 @@ h3.about-entry-role{font-weight:var(--weight-sub)}   /* names stand out from the
 .about-end.is-in:before,.about-text .is-in:before{animation:draw-x .85s var(--reveal-ease) var(--wait,0s) both}
 @media(prefers-reduced-motion:reduce){.about-bar:before,.about-bar:after,.about-bar>:not(nav),.about-bar nav>*,.about-text section+section:before,.about-end:before,.about-item{opacity:1;animation:none!important}.about-cv{transition:none}}
 
-@media(max-width:699px){
+@media(max-width:959px){
   .about-bar{display:flex;align-items:center;justify-content:space-between;padding:0 16px}
   .about-bar:before{display:none}
   .about-bar>*{position:static;translate:none}

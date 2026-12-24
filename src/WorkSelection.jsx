@@ -202,7 +202,7 @@ export default function WorkSelection({scale,compact=false,onAction}) {
     setActive(Math.round(p));
   };
   const project=projects[[0,1,2][active]];
-  return <div ref={root} className="work-design-wrap" style={compact?undefined:{'--work-scale':scale}}>
+  return <div ref={root} className="work-design-wrap" style={compact?undefined:{'--board-scale':scale}}>
     {TUNING&&<aside data-lenis-prevent style={{position:'fixed',right:16,top:80,zIndex:10000,width:panel?260:'auto',maxHeight:'75vh',overflow:'auto',background:'#171717',color:'#fff',border:'1px solid #444',borderRadius:8,padding:10,font:'12px Arial',display:visible?'flex':'none',flexDirection:'column',gap:10}}>
       <button type="button" onClick={()=>setPanel(v=>!v)} style={{color:'white',background:'#333',padding:8,border:0,borderRadius:4}}>Silk Motion {panel?'−':'+'}</button>
       {panel&&<><span>Active: {project.title}</span><label><input type="checkbox" checked={settings.enabled} onChange={e=>setSettings(s=>({...s,enabled:e.target.checked}))}/> Enable ripple</label>
