@@ -1,0 +1,43 @@
+/*
+ * The type of the whole page: two fonts, six sizes. Every section takes its text from here.
+ *
+ *             1440 px   phone   line height
+ *   label        12       12       1.5    short labels only
+ *   small        14       14       1.5    menus, secondary text
+ *   body         16       16       1.6    everything read as sentences
+ *   sub          24       20       1.4
+ *   section      48       32       1.25
+ *   large        80       44       1.2
+ *
+ * The line heights leave room for the stacked marks of Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15.
+ * Sizes grow with the window like the drawing and never fall under the phone size. Outside the scale are only the display
+ * words (LINGG VU, "Works"), the logo, and the introduction of the Hero on a phone, which has to fit on one screen.
+ */
+:root{
+  --font-text:"Google Sans Flex Variable",Arial,sans-serif;
+  --font-title:"Arimo Variable",Arimo,Arial,sans-serif;
+
+  --text-label:max(12px,calc(100vw*12/1440));
+  --text-small:max(14px,calc(100vw*14/1440));
+  --text-body:max(16px,calc(100vw*16/1440));
+  --text-sub:max(20px,calc(100vw*24/1440));
+  --text-section:max(32px,calc(100vw*48/1440));
+  --text-large:max(44px,calc(100vw*80/1440));
+
+  --lines-small:1.5;   /* label and small */
+  --lines-body:1.6;
+  --lines-sub:1.4;
+  --lines-section:1.25;
+  --lines-large:1.2;
+}
+/* Drawn at 1440 px and scaled as a whole, so in here the sizes are those of the drawing. */
+@media(min-width:700px){
+  .hero-artboard,.work-design-board{
+    --text-label:12px;
+    --text-small:14px;
+    --text-body:16px;
+    --text-sub:24px;
+    --text-section:48px;
+    --text-large:80px;
+  }
+}

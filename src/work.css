@@ -29,8 +29,8 @@
 .work-design-board { position:absolute; top:0; left:0; width:1440px; height:1050px; transform-origin:top left; color:#fff; }
 .work-design-title, .work-design-count, .work-design-index { position:absolute; margin:0; white-space:nowrap; }
 .work-design-title { top:60px; left:24px; font-family:"Arimo Variable",Arial,sans-serif; font-size:322px; font-weight:700; line-height:1; letter-spacing:-6px; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
-.work-design-count { top:98px; left:968px; font:700 80px/.91 "Arimo Variable",Arial,sans-serif; }
-.work-design-index { top:264px; right:24px; font:400 14px/1.3 "Google Sans Flex Variable",Arial,sans-serif; }
+.work-design-count { top:98px; left:968px; font:700 var(--text-large)/.91 var(--font-title); }
+.work-design-index { top:263px; right:24px; font:400 var(--text-small)/var(--lines-small) var(--font-text); }
 .work-design-rule { position:absolute; left:0; width:100%; height:1px; pointer-events:none; }
 .work-design-rule-top { top:374px; }
 .work-design-rule-bottom { top:990px; }
@@ -42,11 +42,11 @@
 .work-design-corners { position:absolute; top:24px; left:24px; right:24px; display:flex; justify-content:space-between; }
 .work-design-corners i { width:10px; height:10px; background:#fff; }
 .work-design-info-content { position:absolute; left:24px; right:24px; bottom:24px; display:flex; flex-direction:column; gap:16px; }
-.work-design-info h3 { margin:0; font:700 40px/1.12 "Arimo Variable",Arial,sans-serif; }
-.work-design-info p { margin:0; color:#9a9a9d; font-size:14px; line-height:1.3; }
-.work-design-info dl { display:flex; flex-direction:column; gap:23px; margin:0; font-size:12px; line-height:1; }
+.work-design-info h3 { margin:0; font:700 var(--text-section)/var(--lines-section) var(--font-title); }
+.work-design-info p { margin:0; text-wrap:pretty; color:#9a9a9d; font-size:var(--text-body); line-height:var(--lines-body); }
+.work-design-info dl { display:flex; flex-direction:column; gap:14px; margin:0; font-size:var(--text-small); line-height:var(--lines-small); }
 .work-design-info dl div { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.work-design-info dt { color:#9a9a9d; }
+.work-design-info dt { color:#9a9a9d; font-size:var(--text-label); }
 .work-design-info dd { margin:0; color:#fff; text-align:right; }
 .work-design-gallery { position:absolute; left:0; width:944px; top:374px; height:616px; overflow:clip; }
 .work-design-track { position:absolute; left:-728px; top:0; display:flex; width:max-content; height:100%; will-change:transform; }
@@ -92,8 +92,8 @@
   .work-design-title { position:relative; top:auto; left:16px; align-self:flex-start; font-size:21vw; letter-spacing:-.4vw; }
   .work-design-title:lang(vi) { padding-top:.16em; }   /* the mark on the capital */
   .work-design-heads { position:absolute; inset:32px 16px auto; height:0; }
-  .work-design-count { top:0; left:auto; right:0; font-size:max(22px,5.6vw); }
-  .work-design-index { top:calc(21vw*.72 - 14px); right:0; font-size:12px; line-height:14px; }
+  .work-design-count { top:0; left:auto; right:0; font-size:var(--text-sub); }
+  .work-design-index { top:calc(21vw*.72 - 17px); right:0; }
   .work-design-rule-top { position:relative; top:auto; margin-top:24px; }
   .work-design-gallery { position:relative; top:auto; width:100%; height:auto; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-padding-inline:16px; scrollbar-width:none; }
   .work-design-gallery::-webkit-scrollbar { display:none; }
@@ -105,11 +105,11 @@
   .work-design-info { position:relative; top:auto; left:auto; width:100%; height:auto; padding:4px 16px 32px; }
   .work-design-corners,.work-design-info:before { display:none; }
   .work-design-info-content { position:static; gap:14px; }
-  .work-design-info h3 { font-size:28px; }
-  .work-design-info p { font-size:15px; line-height:1.4; min-height:5.6em; }   /* so the page keeps its length from one project to the next */
-  .work-design-info dl { gap:0; font-size:13px; }
-  .work-design-info dl div { padding:11px 0; border-top:1px solid #242424; }
+  .work-design-info p { min-height:6.4em; }   /* so the page keeps its length from one project to the next */
+  .work-design-info dl { gap:0; }
+  .work-design-info dl div { padding:8px 0; border-top:1px solid #242424; }
   .work-design-rule-bottom { position:relative; top:auto; }
   .work-design-info { order:1; }
   .work-design-rule-bottom { order:2; }
 }
+@media (max-width:389px) { .work-design-info p { min-height:8em; } }   /* five lines there */

@@ -174,6 +174,10 @@ function HeroText({layer, height, onAction, textMode='block', compact=false}) {
   const bottom = ['789:1247','789:1250','789:1246'].includes(layer.id);
   const action = actionById[layer.id];
   const isIntro = layer.id === INTRO;
+  const isLogo = layer.id === '789:1274';
+  // The drawing sets its lines at 1. The sizes and line heights in use are those of type.css, on the same spot.
+  const size = isIntro ? Math.min(48, (height-431)/6.25) : layer.size;   // five lines of the intro stay clear of the bottom row on a short window
+  const line = isIntro ? 1.25 : isLogo ? 1 : 1.5;
   const weight = layer.font?.variationSettings?.wght ?? (layer.font?.style.includes('Bold') ? 700 : layer.font?.style.includes('Medium') ? 500 : 400);
   const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);
   const family = isMenu
@@ -183,11 +187,10 @@ function HeroText({layer, height, onAction, textMode='block', compact=false}) {
   const color = colorOf(layer.segments[0]?.fill[0]);
   // On a phone the stylesheet places and sizes the text.
   const style = compact ? {fontFamily:family, fontWeight:weight, color, opacity:layer.opacity} : {
-    left:layer.x, top:layer.y + (bottom ? height-900 : 0),
-    width:bottom ? 'max-content' : layer.w, minHeight:layer.h,
+    left:layer.x, top:layer.y + (bottom ? height-900 : 0) - (line-1)*size/2,
+    width:bottom ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
     fontFamily:family,
-    fontSize:layer.size, fontWeight:weight,
-    lineHeight:layer.line?.unit === 'PERCENT' ? layer.line.value/100 : undefined,
+    fontSize:size, fontWeight:weight, lineHeight:line,
     letterSpacing:layer.spacing?.value || 0,
     textAlign:layer.align.toLowerCase(),
     textIndent: isIntro ? leading * layer.size * .278 : undefined,

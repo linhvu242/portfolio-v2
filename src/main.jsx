@@ -1,5 +1,6 @@
 import React, {Suspense, lazy, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import './type.css';
 import './closing.css';
 import HeroSelection from './HeroSelection';
 import HeroMotion from './HeroMotion';
