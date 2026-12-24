@@ -8,9 +8,14 @@
  *   info         16       16    the facts themselves: 2025, a company, the time
  *   action       16       16    what is clicked: menus, buttons, links
  *   sub          24       20    small titles, and the introduction of the Hero on a phone
- *   section      48       32
+ *   section      42       32
  *   large        80       44
- *   display     200       64    "Works" only
+ *   display     250       64    "Works" only
+ *
+ * Three sizes of the design stand beside these, for the desktop only: the text keeps the rest of its style.
+ *   nav          14             the menu and the small text around the Hero, [B]
+ *   spec         12             the facts of a project: RELEASE 2025
+ *   pitch        48             "Let's work together"
  *
  * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
  * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15. The sizes are fixed
@@ -29,11 +34,13 @@
   --font-sub:"Arimo Variable",Arimo,Arial,sans-serif;
   --weight-sub:500; --size-sub:24; --phone-sub:20; --lines-sub:1.4; --spacing-sub:0;
   --font-section:"Arimo Variable",Arimo,Arial,sans-serif;
-  --weight-section:500; --size-section:48; --phone-section:32; --lines-section:1.25; --spacing-section:0;
+  --weight-section:500; --size-section:42; --phone-section:32; --lines-section:1.25; --spacing-section:0;
   --font-large:"Arimo Variable",Arimo,Arial,sans-serif;
   --weight-large:500; --size-large:80; --phone-large:44; --lines-large:1.2; --spacing-large:0;
   --font-display:"Arimo Variable",Arimo,Arial,sans-serif;
-  --weight-display:500; --size-display:200; --phone-display:64; --spacing-display:-3.7;
+  --weight-display:500; --size-display:250; --phone-display:64; --spacing-display:-4.6;
+
+  --size-nav:14; --size-spec:12; --size-pitch:48;
 
   --track-body:calc(1em*var(--spacing-body)/var(--size-body));
   --track-label:calc(1em*var(--spacing-label)/var(--size-label));
@@ -65,5 +72,8 @@
     --text-section:calc(1px*var(--size-section)/var(--board-scale,1));
     --text-large:calc(1px*var(--size-large)/var(--board-scale,1));
     --text-display:calc(1px*var(--size-display));
+    --text-nav:calc(1px*var(--size-nav)/var(--board-scale,1));
+    --text-spec:calc(1px*var(--size-spec)/var(--board-scale,1));
+    --text-pitch:calc(1px*var(--size-pitch)/var(--board-scale,1));
   }
 }

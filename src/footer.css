@@ -60,6 +60,11 @@
   .site-footer-sign:before,.site-footer-sign:after{opacity:1;transform:none;transition:none!important}
 }
 
+@media(min-width:960px){
+  .site-footer-pitch h2{font-size:min(var(--text-pitch),var(--most,9999px))}
+  .site-footer-contact a{font-size:min(var(--text-section),var(--most,9999px))}
+}
+
 @media(max-width:959px){
   .site-footer-marks:before,.site-footer-marks:after{top:16px;left:16px}
   .site-footer-marks:after{left:auto;right:16px}

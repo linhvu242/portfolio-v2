@@ -86,6 +86,11 @@
   .work-enter :is(.work-design-index,.work-design-media,.work-design-corners,h3,p,dt,dd),:is(.work-design-info,.work-design-rule):before { opacity:1; animation:none!important; }
 }
 
+@media (min-width:960px) {
+  .work-design-index { font-size:var(--text-nav); }
+  .work-design-info :is(dt,dd) { font-size:var(--text-spec); }
+}
+
 /* Phones: one column. The gallery is swiped, and the text under it follows the picture in view. */
 @media (max-width:959px) {
   .work-design-wrap { height:auto; }

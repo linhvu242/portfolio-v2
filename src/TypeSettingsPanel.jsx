@@ -1,6 +1,6 @@
 import React, {useEffect, useId, useRef, useState, useSyncExternalStore} from 'react';
 import {createPortal} from 'react-dom';
-import {FONTS, STYLES, TAGS, TEXTS, WEIGHTS, badgeOf, getType, isChanged, resetType, setType, subscribeType, tagNote, tagOf} from './typeSettings';
+import {FONTS, SIZES, STYLES, TAGS, TEXTS, WEIGHTS, badgeOf, getType, isChanged, resetType, setType, subscribeType, tagNote, tagOf} from './typeSettings';
 import useCompact from './useCompact';
 import './glass-settings.css';
 import './type-settings.css';
@@ -35,7 +35,7 @@ export default function TypeSettingsPanel() {
   const [note, setNote] = useState('');
   const change = (name, value) => { setType({[name]: value}); setNote(''); };
   const warning = tagNote();
-  const footerStyle = tagOf('footer-title', compact).style, footerSet = values[`--${compact ? 'phone' : 'size'}-${footerStyle}`];
+  const footerStyle = tagOf('footer-title', compact).size, footerSet = values[`--${compact ? 'phone' : 'size'}-${footerStyle}`];
   const footerSize = useFooterSize(footerSet);
   const copy = async () => {
     const text = JSON.stringify(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== '')), null, 2);   // of the tags only the chosen ones
@@ -68,7 +68,7 @@ export default function TypeSettingsPanel() {
               <span>{name}</span>
               <span className="type-settings-now">{WEIGHTS[values[`--weight-${key}`]]} · {values[`--${compact ? 'phone' : 'size'}-${key}`]}px</span>
             </summary>
-            <ul>{Object.keys(TEXTS).filter(id => tagOf(id, compact).style === key).map(id => <li key={id}><b data-tag={tagOf(id).tag}>{badgeOf(tagOf(id).tag)}</b>{TEXTS[id].name}</li>)}</ul>
+            <ul>{Object.keys(TEXTS).filter(id => tagOf(id, compact).size === key).map(id => <li key={id}><b data-tag={tagOf(id).tag}>{badgeOf(tagOf(id).tag)}</b>{TEXTS[id].name}</li>)}</ul>
             <div className="type-settings-pair">
               <label>Font<select data-changed={isChanged(`--font-${key}`)} value={values[`--font-${key}`]} onChange={event => change(`--font-${key}`, event.target.value)}>
                 {FONTS.map(font => <option key={font}>{font}</option>)}
@@ -82,6 +82,12 @@ export default function TypeSettingsPanel() {
             {footerSize > 0 && key === footerStyle && <FooterNote size={footerSize} set={footerSet}/>}
             {lines && <Row name={`--lines-${key}`} label="Giãn dòng" here range={[100, 200]} step={1} unit="%" times={100} values={values} onChange={change}/>}
             <Row name={`--spacing-${key}`} label="Giãn chữ" here range={key === 'display' ? [-15, 15] : [-5, 10]} step={.1} unit="px" values={values} onChange={change}/>
+          </details>)}
+          {!compact && SIZES.map(({key, name, size}) => <details key={key}>
+            <summary><span>{name}</span><span className="type-settings-now">{values[`--size-${key}`]}px</span></summary>
+            <ul>{Object.keys(TEXTS).filter(id => tagOf(id).size === key).map(id => <li key={id}><b data-tag={tagOf(id).tag}>{badgeOf(tagOf(id).tag)}</b>{TEXTS[id].name}</li>)}</ul>
+            <Row name={`--size-${key}`} label="Cỡ chữ máy tính" here range={size} step={1} unit="px" values={values} onChange={change}/>
+            {footerSize > 0 && key === footerStyle && <FooterNote size={footerSize} set={footerSet}/>}
           </details>)}
           <p className="glass-settings-note">LINGG VU (H1 của trang chủ) và logo là hình vẽ nên không đổi theo bảng này.</p>
         </fieldset>
@@ -242,10 +248,10 @@ function HoverTag({compact, values, footer}) {
       if (label.hidden) return;
       const id = text.dataset.text;
       if (id) {
-        const {tag, style: key} = tagOf(id, compact), css = getComputedStyle(text), now = getType();
+        const {tag, style, size: key} = tagOf(id, compact), css = getComputedStyle(text), now = getType();
         label.dataset.tag = tag;
-        label.textContent = [TAGS[tag].badge ?? `${tag} · ${TAGS[tag].name}`, ...TAGS[tag].style === key ? [] : [`cỡ của ${STYLES.find(style => style.key === key).name}`],
-          `${now[`--font-${key}`]} ${WEIGHTS[css.fontWeight] ?? css.fontWeight} ${sizeOf(css)}px`].join('  |  ');
+        label.textContent = [TAGS[tag].badge ?? `${tag} · ${TAGS[tag].name}`, ...TAGS[tag].style === key ? [] : [`cỡ của ${[...STYLES, ...SIZES].find(style => style.key === key).name}`],
+          `${now[`--font-${style}`]} ${WEIGHTS[css.fontWeight] ?? css.fontWeight} ${sizeOf(css)}px`].join('  |  ');
       } else {
         const title = text.closest('.hero-artboard');
         label.dataset.tag = title ? 'H1' : 'P';
@@ -316,7 +322,7 @@ function HoverTag({compact, values, footer}) {
     setPicked(null);
   };
   const chosen = picked && values[`tag:${picked.id}`], text = picked && TEXTS[picked.id], warning = tagNote();
-  const own = picked && STYLES.find(({key}) => key === tagOf(picked.id, compact).style);
+  const own = picked && [...STYLES, ...SIZES].find(({key}) => key === tagOf(picked.id, compact).size);
   return <>
     <div className="heading-tags hover-tag" aria-hidden="true"><i ref={frameRef} hidden/><span ref={labelRef} hidden/></div>
     {picked && <div ref={cardRef} tabIndex={-1} className="glass-settings type-picker" role="dialog" aria-label={`Chọn thẻ cho ${text.name}`} style={{left: picked.x, top: picked.y}}>
@@ -326,7 +332,7 @@ function HoverTag({compact, values, footer}) {
           <b data-tag={tag}>{badgeOf(tag)}</b><span>{name}</span><span>{sizeOfTag(tag, values, compact)}px</span>
         </button>)}
       </div>
-      <button type="button" className="type-picker-reset" aria-pressed={!chosen} onClick={() => setType({[`tag:${picked.id}`]: ''})}>Như cũ ({badgeOf(text.tag)}, {values[`--${compact ? 'phone' : 'size'}-${compact && text.phone || text.style}`]}px)</button>
+      <button type="button" className="type-picker-reset" aria-pressed={!chosen} onClick={() => setType({[`tag:${picked.id}`]: ''})}>Như cũ ({badgeOf(text.tag)}, {values[`--${compact ? 'phone' : 'size'}-${compact ? text.phone || text.style : text.size || text.style}`]}px)</button>
       <Row name={`--${compact ? 'phone' : 'size'}-${own.key}`} label={`Cỡ chữ của cả nhóm ${own.name}`} here range={compact ? own.phone : own.size} step={1} unit="px"
         values={values} onChange={(name, value) => setType({[name]: value})}/>
       {['footer-title', 'footer-contact'].includes(picked.id) && footer}

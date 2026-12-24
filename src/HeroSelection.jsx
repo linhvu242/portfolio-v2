@@ -193,15 +193,16 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   // A style of type.css. The logo is a mark and keeps its own font.
   const text = TEXTS[NAMES[layer.id]];
   const kind = compact && text?.phone || text?.style;
+  const own = text?.size ?? kind;   // the size alone can differ, see type.css
   // The drawing sets its lines at 1. The sizes and line heights in use are those of type.css, on the same spot.
   const fit = isIntro && !compact ? fittingSize(layer.text.trim().length, height-431).toFixed(2) : 0;
-  const size = isIntro ? `min(var(--text-section), ${fit}px)`   // stays clear of the bottom row on a short window
-    : isLogo ? `${layer.size}px` : `var(--text-${kind})`;
+  const size = isIntro ? `min(var(--text-${own}), ${fit}px)`   // stays clear of the bottom row on a short window
+    : isLogo ? `${layer.size}px` : `var(--text-${own})`;
   const line = isIntro ? 'var(--lines-section)' : isLogo ? 1 : `var(--lines-${kind})`;
   // The intro hangs from its first line; the others keep the middle of their line, whatever the size.
   const drop = isIntro ? `(${line} - 1)*${size}/2` : `${line}*${size}/2 - ${layer.size/2}px`;
   // Another tag chosen in the panel brings its own size (--tag-size), and keeps the place.
-  const place = drop.replaceAll(`var(--text-${kind})`, `var(--tag-size,var(--text-${kind}))`).replaceAll(`var(--lines-${kind})`, `var(--tag-lines,var(--lines-${kind}))`);
+  const place = drop.replaceAll(`var(--text-${own})`, `var(--tag-size,var(--text-${own}))`).replaceAll(`var(--lines-${kind})`, `var(--tag-lines,var(--lines-${kind}))`);
   const isLiveTime = layer.id === '789:1247';
   const isRight = ['789:1219','789:1246'].includes(layer.id);   // these end at the right margin, whatever the size
   const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);

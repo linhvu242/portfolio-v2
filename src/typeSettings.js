@@ -5,6 +5,7 @@
  */
 const KEY = 'type-settings-v2';
 const LEVEL = 'type-settings-contact';   // set once the contact of the footer has been given the style of its title
+const DESIGN = 'type-settings-design-1224';   // set once the sizes of the design have taken the place of the saved ones
 const SPLIT = 'type-settings-split';   // set once the saved numbers have been given to the groups below
 
 export const STYLES = [
@@ -20,6 +21,13 @@ export const STYLES = [
   {key: 'display', name: 'Chữ Dự án / Works (riêng)', size: [100, 330], phone: [40, 90], lines: false}
 ];
 
+/* Sizes of the design for some texts of a style, on a desktop only; the rest of the style holds for them too. */
+export const SIZES = [
+  {key: 'nav', name: 'Chữ nhỏ ở menu và Hero', size: [10, 40]},
+  {key: 'spec', name: 'Thông số dự án', size: [10, 40]},
+  {key: 'pitch', name: 'Cùng nhau hợp tác', size: [24, 140]}
+];
+
 /* The tags to choose from. A text that gets another one takes the style that goes with it. Below the headings they are
    groups with a name of their own (`badge`) and no tag of HTML, which has only P for them. */
 export const TAGS = {
@@ -32,22 +40,23 @@ export const TAGS = {
   ACTION: {badge: 'Nút', name: 'Menu, nút, link', style: 'action'}
 };
 
-/* Every text of the site by its data-text, with the tag and style it comes with (`phone`: another style there). A tag
+/* Every text of the site by its data-text, with the tag and style it comes with (`phone`: another style there,
+   `size`: the size of another style or of SIZES on a desktop). A tag
    says what a text is and not how large it is, so a style can hold several.
    What is chosen in the panel only changes the look; the element itself is changed in the page once it is final. */
 export const TEXTS = {
   'hero-intro': {name: 'Đoạn giới thiệu đầu trang', page: 'Trang chủ', tag: 'P', style: 'section', phone: 'sub'},
-  'hero-mark': {name: 'Ký hiệu [A]', page: 'Trang chủ', tag: 'LABEL', style: 'label'},
-  'hero-time': {name: 'Giờ hiện tại', page: 'Trang chủ', tag: 'INFO', style: 'info'},
-  'hero-available': {name: 'Sẵn sàng nhận việc', page: 'Trang chủ', tag: 'INFO', style: 'info'},
-  'hero-scroll': {name: 'Cuộn', page: 'Trang chủ', tag: 'ACTION', style: 'action'},
+  'hero-mark': {name: 'Ký hiệu [A]', page: 'Trang chủ', tag: 'LABEL', style: 'label', size: 'nav'},
+  'hero-time': {name: 'Giờ hiện tại', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'nav'},
+  'hero-available': {name: 'Sẵn sàng nhận việc', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'nav'},
+  'hero-scroll': {name: 'Cuộn', page: 'Trang chủ', tag: 'ACTION', style: 'action', size: 'nav'},
   'work-title': {name: 'Dự án / Works', page: 'Trang chủ', tag: 'H2', style: 'display'},
   'work-count': {name: 'Số (03)', page: 'Trang chủ', tag: 'LABEL', style: 'large', phone: 'sub'},
-  'work-mark': {name: 'Ký hiệu [B]', page: 'Trang chủ', tag: 'LABEL', style: 'label'},
+  'work-mark': {name: 'Ký hiệu [B]', page: 'Trang chủ', tag: 'LABEL', style: 'label', size: 'nav'},
   'work-name': {name: 'Tên dự án (Lotus Expert, Fimar, OOTD)', page: 'Trang chủ', tag: 'H3', style: 'section'},
   'work-text': {name: 'Mô tả dự án', page: 'Trang chủ', tag: 'P', style: 'body'},
-  'work-label': {name: 'Nhãn thông số (Ra mắt, Lĩnh vực…)', page: 'Trang chủ', tag: 'LABEL', style: 'label'},
-  'work-value': {name: 'Giá trị thông số (2025…)', page: 'Trang chủ', tag: 'INFO', style: 'info'},
+  'work-label': {name: 'Nhãn thông số (Ra mắt, Lĩnh vực…)', page: 'Trang chủ', tag: 'LABEL', style: 'label', size: 'spec'},
+  'work-value': {name: 'Giá trị thông số (2025…)', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'spec'},
   'dialog-name': {name: 'Tên trong khung bật lên', page: 'Trang chủ', tag: 'H2', style: 'sub'},
   'dialog-text': {name: 'Chữ trong khung bật lên', page: 'Trang chủ', tag: 'P', style: 'body'},
   'process-title': {name: 'Câu tiêu đề phần Process', page: 'Trang chủ', tag: 'H2', style: 'section'},
@@ -61,13 +70,13 @@ export const TEXTS = {
   'about-role': {name: 'Chức danh', page: 'Trang About', tag: 'INFO', style: 'info'},
   'about-years': {name: 'Năm làm việc, năm học', page: 'Trang About', tag: 'INFO', style: 'info'},
   'about-text': {name: 'Mô tả công việc, kỹ năng', page: 'Trang About', tag: 'P', style: 'body'},
-  'menu': {name: 'Menu trên cùng', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
+  'menu': {name: 'Menu trên cùng', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'},
   'phone-menu': {name: 'Menu mở ra trên điện thoại', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'sound': {name: 'Âm thanh', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
-  'footer-title': {name: 'Cùng nhau hợp tác', page: 'Cả hai trang', tag: 'H2', style: 'large'},
+  'footer-title': {name: 'Cùng nhau hợp tác', page: 'Cả hai trang', tag: 'H2', style: 'large', size: 'pitch'},
   'footer-start': {name: 'Nút Bắt đầu dự án', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'footer-label': {name: '(Liên hệ)', page: 'Cả hai trang', tag: 'LABEL', style: 'label'},
-  'footer-contact': {name: 'Số điện thoại, email', page: 'Cả hai trang', tag: 'INFO', style: 'large'},
+  'footer-contact': {name: 'Số điện thoại, email', page: 'Cả hai trang', tag: 'INFO', style: 'large', size: 'section'},
   'footer-menu': {name: 'Menu cuối trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'footer-note': {name: 'Dòng bản quyền', page: 'Cả hai trang', tag: 'INFO', style: 'info'}
 };
@@ -75,10 +84,15 @@ export const TEXTS = {
 export const badgeOf = tag => TAGS[tag].badge ?? tag;
 const TAG_DEFAULTS = Object.fromEntries(Object.keys(TEXTS).map(id => [`tag:${id}`, '']));   // '': as the page comes
 
+// '1': the text keeps the size of the design under the tag that was chosen for it before that size came.
+const SIZED_DEFAULTS = Object.fromEntries(Object.keys(TEXTS).map(id => [`sized:${id}`, '']));
+
 /** The tag of a text and the key of its style, as chosen in the panel or as the page comes. */
 export function tagOf(id, compact = false) {
   const text = TEXTS[id], chosen = changed[`tag:${id}`];
-  return chosen ? {tag: chosen, style: TAGS[chosen].style} : {tag: text.tag, style: compact && text.phone || text.style};
+  const style = chosen ? TAGS[chosen].style : compact && text.phone || text.style;
+  const designed = !compact && (!chosen || changed[`sized:${id}`]);
+  return {tag: chosen || text.tag, style, size: designed ? text.size ?? text.style : style};   // size: the key of it
 }
 
 /** What is unusual about the H1s as they are chosen now; nothing is wrong with the look then, only for Google. */
@@ -100,7 +114,7 @@ export const FONTS = [...Object.keys(OWN), ...GOOGLE];
 const FONT_DEFAULTS = Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans Flex' : 'Arimo']));
 export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
-const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]);
+const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.map(({key}) => `--size-${key}`));
 let defaults = {};
 let changed = {};   // only what differs from the defaults: {'--size-section': 52, '--font-section': 'Inter', 'tag:work-name': 'H2'}
 const listeners = new Set();
@@ -130,15 +144,19 @@ function settle() {
 }
 
 /* --fit and --most: where a text is drawn smaller or has only so much room, see process.css and HeroSelection.jsx. */
-const ruleOf = (id, key) => `[data-text="${id}"]{--tag-size:var(--text-${key});--tag-lines:var(--lines-${key});--type-style:${key}!important;`
+const ruleOf = (id, key) => `[data-text="${id}"]{--tag-lines:var(--lines-${key});--type-style:${key}!important;`
   + `font-family:var(--font-${key})!important;font-weight:var(--weight-${key})!important;letter-spacing:var(--track-${key})!important;`
-  + `font-size:min(var(--text-${key})/var(--fit,1),var(--most,9999px))!important;line-height:var(--lines-${key})!important}`;
+  + `line-height:var(--lines-${key})!important}`
+  + (changed[`sized:${id}`] ? '@media(max-width:959px){' : '')
+  + `[data-text="${id}"]{--tag-size:var(--text-${key});font-size:min(var(--text-${key})/var(--fit,1),var(--most,9999px))!important}`
+  + (changed[`sized:${id}`] ? '}' : '');
 
 function apply() {
   const {style} = document.documentElement;
   const rules = [];
   for (const name in defaults) {
     if (name in TAG_DEFAULTS) { if (changed[name]) rules.push(ruleOf(name.slice(4), TAGS[changed[name]].style)); }
+    else if (name in SIZED_DEFAULTS) continue;
     else if (!(name in changed)) style.removeProperty(name);
     else if (name in FONT_DEFAULTS) {
       loadFont(changed[name]);
@@ -154,12 +172,12 @@ function apply() {
 /** Once, before the page is drawn: reads the values of type.css and puts the saved ones over them. */
 export function startType() {
   const css = getComputedStyle(document.documentElement);
-  defaults = {...FONT_DEFAULTS, ...TAG_DEFAULTS, ...Object.fromEntries(NUMBERS.map(name => [name, parseFloat(css.getPropertyValue(name))]))};
+  defaults = {...FONT_DEFAULTS, ...TAG_DEFAULTS, ...SIZED_DEFAULTS, ...Object.fromEntries(NUMBERS.map(name => [name, parseFloat(css.getPropertyValue(name))]))};
   let saved;
   try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (error) { /* storage unavailable or not ours */ }
   for (const name in defaults) {
     const value = saved?.[name];
-    if (name in FONT_DEFAULTS ? FONTS.includes(value) : name in TAG_DEFAULTS ? value in TAGS : Number.isFinite(value)) changed[name] = value;
+    if (name in FONT_DEFAULTS ? FONTS.includes(value) : name in TAG_DEFAULTS ? value in TAGS : name in SIZED_DEFAULTS ? value === '1' : Number.isFinite(value)) changed[name] = value;
   }
   // Before the groups there was only the content. What was set for it held for all of them, so each starts from there.
   try {
@@ -180,6 +198,13 @@ export function startType() {
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(LEVEL, '1');
     }
+    // The sizes of the design of December 24 come before the ones set until then. Everything else that was set stays.
+    if (!localStorage.getItem(DESIGN)) {
+      for (const {key} of [...STYLES, ...SIZES]) if (key !== 'sub') delete changed[`--size-${key}`];   // sub: not in the design
+      for (const id in TEXTS) if (changed[`tag:${id}`] && TEXTS[id].page !== 'Trang About' && !['dialog-name', 'dialog-text', 'phone-menu', 'sound'].includes(id)) changed[`sized:${id}`] = '1';
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '1');
+    }
   } catch (error) { /* storage unavailable */ }
   apply();
 }
@@ -191,7 +216,8 @@ function update() {
 }
 
 export function setType(patch) {
-  changed = Object.fromEntries(Object.entries({...changed, ...patch}).filter(([name, value]) => value !== defaults[name]));
+  const picked = Object.keys(patch).filter(name => name in TAG_DEFAULTS).map(name => [`sized:${name.slice(4)}`, '']);   // a new tag brings its size
+  changed = Object.fromEntries(Object.entries({...changed, ...patch, ...Object.fromEntries(picked)}).filter(([name, value]) => value !== defaults[name]));
   update();
 }
 export function resetType() { changed = {}; update(); }
