@@ -81,7 +81,7 @@ const TEXT = {
       '789:1230': {text: 'Dự án', x: 479},
       '789:1231': {text: 'Quy trình', x: 555},
       '789:1219': {text: 'Liên hệ', x: 1368},
-      '789:1227': {text: 'NHÀ THIẾT KẾ SẢN PHẨM VỚI 5 NĂM KINH NGHIỆM. TÔI BIẾN QUY TRÌNH PHỨC TẠP THÀNH TRẢI NGHIỆM SỐ RÕ RÀNG, TRỰC QUAN.'},
+      '789:1227': {text: 'Nhà thiết kế sản phẩm với 5 năm kinh nghiệm. Tôi biến quy trình phức tạp thành trải nghiệm số rõ ràng, trực quan.'},
       '789:1250': {text: 'Sẵn sàng nhận việc'},
       '789:1246': {text: 'Cuộn'}
     },
