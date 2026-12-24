@@ -19,9 +19,6 @@ const PAD = 0.3;             // em around its ink while it is coloured, see glas
 // From the middle of the glass outwards; the same colours as SPECTRUM in ProcessSection.jsx.
 const RINGS = [[0, [150, 190, 255]], [0.22, [47, 107, 255]], [0.45, [200, 62, 196]], [0.64, [255, 74, 31]], [0.82, [255, 190, 96]], [1, [255, 255, 255]]];
 
-/** Radius of the ring over a work picture, in heights of the picture. */
-const VIEW = 0.22;
-
 /** The glass in window px, trailing the mouse a little. `media` is the work picture under it, if any;
     `pull` is how far the mouse is ahead, 0 to 0.7. */
 export const lens = {x: 0, y: 0, media: null, time: 0, pull: {x: 0, y: 0}};
@@ -96,7 +93,6 @@ export function attachGlassHover(label) {
     if (lens.media) {   // it may still be coming in
       const box = lens.media.getBoundingClientRect();
       if (mouse.x < box.left || mouse.x > box.right || mouse.y < box.top || mouse.y > box.bottom || getComputedStyle(lens.media).opacity < 0.6) lens.media = null;
-      else label.style.setProperty('--ring', `${(2 * VIEW * box.height).toFixed(1)}px`);
     }
     document.documentElement.classList.toggle('is-viewing', Boolean(lens.media));
   };
