@@ -5,6 +5,7 @@ import {useLanguage} from './i18n';
 import {TUNING} from './tuning';
 import {revealed} from './revealSound';
 import {enterOnScreen} from './enterOnScreen';
+import {attachSideways} from './sideways';
 import './work.css';
 
 export const projects = [{
@@ -55,9 +56,9 @@ const TITLE_SWEEP=1.4;   // five letters, a turn of 1 each, .1 apart
 const COUNT_SWEEP=1.3;   // (03): four of them
 const COUNT_TIME=1.4;    // seconds
 
-export default function WorkSelection({scale,compact=false,onAction}) {
+export default function WorkSelection({scale,compact=false,onAction,lenisRef}) {
   const {text}=useLanguage();
-  const root=useRef(null), track=useRef(null), title=useRef(null), count=useRef(null);
+  const root=useRef(null), track=useRef(null), title=useRef(null), count=useRef(null), gallery=useRef(null);
   const [active,setActive]=useState(0);
   const [settings,setSettings]=useState(()=>{if(!TUNING)return SILK;try{return {...SILK,...JSON.parse(localStorage.getItem('work-cloth-settings-v3')||'{}')}}catch{return SILK}});
   const settingsRef=useRef(settings);
@@ -75,7 +76,7 @@ export default function WorkSelection({scale,compact=false,onAction}) {
         const stickyTop=Math.min(0,window.innerHeight-stageHeight);
         const travel=Math.max(1,rect.height-stageHeight);
         const target=Math.max(0,Math.min(2,2*(stickyTop-rect.top)/travel));
-        p=reduced?target:p+(target-p)*.07;
+        p=reduced?target:p+(target-p)*(gallery.current.classList.contains('is-pulled')?.22:.07);   // close to the hand that pulls it
         // The picture in the middle is the large one: on the way there it grows while the one before it shrinks.
         track.current.style.transform='translate3d('+(-STEP*p)+'px,0,0)';
         [...track.current.children].forEach((card,i)=>card.style.setProperty('--grow',Math.max(0,1-Math.abs(i-1-p)).toFixed(4)));
@@ -106,6 +107,12 @@ export default function WorkSelection({scale,compact=false,onAction}) {
     raf=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(raf);
   },[scale,compact]);
+  // The row can also be moved sideways, with the trackpad or by hand. On a phone it is swiped as it is.
+  useEffect(()=>compact?undefined:attachSideways({area:gallery.current,lenisRef,steps:CARDS.length-3,stride:440*scale,range(){
+    const stage=root.current.querySelector('.work-design-stage').offsetHeight, top=root.current.getBoundingClientRect().top+window.scrollY;
+    const start=top-Math.min(0,window.innerHeight-stage);
+    return [start,start+root.current.offsetHeight-stage];
+  }}),[scale,compact,lenisRef]);
   // Once the section is open, each part comes in when it is well on the screen, and waits again when it is back below it.
   useEffect(()=>enterOnScreen([...root.current.querySelectorAll('.work-enter')],'25%'),[]);
   const handleGalleryScroll=event=>{
@@ -132,7 +139,7 @@ export default function WorkSelection({scale,compact=false,onAction}) {
       </div>
       <div className="work-enter work-design-heads"><p data-text="work-mark" className="work-design-index">[B]</p></div>
       <div className="work-design-rule work-design-rule-top work-enter"/>
-      <div className="work-design-gallery work-enter" onScroll={handleGalleryScroll}>
+      <div ref={gallery} className="work-design-gallery work-enter" onScroll={handleGalleryScroll}>
         <div className="work-design-track" ref={track}>
           {CARDS.map((id,i)=>{const {title,tags,image,width,height}=projects[id],beside=i===0||i===CARDS.length-1;return <article key={i} className={"work-design-card"+(beside?" work-design-preview":"")} aria-hidden={beside||undefined}>
             <button type="button" className="work-design-media" tabIndex={beside?-1:undefined} onClick={()=>onAction(`work-${id}`)} aria-label={text.openProject(title)}>

@@ -7,6 +7,8 @@ const STEP = 1 / 60;       // s of one step of the movement
 const ROUNDS = 10;         // how often the threads are pulled straight in a step
 const LONG = 0.95;         // its length, of the height of its frame
 const DEEP = 0.22;         // how far from the wall it swings before it is held back
+const EDGE = 0.22;         // how firmly its sides are kept under its nails, in line with the text below
+export const EYE = 2.6;    // how far the eye is from it
 const FOLD = 0.012;        // how deep it is folded before it first moves
 export const GRID = {cols: COLS, rows: ROWS};
 
@@ -15,7 +17,7 @@ export function createSheet(aspect, turn = 0) {
   const count = (COLS + 1) * (ROWS + 1), at = (col, row) => row * (COLS + 1) + col;
   const now = new Float32Array(count * 3), before = new Float32Array(count * 3);
   const isPin = i => i === 0 || i === COLS;
-  let clock = turn * 7, left = 0, wide = aspect;
+  let clock = turn * 7, left = 0, loose = 0, wide = aspect;
 
   for (let row = 0; row <= ROWS; row++) for (let col = 0; col <= COLS; col++) {
     const i = at(col, row) * 3, u = col / COLS, v = row / ROWS;
@@ -64,6 +66,8 @@ export function createSheet(aspect, turn = 0) {
   /* `push`: {x, y, on} is the mouse on the sheet; `drag`: how far its nails moved since the last time, {x, y}. */
   const step = (settings, push, drag) => {
     clock += STEP;
+    loose = Math.min(1, loose * .965 + Math.abs(drag.x) * 40);   // 1 while the row moves: the sides swing freely then
+    const hold = EDGE * (1 - .8 * push.on) * (1 - .97 * loose);
     const {gravity, damping, wind, depth, radius} = settings, keep = 1 - damping, fall = gravity * STEP * STEP;
     for (let row = 0; row <= ROWS; row++) for (let col = 0; col <= COLS; col++) {
       const p = at(col, row);
@@ -83,7 +87,14 @@ export function createSheet(aspect, turn = 0) {
         if (near > 0) now[i + 2] += (-depth - now[i + 2]) * near * near * push.on * .07;
       }
     }
-    for (let round = 0; round < ROUNDS; round++) pull();
+    for (let round = 0; round < ROUNDS; round++) {
+      pull();
+      // As the eye sees them: what comes towards it looks further out. The mouse and the swing may still take them away.
+      for (let row = 1; row <= ROWS; row++) for (const col of [0, COLS]) {
+        const i = at(col, row) * 3, goal = (col ? .5 : -.5) * wide * (1 - now[i + 2] / EYE);
+        now[i] += (goal - now[i]) * hold;
+      }
+    }
   };
 
   return {

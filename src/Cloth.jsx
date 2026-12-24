@@ -4,17 +4,16 @@
  */
 import React, {useEffect, useRef} from 'react';
 import * as THREE from 'three';
-import {createSheet, GRID} from './clothSheet';
+import {createSheet, EYE, GRID} from './clothSheet';
 import {lens} from './glassHover';
 import {isStill} from './pageTransition';
 
 const ROOM = .14;          // around the picture, of its height: the sheet hangs out of its frame there
 const CANVAS = 1240;       // px across
 const THREADS = 240;       // of the weave, from side to side
-const EYE = 2.6;           // how far the eye is from it, in heights
 
 /** The look and the movement; tuned in the panel of WorkSelection.jsx. */
-export const SILK = {enabled: true, gravity: 1.2, slack: .035, damping: .022, wind: .35, depth: .13, radius: .36, sway: .22, folds: 1, shine: .22, weave: .05};
+export const SILK = {enabled: true, gravity: 1.2, slack: .022, damping: .022, wind: .35, depth: .13, radius: .36, sway: .3, folds: 1, shine: .22, weave: .05};
 
 const VERTEX = `
   varying vec2 vUv; varying vec3 vNormal; varying vec3 vPlace;
