@@ -17,7 +17,10 @@ const FRAGMENT = `
   uniform sampler2D tex,wake,signs;uniform vec2 crop;uniform vec4 stir,ring;uniform float aspect,front,kinds,high,signSize;
   // stir: bend, split, signs, how much of it all; ring: bend, split, light, how much of it; high: px of the picture
   varying vec2 vUv;
-  vec3 picture(vec2 uv){return texture2D(tex,clamp(uv,0.,1.)*crop+(1.-crop)*.5,-.5).rgb;}   // fills its frame, as with object-fit:cover
+  /* Fills its frame, as with object-fit:cover. How sharp a copy of it is read follows from the size of the frame alone (.7: a little
+     sharper). Left to the graphics card, it is guessed from the pixel next door, and wherever that one took another
+     branch, the guess is wrong: thin broken lines, like the edge of a bubble. */
+  vec3 picture(vec2 uv){return textureGrad(tex,clamp(uv,0.,1.)*crop+(1.-crop)*.5,vec2(dFdx(vUv.x)*crop.x*.7,0.),vec2(0.,dFdy(vUv.y)*crop.y*.7)).rgb;}
   // Each part of the spectrum is seen a little further along, so that edges come apart into colours.
   vec3 spread(vec2 uv,vec2 apart){
     if(dot(apart,apart)<1e-8)return picture(uv);
