@@ -1,6 +1,6 @@
 import React, {useEffect, useId, useRef, useState, useSyncExternalStore} from 'react';
 import {createPortal} from 'react-dom';
-import {FONTS, SIZES, STYLES, TAGS, TEXTS, WEIGHTS, badgeOf, getType, isChanged, resetType, setType, subscribeType, tagNote, tagOf} from './typeSettings';
+import {FONTS, FOOTER_WEIGHT, SIZES, STYLES, TAGS, TEXTS, WEIGHTS, badgeOf, getType, isChanged, resetType, setType, subscribeType, tagNote, tagOf} from './typeSettings';
 import useCompact from './useCompact';
 import './glass-settings.css';
 import './type-settings.css';
@@ -89,6 +89,15 @@ export default function TypeSettingsPanel() {
             <Row name={`--size-${key}`} label="Cỡ chữ máy tính" here={!compact} range={size} step={1} unit="px" values={values} onChange={change}/>
             {phone && <Row name={`--phone-${key}`} label="Cỡ chữ điện thoại" here={compact} range={phone} step={1} unit="px" values={values} onChange={change}/>}
           </details>)}
+          <details>
+            <summary><span>Độ đậm chữ lớn cuối trang</span><span className="type-settings-now">{WEIGHTS[values[FOOTER_WEIGHT]]}</span></summary>
+            <ul>{['footer-slogan', 'footer-contact'].map(id => <li key={id}><b data-tag={tagOf(id).tag}>{badgeOf(tagOf(id).tag)}</b>{TEXTS[id].name}</li>)}</ul>
+            <div className="type-settings-pair">
+              <label>Độ đậm<select data-changed={isChanged(FOOTER_WEIGHT)} value={values[FOOTER_WEIGHT]} onChange={event => change(FOOTER_WEIGHT, Number(event.target.value))}>
+                {Object.entries(WEIGHTS).map(([weight, label]) => <option key={weight} value={weight}>{label}</option>)}
+              </select></label>
+            </div>
+          </details>
           <p className="glass-settings-note">LINGG VU (H1 của trang chủ) và logo là hình vẽ nên không đổi theo bảng này.</p>
         </fieldset>
         <fieldset>

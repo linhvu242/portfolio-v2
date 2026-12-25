@@ -28,6 +28,9 @@ export const SIZES = [
   {key: 'name', name: 'Tên dự án dưới ảnh', size: [10, 60], phone: [10, 40]}
 ];
 
+/** The weight of the slogan and the contact in the footer, which the design draws heavier than the titles of the page. */
+export const FOOTER_WEIGHT = '--weight-footer';
+
 /* The tags to choose from. A text that gets another one takes the style that goes with it. Below the headings they are
    groups with a name of their own (`badge`) and no tag of HTML, which has only P for them. */
 export const TAGS = {
@@ -76,7 +79,7 @@ export const TEXTS = {
   'footer-contact': {name: 'Email, số điện thoại', page: 'Cả hai trang', tag: 'INFO', style: 'section'},
   'footer-nav': {name: 'Menu cuối trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'},
   'footer-time': {name: 'Giờ ở cuối trang', page: 'Cả hai trang', tag: 'INFO', style: 'info', size: 'nav'},
-  'footer-note': {name: 'Design by Linggvu, dòng bản quyền', page: 'Cả hai trang', tag: 'INFO', style: 'info', size: 'nav'},
+  'footer-note': {name: 'Dòng bản quyền, Design by Linggvu', page: 'Cả hai trang', tag: 'INFO', style: 'info', size: 'nav'},
   'footer-top': {name: 'Về đầu trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'}
 };
 /** What a tag is called in the panel. */
@@ -114,7 +117,7 @@ export const FONTS = [...Object.keys(OWN), ...GOOGLE];
 const FONT_DEFAULTS = Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans Flex' : 'Arimo']));
 export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
-const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.flatMap(({key, phone}) => [`--size-${key}`, ...phone ? [`--phone-${key}`] : []]));
+const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.flatMap(({key, phone}) => [`--size-${key}`, ...phone ? [`--phone-${key}`] : []]), FOOTER_WEIGHT);
 let defaults = {};
 let changed = {};   // only what differs from the defaults: {'--size-section': 52, '--font-section': 'Inter', 'tag:work-name': 'H2'}
 const listeners = new Set();

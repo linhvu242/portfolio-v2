@@ -1,5 +1,5 @@
 /* --u is one pixel of the 1440 px wide design, so the footer scales with the page width like the other sections. It fills one
-   screen: what is left over goes under the slogan and the contact. */
+   screen: the slogan with the contact and the empty strip at the foot, where the sound button is, share its height as drawn, 370 to 93. */
 .viewport.site-footer{margin-top:max(64px,calc(100*var(--u)));--u:calc(100vw/1440);--line:rgb(255 255 255/.2);height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#010101;color:#fff;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body}
 .site-footer :is(a,button){color:inherit;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-decoration:none;cursor:pointer}
 .site-footer :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px}
@@ -8,24 +8,25 @@
 .site-footer :is([data-text=footer-note],[data-text=footer-time]){font:var(--weight-info) var(--text-info)/var(--lines-info) var(--font-info);letter-spacing:var(--track-info);--type-style:info}
 
 /* The slogan on the left, the contact on the right. Each has a line of small text at its head. */
-.site-footer-main{flex:1;position:relative;display:grid;grid-template-columns:calc(944*var(--u)) minmax(0,1fr)}
+.site-footer:after{content:'';flex:93 0 0;min-height:64px}
+.site-footer-main{flex:370 0 0;position:relative;display:grid;grid-template-columns:calc(944*var(--u)) minmax(0,1fr)}
 .site-footer-main>*{min-width:0;padding-bottom:calc(32*var(--u))}
 .site-footer-top{position:relative;display:flex;align-items:center;justify-content:space-between;height:max(40px,calc(48*var(--u)));padding:0 calc(24*var(--u));margin-bottom:calc(46*var(--u));white-space:nowrap}
 .site-footer-mark{flex:none;width:max(6px,calc(10*var(--u)));aspect-ratio:1;background:#fff}
 .site-footer-top nav{position:absolute;left:calc(379*var(--u));display:flex;gap:max(24px,calc(48*var(--u)))}
 /* SiteFooter.jsx sets --most. */
-.site-footer-slogan{padding:0 calc(24*var(--u));font:var(--weight-large) min(var(--text-large),var(--most,9999px))/var(--lines-large) var(--font-large);letter-spacing:var(--track-large);--type-style:large;white-space:nowrap}
+.site-footer-slogan{padding:0 calc(24*var(--u));font:var(--weight-footer) min(var(--text-large),var(--most,9999px))/var(--lines-large) var(--font-large);letter-spacing:var(--track-large);--type-style:large;white-space:nowrap}
 .site-footer-slogan>span{display:block;width:max-content}
 .site-footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:0 calc(24*var(--u));font-style:normal;white-space:nowrap}
 .site-footer-contact p{color:#666;font:var(--weight-label) var(--text-label)/var(--lines-label) var(--font-label);letter-spacing:var(--track-label);--type-style:label}
-.site-footer-contact a{position:relative;font:var(--weight-section) min(var(--text-section),var(--most,9999px))/var(--lines-section) var(--font-section);letter-spacing:var(--track-section);--type-style:section}
+.site-footer-contact a{position:relative;font:var(--weight-footer) min(var(--text-section),var(--most,9999px))/var(--lines-section) var(--font-section);letter-spacing:var(--track-section);--type-style:section}
 
-/* The name between two rules, and the last line of the page under it. The sound button joins it there, see sound.css. */
+/* The name between two rules, and the last line of the page under it. */
 .site-footer-sign{position:relative;padding:calc(17*var(--u)) calc(24*var(--u)) calc(16*var(--u))}
 .site-footer-name{--soft-wait:.6s;display:flex;align-items:center;justify-content:space-between}
 .site-footer-name span:first-child{width:calc(920*var(--u))}
 .site-footer-name span:last-child{width:calc(410.108*var(--u))}
-.site-footer-bar{position:relative;display:grid;grid-template-columns:minmax(calc(355*var(--u)),max-content) 1fr auto;align-items:center;padding:calc(14*var(--u)) calc(24*var(--u)) calc(29*var(--u));white-space:nowrap}
+.site-footer-bar{position:relative;display:grid;grid-template-columns:minmax(calc(355*var(--u)),max-content) 1fr auto;align-items:center;padding:calc(10*var(--u)) calc(24*var(--u));white-space:nowrap}
 
 /* The rules: the one that opens the footer, those over and under the name, and the one that runs down behind it. On a phone
    that one lies over the contact instead. */
@@ -63,14 +64,15 @@
 
 /* One under the other, with a rule in between. */
 @media(max-width:959px){
-  .site-footer-main{display:flex;flex-direction:column}
+  .site-footer:after{display:none}
+  .site-footer-main{flex:1;display:flex;flex-direction:column}
   .site-footer-main>*{flex:1 0 auto;padding-bottom:56px}
   .site-footer-side{position:relative}
   .site-footer-middle{display:none}
   .site-footer-top{height:56px;padding:0 16px;margin-bottom:16px}
   .site-footer-mark{width:8px}
-  .site-footer-top nav{position:static;gap:24px}
-  .site-footer-top button{position:relative}
+  .site-footer-top nav{gap:24px}
+  .site-footer-top :is(nav,button){position:relative;left:auto}
   .site-footer-top button:before{content:'';position:absolute;inset:-10px -12px}   /* a finger needs more than the height of a line */
   .site-footer-slogan{padding:0 16px}
   .site-footer-contact{padding:0 16px;gap:8px}
@@ -79,6 +81,4 @@
   .site-footer-name span:last-child{width:30.1%}
   /* The sound button stands at the right of the last line. */
   .site-footer-bar{grid-template-columns:1fr auto;gap:12px 16px;padding:16px 16px 20px}
-  .site-footer-bar button{position:relative;justify-self:start}
-  .site-footer-bar button:before{content:'';position:absolute;inset:-9px -10px}
 }

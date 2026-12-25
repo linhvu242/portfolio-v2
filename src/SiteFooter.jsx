@@ -68,7 +68,7 @@ export default function SiteFooter({onAction}) {
       <div className="site-footer-side">
         <div className="site-footer-top">
           <span className="site-footer-mark" aria-hidden="true"/>
-          <p data-text="footer-note">{text.credit}</p>
+          <button type="button" data-text="footer-top" className="glass-link" onClick={() => onAction('top')}><GlassLink>{text.footerNav.top}</GlassLink></button>
         </div>
         <address ref={contactRef} className="site-footer-contact">
           <p data-text="footer-label">{text.contactLabel}</p>
@@ -86,7 +86,7 @@ export default function SiteFooter({onAction}) {
     <div className="site-footer-bar">
       <p data-text="footer-note">{text.rights}</p>
       <p data-text="footer-time"><LiveTime/></p>
-      <button type="button" data-text="footer-top" className="glass-link" onClick={() => onAction('top')}><GlassLink>{text.footerNav.top}</GlassLink></button>
+      <p data-text="footer-note">{text.credit}</p>
     </div>
   </footer>;
 }

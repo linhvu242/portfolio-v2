@@ -17,6 +17,8 @@
  *   spec         14             the kind of a project, under its picture
  *   name         24       20    the name of a project, under its picture
  *
+ * The slogan and the contact in the footer have a weight of their own there, --weight-footer; the rest is that of `large` and `section`.
+ *
  * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
  * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15, but for `large`, whose only one is English. The sizes are fixed
  * and do not follow the window. --spacing is the space between letters in px at the desktop size; on a phone it shrinks with the text.
@@ -40,6 +42,7 @@
   --font-display:"Arimo Variable",Arimo,Arial,sans-serif;
   --weight-display:500; --size-display:250; --phone-display:64; --spacing-display:-4.6;
 
+  --weight-footer:600;
   --size-nav:14; --size-spec:14; --size-name:24; --phone-name:20;
 
   --track-body:calc(1em*var(--spacing-body)/var(--size-body));

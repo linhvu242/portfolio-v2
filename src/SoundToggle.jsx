@@ -144,7 +144,7 @@ export default function SoundToggle({page}) {
     return () => clearTimeout(timer);
   }, [on, playing]);
 
-  // At the end of the page the button joins the last line, clear of the large name.
+  // At the end of the page the button joins the last line on a phone; on a desktop it has the empty strip under that line.
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setAtEnd(entry.intersectionRatio >= 0.9), {threshold: 0.9});
     observer.observe(document.querySelector('.site-footer-bar'));
