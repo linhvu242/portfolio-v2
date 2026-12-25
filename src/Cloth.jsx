@@ -1,13 +1,14 @@
 /*
- * A picture of Works as a piece of silk: it hangs from its two upper corners, folds, gives way under the mouse and swings
- * when the row moves (clothSheet.js). Round the mouse it is seen through a drop of glass, which draws its edges apart
- * into the colours of the cube. It covers the plain <img> beside it, which stays where there is no WebGL.
+ * A picture of Works as a piece of silk: it hangs from its two upper corners, folds and swings
+ * when the row moves (clothSheet.js). The mouse
+ * leaves a wake in it, which bends it and splits its colours (wake.js), and as it comes in a round wave runs through it. It covers the plain <img> beside it, which stays where there is no WebGL.
  */
 import React, {useEffect, useRef} from 'react';
 import * as THREE from 'three';
 import {createSheet, EYE, GRID} from './clothSheet';
 import {lens} from './glassHover';
 import {isStill} from './pageTransition';
+import {createWake, drawSigns, SIGNS} from './wake';
 
 const ROOM = .14;          // around the picture, of its height: the sheet hangs out of its frame there
 const CANVAS = 1240;       // px across, at most
@@ -22,38 +23,52 @@ const VERTEX = `
   }`;
 const FRAGMENT = `
   uniform sampler2D tex;uniform vec2 crop,threads;uniform float folds,shine,weave,eye,aspect;
-  uniform vec4 drop;uniform vec4 glass;uniform vec2 pull;   // drop: place, reach, how much of it is there; glass: split, bend, time, tint
+  uniform sampler2D wake,signs;uniform vec4 stir;uniform vec4 ring;uniform float front,kinds,high,signSize;
+  // stir: bend, split, signs, how much of it all; ring: bend, split, light, how much of it; high: px of the picture
   varying vec2 vUv;varying vec3 vNormal;varying vec3 vPlace;
   vec3 picture(vec2 uv){return texture2D(tex,clamp(uv,.002,.998)*crop+(1.-crop)*.5).rgb;}   // fills its frame, as with object-fit:cover
-  // The colours of the cube, each with a stretch of its own: orange, magenta, blue.
-  vec3 tint(float t){
-    vec3 a=mix(vec3(1.,.36,.05),vec3(.75,.16,.7),smoothstep(.27,.4,t));
-    return mix(a,vec3(.04,.4,1.),smoothstep(.6,.73,t));
-  }
-  vec3 through(vec2 uv){
-    vec2 at=vPlace.xy*eye/(eye-vPlace.z)-drop.xy;   // from the mouse, in heights of the picture
-    float far=length(at),in_=1.-smoothstep(0.,1.,far/drop.z);
-    if(drop.w<.004||in_<=0.)return picture(uv);
-    in_*=drop.w;
-    vec2 wave=vec2(sin(at.y*17.+glass.z*1.3),cos(at.x*15.-glass.z*1.1))*.16;
-    vec2 way=at/(far+.09)+wave*smoothstep(0.,.1,far)+pull*.6,unit=vec2(1./aspect,1.);
-    vec2 bent=uv-at*unit*in_*glass.y;
-    vec2 apart=way*unit*in_*glass.x;
-    vec3 sum=vec3(0.),all=vec3(0.),plain=vec3(0.);
-    float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;
-    for(int i=0;i<18;i++){
-      float t=clamp((float(i)+.5+grain*.8)/18.,0.,1.);
-      vec3 w=tint(t);
-      float x=t*2.-1.;
-      vec3 seen=picture(bent+apart*(x-sin(6.2832*x)*.158));   // gathered in three, so that the copies stay sharp
-      sum+=w*seen;all+=w;plain+=seen/18.;                 // even surfaces keep their colour, only edges come apart
+  // Each part of the spectrum is seen a little further along, so that edges come apart into colours.
+  vec3 spread(vec2 uv,vec2 apart){
+    if(dot(apart,apart)<1e-8)return picture(uv);
+    vec3 c=vec3(0.),all=vec3(0.);
+    float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
+    for(int i=0;i<9;i++){
+      float t=(float(i)+grain)/9.;
+      vec3 w=max(1.-abs(t-vec3(.1,.5,.9))*3.2,0.);
+      c+=w*picture(uv+apart*(t*2.-1.));all+=w;
     }
-    vec3 c=max(plain+(sum/all-plain)*vec3(2.5,.7,2.6),0.);   // less green than a rainbow
-    // Where there is no edge to draw apart, the glass itself has its colours: blue inside, then magenta, orange at the rim.
-    float round_=far/drop.z+(wave.x+wave.y)*.5,light=dot(c,vec3(.25,.6,.15));
-    vec3 film=mix(mix(vec3(.05,.35,1.),vec3(.8,.14,.75),smoothstep(0.,.55,round_)),vec3(1.,.4,.08),smoothstep(.4,1.,round_));film/=dot(film,vec3(.25,.6,.15));
-    float much=glass.w*drop.w*smoothstep(1.,.3,far/drop.z);
-    return mix(c,film*(light*.7+.035),much);
+    return c/all;
+  }
+  /* Two things move the picture. When the mouse comes in, one round wave runs from the middle to the corners (and back when
+     it leaves); and the mouse draws a wake (wake.js), which drags the picture along and shows faint signs where it is stirred. */
+  vec3 through(vec2 uv){
+    if(stir.w<=0.&&ring.w<=0.)return picture(uv);
+    vec2 unit=vec2(1./aspect,1.),at=vPlace.xy*eye/(eye-vPlace.z);   // as the eye sees it, in heights from the middle
+    vec2 bent=uv,apart=vec2(0.);
+    float glow=0.;
+    if(ring.w>0.){
+      float far=length(at)/(.5*length(vec2(aspect,1.))),off=far-front;   // 1 in the corners
+      float crest=exp(-off*off*10.)*ring.w*(1.-smoothstep(.65,.95,far));   // gone before the corners, so the edges stay straight
+      vec2 away=at/(length(at)+1e-4)*unit;
+      bent+=away*crest*sin(off*12.)*ring.x;
+      apart-=away*crest*ring.y;
+      glow=crest*ring.z;
+    }
+    vec4 here=vec4(0.);
+    if(stir.w>0.){
+      here=texture2D(wake,at*unit+.5)*stir.w;
+      bent-=here.xy*unit*stir.x;
+      apart+=here.xy*unit*stir.y;
+    }
+    vec3 c=spread(bent,apart);
+    if(stir.z>0.&&here.z>.02){
+      vec2 box=vec2(.625,1.)*signSize/high,cell=floor(at/box),part=at/box-cell;
+      vec3 tone=picture(bent+((cell+.5)*box-at)*unit);
+      float kind=floor(clamp(pow(dot(tone,vec3(.3,.59,.11)),.45),0.,.999)*(kinds-1.)+1.);
+      float ink=textureGrad(signs,vec2((kind+part.x)/kinds,part.y),dFdx(at/box)/vec2(kinds,1.),dFdy(at/box)).r;
+      c=mix(c,vec3(1.),ink*smoothstep(.1,.7,here.z)*stir.z);
+    }
+    return c*(1.+glow);
   }
   void main(){
     vec4 c=vec4(through(vUv),1.);
@@ -83,14 +98,16 @@ export default function Cloth({src, turn, settingsRef, enabled}) {
     camera.position.z = EYE;
     const geometry = new THREE.PlaneGeometry(1, 1, GRID.cols, GRID.rows);
     const uniforms = {tex: {value: null}, crop: {value: new THREE.Vector2(1, 1)}, threads: {value: new THREE.Vector2(THREADS, THREADS * .8)}, folds: {value: 1}, shine: {value: 0}, weave: {value: 0}, eye: {value: EYE},
-      aspect: {value: 1}, drop: {value: new THREE.Vector4(0, 0, 1, 0)}, glass: {value: new THREE.Vector4()}, pull: {value: new THREE.Vector2()}};
+      aspect: {value: 1}, wake: {value: null}, signs: {value: null}, stir: {value: new THREE.Vector4()}, ring: {value: new THREE.Vector4()}, front: {value: 0}, kinds: {value: SIGNS.length}, high: {value: 1}, signSize: {value: 10}};
     const material = new THREE.ShaderMaterial({uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide});
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false;
     scene.add(mesh);
 
     let across = 0, raf = 0, dead = false, loaded = false, last = 0, sheet = null, place = null;
-    const push = {x: 0, y: 0, on: 0};
+    const wake = createWake(renderer), signs = drawSigns();
+    uniforms.signs.value = signs;
+    let felt = 0, ring = 0;    // how much of the wake shows; where the round wave is, 1 when it has run out
     const texture = new THREE.TextureLoader().load(src, () => { loaded = true; });
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
@@ -111,10 +128,13 @@ export default function Cloth({src, turn, settingsRef, enabled}) {
       const middle = box.left + box.width / 2, limit = value => Math.max(-.05, Math.min(.05, value * settings.sway));
       const slid = place ? (place.y - box.top) / high : 0;
       const drag = {x: limit((place ? (middle - place.x) / high : 0) + slid * WIND), y: limit(slid) * .3};
-      const over = lens.media === frame, felt = over && settings.hover;
-      if (over) { push.x = (lens.x - middle) / high; push.y = .5 - (lens.y - box.top) / high; }
-      push.on += ((felt ? 1 : 0) - push.on) * (1 - Math.exp(-seconds * settings.hoverSpeed * (felt ? 1 : .57)));
-      if (!sheet.move(seconds, aspect, settings, push, drag)) return;   // `place` stays, so no movement is lost
+      const over = settings.hover && lens.media === frame, turned = time * .0022;
+      // While the panel is in use the mouse is there: something else has to stir the picture then.
+      const mouse = !over ? null : lens.shown ? {x: Math.cos(turned) * .3 * aspect, y: Math.sin(turned * 2) * .2}
+        : {x: (lens.x - middle) / high, y: .5 - (lens.y - box.top) / high};
+      const stirred = wake?.move(seconds, aspect, mouse, settings);
+      felt += ((settings.hover ? 1 : 0) - felt) * (1 - Math.exp(-seconds * 6));
+      if (!sheet.move(seconds, aspect, settings, drag)) return;   // `place` stays, so no movement is lost
       place = {x: middle, y: box.top};
 
       geometry.attributes.position.array.set(sheet.points);
@@ -123,9 +143,14 @@ export default function Cloth({src, turn, settingsRef, enabled}) {
       const shape = aspect * texture.image.height / texture.image.width, tall = 1 + 2 * ROOM;
       uniforms.crop.value.set(Math.min(1, shape), Math.min(1, 1 / shape));
       uniforms.aspect.value = aspect;
-      uniforms.drop.value.set(push.x, push.y, settings.prismSize, push.on);
-      uniforms.glass.value.set(settings.prism, settings.prismBend, lens.time, settings.prismGlow);
-      if (over) uniforms.pull.value.set(lens.pull.x, -lens.pull.y);
+      ring = Math.max(0, Math.min(1, ring + seconds / settings.ringTime * (over ? 1 : -1.5)));   // back a little faster
+      const eased = 1 - (1 - ring) ** 2;
+      uniforms.front.value = eased * 1.4;
+      uniforms.ring.value.set(settings.ringBend, settings.ringSplit, settings.ringLight, ring > 0 && ring < 1 ? Math.sin(Math.PI * eased) : 0);
+      if (stirred) uniforms.wake.value = wake.texture;
+      uniforms.stir.value.set(settings.wakeBend, settings.wakeSplit, settings.signs, stirred ? felt : 0);
+      uniforms.signSize.value = settings.signSize;
+      uniforms.high.value = high;
       uniforms.folds.value = settings.folds;
       uniforms.shine.value = settings.shine;
       uniforms.weave.value = settings.weave * Math.min(1, Math.max(0, box.width * devicePixelRatio / THREADS - 1.5));   // too fine for a small picture
@@ -144,7 +169,8 @@ export default function Cloth({src, turn, settingsRef, enabled}) {
     return () => {
       dead = true;
       cancelAnimationFrame(raf);
-      [texture, geometry, material, renderer].forEach(part => part.dispose());
+      wake?.dispose();
+      [texture, signs, geometry, material, renderer].forEach(part => part.dispose());
       renderer.forceContextLoss();
       renderer.domElement.remove();
       node.style.opacity = '0';

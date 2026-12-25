@@ -5,8 +5,8 @@ import './glass-settings.css';
 
 const shown = ({px, max, step}, value) => px ? `${Number(value.toFixed(step < 1 ? 1 : 0))}px` : `${Math.round(value / max * 100)}%`;
 
-/* The panel that tunes the silk of Works, the glass at the mouse and the button "View". A tool for the owner, see tuning.js; not
-   translated. While the mouse is on it, the glass and the button stay over a picture, see glassHover.js. */
+/* The panel that tunes the silk of Works, the wake of the mouse and the button "View". A tool for the owner, see tuning.js; not
+   translated. While the mouse is on it, the button stays over a picture, which is stirred by itself, see glassHover.js. */
 export default function SilkSettingsPanel({settings, onChange}) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
@@ -23,7 +23,7 @@ export default function SilkSettingsPanel({settings, onChange}) {
   };
   return createPortal(<div className="glass-settings silk-settings" data-lenis-prevent>
     {open && <div id="silk-settings-panel" className="glass-settings-panel" role="group" aria-label="Cài đặt lụa">
-      <p className="glass-settings-note silk-settings-hint">Khi chuột ở trên bảng này, nút View và kính tự đứng giữa một ảnh để bạn thấy ngay thay đổi.</p>
+      <p className="glass-settings-note silk-settings-hint">Khi chuột ở trên bảng này, nút View đứng giữa một ảnh và vệt chuột tự chạy để bạn thấy ngay thay đổi.</p>
       {SILK_GROUPS.map(({name, on, items}) => <fieldset key={name}>
         <legend>{name}</legend>
         {on && <label className="glass-settings-check"><input type="checkbox" checked={settings[on.k]} onChange={event => change(on.k, event.target.checked)}/> {on.label}</label>}

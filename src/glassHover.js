@@ -2,7 +2,7 @@
  * What the mouse does to the page, as if a small piece of glass lay under it:
  *   large titles   the letters near it go a little soft, take the colours of the glass and bend, see
  *                  glassText.js; not in the Hero, where only the glass that is there bends them
- *   work pictures  give way like cloth, see Cloth.jsx, which reads `lens`; a ring with the word "View"
+ *   work pictures  are stirred by it, see Cloth.jsx, which reads `lens`; a ring with the word "View"
  *                  stands there in place of the mouse
  * Links and buttons are plain CSS, see glass-hover.css. Touch and reduced motion get none of this.
  */
@@ -20,8 +20,9 @@ const PAD = 0.3;             // em around its ink while it is coloured, see glas
 const RINGS = [[0, [150, 190, 255]], [0.22, [47, 107, 255]], [0.45, [200, 62, 196]], [0.64, [255, 74, 31]], [0.82, [255, 190, 96]], [1, [255, 255, 255]]];
 
 /** The glass in window px, trailing the mouse a little. `media` is the work picture under it, if any;
-    `pull` is how far the mouse is ahead, 0 to 0.7. */
-export const lens = {x: 0, y: 0, media: null, time: 0, pull: {x: 0, y: 0}};
+    `pull` is how far the mouse is ahead, 0 to 0.7; `shown`: the mouse is on the panel
+    of the pictures, and the glass over one of them only to show it. */
+export const lens = {x: 0, y: 0, media: null, time: 0, pull: {x: 0, y: 0}, shown: false};
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const colour = (rgb, strength) => `rgb(${rgb.map(c => Math.round(255 + (c - 255) * strength * 0.88)).join(' ')})`;
@@ -198,6 +199,7 @@ export function attachGlassHover(label) {
     if (event.pointerType !== 'mouse' || reduced.matches || !able.matches) return;
     if (!mouse.on && !frame) { lens.x = event.clientX; lens.y = event.clientY; }   // comes in where the mouse is
     const panel = event.target.closest?.('.silk-settings:has(.glass-settings-panel)'), place = panel && placeBeside(panel, latest);
+    lens.shown = Boolean(place);
     if (place) {
       Object.assign(mouse, {x: place.x, y: place.y, on: true});
       lens.media = latest = place.media;

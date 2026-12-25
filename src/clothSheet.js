@@ -63,12 +63,12 @@ export function createSheet(aspect, turn = 0) {
     }
   };
 
-  /* `push`: {x, y, on} is the mouse on the sheet; `drag`: how far its nails moved since the last time, {x, y}. */
-  const step = (settings, push, drag) => {
+  /* `drag`: how far its nails moved since the last time, {x, y}. */
+  const step = (settings, drag) => {
     clock += STEP;
     loose = Math.min(1, loose * .965 + Math.abs(drag.x) * 40);   // 1 while the row moves: the sides swing freely then
-    const hold = EDGE * (1 - .8 * push.on) * (1 - .97 * loose);
-    const {gravity, damping, wind, depth, radius} = settings, keep = 1 - damping, fall = gravity * STEP * STEP;
+    const hold = EDGE * (1 - .97 * loose);
+    const {gravity, damping, wind} = settings, keep = 1 - damping, fall = gravity * STEP * STEP;
     for (let row = 0; row <= ROWS; row++) for (let col = 0; col <= COLS; col++) {
       const p = at(col, row);
       if (isPin(p)) continue;
@@ -82,14 +82,10 @@ export function createSheet(aspect, turn = 0) {
       now[i + 1] = y + (y - before[i + 1]) * keep - fall;
       now[i + 2] = z + (z - before[i + 2]) * keep + air - z * (.0015 + .12 * Math.max(0, Math.abs(z) - DEEP));   // it hangs along a wall
       before[i] = x; before[i + 1] = y; before[i + 2] = z;
-      if (push.on > .001) {
-        const near = 1 - ((x - push.x) ** 2 + (y - push.y) ** 2) / (radius * radius);
-        if (near > 0) now[i + 2] += (-depth - now[i + 2]) * near * near * push.on * .07;
-      }
     }
     for (let round = 0; round < ROUNDS; round++) {
       pull();
-      // As the eye sees them: what comes towards it looks further out. The mouse and the swing may still take them away.
+      // As the eye sees them: what comes towards it looks further out. The swing may still take them away.
       for (let row = 1; row <= ROWS; row++) for (const col of [0, COLS]) {
         const i = at(col, row) * 3, goal = (col ? .5 : -.5) * wide * (1 - now[i + 2] / EYE);
         now[i] += (goal - now[i]) * hold;
@@ -100,7 +96,7 @@ export function createSheet(aspect, turn = 0) {
   return {
     points: now,
     /** `aspect` may change from one time to the next: the picture grows and shrinks. */
-    move(seconds, aspect, settings, push, drag) {
+    move(seconds, aspect, settings, drag) {
       if (aspect !== wide) {
         const by = aspect / wide;
         for (let i = 0; i < now.length; i += 3) { now[i] *= by; before[i] *= by; }
@@ -112,7 +108,7 @@ export function createSheet(aspect, turn = 0) {
       now[2] = before[2] = now[COLS * 3 + 2] = before[COLS * 3 + 2] = 0;
       left = Math.min(left + seconds, 3 * STEP);   // a slow computer sees it slower, not broken
       const steps = Math.floor(left / STEP);
-      for (let i = 0; i < steps; i++) step(settings, push, {x: drag.x / steps, y: drag.y / steps});
+      for (let i = 0; i < steps; i++) step(settings, {x: drag.x / steps, y: drag.y / steps});
       left -= steps * STEP;
       return steps > 0;
     }

@@ -1,12 +1,13 @@
 /*
- * The look and the movement of the silk of Works, of the glass the mouse carries over it, and of the button "View" there.
+ * The look and the movement of the silk of Works, of the wake the mouse leaves in it, and of the button "View" there.
  * The panel "Cài đặt lụa" (SilkSettingsPanel.jsx) changes them live. What is changed is kept in this browser only; "Sao chép" in the
  * panel gives all values, to be written in here for everyone.
  */
 import {TUNE_PAGE} from './tuning';
 
 export const SILK = {
-  hover: true, prism: .045, prismGlow: .7, prismSize: .1, prismBend: .26, depth: .02, radius: .14, hoverSpeed: 7,
+  hover: true, ringBend: .1, ringSplit: .03, ringLight: .12, ringTime: .9,   // the round wave as the mouse comes in, see Cloth.jsx
+  wakeBend: .045, wakeSplit: .02, wakeSize: .11, wakeLast: 1.2, signs: .2, signSize: 10,   // the wake of the mouse, see wake.js
   viewSize: 60, viewText: 0, viewRing: 1, viewRingLight: .55,   // viewText 0: the size of the buttons of the page
   enabled: true, folds: .9, shine: .18, weave: .05, slack: .03, gravity: .3, damping: .002, wind: .15, sway: .1
 };
@@ -20,15 +21,18 @@ export const SILK_GROUPS = [
     {k: 'viewRingLight', label: 'Độ rõ vòng tròn', min: 0, max: 1, step: .01}
   ]},
   {name: 'Khi rê chuột vào ảnh', on: {k: 'hover', label: 'Bật hiệu ứng khi rê chuột'}, items: [
-    {k: 'prism', label: 'Tách màu', min: 0, max: .2, step: .002},
-    {k: 'prismGlow', label: 'Ánh màu của kính', min: 0, max: 1, step: .01},
-    {k: 'prismSize', label: 'Độ rộng vùng kính', min: .04, max: 1, step: .01},
-    {k: 'prismBend', label: 'Độ cong của kính', min: 0, max: .5, step: .005},
-    {k: 'depth', label: 'Lụa lún sâu', min: 0, max: .5, step: .005},
-    {k: 'radius', label: 'Độ rộng vùng lún', min: .04, max: .9, step: .01},
-    {k: 'hoverSpeed', label: 'Hiện nhanh hay chậm', min: 1, max: 20, step: .2}
+    {k: 'ringBend', label: 'Gợn sóng: độ mạnh', min: 0, max: .3, step: .005},
+    {k: 'ringSplit', label: 'Gợn sóng: tách màu', min: 0, max: .15, step: .002},
+    {k: 'ringLight', label: 'Gợn sóng: độ sáng', min: 0, max: 1.5, step: .02},
+    {k: 'ringTime', label: 'Gợn sóng: chạy chậm', min: .3, max: 3, step: .05},
+    {k: 'wakeBend', label: 'Vệt chuột: ảnh cong theo', min: 0, max: .2, step: .002},
+    {k: 'wakeSplit', label: 'Vệt chuột: tách màu', min: 0, max: .12, step: .002},
+    {k: 'wakeSize', label: 'Vệt chuột: độ rộng', min: .03, max: .3, step: .005},
+    {k: 'wakeLast', label: 'Vệt chuột: tan chậm', min: .3, max: 4, step: .05},
+    {k: 'signs', label: 'Độ rõ lớp ký tự', min: 0, max: 1, step: .01},
+    {k: 'signSize', label: 'Cỡ ký tự', min: 6, max: 24, step: 1, px: true}
   ]},
-  {name: 'Lụa', on: {k: 'enabled', label: 'Bật hiệu ứng lụa (tắt thì kính cũng tắt)'}, items: [
+  {name: 'Lụa', on: {k: 'enabled', label: 'Bật hiệu ứng lụa (tắt thì vệt chuột cũng tắt)'}, items: [
     {k: 'folds', label: 'Độ đậm nếp gấp', min: 0, max: 2, step: .02},
     {k: 'shine', label: 'Độ bóng', min: 0, max: .8, step: .01},
     {k: 'weave', label: 'Thớ vải', min: 0, max: .2, step: .002},
@@ -43,8 +47,7 @@ export const SILK_GROUPS = [
 const KEY = 'work-silk-settings';
 const OLDER = 'work-cloth-settings-v3';   // held all values, also those nobody had changed
 // The defaults of that time.
-const BEFORE = {gravity: [1.2], slack: [.035, .022], damping: [.022], wind: [.35], depth: [.13], radius: [.36], sway: [.22, .3], folds: [1], shine: [.22],
-  prism: [.055], prismSize: [.56], prismBend: [.12], prismGlow: [.4]};
+const BEFORE = {gravity: [1.2], slack: [.035, .022], damping: [.022], wind: [.35], sway: [.22, .3], folds: [1], shine: [.22]};
 
 const fits = ([k, value]) => k in SILK && typeof value === typeof SILK[k] && value !== SILK[k];
 
