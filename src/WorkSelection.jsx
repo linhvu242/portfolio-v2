@@ -1,8 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {SoftText} from './SoftTitle';
-import Cloth from './Cloth';
-import SilkSettingsPanel from './SilkSettingsPanel';
-import {loadSilk, saveSilk, styleView} from './silkSettings';
+import Ripple from './Ripple';
+import PictureSettingsPanel from './PictureSettingsPanel';
+import {loadPictures, savePictures, styleView} from './pictureSettings';
 import {useLanguage} from './i18n';
 import {TUNE_PAGE} from './tuning';
 import {revealed} from './revealSound';
@@ -63,11 +63,11 @@ const COUNT_TIME=1.4;    // seconds
 export default function WorkSelection({scale,onAction}) {
   const {text}=useLanguage();
   const root=useRef(null), title=useRef(null), count=useRef(null);
-  const [settings,setSettings]=useState(loadSilk);
+  const [settings,setSettings]=useState(loadPictures);
   const settingsRef=useRef(settings);
   const [visible,setVisible]=useState(false);   // the middle of the screen shows Works
   useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{rootMargin:'-40% 0px'});if(root.current)observer.observe(root.current);return()=>observer.disconnect()},[]);
-  useEffect(()=>{settingsRef.current=settings;saveSilk(settings);styleView(settings)},[settings]);
+  useEffect(()=>{settingsRef.current=settings;savePictures(settings);styleView(settings)},[settings]);
   useEffect(()=>{
     let raf, sweep=-1, tail=-1, stamp=0;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -100,7 +100,7 @@ export default function WorkSelection({scale,onAction}) {
     return()=>cancelAnimationFrame(raf);
   },[]);
   return <div ref={root} className="work-design-wrap" style={{'--u':`${scale}px`}}>
-    {TUNE_PAGE&&visible&&<SilkSettingsPanel settings={settings} onChange={setSettings}/>}
+    {TUNE_PAGE&&visible&&<PictureSettingsPanel settings={settings} onChange={setSettings}/>}
     <div className="work-design-head">
       <div className="work-design-line">
         <h2 ref={title} data-text="work-title" className="work-design-title is-soft-scrubbed" aria-label={text.works}><SoftText key={text.works} text={text.works}/></h2>
@@ -115,7 +115,7 @@ export default function WorkSelection({scale,onAction}) {
           {row.map(({id,tags},i)=>{const {title:name,tags:all,image,width,height}=projects[id],turn=line*2+i;return <article key={i} className="work-design-card" style={{'--turn':`${turn*.1}s`}}>
             <button type="button" className="work-design-media" onClick={()=>onAction(`work-${id}`)} aria-label={text.openProject(name)}>
               <img src={image} width={width} height={height} alt="" draggable="false"/>
-              <Cloth src={image} turn={turn} settingsRef={settingsRef} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
+              <Ripple src={image} settingsRef={settingsRef} enabled={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
             </button>
             <div className="work-design-caption">
               <h3 data-text="work-caption">{name}</h3>

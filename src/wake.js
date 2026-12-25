@@ -49,6 +49,7 @@ export function createWake(renderer) {
   let left = 0, hand = null;
 
   return {
+    get moving() { return left > 0; },
     get texture() { return past.texture; },
     /** `mouse` = where it is, in heights from the middle of the picture, or null. Returns whether there is something to see. */
     move(seconds, aspect, mouse, {wakeSize, wakeLast}) {

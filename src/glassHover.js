@@ -2,7 +2,7 @@
  * What the mouse does to the page, as if a small piece of glass lay under it:
  *   large titles   the letters near it go a little soft, take the colours of the glass and bend, see
  *                  glassText.js; not in the Hero, where only the glass that is there bends them
- *   work pictures  are stirred by it, see Cloth.jsx, which reads `lens`; a ring with the word "View"
+ *   work pictures  are stirred by it, see Ripple.jsx, which reads `lens`; a ring with the word "View"
  *                  stands there in place of the mouse
  * Links and buttons are plain CSS, see glass-hover.css. Touch and reduced motion get none of this.
  */
@@ -198,7 +198,7 @@ export function attachGlassHover(label) {
   const move = event => {
     if (event.pointerType !== 'mouse' || reduced.matches || !able.matches) return;
     if (!mouse.on && !frame) { lens.x = event.clientX; lens.y = event.clientY; }   // comes in where the mouse is
-    const panel = event.target.closest?.('.silk-settings:has(.glass-settings-panel)'), place = panel && placeBeside(panel, latest);
+    const panel = event.target.closest?.('.picture-settings:has(.glass-settings-panel)'), place = panel && placeBeside(panel, latest);
     lens.shown = Boolean(place);
     if (place) {
       Object.assign(mouse, {x: place.x, y: place.y, on: true});
