@@ -26,6 +26,7 @@ export default function SoundToggle({page}) {
   const [playing, setPlaying] = useState(false);
   const [waiting, setWaiting] = useState(false);   // the browser holds the sound back until the visitor presses
   const [atEnd, setAtEnd] = useState(false);
+  const [underWorks, setUnderWorks] = useState(false);
   const onRef = useRef(on);
   const applyRef = useRef(() => {});
   const pressRef = useRef(() => {});
@@ -150,6 +151,15 @@ export default function SoundToggle({page}) {
     return () => observer.disconnect();
   }, [page]);
 
+  // While the pictures of Works fill the screen, it steps into the strip left for it under their last line.
+  useEffect(() => {
+    const strip = document.querySelector('.work-design-end');
+    if (!strip) { setUnderWorks(false); return undefined; }
+    const observer = new IntersectionObserver(([entry]) => setUnderWorks(entry.intersectionRatio >= .8), {threshold: .8, rootMargin: '-84% 0px 0px 0px'});
+    observer.observe(strip);
+    return () => observer.disconnect();
+  }, [page]);
+
   const toggle = () => {
     // Whoever presses it while the browser still holds the sound back wants to hear it, not to turn it off.
     if (on && wokeRef.current) return;
@@ -158,7 +168,7 @@ export default function SoundToggle({page}) {
     pressRef.current();   // within the press itself, or the browser would not let the sound start
   };
 
-  return <button data-text="sound" type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}${waiting ? ' is-waiting' : ''}${atEnd ? ' is-at-end' : ''}`} aria-pressed={on && !waiting}
+  return <button data-text="sound" type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}${waiting ? ' is-waiting' : ''}${atEnd ? ' is-at-end' : ''}${underWorks ? ' is-under-works' : ''}`} aria-pressed={on && !waiting}
     onClick={toggle}>
     {waiting ? text.soundWaits : text.sound}
     <svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true">

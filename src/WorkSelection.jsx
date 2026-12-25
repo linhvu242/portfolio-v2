@@ -47,10 +47,13 @@ export function WorkProject({onAction, index=0}) {
 
 
 /* The pictures as they stand in the design: two large ones, then three of different widths. Each is one of `projects`.
+   They are wide and low on most screens, so what has to be seen whole stands above, and Lotus Expert has a picture
+   with more of its background at the sides. `at`: which part of the height is kept, from 0, the top, to 1.
    The last place waits for its project: until then it shows the first one, as the design does. `tags`: only these there. */
+const LOTUS = {id: 0, image: '/figma/works-lotus-wide.webp', width: 2640, height: 1200};
 const ROWS = [
-  [{id: 0}, {id: 1}],
-  [{id: 3}, {id: 2}, {id: 0, tags: ['Case Study']}]
+  [LOTUS, {id: 3, at: .3}],
+  [{id: 1}, {id: 2}, {...LOTUS, tags: ['Case Study']}]
 ];
 const COUNT = `(0${ROWS.flat().length})`;
 
@@ -97,7 +100,12 @@ export default function WorkSelection({scale,onAction}) {
     return()=>cancelAnimationFrame(raf);
   },[]);
   // Once the section is open, each part comes in when it is well on the screen, and waits again when it is back below it.
-  useEffect(()=>enterOnScreen([...root.current.querySelectorAll('.work-enter')],'25%'),[]);
+  // The lines belong to their row and all open with it: the last one would wait too long by itself, at the foot of the screen.
+  useEffect(()=>{
+    const all=query=>[...root.current.querySelectorAll(query)];
+    const stop=[enterOnScreen(all('.work-design-heads'),'25%'),enterOnScreen(all('.work-design-band,.work-design-card'),'12%')];
+    return ()=>stop.forEach(run=>run());
+  },[]);
   return <div ref={root} className="work-design-wrap" style={{'--u':`${scale}px`}}>
     {TUNING&&<aside data-lenis-prevent style={{position:'fixed',right:16,top:80,zIndex:10000,width:panel?260:'auto',maxHeight:'75vh',overflow:'auto',background:'#171717',color:'#fff',border:'1px solid #444',borderRadius:8,padding:10,font:'12px Arial',display:visible?'flex':'none',flexDirection:'column',gap:10}}>
       <button type="button" onClick={()=>setPanel(v=>!v)} style={{color:'white',background:'#333',padding:8,border:0,borderRadius:4}}>Hiệu ứng lụa {panel?'−':'+'}</button>
@@ -112,22 +120,24 @@ export default function WorkSelection({scale,onAction}) {
       </div>
       <div className="work-enter work-design-heads"><p data-text="work-mark" className="work-design-index">[B]</p></div>
     </div>
-    {ROWS.map((row,line)=><React.Fragment key={line}>
-      <div className="work-design-rule work-enter"/>
-      <div className={`work-design-row work-design-row-${row.length}`}>
-        {row.map(({id,tags},i)=>{const {title:name,tags:all,image,width,height}=projects[id];return <article key={i} className="work-design-card work-enter">
-          <button type="button" className="work-design-media" onClick={()=>onAction(`work-${id}`)} aria-label={text.openProject(name)}>
-            <img src={image} width={width} height={height} alt="" draggable="false"/>
-            <Cloth src={image} turn={line*2+i} settingsRef={settingsRef} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
-          </button>
-          <div className="work-design-caption">
-            <h3 data-text="work-caption">{name}</h3>
-            <div className="work-design-tags">{(tags??[...all].reverse()).map(tag=><span key={tag} data-text="work-type">{text.tags[tag]??tag}</span>)}</div>
-          </div>
-        </article>})}
-      </div>
-    </React.Fragment>)}
-    <div className="work-design-rule work-enter"/>
-    <div className="work-design-end"/>
+    <div className="work-design-grid">
+      {ROWS.map((row,line)=><div key={line} className="work-design-band">
+        <div className="work-design-rule"/>
+        <div className={`work-design-row work-design-row-${row.length}`}>
+          {row.map(({id,tags,at=.5,...own},i)=>{const {title:name,tags:all,image,width,height}={...projects[id],...own};return <article key={i} className="work-design-card work-enter">
+            <button type="button" className="work-design-media" onClick={()=>onAction(`work-${id}`)} aria-label={text.openProject(name)}>
+              <img src={image} width={width} height={height} alt="" draggable="false" style={{objectPosition:`50% ${at*100}%`}}/>
+              <Cloth src={image} at={at} turn={line*2+i} settingsRef={settingsRef} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
+            </button>
+            <div className="work-design-caption">
+              <h3 data-text="work-caption">{name}</h3>
+              <div className="work-design-tags">{(tags??[...all].reverse()).map(tag=><span key={tag} data-text="work-type">{text.tags[tag]??tag}</span>)}</div>
+            </div>
+          </article>})}
+        </div>
+        {line===ROWS.length-1&&<div className="work-design-rule"/>}
+      </div>)}
+      <div className="work-design-end"/>
+    </div>
   </div>;
 }

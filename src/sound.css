@@ -3,6 +3,8 @@
 .sound-toggle{position:fixed;z-index:50;right:max(6px,calc(100vw*24/1440 - 10px));bottom:max(16px,calc(100vw*32/1440));height:36px;padding:0 10px;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;display:flex;align-items:center;gap:8px;font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action;transition:opacity .3s,bottom .4s var(--reveal-ease)}
 /* In the middle of the strip under the footer's last rule: half of the bottom margin of .site-footer-sign, less half of the button. */
 .sound-toggle.is-at-end{bottom:calc(100vw*18.5/1440 - 18px)}
+/* In the middle of the strip under the pictures of Works, see --strip in work.css. */
+@media(min-width:960px){.sound-toggle.is-under-works{bottom:10px}}
 @media(max-width:959px){.sound-toggle{bottom:48px;height:36px;background:#010101;border-radius:18px;mix-blend-mode:normal}.sound-toggle:before{content:'';position:absolute;inset:-4px}.sound-toggle.is-at-end{bottom:-6px;background:none}}   /* over the last line of the Hero */
 .sound-toggle[aria-pressed=false]{opacity:.35}
 .sound-toggle.is-waiting{opacity:1;animation:sound-waits 1.4s ease-in-out infinite alternate}
