@@ -31,7 +31,7 @@ const TEXT = {
       {short: 'Reservation management dashboard.'}
     ],
     processName: ['Design', 'Process'],
-    headline: ['From problem to working product,', 'I own the outcome,', 'not just the screens.'],
+    headline: ['From problem to working product,', 'I\u00a0own the outcome,', 'not just the screens.'],
     steps: ['Frame', 'Explore', 'Build', 'Optimize'],
     stepAbout: [
       'Define the outcome first: who it helps, why it matters and how we’ll know it works.',
