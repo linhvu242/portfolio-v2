@@ -13,7 +13,7 @@ import {asked} from './tuning';
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
 
 const STEPS = 4;     // their names and the headline are in i18n.jsx
-const HOLD = 0.4;    // scroll length of each step, in viewports: the whole circle takes about one swipe
+const HOLD = 0.32;   // scroll length of each step, in viewports: the whole circle takes about one swipe
 const ENTER = 0.35;  // the opening starts once the stage has come up to this height
 /* The opening is scrubbed by the scroll, so scrolling back up plays it backwards.
    When each part plays on its own clock, 0 to DONE: [start, length].
@@ -74,12 +74,12 @@ const NAME = [0.9, 0.9], UNNAME = [0, 0.6];                  // the title comes 
    by word in no order, and the circle waits READ longer for it. */
 const FROM = 1.7, SHOWING = 3.2, READ = ORBIT ? 2.4 : 0;   // where it starts, and how many seconds it takes
 const END = DONE + LEAD + READ;
-const INTRO = 3 * (END / DONE) + 0.35 * (END / DONE - 1);    // scroll length of the opening, in viewports: the same pace either way
+const INTRO = (3 + ENTER) * (END / DONE) * (ORBIT ? 0.78 : 1) - ENTER;   // scroll length of the opening, in viewports: the orbit goes by a little faster
 /* However fast the visitor scrolls, the page is held at STAY until the whole headline stands there and has stood for PAUSE
    seconds; at STAY it comes in HURRIED seconds. Only then it melts and the circle and its lines come. The stage is sticky, so
    the hold is not seen. Where the page got past it all the same (a jump, the swing of a touch), the clock alone waits, and
    then follows at no more than so much in a second, so the lines are still seen being drawn. */
-const STAY = LEAD + READ + 2.6, PAUSE = 0.5, HURRIED = 2.2;
+const STAY = LEAD + READ + 2.6, PAUSE = 0.35, HURRIED = 1.6;
 const MELTING = 1.8, DRAWING = 3.6, MELTED = LEAD + READ + 3.6;
 const HELD = STAY / END * (INTRO + ENTER) - ENTER;   // STAY as a place on the track, in viewports
 const BREATH = 2.4;   // seconds of the sound that goes with the headline of the orbit
