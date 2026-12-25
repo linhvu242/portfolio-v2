@@ -239,6 +239,11 @@ export function startType() {
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '7');
     }
+    if (localStorage.getItem(DESIGN) === '7') {   // the names of the projects took the weight of the other titles
+      delete changed['--weight-sub'];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '8');
+    }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {
       for (const {key} of STYLES.filter(({small}) => small)) delete changed[`--lines-${key}`];

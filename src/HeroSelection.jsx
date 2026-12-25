@@ -115,7 +115,7 @@ const actionById = {
 const links = {'789:1219':'#contact','789:1230':'#work','789:1231':'#process','789:1246':'#work'};
 const heroOrder = [
   '789:1232','789:1219',
-  '789:1224','789:1225','789:1234','789:1227','789:1247','789:1250','789:1246'
+  '789:1224','789:1225','789:1247','789:1250','789:1246'
 ];
 
 function colorOf(fill) {
@@ -171,8 +171,8 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   const size = isIntro ? `min(var(--text-${own}), ${fit}px)`   // stays clear of the bottom row on a short window
     : `var(--text-${own})`;
   const line = isIntro ? 'var(--lines-section)' : `var(--lines-${kind})`;
-  // The intro hangs from its first line; the others keep the middle of their line, whatever the size.
-  const drop = isIntro ? `(${line} - 1)*${size}/2` : `${line}*${size}/2 - ${layer.size/2}px`;
+  // These keep the middle of their line, whatever the size. The menu and the intro stand in rows of their own (inRow).
+  const drop = `${line}*${size}/2 - ${layer.size/2}px`;
   // Another tag chosen in the panel brings its own size (--tag-size), and keeps the place.
   const place = drop.replaceAll(`var(--text-${own})`, `var(--tag-size,var(--text-${own}))`).replaceAll(`var(--lines-${kind})`, `var(--tag-lines,var(--lines-${kind}))`);
   const isLiveTime = layer.id === '789:1247';
@@ -183,7 +183,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   // On a phone the stylesheet places and sizes the text.
   const style = compact ? {...type, color, opacity:layer.opacity} : {
     ...(inRow ? {position:'static'} : isRight ? {right:24} : bottom && !isLiveTime ? {right:RIGHT_OF_AVAILABLE} : {left:layer.x}), top:`calc(${layer.y + (bottom ? height-900 : 0)}px - (${place}))`,
-    width:bottom || isRight || inRow ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
+    width:!isIntro && (bottom || isRight || inRow) ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
     ...type, fontSize:size, lineHeight:line, '--most':isIntro ? `${fit}px` : undefined,
     textAlign:layer.align.toLowerCase(),
     textIndent: isIntro ? INDENT : undefined,
@@ -265,7 +265,10 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     <div className="hero-rule hero-rule-foot" style={{top:height-1}} aria-hidden="true"/>   {/* closes the Hero, where the upright line ends */}
     <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt={text.portrait} draggable="false"/>
     {logo}
-    <img className="hero-graphic" src="/figma/789-1239.svg" alt="" style={{left:260,top:404,width:16,height:15}}/>
+    <div className="hero-lead">
+      <img className="hero-graphic" src="/figma/789-1239.svg" alt="" width="16" height="15"/>
+      {['789:1234',INTRO].map(id => <HeroText key={id} layer={translate(find(id), language, text.hero[id])} height={height} onAction={onAction} textMode={motionConfig?.textMode || 'block'} inRow/>)}
+    </div>
 
     <React.Fragment key="glass">{glass}</React.Fragment>
     <h1 className="sr-only">LINGG VU</h1>

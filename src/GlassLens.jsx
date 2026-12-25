@@ -147,7 +147,9 @@ export async function paintScene(canvas, artboard, texScale, region) {
   await Promise.all(images.map(img => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())));
   images.forEach(img => {
     if (!img.complete || !img.naturalWidth) return;
-    ctx.drawImage(img, img.offsetLeft, img.offsetTop, img.offsetWidth, img.offsetHeight);
+    let x = 0, y = 0;
+    for (let el = img; el && el !== artboard; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop; }
+    ctx.drawImage(img, x, y, img.offsetWidth, img.offsetHeight);
   });
 
   // Text: one fillText per character at the position the browser gave it.

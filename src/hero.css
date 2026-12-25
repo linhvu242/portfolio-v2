@@ -452,6 +452,15 @@
 /* The three links on the left of the menu, as far apart on the screen at every scale of the drawing. */
 .hero-menu{position:absolute;z-index:2;left:260px;top:30px;height:0;display:flex;align-items:center;gap:calc(36px/var(--board-scale,1))}
 
+/* [A], the arrow and the intro stand on one line, that of its first words, in any font and size: its capitals keep their top.
+   The brackets and the arrow end on that line. The padding is for the marks on the capitals while the text opens. */
+.hero-lead{position:absolute;left:24px;top:387.6px;display:grid;justify-items:start;align-items:baseline}
+.hero-lead>*{grid-area:1/1}
+.hero-lead>.hero-graphic{position:static;margin-left:236px;translate:0 .6px}
+.hero-lead>.hero-intro{padding-top:.4em;margin-top:-.4em;text-box:trim-start cap alphabetic}
+@supports not (text-box:trim-start cap alphabetic){.hero-lead>.hero-intro{margin-top:-.65em}}
+.hero-artboard [data-text=hero-mark]{translate:0 -.13em}
+
 /* Phones: the parts of the drawing in one column, at reading size. The glass measures .hero-stage
    and the text (MorphGlass, paintScene), so nothing in here but the artboard may be positioned. */
 .hero-viewport .artboard.hero-compact{--edge:16px;inset:0;width:100%;transform:none;display:flex;flex-direction:column}
@@ -465,8 +474,8 @@
 .hero-title-word{display:grid}
 .hero-title-word>*{grid-area:1/1;width:100%;height:auto}
 .hero-copy{--intro:min(var(--text-sub),3.2svh);flex:none;display:grid;padding:16px var(--edge) 0}
-.hero-copy>*{grid-area:1/1}
-.hero-copy>.hero-text:first-child{justify-self:start;align-self:start;font-size:var(--own-size);line-height:calc(var(--intro)*var(--lines-sub))}
+.hero-copy>*{grid-area:1/1;align-self:baseline}
+.hero-copy>.hero-text:first-child{justify-self:start;font-size:var(--own-size);line-height:calc(var(--intro)*var(--lines-sub))}
 .hero-copy>.hero-intro{font-size:var(--intro);line-height:var(--lines-sub);text-indent:3.2em}
 .hero-stage{flex:1 1 0;min-height:0;margin:12px var(--edge)}
 .hero-compact .hero-portrait{flex:none;width:80px;height:75px;margin:-75px 0 0 var(--edge)}
