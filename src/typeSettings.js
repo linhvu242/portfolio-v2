@@ -23,10 +23,9 @@ export const STYLES = [
 
 /* Sizes of the design for some texts of a style, on a desktop only where they have no `phone`; the rest of the style holds for them too. */
 export const SIZES = [
-  {key: 'nav', name: 'Chữ nhỏ (menu, Hero, bản quyền)', size: [10, 40]},
+  {key: 'nav', name: 'Chữ nhỏ (menu, Hero, cuối trang)', size: [10, 40]},
   {key: 'spec', name: 'Loại dự án dưới ảnh', size: [10, 40]},
-  {key: 'name', name: 'Tên dự án dưới ảnh', size: [10, 60], phone: [10, 40]},
-  {key: 'links', name: 'Menu lớn cuối trang', size: [24, 120], phone: [20, 64]}
+  {key: 'name', name: 'Tên dự án dưới ảnh', size: [10, 60], phone: [10, 40]}
 ];
 
 /* The tags to choose from. A text that gets another one takes the style that goes with it. Below the headings they are
@@ -72,11 +71,12 @@ export const TEXTS = {
   'menu': {name: 'Menu trên cùng', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'},
   'phone-menu': {name: 'Menu mở ra trên điện thoại', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'sound': {name: 'Âm thanh', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
-  'footer-label': {name: '(Liên hệ)', page: 'Cả hai trang', tag: 'LABEL', style: 'label'},
-  'footer-contact': {name: 'Số điện thoại, email, LinkedIn', page: 'Cả hai trang', tag: 'INFO', style: 'section'},
-  'footer-menu': {name: 'Menu lớn cuối trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'links'},
+  'footer-slogan': {name: 'Work for money / Design for love', page: 'Cả hai trang', tag: 'H2', style: 'large'},
+  'footer-label': {name: '(Liên hệ)', page: 'Cả hai trang', tag: 'LABEL', style: 'label', size: 'nav'},
+  'footer-contact': {name: 'Email, số điện thoại', page: 'Cả hai trang', tag: 'INFO', style: 'section'},
+  'footer-nav': {name: 'Menu cuối trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'},
   'footer-time': {name: 'Giờ ở cuối trang', page: 'Cả hai trang', tag: 'INFO', style: 'info', size: 'nav'},
-  'footer-note': {name: 'Dòng bản quyền', page: 'Cả hai trang', tag: 'INFO', style: 'info', size: 'nav'},
+  'footer-note': {name: 'Design by Linggvu, dòng bản quyền', page: 'Cả hai trang', tag: 'INFO', style: 'info', size: 'nav'},
   'footer-top': {name: 'Về đầu trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'}
 };
 /** What a tag is called in the panel. */
@@ -207,6 +207,11 @@ export function startType() {
       delete changed['--size-name'];
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '3');
+    }
+    if (localStorage.getItem(DESIGN) === '3') {   // the large style had no title of its own any more until the slogan of the footer
+      delete changed['--lines-large'];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '4');
     }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {

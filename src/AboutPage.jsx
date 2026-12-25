@@ -110,5 +110,5 @@ export default function AboutPage() {
       <AboutCollage label={about.collage}/>
     </div>
   </main>
-  <SiteFooter onAction={goTo} ownCube/></>;
+  <SiteFooter onAction={goTo}/></>;
 }

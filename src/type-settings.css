@@ -44,3 +44,6 @@
 .type-picker button[aria-pressed="true"] { border-color: #ff8a3d; }
 .type-picker .type-settings-warning { margin: 0; }
 .type-settings details .type-settings-warning { margin: 0 0 12px; }
+/* Closed, at the end of the page, the button steps up from the last line of the footer. */
+body:has(.sound-toggle.is-at-end) .type-settings:not(.type-picker,:has(.glass-settings-panel)) { bottom: max(68px, calc(100vw * 65 / 1440 + 12px)); }
+@media (max-width: 959px) { body:has(.sound-toggle.is-at-end) .type-settings:not(.type-picker,:has(.glass-settings-panel)) { bottom: 112px; } }

@@ -7,9 +7,9 @@ import './reveal.css';
  * animation of reveal.css; `.is-soft-in` on a parent plays it, and --sweep scrubs it instead.
  */
 
-/** Text split into letters. Give the heading around it an aria-label. */
-export function SoftText({text}) {
-  let index = 0;
+/** Text split into letters, the first of which comes in as number `first`. Give the heading around it an aria-label. */
+export function SoftText({text, first = 0}) {
+  let index = first;
   return text.split(' ').map((word, w) => <React.Fragment key={w}>
     {w > 0 && ' '}
     <span className="soft-word" aria-hidden="true">
