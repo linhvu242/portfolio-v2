@@ -1,6 +1,6 @@
 .work-artboard { color: white; }
 .work-rule { position:absolute; left:0; width:100%; height:1px; background:#343434; pointer-events:none; }
-.work-title { position:absolute; margin:0; line-height:1; font-family:"Plus Jakarta Sans Variable",Arial,sans-serif; font-weight:700; transform-origin:top left; white-space:pre; }
+.work-title { position:absolute; margin:0; line-height:1; font-family:"Title Sans",Arial,sans-serif; font-weight:700; transform-origin:top left; white-space:pre; }
 .work-text { position:absolute; line-height:1; white-space:pre; user-select:text; }
 .work-description { white-space:pre-wrap; }
 .work-dot { position:absolute; left:24px; top:427px; width:10px; height:10px; background:white; }
@@ -21,8 +21,8 @@
 .viewport.work-viewport { position:relative; width:100%; height:auto; overflow:clip; }
 .work-design-wrap { position:relative; width:100%; background:#010101; color:#fff; }
 .work-design-head { position:relative; height:calc((var(--size-display)*.7 + 174.8)*var(--u)); }   /* its capitals are .7 of its size */
-.work-design-line { position:absolute; bottom:calc(62*var(--u)); left:calc(24*var(--u)); display:flex; align-items:center; white-space:nowrap; }
-@media (min-width:960px) { .work-design-line:lang(vi) { bottom:calc(82*var(--u)); } }   /* the dot under "Dự" stays clear of the rule */
+.work-design-line { position:absolute; bottom:calc(83*var(--u)); left:calc(24*var(--u)); display:flex; align-items:center; white-space:nowrap; }
+@media (min-width:960px) { .work-design-count { position:relative; top:calc(var(--size-display)*.0766*var(--u)); } }   /* in the middle of the line of the title, which is under that of its capitals */
 .work-design-title, .work-design-count, .work-design-index { margin:0; white-space:nowrap; }
 .work-design-title { font:var(--weight-display) var(--text-display)/1 var(--font-display);letter-spacing:var(--track-display);--type-style:display; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
 .work-design-count { margin-left:calc(44*var(--u)); font:var(--weight-large) var(--text-large)/.91 var(--font-large);letter-spacing:var(--track-large);--type-style:large; }

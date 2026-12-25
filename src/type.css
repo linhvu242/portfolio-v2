@@ -10,7 +10,7 @@
  *   sub          24       20    small titles, and the introduction of the Hero on a phone
  *   section      42       32
  *   large        80       44
- *   display     250       64    "Works" only
+ *   display     256       64    "Works" only
  *
  * Some sizes of the design stand beside these, all but the last two for the desktop only: the text keeps the rest of its style.
  *   nav          16             the menu, the small text around the Hero, [B], the small text of the footer
@@ -21,9 +21,9 @@
  * The headline of Process, and the slogan and the contact in the footer, take their weight from --weight-footer, as in the design;
  * the rest is that of `section` and `large`. So the weight of `section` is that of the introduction of the Hero.
  *
- * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
- * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15, but for `large`: the slogan of the footer has no line in Vietnamese with a
- * letter that hangs under it, so the marks of the next one stay clear at .91. The small text has a fixed size. The titles
+ * Only LINGG VU and the logo stand outside: they are drawings. The line heights are those of the design. They leave just
+ * enough room for the stacked marks of Vietnamese in the titles there are (looked at in both languages): 1.1 for `section`, and 1 for `large`,
+ * as the slogan of the footer has no line in Vietnamese with a letter that hangs under it. The small text has a fixed size. The titles
  * (section, large, name) have the size given here on a window up to 1440 px, the width of the design, and grow with a wider one (--wide). --spacing is the space between letters in px at the desktop size; on a phone it shrinks with the text.
  * --type-style, set wherever a style is used, only tells the panel its name.
  */
@@ -36,15 +36,15 @@
   --weight-info:400; --size-info:16; --phone-info:16; --lines-info:1.6; --spacing-info:0;
   --font-action:"Google Sans Variable",Arial,sans-serif;
   --weight-action:400; --size-action:16; --phone-action:16; --lines-action:1.6; --spacing-action:0;
-  --font-sub:"Plus Jakarta Sans Variable",Arial,sans-serif;
+  --font-sub:"Title Sans",Arial,sans-serif;
   --weight-sub:600; --size-sub:24; --phone-sub:20; --lines-sub:1.4; --spacing-sub:0;
-  --font-section:"Plus Jakarta Sans Variable",Arial,sans-serif;
-  --weight-section:600; --size-section:42; --phone-section:32; --lines-section:1.2; --spacing-section:0;
-  --font-large:"Plus Jakarta Sans Variable",Arial,sans-serif;
-  --weight-large:600; --size-large:80; --phone-large:44; --lines-large:1.1; --spacing-large:0;
-  --font-display:"Plus Jakarta Sans Variable",Arial,sans-serif;
-  --weight-display:600; --size-display:256; --phone-display:64; --spacing-display:0;
-  --font-hero:"Plus Jakarta Sans Variable",Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
+  --font-section:"Title Sans",Arial,sans-serif;
+  --weight-section:600; --size-section:42; --phone-section:32; --lines-section:1.1; --spacing-section:1;
+  --font-large:"Title Sans",Arial,sans-serif;
+  --weight-large:600; --size-large:80; --phone-large:44; --lines-large:1; --spacing-large:0;
+  --font-display:"Title Sans",Arial,sans-serif;
+  --weight-display:700; --size-display:256; --phone-display:64; --spacing-display:0;
+  --font-hero:"Title Sans",Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
 
   --weight-footer:600;
   --size-nav:16; --size-contact:14; --size-spec:14; --size-name:24; --phone-name:20;

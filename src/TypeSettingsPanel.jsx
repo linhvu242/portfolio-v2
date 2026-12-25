@@ -1,7 +1,7 @@
 import React, {useEffect, useId, useRef, useState, useSyncExternalStore} from 'react';
 import {createPortal} from 'react-dom';
 import {FONTS, FOOTER_WEIGHT, HERO_FONT, SIZES, STYLES, TAGS, TEXTS, WEIGHTS, badgeOf, getType, isChanged, resetType, setType, subscribeType, tagNote, tagOf} from './typeSettings';
-import {HAFFER, STAND_IN, canSearch, getHaffer, searchHaffer, showHaffer, subscribeHaffer} from './haffer';
+import {STAND_IN, TITLE_FONT, canSearch, getTitleFont, searchTitleFont, showTitleFont, subscribeTitleFont} from './titleFont';
 import useCompact from './useCompact';
 import './glass-settings.css';
 import './type-settings.css';
@@ -127,7 +127,7 @@ export default function TypeSettingsPanel() {
         </label>
         <p className="glass-settings-note" role="status">{note || 'Thay đổi chỉ lưu trong trình duyệt này. Bấm "Sao chép" để gửi lại số.'}</p>
       </div>}
-      <HafferNote/>
+      <FontNote/>
       <div className="glass-settings-actions">
         <button type="button" className="glass-settings-toggle" aria-expanded={open} aria-controls="type-settings-panel"
           onClick={() => setOpen(value => !value)}>{open ? 'Ẩn' : 'Cài đặt chữ'}</button>
@@ -135,37 +135,38 @@ export default function TypeSettingsPanel() {
           <button type="button" className="is-primary" onClick={copy}>Sao chép</button>
           <button type="button" onClick={() => { resetType(); setNote('Đã đặt lại về mặc định.'); }}>Đặt lại</button>
         </>}
-        <HafferSwitch/>
+        <FontSwitch/>
       </div>
     </div>
   </>, document.body);
 }
 
-/* Is Haffer on this computer (see haffer.js)? Then it shows, and the other button shows the font that visitors get. */
-function HafferSwitch() {
-  const {family, shown} = useSyncExternalStore(subscribeHaffer, getHaffer);
+/* Is SVN-Gilroy on this computer (see titleFont.js)? Then it shows, and the other button shows the font that visitors get. */
+function FontSwitch() {
+  const {family, shown} = useSyncExternalStore(subscribeTitleFont, getTitleFont);
   if (!family) return null;
-  return <div className="haffer-switch" role="group" aria-label="Font tiêu đề">
-    <button type="button" aria-pressed={shown} onClick={() => showHaffer(true)}>{HAFFER} ✓</button>
-    <button type="button" aria-pressed={!shown} onClick={() => showHaffer(false)}>Font khách thấy</button>
+  return <div className="font-switch" role="group" aria-label="Font tiêu đề">
+    <button type="button" aria-pressed={shown} onClick={() => showTitleFont(true)}>{TITLE_FONT} ✓</button>
+    <button type="button" aria-pressed={!shown} onClick={() => showTitleFont(false)}>Font khách thấy</button>
   </div>;
 }
 
 const ANSWERS = {
   refused: 'Trình duyệt chưa được phép xem font trong máy. Bấm lại rồi chọn Cho phép (Allow).',
-  missing: `Không thấy ${HAFFER} trong máy. Hãy bấm đúp vào file font để cài, rồi mở lại Chrome.`
+  missing: `Không thấy ${TITLE_FONT} trong máy. Hãy bấm đúp vào file font để cài, rồi mở lại Chrome.`
 };
-function HafferNote() {
-  const {family, missing} = useSyncExternalStore(subscribeHaffer, getHaffer);
+function FontNote() {
+  const {family, missing, single} = useSyncExternalStore(subscribeTitleFont, getTitleFont);
   const [answer, setAnswer] = useState('');
   const [closed, setClosed] = useState(false);
-  if (closed || family && !missing) return null;
-  return <div className="haffer-note" role="status">
-    <p>{family ? `${HAFFER} trong máy bạn không có chữ tiếng Việt có dấu, các chữ đó đang hiện bằng ${STAND_IN}.`
-      : `Chưa thấy ${HAFFER} trong máy này, tiêu đề đang hiện bằng font thay thế ${STAND_IN}.${canSearch ? '' : ' Hãy mở trang này bằng Chrome trên máy tính có cài font.'}`}</p>
+  if (closed || family && !missing && !single) return null;
+  return <div className="font-note" role="status">
+    <p>{single ? `Máy này chỉ có một độ đậm của ${TITLE_FONT}, nên chữ đang hiện chưa đúng độ đậm. Hãy cài cả Regular, SemiBold và Bold.`
+      : family ? `${TITLE_FONT} trong máy bạn không có chữ tiếng Việt có dấu, các chữ đó đang hiện bằng ${STAND_IN}.`
+      : `Chưa thấy ${TITLE_FONT} trong máy này, tiêu đề đang hiện bằng font thay thế ${STAND_IN}.${canSearch ? '' : ' Hãy mở trang này bằng Chrome trên máy tính có cài font.'}`}</p>
     {ANSWERS[answer] && <p>{ANSWERS[answer]}</p>}
     <div>
-      {!family && canSearch && <button type="button" className="is-primary" onClick={async () => setAnswer(await searchHaffer())}>Tìm {HAFFER} trong máy</button>}
+      {!family && canSearch && <button type="button" className="is-primary" onClick={async () => setAnswer(await searchTitleFont())}>Tìm {TITLE_FONT} trong máy</button>}
       <button type="button" onClick={() => setClosed(true)}>Đóng</button>
     </div>
   </div>;

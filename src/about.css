@@ -12,11 +12,18 @@
 .about-logo svg{display:block;width:100%}
 .about-logo:before{content:'';position:absolute;inset:-12px}   /* easier to hit */
 .about-bar nav{left:calc(260*var(--u));display:flex;gap:36px}
-.about-language,.about-contact{font-family:var(--font-hero)}
-@media(min-width:960px){.about-bar nav,.about-contact{top:calc(49.1% + 2px)}}   /* the letters on one line with EN/VN */
+.about-bar :is(.about-language,.about-contact){font-family:var(--font-hero)}
 .about-bar [aria-current=page]{color:#666}
 .about-language{right:calc(540*var(--u))}
 .about-contact{right:calc(24*var(--u))}
+/* The menu, the language and "Contact" on one baseline, in two typefaces, as in the Hero. */
+@media(min-width:960px){
+  .about-bar{display:grid;align-content:center;align-items:baseline}
+  .about-bar>:not(.about-logo){grid-area:1/1;position:relative;inset:auto;top:calc(1.4*var(--u));translate:none}
+  .about-bar nav{justify-self:start;margin-left:calc(260*var(--u))}
+  .about-bar>:is(.about-language,.about-contact){justify-self:end;margin-right:calc(24*var(--u))}
+  .about-bar>.about-language{margin-right:calc(540*var(--u))}
+}
 
 .about-main{display:grid;grid-template-columns:minmax(0,686fr) minmax(0,620fr);column-gap:calc(80*var(--u));align-items:start;padding:calc(42*var(--u)) calc(24*var(--u)) calc(51*var(--u)) calc(30*var(--u))}
 /* The same steps in every section: --near from one line of an entry to the next, --apart from one entry to the next. */
@@ -48,7 +55,7 @@ h3.about-entry-role{font-weight:var(--weight-sub)}   /* names stand out from the
 
 @media(min-width:960px){
   .about-bar{font-size:var(--text-nav)}
-  .about-page .about-lead{font-size:var(--text-section);line-height:var(--lines-section)}   /* as large as the introduction of the Hero */
+  .about-page .about-lead{font-size:var(--text-section);line-height:var(--lines-section);letter-spacing:var(--track-section)}   /* as the introduction of the Hero */
 }
 
 @media(max-width:959px){

@@ -451,11 +451,14 @@
 }
 
 /* The three links on the left of the menu, as far apart on the screen at every scale of the drawing. */
-.hero-menu{position:absolute;z-index:2;left:260px;top:30px;height:0;display:flex;align-items:center;gap:calc(36px/var(--board-scale,1))}
+.hero-menu{position:absolute;z-index:2;left:260px;right:24px;top:30px;height:0;display:grid;align-content:center;align-items:baseline}   /* on one baseline, in two typefaces */
+.hero-menu>*{grid-area:1/1;display:flex;gap:calc(36px/var(--board-scale,1))}
+.hero-menu>:nth-child(n+2){justify-self:end}
+.hero-menu>:nth-child(2){margin-right:516px}
 
 /* [A], the arrow and the intro stand on one line, that of its first words, in any font and size: its capitals keep their top.
    The brackets and the arrow end on that line. The padding is for the marks on the capitals while the text opens. */
-.hero-lead{position:absolute;left:24px;top:387.6px;display:grid;justify-items:start;align-items:baseline}
+.hero-lead{position:absolute;left:24px;top:382.5px;display:grid;justify-items:start;align-items:baseline}
 .hero-lead>*{grid-area:1/1}
 .hero-lead>.hero-graphic{position:static;margin-left:236px;translate:0 .6px}
 .hero-lead>.hero-intro{padding-top:.4em;margin-top:-.4em;text-box:trim-start cap alphabetic}
