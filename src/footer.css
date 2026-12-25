@@ -1,3 +1,5 @@
+/* Everything comes in twice as fast here as in the other sections (reveal.css). */
+.viewport.site-footer{--reveal-text:.6s;--reveal-rule:.75s;--reveal-turn:.6s;--reveal-gap:.05s}
 /* --u is one pixel of the 1440 px wide design, so the footer scales with the page width like the other sections. It fills one
    screen: a black strip over the first rule (--head), smaller on a low window, and the slogan with the contact takes the height that is
    left. Under the last line are 16 px, on every screen. The page has 100 px between the section before and that rule, the strip included. */
@@ -48,7 +50,7 @@
 
 /* The name between two rules, and the last line of the page under it. The sound button joins that line, see sound.css. */
 .site-footer-sign{position:relative;padding:calc(17*var(--u)) calc(24*var(--u)) calc(16*var(--u))}
-.site-footer-name{--soft-wait:.6s;display:flex;align-items:center;justify-content:space-between}
+.site-footer-name{--soft-wait:.3s;display:flex;align-items:center;justify-content:space-between}
 .site-footer-name span:first-child{width:calc(920*var(--u))}
 .site-footer-name span:last-child{width:calc(410.108*var(--u))}
 .site-footer-bar{position:relative;display:grid;grid-template-columns:minmax(calc(236*var(--u)),max-content) 1fr auto;align-items:center;padding:calc(12.7*var(--u)) calc(24*var(--u)) 16px;background:#010101;white-space:nowrap}   /* black, so the upright line ends at its rule */
@@ -63,17 +65,17 @@
 /* The small text and the contact come in with the movement of the Hero. */
 .site-footer :is(.site-footer-top>span,.site-footer-top p,.site-footer-top button,.site-footer-touch a,.site-footer-contact>*,.site-footer-bar>*){opacity:0;transition:opacity .25s}
 .site-footer.is-landed :is(.site-footer-top>span,.site-footer-top p,.site-footer-top button,.site-footer-touch a,.site-footer-contact>*,.site-footer-bar>*){opacity:1;transition:none;animation:open-soft var(--reveal-text) var(--reveal-ease) var(--wait,0s) both}
-.site-footer-top button:nth-child(2){--wait:.1s}
-.site-footer-top button:nth-child(3){--wait:.2s}
-.site-footer-side .site-footer-top>*{--wait:.3s}
+.site-footer-top button:nth-child(2){--wait:.05s}
+.site-footer-top button:nth-child(3){--wait:.1s}
+.site-footer-side .site-footer-top>*{--wait:.15s}
 /* The button comes once the slogan stands there, whose last letter is number 18. */
-.site-footer.is-landed .site-footer-touch a{--wait:calc(18*var(--reveal-gap) + var(--reveal-turn));animation-duration:.8s;transition:background-color .35s,color .35s}
+.site-footer.is-landed .site-footer-touch a{--wait:calc(18*var(--reveal-gap) + var(--reveal-turn));animation-duration:.4s;transition:background-color .35s,color .35s}
 .site-footer-touch :is(span,svg){transition:transform .45s var(--reveal-ease),opacity .35s}
-.site-footer-contact>*{--wait:.4s}
+.site-footer-contact>*{--wait:.2s}
 .site-footer .site-footer-contact>:nth-child(n+2){padding-block:.2em;margin-block:-.2em}   /* room for the descenders under the mask */
-.site-footer-contact>:nth-child(2){--wait:.54s}
-.site-footer-contact>:nth-child(3){--wait:.68s}
-.site-footer-bar>*{--wait:1.4s}
+.site-footer-contact>:nth-child(2){--wait:.27s}
+.site-footer-contact>:nth-child(3){--wait:.34s}
+.site-footer-bar>*{--wait:.7s}
 
 /* A cube that falls in from the Process section, see footerFall.js. */
 .process-section.has-loose-cube{z-index:1}
