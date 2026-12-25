@@ -12,8 +12,9 @@ export const IS_TRIAL = asked('font')?.toLowerCase() === 'haffer';
 const FOUND = 'font-trial-haffer';   // the name it was found under in this browser
 const FACES = 'Haffer from this computer';
 const WEIGHTS = {400: ['Regular', 'Book', ''], 500: ['Medium'], 600: ['SemiBold', 'Semi Bold', 'Semibold', 'Demi'], 700: ['Bold']};
-const PREFIXES = ['Haffer', 'Haffer VF', 'Haffer Variable', 'HafferVF', 'Haffer TRIAL', 'Haffer Trial', 'HafferTRIAL', 'HafferTrial', 'Haffer TRIAL VF', 'Haffer Trial VF'];
-const FAMILIES = [...PREFIXES, ...['Haffer XH', 'Haffer XH VF', 'HafferXH', 'Haffer TRIAL XH', 'Haffer XH TRIAL', 'Haffer XH Trial', 'Haffer SQ', 'Haffer Neue']];
+// The files of the foundry are named "Haffer-TRIAL SemiBold" and "Haffer VF-TRIAL"; the others are guesses.
+const PREFIXES = ['Haffer', 'Haffer-TRIAL', 'Haffer VF', 'Haffer VF-TRIAL', 'Haffer Variable', 'HafferVF', 'Haffer TRIAL', 'Haffer Trial', 'HafferTRIAL', 'HafferTrial', 'Haffer TRIAL VF', 'Haffer Trial VF'];
+const FAMILIES = [...PREFIXES, ...['Haffer XH', 'Haffer XH-TRIAL', 'Haffer XH VF', 'HafferXH', 'Haffer TRIAL XH', 'Haffer XH TRIAL', 'Haffer XH Trial', 'Haffer SQ', 'Haffer Neue']];
 
 let family = '';
 let shown = true;   // or the page as it is, to compare
@@ -60,7 +61,7 @@ export async function findTrial() {
   if (name) { take(name); return; }
   tell();
   if (await takeFaces(Object.fromEntries(Object.entries(WEIGHTS).map(([weight, styles]) =>
-    [weight, PREFIXES.flatMap(prefix => styles.flatMap(style => style ? [`${prefix} ${style}`, `${prefix.replaceAll(' ', '')}-${style}`] : [prefix]))])))) return;
+    [weight, [...PREFIXES.flatMap(prefix => styles.flatMap(style => style ? [`${prefix} ${style}`, `${prefix.replaceAll(' ', '')}-${style}`] : [prefix])), `HafferVF_${weight}wght`]])))) return;
   const allowed = canSearch && await navigator.permissions.query({name: 'local-fonts'}).catch(() => null);
   if (allowed?.state === 'granted') searchTrial();   // found that way before, under a name of its own
 }
