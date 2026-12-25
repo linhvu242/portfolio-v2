@@ -1,6 +1,7 @@
 /*
  * What the mouse does to a picture of Works. The picture itself is the plain <img> beside this and stands still; as the mouse
  * comes in, a round wave runs through it, and the mouse leaves a wake in it, which bends it and splits its colours (wake.js).
+ * As the mouse goes, it comes to rest at once, so that only the picture under the mouse ever moves.
  * The canvas lies over the picture only while something moves. Without WebGL the picture just stays as it is.
  */
 import React, {useEffect, useRef} from 'react';
@@ -10,6 +11,7 @@ import {isStill} from './pageTransition';
 import {createWake, drawSigns, SIGNS} from './wake';
 
 const CANVAS = 1240;       // px across, at most
+const CALM = .15;          // seconds in which a picture comes to rest when the mouse has left it
 
 const VERTEX = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const FRAGMENT = `
@@ -33,8 +35,8 @@ const FRAGMENT = `
     }
     return c/all;
   }
-  /* Two things move the picture. When the mouse comes in, one round wave runs from the middle to the corners (and back when
-     it leaves); and the mouse draws a wake (wake.js), which drags the picture along and shows faint signs where it is stirred. */
+  /* Two things move the picture. When the mouse comes in, one round wave runs from the middle to the corners;
+     and the mouse draws a wake (wake.js), which drags the picture along and shows faint signs where it is stirred. */
   vec3 through(vec2 uv){
     vec2 unit=vec2(1./aspect,1.),at=(uv-.5)/unit;   // in heights from the middle
     vec2 bent=uv,apart=vec2(0.);
@@ -87,7 +89,7 @@ export default function Ripple({src, settingsRef, enabled}) {
     const wake = createWake(renderer), signs = drawSigns();
     uniforms.signs.value = signs;
     let across = 0, raf = 0, dead = false, loaded = false, last = 0;
-    let ring = 0;              // where the round wave is, 1 when it has run out
+    let ring = 0, much = 0;    // where the round wave is, 1 when it has run out; how much of it all is seen
     const texture = new THREE.TextureLoader().load(src, () => {
       if (dead) return;
       loaded = true;
@@ -110,9 +112,15 @@ export default function Ripple({src, settingsRef, enabled}) {
       last = time;
       if (!loaded || document.hidden || isStill()) return;
       const settings = settingsRef.current, over = settings.hover && lens.media === frame;
-      ring = Math.max(0, Math.min(1, ring + seconds / settings.ringTime * (over ? 1 : -1.5)));   // back a little faster
+      much = Math.max(0, Math.min(1, much + seconds / CALM * (over ? 1 : -1)));
+      if (!over && !much) {
+        ring = 0;
+        wake?.still();
+        node.style.opacity = '0';
+        return;
+      }
+      ring = Math.min(1, ring + seconds / settings.ringTime);
       const running = ring > 0 && ring < 1;
-      if (!over && !running && !wake?.moving) { node.style.opacity = '0'; return; }
 
       const box = frame.getBoundingClientRect(), high = box.height, aspect = box.width / high, turned = time * .0022;
       if (!high) return;
@@ -127,9 +135,9 @@ export default function Ripple({src, settingsRef, enabled}) {
       uniforms.aspect.value = aspect;
       uniforms.high.value = high;
       uniforms.front.value = eased * 1.4;
-      uniforms.ring.value.set(settings.ringBend, settings.ringSplit, settings.ringLight, running ? Math.sin(Math.PI * eased) : 0);
+      uniforms.ring.value.set(settings.ringBend, settings.ringSplit, settings.ringLight, running ? Math.sin(Math.PI * eased) * much : 0);
       if (stirred) uniforms.wake.value = wake.texture;
-      uniforms.stir.value.set(settings.wakeBend, settings.wakeSplit, settings.signs, stirred ? 1 : 0);
+      uniforms.stir.value.set(settings.wakeBend, settings.wakeSplit, settings.signs, stirred ? much : 0);
       uniforms.signSize.value = settings.signSize;
       measure(box);
       renderer.render(scene, camera);

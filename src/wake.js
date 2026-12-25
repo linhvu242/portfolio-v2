@@ -46,7 +46,7 @@ export function createWake(renderer) {
   const plane = new THREE.PlaneGeometry(2, 2), mesh = new THREE.Mesh(plane, material);
   mesh.frustumCulled = false;
   const scene = new THREE.Scene().add(mesh), camera = new THREE.Camera();
-  let left = 0, hand = null;
+  let left = 0, hand = null, clean = true;   // clean: nothing is left of the last time
   const flow = {x: 0, y: 0};   // how fast the mouse moves, evened out: its steps are not all the same
   const fit = aspect => {
     const cols = Math.round(ROWS * aspect);
@@ -54,7 +54,6 @@ export function createWake(renderer) {
   };
 
   return {
-    get moving() { return left > 0; },
     get texture() { return past.texture; },
     /** Has everything made before the mouse comes, which would otherwise stumble over it. */
     prepare(aspect) {
@@ -75,6 +74,7 @@ export function createWake(renderer) {
       if (mouse && pace > .02) left = wakeLast * REST;
       else left -= seconds;
       if (left <= 0) return false;
+      clean = false;
       fit(aspect);
       uniforms.cell.value.set(1 / past.width, 1 / ROWS);
       if (mouse) uniforms.way.value.set(from.x, from.y, mouse.x, mouse.y);
@@ -90,6 +90,16 @@ export function createWake(renderer) {
       renderer.setRenderTarget(null);
       [past, next] = [next, past];
       return true;
+    },
+    /** Takes all of it away. */
+    still() {
+      left = 0;
+      hand = null;
+      if (clean) return;
+      clean = true;
+      renderer.setRenderTarget(past);
+      renderer.clear();
+      renderer.setRenderTarget(null);
     },
     dispose() { [past, next, plane, material].forEach(part => part.dispose()); }
   };
