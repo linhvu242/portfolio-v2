@@ -70,6 +70,7 @@ export function createGlassText() {
   document.body.append(canvas);
 
   const picture = document.createElement('canvas');
+  canvas.append(picture);   // never seen there, but so its letters are smoothed as those of the page: a Mac draws them bolder otherwise
   const ctx = picture.getContext('2d');
   const texture = new THREE.CanvasTexture(picture);
   texture.premultiplyAlpha = true;

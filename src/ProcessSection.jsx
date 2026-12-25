@@ -73,6 +73,8 @@ const NAME = [0.9, 0.9], UNNAME = [0, 0.6];                  // the title comes 
 /* There the headline does not follow the scroll: once the light stands open it shows in its own time, word
    by word in no order, and the circle waits READ longer for it. */
 const FROM = 1.7, SHOWING = 3.2, READ = ORBIT ? 2.4 : 0;   // where it starts, and how many seconds it takes
+// On the way back up it leaves in LEAVING seconds at most, and is gone by the time the first title comes back (UNNAME).
+const LEAVING = 0.4, CLEARED = UNNAME[0] + UNNAME[1];
 const END = DONE + LEAD + READ;
 const INTRO = (3 + ENTER) * (END / DONE) * (ORBIT ? 0.78 : 1) - ENTER;   // scroll length of the opening, in viewports: the orbit goes by a little faster
 /* However fast the visitor scrolls, the page is held at STAY until the whole headline stands there and has stood for PAUSE
@@ -217,7 +219,8 @@ export default function ProcessSection() {
       const o = s - READ;   // the orbit's own clock
       const past = orbit ? gone > 0 : s >= SHOW[0];   // scrolled on past it: catch up
       const goal = still ? 1 : orbit ? +(s >= FROM) : clamp((s - place.lit) / LIT), before = typed;
-      typed = still ? goal : follow(typed, goal, delta / (past ? 0.3 : orbit ? want > STAY - 0.05 ? HURRIED : SHOWING : PACE));
+      typed = still ? goal : follow(typed, goal, delta / (past ? 0.3 : orbit ? !goal ? LEAVING : want > STAY - 0.05 ? HURRIED : SHOWING : PACE));
+      if (orbit && !still) typed = Math.min(typed, clamp((s - CLEARED) / (FROM - CLEARED)));
       stood = typed === 1 ? stood + delta : 0;
       const rise = still ? 1 - words : typed > 0.995 || past ? glide(t, RISE) : 0;
       raised = still ? rise : follow(raised, rise, delta / 0.6);
