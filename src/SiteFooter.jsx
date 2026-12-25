@@ -20,13 +20,6 @@ function fitLines(box) {
   if (part < 1) box.style.setProperty('--most', `${(parseFloat(getComputedStyle(lines[0]).fontSize) * part - .1).toFixed(2)}px`);
 }
 
-/* The lines of the slogan, for those of the contact, which stand level with them on a desktop. */
-function placeBeside(slogan, contact) {
-  contact.style.setProperty('--row', `${slogan.lastElementChild.offsetHeight}px`);
-  contact.style.setProperty('--rows', slogan.children.length);
-  contact.style.setProperty('--slogan', getComputedStyle(slogan).fontSize);
-}
-
 /* Figma frame 1212:17303. The content comes in like that of the Hero, as soon as the footer comes up. The rules are
    drawn and the name follows once they are on screen. */
 export default function SiteFooter({onAction}) {
@@ -39,8 +32,8 @@ export default function SiteFooter({onAction}) {
   const [signSeen, setSignSeen] = useState(false);
 
   useLayoutEffect(() => {
-    const slogan = sloganRef.current, contact = contactRef.current, boxes = [slogan, contact];
-    const fit = () => { boxes.forEach(fitLines); placeBeside(slogan, contact); };
+    const boxes = [sloganRef.current, contactRef.current];
+    const fit = () => boxes.forEach(fitLines);
     fit();
     const observer = new ResizeObserver(fit);   // the window, or another font or size
     boxes.forEach(box => [box, ...box.children].forEach(part => observer.observe(part)));

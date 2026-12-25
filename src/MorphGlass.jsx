@@ -10,7 +10,7 @@ import {isStill} from './pageTransition';
 
 const REST = {x: 761, y: 449};   // on a phone .hero-stage says where, see measure(). Centre of the current Hero cube on the 1440 x 900 artboard
 const UNIT = 322;                // artboard px per shader unit; gives the outline size of the cube in the drawing
-const DESK = 0.8;                // the cube on a desktop next to that one
+const DESK = 0.56;               // the cube on a desktop next to that one
 const HALF = 0.6;                 // cube half edge, same as in the shader
 const GAP = 12;                  // artboard px kept free between the cube and the nav line
 const EDGE = 4;                  // the same for the left, right and bottom edge of the window
