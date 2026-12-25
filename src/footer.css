@@ -24,7 +24,7 @@
 .site-footer-top nav{position:absolute;left:calc(260*var(--u));display:flex;gap:max(24px,calc(36*var(--u)))}
 /* SiteFooter.jsx sets --most. */
 .site-footer-slogan{padding:0 calc(24*var(--u));font:var(--weight-footer) min(var(--text-large),var(--most,9999px))/var(--lines-large) var(--font-large);letter-spacing:var(--track-large);--type-style:large;white-space:nowrap}
-.site-footer-slogan>span{display:block;width:max-content}
+.site-footer-slogan>span{position:relative;top:.075em;display:block;width:max-content}   /* the letters stand lower in their line in the design, so its 16 px look the same here */
 /* The button stands 16 px under the slogan, and the lines of the contact 16 px under each other. Both columns begin at the same height. */
 .site-footer-touch{display:flex;padding:min(16*var(--wide),16*var(--u)) calc(24*var(--u)) 0}
 .site-footer-touch a{position:relative;box-sizing:border-box;display:grid;place-items:center;height:clamp(36px,45*var(--u),45*var(--wide));min-width:min(260*var(--wide),260*var(--u));padding:0 16px;border:.5px solid #666;border-radius:99px;white-space:nowrap}
@@ -40,7 +40,7 @@
 .site-footer-touch a:is(:focus-visible,:active) svg{opacity:1;transform:none}
 .site-footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:calc(16*var(--wide));padding:0 calc(24*var(--u));font-style:normal;white-space:nowrap}
 .site-footer-contact p{color:#666;font:var(--weight-label) var(--text-label)/1.3 var(--font-label);letter-spacing:var(--track-label);--type-style:label}
-.site-footer-contact a{position:relative;font:var(--weight-footer) min(var(--text-section),var(--most,9999px))/1.1 var(--font-section);letter-spacing:var(--track-section);--type-style:section}
+.site-footer-contact a{position:relative;top:.09em;font:var(--weight-footer) min(var(--text-section),var(--most,9999px))/1.1 var(--font-section);letter-spacing:var(--track-section);--type-style:section}
 
 /* The name between two rules, and the last line of the page under it. The sound button joins that line, see sound.css. */
 .site-footer-sign{position:relative;padding:calc(17*var(--u)) calc(24*var(--u)) calc(16*var(--u))}
