@@ -5,7 +5,7 @@
    left. Under the last line are 16 px, on every screen. The page has 100 px between the section before and that rule, the strip included. */
 .viewport.site-footer{--u:calc(100vw/1440);--call:calc(80*var(--slogan-lines) + 80);--head:min(calc(27*var(--u)),3vh);margin-top:calc(100*var(--u) - var(--head));padding-top:var(--head);--line:rgb(255 255 255/.2);height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#010101;color:#fff;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body}
 /* After the Process section it lies still under it while that goes up (footerReveal.js, which also sets --tall). A footer higher than
-   the screen lies with its top at the top. All but the slogan and its button is already there then, see below. */
+   the screen lies with its top at the top. All of it is already there then, see below. */
 .process-section+.viewport.site-footer{margin-top:0}
 .viewport.site-footer[data-behind]{position:sticky;bottom:calc(100vh - var(--tall));bottom:calc(100dvh - var(--tall))}
 .site-footer :is(a,button){color:inherit;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-decoration:none;cursor:pointer}
@@ -83,7 +83,7 @@
 
 .site-footer[data-behind]:before,.site-footer[data-behind] :is(.site-footer-middle,.site-footer-side,.site-footer-sign,.site-footer-bar):before,.site-footer[data-behind] .site-footer-middle{opacity:1;transform:none;transition:none}
 .site-footer[data-behind] :is(.site-footer-top>span,.site-footer-top button,.site-footer-contact>*,.site-footer-bar>*){opacity:1;transition:none;animation:none}
-.site-footer[data-behind] .site-footer-name :is(.soft-letter,.soft-ink){opacity:1;animation:none}
+.viewport.site-footer[data-behind] :is(.soft-letter,.soft-ink,.site-footer-touch a){opacity:1;animation:none}
 
 /* A cube that falls in from the Process section, see footerFall.js. */
 .process-section.has-loose-cube{z-index:1}

@@ -103,7 +103,7 @@ export function createProcessCurtain(canvas, studio = false) {
   const at = Object.fromEntries(['uSize', 'uLine', 'uOpen', 'uFull', 'uOff', 'uBeam', 'uTime', 'uStudio', 'uWords'].map(name => [name, gl.getUniformLocation(program, name)]));
   gl.uniform1f(at.uStudio, studio ? 1 : 0);
   let edge = null, scale = 1;   // the light in the disc: made when it is first needed
-  const drawLens = ({on, radius, fill, rim}, time) => {
+  const drawLens = ({on, radius, fill, rim}, time, high) => {
     if (!edge) {
       const made = link(gl, rim ? LENS : SMOKE);
       edge = {program: made, at: Object.fromEntries(['uMiddle', 'uRadius', 'uOn', 'uTime', 'uGrain', 'uFill'].map(name => [name, gl.getUniformLocation(made, name)]))};
@@ -118,10 +118,8 @@ export function createProcessCurtain(canvas, studio = false) {
     gl.uniform1f(edge.at.uGrain, Math.max(1, Math.round(scale * .6)));
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
-    gl.enable(gl.SCISSOR_TEST);
-    gl.scissor(Math.floor(x - reach), Math.floor(y - reach), Math.ceil(2 * reach) + 1, Math.ceil(2 * reach) + 1);
+    gl.scissor(Math.floor(x - reach), Math.floor(y - reach), Math.ceil(2 * reach) + 1, Math.max(0, Math.min(Math.ceil(2 * reach) + 1, high - Math.floor(y - reach))));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);
     gl.useProgram(program);
   };
@@ -138,16 +136,20 @@ export function createProcessCurtain(canvas, studio = false) {
     },
     /* line: the line is drawn; open: the two masses part; full: they go on until the screen is all light; off: the light goes out; beam: how
        far the beam has travelled into the glass and out of it. All 0..1. lens: the light in the disc of the orbit, how much of it, its
-       radius in px, how far the steps have filled it, and whether it is the rim or the smoke. */
-    draw({line, open, full, off, beam, time, lens}) {
+       radius in px, how far the steps have filled it, and whether it is the rim or the smoke. above: how many px at the top nobody sees. */
+    draw({line, open, full, off, beam, time, lens, above = 0}) {
+      const high = Math.max(0, canvas.height - Math.max(0, Math.floor(above * scale)));
       gl.uniform1f(at.uLine, line);
       gl.uniform1f(at.uOpen, open);
       gl.uniform1f(at.uFull, full);
       gl.uniform1f(at.uOff, off);
       gl.uniform1f(at.uBeam, beam);
       gl.uniform1f(at.uTime, time);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, 0, canvas.width, high);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (lens?.on > 0) drawLens(lens, time);
+      if (lens?.on > 0) drawLens(lens, time, high);
+      gl.disable(gl.SCISSOR_TEST);
     },
     dispose() {
       gl.deleteBuffer(buffer);

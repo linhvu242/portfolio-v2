@@ -3,6 +3,16 @@
  * over it like a curtain, see footer.css. It takes its place under it, marked with `data-behind`, half a screen (EARLY) before that shows.
  */
 const EARLY = 0.5;   // screens
+/* The curtain starts to rise softly and only reaches the pace of the scroll after LIFT screens (process-lift in process-orbit.css).
+   Where the browser cannot tie that to the scroll by itself, it is moved from here. */
+const LIFT = 0.7, TIED = CSS.supports('animation-timeline: view()');
+
+/** Where `element` stands on the page, whatever moves it there for the eye. */
+export function pageTop(element) {
+  let top = 0;
+  for (let box = element; box; box = box.offsetParent) top += box.offsetTop;
+  return top;
+}
 
 /** The top of `element` as the visitor sees it, in the window: for a footer under the curtain, the foot of the curtain. */
 export function topOf(element) {
@@ -11,15 +21,25 @@ export function topOf(element) {
 }
 /** Where the page has to be scrolled to for `element` to stand at the top of the window. */
 export function scrollPlaceOf(element) {
-  const behind = element.hasAttribute('data-behind');
-  return window.scrollY + (behind ? element.previousElementSibling.getBoundingClientRect().bottom : element.getBoundingClientRect().top);
+  const before = element.hasAttribute('data-behind') && element.previousElementSibling;
+  return before ? pageTop(before) + before.offsetHeight : pageTop(element);
 }
 
 /** Returns the clean-up. */
 export function attachReveal(footer) {
   const curtain = footer.previousElementSibling;
   if (!curtain?.matches('.process-section')) return () => {};
-  const check = () => footer.toggleAttribute('data-behind', curtain.getBoundingClientRect().bottom < window.innerHeight * (1 + EARLY));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const lift = () => {
+    const height = curtain.querySelector('.process-stage').offsetHeight;
+    const way = 1 + LIFT / 2 - (pageTop(curtain) + curtain.offsetHeight - window.scrollY) / height;   // since it began to rise, in screens
+    const more = reduced.matches || way <= 0 || way >= LIFT ? 0 : Math.min(way, LIFT - way) ** 2 / (2 * LIFT);
+    curtain.style.translate = more ? `0 ${(-more * height).toFixed(1)}px` : '';
+  };
+  const check = () => {
+    if (!TIED && curtain.matches('.is-orbit')) lift();
+    footer.toggleAttribute('data-behind', curtain.getBoundingClientRect().bottom < window.innerHeight * (1 + EARLY));
+  };
   const measure = () => { footer.style.setProperty('--tall', `${footer.offsetHeight}px`); check(); };
   // Whoever tabs into it must see where they are.
   const focus = event => {

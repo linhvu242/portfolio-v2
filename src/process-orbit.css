@@ -1,4 +1,14 @@
 /* See ProcessOrbit.jsx. */
+/* It goes up like a curtain. The stage lets go of the screen at once, so half of LIFT (70 screens in a hundred, footerReveal.js) before that it
+   already rises by itself, slowly at first, and the two together speed up evenly. */
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+  .is-orbit{animation:process-lift linear;animation-timeline:view();animation-range:exit calc(100% - 135svh) exit calc(100% - 65svh)}
+}}
+@keyframes process-lift{
+  0%{translate:0 0;animation-timing-function:cubic-bezier(.3333,0,.6667,.3333)}
+  50%{translate:0 -8.75svh;animation-timing-function:cubic-bezier(.3333,.6667,.6667,1)}
+  100%{translate:0 0}
+}
 .process-stage{--settle:0;--turn:0;--run:0;--soft:0;--dots:0}
 .is-orbit .process-marks{opacity:var(--marks,0)}   /* there with the two titles, gone before the disc and its arrows */
 .is-orbit .process-dial{--edge:16%}

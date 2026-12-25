@@ -1,11 +1,12 @@
 import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {createProcessCurtain} from './processCurtain';
 import GlassLink from './GlassLink';
-import {OrbitDisc, ORBIT, OrbitArrows, OrbitWords, createOrbit, runLight} from './ProcessOrbit';
+import {OrbitDisc, ORBIT, OrbitArrows, OrbitWords, createOrbit, runLight, writer} from './ProcessOrbit';
 import {useLanguage} from './i18n';
 import {revealed, revealing} from './revealSound';
 import './process.css';
 import './reveal.css';
+import {pageTop} from './footerReveal';
 import {isStill} from './pageTransition';
 import {holdScroll} from './usePortfolioScroll';
 import {asked} from './tuning';
@@ -86,9 +87,9 @@ const MELTING = 1.8, DRAWING = 3.6, MELTED = LEAD + READ + 3.6;
 const HELD = STAY / END * (INTRO + ENTER) - ENTER;   // STAY as a place on the track, in viewports
 const BREATH = 2.4;   // seconds of the sound that goes with the headline of the orbit
 const RIM_LIGHT = asked('vien') !== null;   // the orbit's light as split along the rim, instead of as smoke
-/* After the last step the stage stands LEAVE viewports longer. Then it goes up as it is, like a curtain, with the footer
-   already there behind it (see footerReveal.js). */
-const LEAVE = ORBIT ? 0.12 : 0;
+/* After the last step the stage stands LEAVE viewports longer. Meanwhile it starts to go up as it is, like a curtain, with the
+   footer already there behind it (see footerReveal.js). */
+const LEAVE = ORBIT ? 0.4 : 0;
 // Fast as it starts and slowing to the end, so there is soon room between the edges.
 const spread = time => 1 - (1 - clamp((time - SPREAD[0]) / SPREAD[1])) ** 2;
 
@@ -145,12 +146,13 @@ export default function ProcessSection() {
         if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
       });
     };
+    const set = writer(stage);
     const headline = sweeper(title, ORBIT), naming = name && sweeper(name);
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
     const orbit = ORBIT ? createOrbit(stage, dial, title) : null, stopLight = ORBIT ? runLight(stage, dial) : null;
     let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0, gone = false, breathed = -Infinity, stood = 0, late = false, passed = -Infinity;
-    let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
+    let place = {high: 0, base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
     try { curtain = createProcessCurtain(canvas, ORBIT); } catch (error) { canvas.hidden = true; }
 
     const read = () => {
@@ -193,7 +195,6 @@ export default function ProcessSection() {
       // With reduced motion nothing plays: the headline shows first, and scrolling on swaps it for the dial.
       const words = still && lead >= 0.15 ? 0 : 1;
       const show = still ? 1 - words : glide(t, SHOW);
-      const set = (name, value) => stage.style.setProperty(name, value.toFixed(4));
       if (!orbit) {
         const size = mix(place.half * mix(0.62, 1, grow), place.size, settle);
         const top = mix(place.halfTop + (1 - grow) * place.rise, place.top, settle);
@@ -206,8 +207,7 @@ export default function ProcessSection() {
       }
       // The way through the four steps: a quarter of the circle for each, and the ticks it passes light up.
       const turned = shown * 360;
-      if (orbit) set('--turn', shown);
-      else {
+      if (!orbit) {
         arc.style.strokeDasharray = `${turned.toFixed(2)} 360`;
         arc.style.opacity = shown > 0.001 ? 1 : 0;
         ticks.forEach((tick, i) => tick.style.setProperty('--on', clamp((turned - TICKS[i].angle) / 6 + (i ? 0 : 1)).toFixed(3)));
@@ -227,7 +227,7 @@ export default function ProcessSection() {
       let off = glide(t, FADE);
       let lens = null, melt = 0;
       if (orbit) {
-        ({off, lens, melt} = orbit(o, still, words, place));
+        ({off, lens, melt} = orbit(o, still, words, place, shown));
         lens.fill = shown;
         lens.rim = RIM_LIGHT;
       }
@@ -244,7 +244,9 @@ export default function ProcessSection() {
         name.style.opacity = (1 - glide(s, UNNAME)).toFixed(3);
         set('--marks', (still ? 1 : named) * (1 - melt));
       }
-      curtain?.draw({line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock, lens});
+      // What has gone up out of the window is not drawn, with some room for the scroll of this very frame.
+      const above = (lead - INTRO - HOLD * STEPS - LEAVE) * place.high - 160;
+      curtain?.draw({above, line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock, lens});
       if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || typed !== goal || (orbit && typed === 1 && stood < PAUSE) || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
       else last = 0;
     };
@@ -263,7 +265,7 @@ export default function ProcessSection() {
       // When the two edges stand ROOM clear of the middle (as the curtain draws them).
       let lit = SPREAD[0];
       while (lit < SPREAD[0] + SPREAD[1] && mix(0.004 + 0.014 * glide(lit, OPEN), 0.72, spread(lit)) < ROOM) lit += 0.02;
-      place = {base, half, halfTop, size, top, rise: height * 0.3, lift: height * 0.16, middle: (height - tall) / 2 - title.offsetTop, lit};
+      place = {high: height, base, half, halfTop, size, top, rise: height * 0.3, lift: height * 0.16, middle: (height - tall) / 2 - title.offsetTop, lit};
       dial.dataset.fit = (size / base).toFixed(4);
       dial.style.setProperty('--fit', dial.dataset.fit);
       dial.style.width = `${base}px`;
@@ -304,7 +306,7 @@ export default function ProcessSection() {
 
   const goTo = index => {
     const height = stageRef.current.offsetHeight;
-    const top = window.scrollY + trackRef.current.getBoundingClientRect().top + (INTRO + HOLD * (index + (ORBIT ? 0.04 : 0.6))) * height;   // in the orbit, where the strong ring has just touched its dot
+    const top = pageTop(trackRef.current) + (INTRO + HOLD * (index + (ORBIT ? 0.04 : 0.6))) * height;   // in the orbit, where the strong ring has just touched its dot
     window.scrollTo({top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   };
 

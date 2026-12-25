@@ -103,7 +103,7 @@ export function attachGlassHover(label) {
   const mouse = {x: 0, y: 0, on: false};
   const lit = new Map();   // letter -> its state while it is coloured
   const bend = {text: undefined, on: 0, reach: 100, soft: 1, force: 1, goal: null};   // text: made when first needed
-  let frame = 0, last = 0, scrolled = false, latest = null;   // latest: the last picture under it
+  let frame = 0, last = 0, scrolled = false, passing = 0, latest = null;   // latest: the last picture under it
 
   const aim = target => {
     const free = target instanceof Element && !target.closest(COVERS) && !label.closest('[inert]');   // inert: the page is being changed
@@ -123,6 +123,7 @@ export function attachGlassHover(label) {
     if (!mouse.on || lens.media) return found;
     let closest = 0;
     document.querySelectorAll(TITLES).forEach(title => {
+      if (passing && title.closest('[data-behind]')) return;   // the Process section is going up over it
       const box = title.getBoundingClientRect();
       if (lens.y < box.top - 260 || lens.y > box.bottom + 260 || lens.x < box.left - 260 || lens.x > box.right + 260) return;
       title.querySelectorAll(LETTERS).forEach(letter => {
@@ -215,7 +216,13 @@ export function attachGlassHover(label) {
     aim(event.target);
     wake();
   };
-  const scroll = () => { if (mouse.on) { scrolled = true; wake(); } };
+  const scroll = () => {
+    if (!mouse.on) return;
+    scrolled = true;
+    clearTimeout(passing);
+    passing = setTimeout(() => { passing = 0; wake(); }, 150);
+    wake();
+  };
   const leave = () => { stop(); wake(); };
   // Its shader takes a moment to compile: have it done before the first title is reached.
   const early = able.matches && !reduced.matches ? setTimeout(prepare, 3500) : 0;
@@ -228,6 +235,7 @@ export function attachGlassHover(label) {
   return () => {
     cancelAnimationFrame(frame);
     clearTimeout(early);
+    clearTimeout(passing);
     stop();
     lit.forEach((state, letter) => clear(letter));
     bend.text?.dispose();

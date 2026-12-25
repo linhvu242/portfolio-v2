@@ -41,6 +41,7 @@ function LiquidGlassImage() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     let lastTime = 0;
+    let visible = false;
     const target = { x: 0, y: 0 };
     const current = { x: 0, y: 0 };
 
@@ -54,6 +55,8 @@ function LiquidGlassImage() {
     };
 
     const animate = time => {
+      frame = 0;
+      if (!visible) return;
       const delta = Math.min((time - lastTime) / 1000 || 0.016, 0.05);
       lastTime = time;
       const damping = reducedMotion.matches ? 1 : 1 - Math.exp(-delta * 7);
@@ -77,10 +80,15 @@ function LiquidGlassImage() {
 
     window.addEventListener('pointermove', updatePointer, { passive: true });
     window.addEventListener('pointerleave', resetPointer, { passive: true });
-    frame = requestAnimationFrame(animate);
+    const views = new IntersectionObserver(([entry]) => {   // scrolled away, it would only take time from the rest of the page
+      visible = entry.isIntersecting;
+      if (visible && !frame) frame = requestAnimationFrame(animate);
+    });
+    views.observe(glass);
     return () => {
       window.removeEventListener('pointermove', updatePointer);
       window.removeEventListener('pointerleave', resetPointer);
+      views.disconnect();
       cancelAnimationFrame(frame);
     };
   }, []);

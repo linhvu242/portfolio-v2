@@ -72,15 +72,25 @@ export function runLight(stage, dial) {
   return () => { cancelAnimationFrame(frame); views.disconnect(); };
 }
 
+/** Writes numbers as variables of `element`, only those that changed: all that is inside it is styled anew each time. */
+export function writer(element) {
+  const known = {};
+  return (name, value) => {
+    const next = value.toFixed(4);
+    if (known[name] !== next) element.style.setProperty(name, known[name] = next);
+  };
+}
+
 /* Drives the opening. Returns a function of the clock, which says how far the light behind has gone out and what of the
    lens is lit. */
 export function createOrbit(stage, dial, title) {
   const lines = [...dial.querySelectorAll('.orbit-line')], heads = [...dial.querySelectorAll('.orbit-head')];
-  const set = (name, value) => stage.style.setProperty(name, value.toFixed(4));
+  const set = writer(stage), turn = writer(dial.querySelector('.orbit-arc'));
   const disc = dial.querySelector('.orbit-disc');
   const widest = dial.querySelector('#orbit-run-1');
+  const seen = [];   // of each line, how it was drawn last
   let known = null, radius = 0;
-  return (t, still, words, place) => {
+  return (t, still, words, place, filled) => {
     if (place !== known) {   // the screen has another size
       known = place;
       // The radius of the disc on the screen: the words stand around it, and the lines stay one pixel wide.
@@ -109,9 +119,12 @@ export function createOrbit(stage, dial, title) {
     set('--glass', lit);
     const drawn = still ? 1 : glide(t, RUN);
     set('--run', drawn);
+    turn('--turn', filled);
     stage.toggleAttribute('data-drawn', drawn > 0);
     lines.forEach((line, i) => {
       const p = still ? 1 : glide(t, LINES[i].on), head = heads[i];
+      if (seen[i] === `${p} ${drawn}`) return;
+      seen[i] = `${p} ${drawn}`;
       line.style.strokeDasharray = `${p.toFixed(4)} 1`;
       line.style.opacity = p > 0 ? (LINES[i].on === RIM ? 1 : mix(1, SUNK, drawn)).toFixed(3) : 0;
       head.style.opacity = p > 0 && p < 1 ? Math.min(1, 4 * Math.min(p, 1 - p)) : 0;
