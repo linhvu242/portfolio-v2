@@ -25,7 +25,7 @@ export const STYLES = [
 export const SIZES = [
   {key: 'nav', name: 'Chữ nhỏ (menu, Hero, bản quyền)', size: [10, 40]},
   {key: 'spec', name: 'Loại dự án dưới ảnh', size: [10, 40]},
-  {key: 'name', name: 'Tên dự án dưới ảnh', size: [10, 60]},
+  {key: 'name', name: 'Tên dự án dưới ảnh', size: [10, 60], phone: [10, 40]},
   {key: 'links', name: 'Menu lớn cuối trang', size: [24, 120], phone: [20, 64]}
 ];
 
@@ -52,9 +52,9 @@ export const TEXTS = {
   'hero-available': {name: 'Sẵn sàng nhận việc', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'nav'},
   'hero-scroll': {name: 'Cuộn', page: 'Trang chủ', tag: 'ACTION', style: 'action', size: 'nav'},
   'work-title': {name: 'Dự án / Works', page: 'Trang chủ', tag: 'H2', style: 'display'},
-  'work-count': {name: 'Số (03)', page: 'Trang chủ', tag: 'LABEL', style: 'large', phone: 'sub'},
+  'work-count': {name: 'Số (05)', page: 'Trang chủ', tag: 'LABEL', style: 'large', phone: 'sub'},
   'work-mark': {name: 'Ký hiệu [B]', page: 'Trang chủ', tag: 'LABEL', style: 'label', size: 'nav'},
-  'work-caption': {name: 'Tên dự án (Lotus Expert, Fimar, OOTD)', page: 'Trang chủ', tag: 'H3', style: 'sub', size: 'name'},
+  'work-caption': {name: 'Tên dự án (Lotus Expert, Fimar...)', page: 'Trang chủ', tag: 'H3', style: 'info', size: 'name'},
   'work-type': {name: 'Loại dự án dưới ảnh', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'spec'},
   'dialog-name': {name: 'Tên trong khung bật lên', page: 'Trang chủ', tag: 'H2', style: 'sub'},
   'dialog-text': {name: 'Chữ trong khung bật lên', page: 'Trang chủ', tag: 'P', style: 'body'},
@@ -202,6 +202,11 @@ export function startType() {
       delete changed['--size-spec'];
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '2');
+    }
+    if (localStorage.getItem(DESIGN) === '2') {   // and the name of a project, with the pictures of December 25
+      delete changed['--size-name'];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '3');
     }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {

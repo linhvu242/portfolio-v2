@@ -16,75 +16,79 @@
 .work-intro .work-artboard { top:0; left:0; transform-origin:top left; }
 
 
-/* Works: a row of pictures that the scroll moves on. The one in the middle is large, those beside it small. */
+/* Works: two large pictures, then three, with lines between them. --u is a px of the drawing, which is 1440 wide.
+   The title follows it; the small text keeps its size on every desktop, and gives way only where a picture gets narrow (--most). */
 .viewport.work-viewport { position:relative; width:100%; height:auto; overflow:clip; }
-/* --head is what stands above the pictures: the title (its capitals are .72 of its size) and the room around it. */
-.work-design-wrap { --head:calc(1px*var(--size-display)*.72 + 194px); position:relative; width:100%; height:calc((var(--head) + 1867px)*var(--board-scale)); overflow:clip; background:#010101; }
-.work-design-stage {
-  position:sticky;
-  top:min(0px, calc(100vh - (var(--head) + 663px) * var(--board-scale)));
-  width:100%;
-  height:calc((var(--head) + 663px) * var(--board-scale));
-  overflow:clip;
-}
-.work-design-board { position:absolute; top:0; left:0; width:1440px; height:calc(var(--head) + 663px); transform-origin:top left; color:#fff; }
-.work-design-line { position:absolute; top:60px; left:24px; display:flex; align-items:center; white-space:nowrap; }
+.work-design-wrap { position:relative; width:100%; background:#010101; color:#fff; }
+.work-design-head { position:relative; height:calc((var(--size-display)*.688 + 182)*var(--u)); }   /* its capitals are .688 of its size */
+.work-design-line { position:absolute; top:calc(60*var(--u)); left:calc(24*var(--u)); display:flex; align-items:center; white-space:nowrap; }
 .work-design-title, .work-design-count, .work-design-index { margin:0; white-space:nowrap; }
 .work-design-title { font:var(--weight-display) var(--text-display)/1 var(--font-display);letter-spacing:var(--track-display);--type-style:display; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
-.work-design-count { margin-left:10px; font:var(--weight-large) var(--text-large)/.91 var(--font-large);letter-spacing:var(--track-large);--type-style:large; }
-.work-design-index { position:absolute; bottom:calc(100% - var(--head) + 142px); right:24px; font:var(--weight-label) var(--text-label)/1.3 var(--font-label);letter-spacing:var(--track-label);--type-style:label; }
-.work-design-rule { position:absolute; left:0; width:100%; height:1px; pointer-events:none; }
-.work-design-rule-top { top:var(--head); }
-.work-design-rule-bottom { bottom:0; }
-.work-design-gallery { position:absolute; left:0; width:100%; top:var(--head); bottom:0; overflow:clip; touch-action:pan-y; user-select:none; }
-/* WorkSelection.jsx moves the track and sets --grow, 0 for a small picture and 1 for the large one. */
-.work-design-track { position:absolute; left:24px; top:0; display:flex; align-items:flex-start; gap:24px; width:max-content; will-change:transform; }
-.work-design-card { flex:none; width:calc(330px + 354px*var(--grow,0)); }
-.work-design-media { position:relative; display:block; width:100%; height:calc(330px + 222px*var(--grow,0)); padding:0; border:0; background:none; cursor:pointer; appearance:none; }
+.work-design-count { margin-left:calc(10*var(--u)); font:var(--weight-large) var(--text-large)/.91 var(--font-large);letter-spacing:var(--track-large);--type-style:large; }
+.work-design-index { position:absolute; bottom:calc(122*var(--u)); right:calc(24*var(--u)); font:var(--weight-label) var(--text-label)/1.3 var(--font-label);letter-spacing:var(--track-label);--type-style:label; }
+.work-design-rule { position:relative; height:1px; pointer-events:none; }
+.work-design-row { display:grid; }
+.work-design-row-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.work-design-row-3 { grid-template-columns:minmax(0,614fr) minmax(0,448fr) minmax(0,378fr); }
+.work-design-card { position:relative; box-sizing:border-box; min-width:0; padding:calc(24*var(--u)); --high:552; }
+.work-design-row-3 .work-design-card { --high:323; }
+.work-design-media { position:relative; display:block; width:100%; height:calc(var(--high)*var(--u)); padding:0; border:0; background:none; cursor:pointer; appearance:none; }
 .work-design-media img { display:block; width:100%; height:100%; object-fit:cover; border:0; }
 .work-design-media:focus-visible { outline:2px solid #fff; outline-offset:-4px; }
-.work-design-card h3 { margin:12px 0 0; font:var(--weight-sub) var(--text-sub)/1.3 var(--font-sub);letter-spacing:var(--track-sub);--type-style:sub; }
-.work-design-card p { margin:0; color:#666; font:var(--weight-info) var(--text-info)/1.3 var(--font-info);letter-spacing:var(--track-info);--type-style:info; }
+.work-design-caption { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:31px; margin-top:calc(20*var(--u)); }
+.work-design-caption h3 { flex:none; margin:0; white-space:nowrap; font:var(--weight-sub) var(--text-name)/1 var(--font-info);letter-spacing:var(--track-info);--type-style:info; }
+/* One line of tags. What has no room beside the name drops to the next line, which is not shown; the empty first item lets even the only one do so. */
+.work-design-tags { display:flex; flex-wrap:wrap; justify-content:flex-end; column-gap:8px; min-width:0; height:calc(var(--text-info)*1.3 + 13px); overflow:hidden; }
+.work-design-tags:before { content:''; width:0; height:100%; margin-right:-8px; }
+.work-design-tags span { box-sizing:border-box; height:100%; padding:6px 10px; border:.5px solid #666; border-radius:99px; white-space:nowrap; color:#666; font:var(--weight-info) var(--text-info)/1.3 var(--font-info);letter-spacing:var(--track-info);--type-style:info; }
+.work-design-end { height:calc(59*var(--u)); border-bottom:1px solid #343434; }
+
 /* How the section comes in, see reveal.css. The title follows the scroll
    instead, the number follows the title, and .is-open lets the rest in after both, see WorkSelection. */
 .work-design-title:lang(en) .soft-letter:nth-child(2) { margin-left:calc(-.018em - var(--room)); }   /* the kerning of "Wo", lost between letters */
-.work-design-rule:before { content:''; position:absolute; inset:0; background:#343434; opacity:0; }
-.work-enter :is(.work-design-index,.work-design-media,h3,p) { opacity:0; }
+.work-design-rule:before, .work-design-card + .work-design-card:before { content:''; position:absolute; background:#343434; opacity:0; pointer-events:none; }
+.work-design-rule:before { inset:0; }
+.work-design-card + .work-design-card:before { left:0; top:0; bottom:0; width:1px; }
+.work-enter :is(.work-design-index,.work-design-media,h3,.work-design-tags) { opacity:0; }
 .is-open .work-design-rule.is-in:before { animation:draw-x var(--reveal-rule) var(--reveal-ease) both; }
-.is-open .work-enter.is-in :is(.work-design-index,.work-design-media,h3,p) {
+.is-open .work-design-card.is-in:before { animation:draw-y var(--reveal-rule) var(--reveal-ease) .2s both; }
+.is-open .work-enter.is-in :is(.work-design-index,.work-design-media,h3,.work-design-tags) {
   animation:open-soft var(--reveal-text) var(--reveal-ease) var(--wait,0s) both;
 }
-.is-open .work-enter.is-in .work-design-media { --wait:.3s; animation-duration:var(--reveal-image); }
+.is-open .work-enter.is-in .work-design-media { --wait:calc(.3s + var(--turn,0s)); animation-duration:var(--reveal-image); }
 .work-design-heads .work-design-index { --wait:.14s; }
-.work-design-card h3 { --wait:.9s; }
-.work-design-card p { --wait:1.04s; }
+.work-design-card h3 { --wait:calc(.9s + var(--turn,0s)); }
+.work-design-card .work-design-tags { --wait:calc(1.04s + var(--turn,0s)); }
+.work-design-card:nth-child(2) { --turn:.12s; }
+.work-design-card:nth-child(3) { --turn:.24s; }
 @media (prefers-reduced-motion:reduce) {
-  .work-enter :is(.work-design-index,.work-design-media,h3,p),.work-design-rule:before { opacity:1; animation:none!important; }
+  .work-enter :is(.work-design-index,.work-design-media,h3,.work-design-tags),.work-design-rule:before,.work-design-card:before { opacity:1!important; animation:none!important; }
 }
 
 @media (min-width:960px) {
+  .work-design-wrap { --text-display:calc(var(--size-display)*var(--u)); }
   .work-design-index { font-size:var(--text-nav); }
-  .work-design-card h3 { font-size:var(--text-name); }
-  .work-design-card p { font-size:var(--text-spec); }
+  .work-design-caption h3 { --most:calc(var(--size-name)*1.2*var(--u)); font-size:min(var(--text-name),var(--most)); }
+  .work-design-tags { height:calc(var(--text-spec)*1.3 + 13px); }
+  .work-design-tags span { font-size:var(--text-spec); }
 }
 
-/* Phones: the gallery is swiped, each picture with its name under it. */
+/* Phones: the pictures stand one under the other. */
 @media (max-width:959px) {
-  .work-design-wrap { height:auto; }
-  .work-design-stage { position:relative; top:auto; height:auto; overflow:visible; }
-  .work-design-board { position:relative; width:100%; height:auto; padding:32px 0 0; }
+  .work-design-head { height:auto; padding:32px 0 24px; }
   .work-design-line { position:relative; top:auto; left:16px; width:max-content; }
   .work-design-line:lang(vi) { padding-top:calc(var(--text-display)*.16); }   /* the mark on the capital */
   .work-design-count { margin-left:4px; font:var(--weight-sub) var(--text-sub)/.91 var(--font-sub); letter-spacing:var(--track-sub);--type-style:sub; }
   .work-design-heads { position:relative; height:0; }
   .work-design-index { bottom:0; right:16px; }
-  .work-design-rule-top { position:relative; top:auto; margin-top:24px; }
-  .work-design-gallery { touch-action:auto; position:relative; top:auto; bottom:auto; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-padding-inline:16px; scrollbar-width:none; }
-  .work-design-gallery::-webkit-scrollbar { display:none; }
-  .work-design-track { position:relative; left:0; gap:12px; padding:20px 16px 32px; transform:none!important; }
-  .work-design-preview { display:none; }
-  .work-design-card { width:min(84vw,520px); scroll-snap-align:start; }
-  .work-design-card:nth-last-child(2) { scroll-snap-align:end; }
-  .work-design-media { height:auto; aspect-ratio:684 / 552; }
-  .work-design-rule-bottom { position:relative; bottom:auto; }
+  .work-design-row { grid-template-columns:minmax(0,1fr); }
+  .work-design-card { padding:16px; }
+  .work-design-media { height:auto; aspect-ratio:656 / 552; }
+  .work-design-caption { margin-top:14px; }
+  .work-design-tags { height:calc(var(--text-info)*1.1375 + 13px); }
+  .work-design-tags span { font-size:calc(var(--text-info)*.875); }   /* 14 beside 16, as on a desktop */
+  .work-design-card + .work-design-card:before { right:0; bottom:auto; width:auto; height:1px; }
+  .is-open .work-design-card.is-in:before { animation-name:draw-x; }
+  .work-design-card { --turn:0s!important; }
+  .work-design-end { height:32px; }
 }

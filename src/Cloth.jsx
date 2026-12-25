@@ -10,8 +10,9 @@ import {lens} from './glassHover';
 import {isStill} from './pageTransition';
 
 const ROOM = .14;          // around the picture, of its height: the sheet hangs out of its frame there
-const CANVAS = 1240;       // px across
+const CANVAS = 1240;       // px across, at most
 const THREADS = 240;       // of the weave, from side to side
+const WIND = .5;           // how much of the way the page scrolls swings it to the side
 
 /** The look and the movement; tuned in the panel of WorkSelection.jsx. */
 export const SILK = {enabled: true, gravity: 1.2, slack: .022, damping: .022, wind: .35, depth: .13, radius: .36, sway: .3, folds: 1, shine: .22, weave: .05, prism: .055, prismSize: .56, prismBend: .12, prismGlow: .4};
@@ -78,7 +79,6 @@ export default function Cloth({src, turn, settingsRef, enabled}) {
     let renderer;
     try { renderer = new THREE.WebGLRenderer({alpha: true, antialias: true}); } catch { return undefined; }
     renderer.setClearColor(0, 0);
-    renderer.setSize(CANVAS, CANVAS * .82, false);
     Object.assign(renderer.domElement.style, {width: '100%', height: '100%', display: 'block'});
     node.append(renderer.domElement);
 
@@ -92,7 +92,7 @@ export default function Cloth({src, turn, settingsRef, enabled}) {
     mesh.frustumCulled = false;
     scene.add(mesh);
 
-    let raf = 0, dead = false, loaded = false, last = 0, sheet = null, place = null;
+    let across = 0, raf = 0, dead = false, loaded = false, last = 0, sheet = null, place = null;
     const push = {x: 0, y: 0, on: 0};
     const texture = new THREE.TextureLoader().load(src, () => { loaded = true; });
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -110,9 +110,10 @@ export default function Cloth({src, turn, settingsRef, enabled}) {
       const settings = settingsRef.current, aspect = box.width / high;
       sheet ??= createSheet(aspect, turn);
 
-      // How far the row and the page took its nails, of its height. A jump of the page does not throw it about.
+      // How far the page took its nails, of its height; scrolling also swings it to the side. A jump of the page does not throw it about.
       const middle = box.left + box.width / 2, limit = value => Math.max(-.05, Math.min(.05, value * settings.sway));
-      const drag = place ? {x: limit((middle - place.x) / high), y: limit((place.y - box.top) / high) * .3} : {x: 0, y: 0};
+      const slid = place ? (place.y - box.top) / high : 0;
+      const drag = {x: limit((place ? (middle - place.x) / high : 0) + slid * WIND), y: limit(slid) * .3};
       const over = lens.media === frame;
       if (over) { push.x = (lens.x - middle) / high; push.y = .5 - (lens.y - box.top) / high; }
       push.on += ((over ? 1 : 0) - push.on) * (1 - Math.exp(-seconds * (over ? 7 : 4)));
@@ -131,6 +132,9 @@ export default function Cloth({src, turn, settingsRef, enabled}) {
       uniforms.folds.value = settings.folds;
       uniforms.shine.value = settings.shine;
       uniforms.weave.value = settings.weave * Math.min(1, Math.max(0, box.width * devicePixelRatio / THREADS - 1.5));   // too fine for a small picture
+      // As many px as are seen; not anew for every small change of its size.
+      const want = Math.min(CANVAS, Math.round((aspect + 2 * ROOM) * high * Math.min(2, devicePixelRatio)));
+      if (Math.abs(want - across) > across * .08) { across = want; renderer.setSize(want, Math.round(want * tall / (aspect + 2 * ROOM)), false); }
       camera.fov = 2 * Math.atan(tall / 2 / EYE) * 180 / Math.PI;
       camera.aspect = (aspect + 2 * ROOM) / tall;
       camera.updateProjectionMatrix();

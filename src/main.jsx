@@ -91,7 +91,7 @@ const sections=[
   {id:'process',label:'Process'},
   {id:'contact',label:'Contact'}
 ];
-function Stage({section,onAction,lenisRef}) {
+function Stage({section,onAction}) {
  const ref=useRef(null);
  const {text}=useLanguage();
  const compact=useCompact();
@@ -122,7 +122,7 @@ function Stage({section,onAction,lenisRef}) {
    <HeroSelection compact={compact} scale={scale} height={heroHeight} onAction={onAction} glass={<HeroMotion/>}/>
  </section>;
  if(section.id==='work')return <section ref={ref} id="work" className="viewport work-viewport" aria-label={text.sections.work}>
-   <WorkSelection compact={compact} scale={scale} onAction={onAction} lenisRef={lenisRef}/>
+   <WorkSelection scale={scale} onAction={onAction}/>
  </section>;
  if(section.id==='process')return <ProcessSection/>;
  return <SiteFooter onAction={onAction} direct={ORBIT}/>;
@@ -151,7 +151,7 @@ function App(){
    if(!modal&&d.open){d.close();lastFocus.current?.focus()}
  },[modal]);
  return <>
-   <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act} lenisRef={lenisRef}/>)}</main>
+   <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label={text.close}>×</button>
     {modal?.startsWith('work-') && projects[Number(modal.slice(5))] && <>

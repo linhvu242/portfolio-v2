@@ -12,10 +12,10 @@
  *   large        80       44
  *   display     250       64    "Works" only
  *
- * Some sizes of the design stand beside these, all but the last for the desktop only: the text keeps the rest of its style.
+ * Some sizes of the design stand beside these, all but the last two for the desktop only: the text keeps the rest of its style.
  *   nav          14             the menu, the small text around the Hero, [B], the last line of the footer
  *   spec         14             the kind of a project, under its picture
- *   name         16             the name of a project, under its picture
+ *   name         24       20    the name of a project, under its picture
  *   links        62       40    the menu of the footer
  *
  * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
@@ -41,7 +41,7 @@
   --font-display:"Arimo Variable",Arimo,Arial,sans-serif;
   --weight-display:500; --size-display:250; --phone-display:64; --spacing-display:-4.6;
 
-  --size-nav:14; --size-spec:14; --size-name:16; --size-links:62; --phone-links:40;
+  --size-nav:14; --size-spec:14; --size-name:24; --phone-name:20; --size-links:62; --phone-links:40;
 
   --track-body:calc(1em*var(--spacing-body)/var(--size-body));
   --track-label:calc(1em*var(--spacing-label)/var(--size-label));
@@ -60,12 +60,13 @@
   --text-section:calc(1px*var(--phone-section));
   --text-large:calc(1px*var(--phone-large));
   --text-links:calc(1px*var(--phone-links));
+  --text-name:calc(1px*var(--phone-name));
   --text-display:calc(100vw*var(--phone-display)/390);   /* given for a screen 390 px wide */
 }
 @media(min-width:960px){
-  /* The drawings of the Hero and Works are scaled as a whole (--board-scale). Their text is not: it is set larger or
-     smaller by as much, so on the screen it always has the size given above. "Works" does follow its drawing. */
-  :root,.hero-artboard,.work-design-board{
+  /* The drawing of the Hero is scaled as a whole (--board-scale). Its text is not: it is set larger or
+     smaller by as much, so on the screen it always has the size given above. "Works" does follow its drawing, see work.css. */
+  :root,.hero-artboard{
     --text-body:calc(1px*var(--size-body)/var(--board-scale,1));
     --text-label:calc(1px*var(--size-label)/var(--board-scale,1));
     --text-info:calc(1px*var(--size-info)/var(--board-scale,1));
