@@ -1,5 +1,6 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {attachFall} from './footerFall';
+import {attachReveal} from './footerReveal';
 import {SoftText, SoftWordmark} from './SoftTitle';
 import GlassLink from './GlassLink';
 import LiveTime from './LiveTime';
@@ -45,6 +46,7 @@ export default function SiteFooter({onAction}) {
     boxes.forEach(box => [box, ...box.children].forEach(part => observer.observe(part)));
     return () => observer.disconnect();
   }, [text]);   // another language has lines of its own
+  useLayoutEffect(() => attachReveal(footerRef.current), []);
   useEffect(() => attachFall({
     footer: footerRef.current, direct: true,
     onLand: () => setLanded(true), onLeave: () => setLanded(false)

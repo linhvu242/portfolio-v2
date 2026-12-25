@@ -86,9 +86,9 @@ const MELTING = 1.8, DRAWING = 3.6, MELTED = LEAD + READ + 3.6;
 const HELD = STAY / END * (INTRO + ENTER) - ENTER;   // STAY as a place on the track, in viewports
 const BREATH = 2.4;   // seconds of the sound that goes with the headline of the orbit
 const RIM_LIGHT = asked('vien') !== null;   // the orbit's light as split along the rim, instead of as smoke
-/* After the last step the orbit draws together and is gone, over SHRINK viewports. The stage stands LEAVE viewports
-   longer than the steps, and the footer comes up over it (see process-orbit.css), so no empty screen goes by. */
-const SHRINK = 0.6, LEAVE = ORBIT ? 1.1 : 0;
+/* After the last step the stage stands LEAVE viewports longer. Then it goes up as it is, like a curtain, with the footer
+   already there behind it (see footerReveal.js). */
+const LEAVE = ORBIT ? 0.12 : 0;
 // Fast as it starts and slowing to the end, so there is soon room between the edges.
 const spread = time => 1 - (1 - clamp((time - SPREAD[0]) / SPREAD[1])) ** 2;
 
@@ -149,7 +149,7 @@ export default function ProcessSection() {
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
     const orbit = ORBIT ? createOrbit(stage, dial, title) : null, stopLight = ORBIT ? runLight(stage, dial) : null;
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0, gone = 0, left = 0, breathed = -Infinity, stood = 0, late = false, passed = -Infinity;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0, gone = false, breathed = -Infinity, stood = 0, late = false, passed = -Infinity;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
     try { curtain = createProcessCurtain(canvas, ORBIT); } catch (error) { canvas.hidden = true; }
 
@@ -162,7 +162,7 @@ export default function ProcessSection() {
       want = clamp((top / height + ENTER) / (INTRO + ENTER)) * END;
       lead = top / height;
       progress = clamp((top - INTRO * height) / (HOLD * STEPS * height));
-      gone = orbit ? clamp((top - (INTRO + HOLD * STEPS) * height) / (SHRINK * height)) : 0;
+      gone = Boolean(orbit) && top > (INTRO + HOLD * STEPS) * height;
       const next = Math.min(STEPS - 1, Math.floor(progress * STEPS));
       if (next !== step) { step = next; setActive(next); }
     };
@@ -187,7 +187,6 @@ export default function ProcessSection() {
         if (gone || want - time < 0.05) late = false;
       }
       shown = still || Math.abs(progress - shown) < 0.001 ? progress : shown + (progress - shown) * (1 - Math.exp(-delta * 7));
-      left = still || Math.abs(gone - left) < 0.001 ? gone : left + (gone - left) * (1 - Math.exp(-delta * 9));
       // t is the clock of the opening; s is the same clock for all that follows the title.
       const t = time, s = t - LEAD;
       const open = ORBIT ? PINCH * glide(t, PINCHED) + (1 - PINCH) * glide(s, PART) : glide(t, OPEN), grow = glide(t, GROW), settle = glide(t, SETTLE);
@@ -217,7 +216,7 @@ export default function ProcessSection() {
       // The letters follow the scroll softly and at a bounded pace, so a notch of the wheel does not throw them in at once.
       const ease = 1 - Math.exp(-delta * 6), follow = (from, to, most) => Math.abs(to - from) < 0.002 ? to : from + Math.max(-most, Math.min(most, (to - from) * ease));
       const o = s - READ;   // the orbit's own clock
-      const past = orbit ? gone > 0 : s >= SHOW[0];   // scrolled on past it: catch up
+      const past = orbit ? gone : s >= SHOW[0];   // scrolled on past it: catch up
       const goal = still ? 1 : orbit ? +(s >= FROM) : clamp((s - place.lit) / LIT), before = typed;
       typed = still ? goal : follow(typed, goal, delta / (past ? 0.3 : orbit ? !goal ? LEAVING : want > STAY - 0.05 ? HURRIED : SHOWING : PACE));
       if (orbit && !still) typed = Math.min(typed, clamp((s - CLEARED) / (FROM - CLEARED)));
@@ -228,7 +227,7 @@ export default function ProcessSection() {
       let off = glide(t, FADE);
       let lens = null, melt = 0;
       if (orbit) {
-        ({off, lens, melt} = orbit(o, still, words, place, left));
+        ({off, lens, melt} = orbit(o, still, words, place));
         lens.fill = shown;
         lens.rim = RIM_LIGHT;
       }
@@ -246,7 +245,7 @@ export default function ProcessSection() {
         set('--marks', (still ? 1 : named) * (1 - melt));
       }
       curtain?.draw({line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock, lens});
-      if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || left !== gone || typed !== goal || (orbit && typed === 1 && stood < PAUSE) || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
+      if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || typed !== goal || (orbit && typed === 1 && stood < PAUSE) || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };

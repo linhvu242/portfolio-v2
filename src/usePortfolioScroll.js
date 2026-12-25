@@ -3,6 +3,7 @@ import Lenis from 'lenis';
 import Snap from 'lenis/snap';
 import 'lenis/dist/lenis.css';
 import {isLeaving} from './pageTransition';
+import {scrollPlaceOf} from './footerReveal';
 
 let current = null;
 
@@ -44,7 +45,7 @@ export default function usePortfolioScroll(modalOpen) {
       if (isLeaving()) return;
       const id = window.location.hash.slice(1) || 'top';
       const target = document.getElementById(id);
-      if (target) lenis.scrollTo(target, {immediate: true});
+      if (target) lenis.scrollTo(scrollPlaceOf(target), {immediate: true});
     };
     window.addEventListener('popstate', onHistory);
     if (window.location.hash) onHistory();

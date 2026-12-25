@@ -8,6 +8,7 @@
  */
 import {createGlassText} from './glassText';
 import {PAGE_LEAVING} from './pageTransition';
+import {topOf} from './footerReveal';
 import './glass-hover.css';
 
 const TITLES = '.work-design-title, .work-design-count, .process-title, .site-footer-slogan, .site-footer-name, .about-lead';
@@ -52,6 +53,8 @@ function gradientOf(path) {
 function atRest(ink) {
   const title = ink.closest(TITLES);
   if (title && getComputedStyle(title).opacity < 0.99) return false;
+  const footer = ink.closest('[data-behind]');
+  if (footer && ink.getBoundingClientRect().top < topOf(footer)) return false;   // under the Process section
   const {opacity, filter} = getComputedStyle(ink);
   return opacity > 0.99 && (filter === 'none' || filter.startsWith('blur(0px) brightness(1)'));
 }

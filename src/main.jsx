@@ -10,6 +10,7 @@ import useCompact from './useCompact';
 import usePortfolioScroll from './usePortfolioScroll';
 import ProcessSection from './ProcessSection';
 import SiteFooter from './SiteFooter';
+import {scrollPlaceOf} from './footerReveal';
 import SoundToggle from './SoundToggle';
 import './style.css';
 import MotionPlayground from './MotionPlayground';
@@ -134,7 +135,7 @@ function App(){
  const act=action=>{
    if(sections.some(s=>s.id===action)){
      const target=document.getElementById(action);
-     if(target && lenisRef.current)lenisRef.current.scrollTo(target, {userData:{travels:true},immediate:matchMedia('(prefers-reduced-motion: reduce)').matches});
+     if(target && lenisRef.current)lenisRef.current.scrollTo(scrollPlaceOf(target), {userData:{travels:true},immediate:matchMedia('(prefers-reduced-motion: reduce)').matches});
      else target?.scrollIntoView({behavior:'auto'});
      return;
    }

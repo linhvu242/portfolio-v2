@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {createSoundscape} from './soundscape';
 import {chosenClick} from './clickSounds';
 import {listenToReveals} from './revealSound';
+import {topOf} from './footerReveal';
 import {useLanguage} from './i18n';
 import './sound.css';
 
@@ -12,8 +13,10 @@ const TOGETHER = 1500;     // ms
 const TAP_SLOP = 10;       // px a finger may move and still tap
 
 /** The section under the middle of the screen. */
-const sectionInView = () => ['contact', 'process', 'work', 'top'].find(id =>
-  document.getElementById(id)?.getBoundingClientRect().top <= innerHeight / 2);
+const sectionInView = () => ['contact', 'process', 'work', 'top'].find(id => {
+  const section = document.getElementById(id);
+  return section && topOf(section) <= innerHeight / 2;
+});
 
 /*
  * The button that turns the music and the clicks on and off. The music starts with the page where the browser
@@ -146,9 +149,21 @@ export default function SoundToggle({page}) {
 
   // At the end of the page the button joins the last line of the footer, see sound.css.
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setAtEnd(entry.intersectionRatio >= 0.9), {threshold: 0.9});
-    observer.observe(document.querySelector('.site-footer-bar'));
-    return () => observer.disconnect();
+    const footer = document.querySelector('.site-footer'), bar = footer.querySelector('.site-footer-bar');
+    // The line can lie on the screen with the Process section still over it, see footerReveal.js.
+    const look = () => {
+      const {top, bottom, height} = bar.getBoundingClientRect();
+      setAtEnd(bottom - height * 0.1 <= innerHeight && topOf(footer) < top - height);
+    };
+    const sizes = new ResizeObserver(look);
+    sizes.observe(document.body);
+    window.addEventListener('scroll', look, {passive: true});
+    window.addEventListener('resize', look);
+    return () => {
+      sizes.disconnect();
+      window.removeEventListener('scroll', look);
+      window.removeEventListener('resize', look);
+    };
   }, [page]);
 
   // Over the pictures of Works it is plain white with a shadow: the blend would leave it grey on grey there.

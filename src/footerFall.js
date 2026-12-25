@@ -5,8 +5,11 @@
  * It is the very same cube, moved with a transform, so there is no second WebGL scene and no swap.
  * Scrolling back up lifts it into the circle again.
  */
+import {topOf} from './footerReveal';
+
 const LET_GO = 0.6, TAKE_BACK = 0.35;   // how much of the screen the footer covers when it falls / goes back
 const EARLY = 0.2, BACK = 0.08;        // the same where no cube has to fall and nothing should be waited for
+const BEHIND = 0.5, UNSEEN = 0.3;        // and where it lies behind the Process section: the slogan is at its top, so it comes last
 const FALL = 0.72, LIFT = 0.55;         // seconds
 const PATIENCE = 1500;                  // ms to wait for a cube that is still loading
 const CUBE_WIDE = 0.51, CUBE_HIGH = 0.692;   // the cube within its canvas
@@ -18,7 +21,6 @@ const soft = t => t * t * (3 - 2 * t);
 /** `slot` is the element in the footer that the cube comes to rest in. With `direct` no cube falls, and the footer
     shows its content as soon as it comes up. Returns the clean-up. */
 export function attachFall({footer, slot, direct, onLand, onLeave}) {
-  const letGo = direct ? EARLY : LET_GO, takeBack = direct ? BACK : TAKE_BACK;
   const section = direct ? null : document.querySelector('.process-section');
   const stage = section?.querySelector('.process-stage');
   const dial = section?.querySelector('.process-dial');
@@ -86,7 +88,8 @@ export function attachFall({footer, slot, direct, onLand, onLeave}) {
   const wake = () => { if (!frame) frame = requestAnimationFrame(run); };
 
   const check = () => {
-    const seen = (window.innerHeight - footer.getBoundingClientRect().top) / window.innerHeight;
+    const seen = (window.innerHeight - topOf(footer)) / window.innerHeight, behind = footer.hasAttribute('data-behind');
+    const letGo = behind ? BEHIND : direct ? EARLY : LET_GO, takeBack = behind ? UNSEEN : direct ? BACK : TAKE_BACK;
     const now = performance.now();
     if (reduced.matches) {
       if (state !== 'home') goHome();

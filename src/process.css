@@ -1,4 +1,5 @@
-.process-section{position:relative;background:#010101;color:#fff;font-family:var(--font-body)}
+.process-section{position:relative;z-index:1;background:#010101;color:#fff;font-family:var(--font-body)}
+.process-section:after{content:'';position:absolute;z-index:1;inset:auto 0 0;height:1px;background:rgb(255 255 255/.2)}   /* its lower edge, as it goes up over the footer */
 .process-track{position:relative;height:calc(var(--length)*100vh);height:calc(var(--length)*100svh)}
 .process-stage{--glass:0;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .process-curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
