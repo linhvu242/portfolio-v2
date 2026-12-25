@@ -64,6 +64,7 @@
 }
 .hero-text:not(.hero-intro) { white-space: pre; }
 .hero-intro { white-space: normal; text-wrap: pretty; }
+@media (min-width: 1440px) { .hero-intro { white-space: pre-line; } }
 .hero-rule {
   position: absolute;
   left: 0;

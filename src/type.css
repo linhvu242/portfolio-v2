@@ -36,15 +36,15 @@
   --weight-info:400; --size-info:16; --phone-info:16; --lines-info:1.6; --spacing-info:0;
   --font-action:"Google Sans Variable",Arial,sans-serif;
   --weight-action:400; --size-action:16; --phone-action:16; --lines-action:1.6; --spacing-action:0;
-  --font-sub:"Title Sans",Arial,sans-serif;
-  --weight-sub:600; --size-sub:24; --phone-sub:20; --lines-sub:1.4; --spacing-sub:0;
-  --font-section:"Title Sans",Arial,sans-serif;
-  --weight-section:600; --size-section:42; --phone-section:32; --lines-section:1.1; --spacing-section:1;
-  --font-large:"Title Sans",Arial,sans-serif;
-  --weight-large:600; --size-large:80; --phone-large:44; --lines-large:1; --spacing-large:0;
-  --font-display:"Title Sans",Arial,sans-serif;
-  --weight-display:700; --size-display:256; --phone-display:64; --spacing-display:0;
-  --font-hero:"Title Sans",Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
+  --font-sub:"Plus Jakarta Sans Variable",Arial,sans-serif;
+  --weight-sub:600; --size-sub:24; --phone-sub:20; --lines-sub:1.4; --spacing-sub:-.5;
+  --font-section:"Plus Jakarta Sans Variable",Arial,sans-serif;
+  --weight-section:600; --size-section:42; --phone-section:32; --lines-section:1.1; --spacing-section:-.8;
+  --font-large:"Plus Jakarta Sans Variable",Arial,sans-serif;
+  --weight-large:600; --size-large:80; --phone-large:44; --lines-large:1; --spacing-large:-1.6;
+  --font-display:"Plus Jakarta Sans Variable",Arial,sans-serif;
+  --weight-display:700; --size-display:256; --phone-display:64; --spacing-display:-7;
+  --font-hero:"Plus Jakarta Sans Variable",Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
 
   --weight-footer:600;
   --size-nav:16; --size-contact:14; --size-spec:14; --size-name:24; --phone-name:20;
@@ -88,3 +88,6 @@
     --text-name:calc(var(--wide)*var(--size-name)/var(--board-scale,1));
   }
 }
+/* The space between two words is narrow in Plus Jakarta Sans, the more so with its letters closer together. */
+:is(.hero-intro,.process-title,.about-lead,.work-design-caption h3,.site-footer-slogan,.site-footer-contact a,[data-text=hero-time],[data-text=hero-available]){word-spacing:.05em}
+@media(min-width:960px){.hero-intro:lang(vi){word-spacing:0}}   /* its first line just fits */

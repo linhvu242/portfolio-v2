@@ -17,7 +17,9 @@ const TEXT = {
   en: {
     pageTitle: 'Lingg Vu — Product Designer',
     pageDescription: 'Lingg Vu — Product Designer. Selected work and design process.',
-    hero: {},   // as in figma-text.json
+    hero: {   // the others as in figma-text.json; the lines of this one hold from the width of the design up, see hero.css
+      '789:1227': {text: 'Product designer with 5 years\nof experience. I turn complex workflows\ninto clear, intuitive digital experiences.'}
+    },
     portrait: 'Portrait of Lingg Vu',
     sections: {top: 'Hero', work: 'Selected works', process: 'Process', contact: 'Contact', footer: 'Footer'},
     works: 'Works',
@@ -84,7 +86,7 @@ const TEXT = {
       '789:1230': {text: 'Dự án'},
       '789:1231': {text: 'Quy trình'},
       '789:1219': {text: 'Liên hệ'},
-      '789:1227': {text: 'Nhà thiết kế sản phẩm với 5 năm kinh nghiệm. Tôi biến quy trình phức tạp thành trải nghiệm số rõ ràng, trực quan.'},
+      '789:1227': {text: 'Nhà thiết kế sản phẩm với 5\u00a0năm\nkinh nghiệm. Tôi biến quy trình phức\u00a0tạp\nthành trải nghiệm số rõ ràng, trực quan.'},
       '789:1250': {text: 'Sẵn sàng nhận việc'},
       '789:1246': {text: 'Cuộn'}
     },

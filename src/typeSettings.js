@@ -3,7 +3,6 @@
  * text from there follows. What is changed is kept in this browser only; "Sao chép" in the panel gives all values, to
  * be written into type.css for everyone (a font from Google then also has to be added to the project).
  */
-import {STAND_IN, STAND_IN_FAMILY, TITLE_FONT, findTitleFont, subscribeTitleFont, titleFamily} from './titleFont';
 
 const KEY = 'type-settings-v2';
 const EVEN = 'type-settings-lines-1225';   // set once the small groups have the same line height again
@@ -114,13 +113,13 @@ export function tagNote() {
 }
 
 /* The first of each is what the page comes with. All have the marks of Vietnamese and the weights of WEIGHTS. */
-const GOOGLE = ['Arimo', 'Google Sans Flex', 'Inter', 'Inter Tight', 'Be Vietnam Pro', 'Manrope', 'Plus Jakarta Sans', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
+const GOOGLE = ['Arimo', 'Google Sans Flex', 'Inter', 'Inter Tight', 'Be Vietnam Pro', 'Manrope', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
   'Lexend', 'Work Sans', 'Archivo', 'Bricolage Grotesque', 'Raleway', 'Playfair Display', 'Lora', 'Noto Serif'];
-const OWN = {[STAND_IN]: `${STAND_IN} Variable`};
-export const FONTS = [TITLE_FONT, ...Object.keys(OWN), ...GOOGLE];
+const OWN = {'Plus Jakarta Sans': 'Plus Jakarta Sans Variable', 'Google Sans': 'Google Sans Variable'};
+export const FONTS = [...Object.keys(OWN), ...GOOGLE];
 /** The small text of the Hero that has the typeface of the titles. */
 export const HERO_FONT = '--font-hero';
-const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? STAND_IN : TITLE_FONT])), [HERO_FONT]: TITLE_FONT};
+const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans' : 'Plus Jakarta Sans'])), [HERO_FONT]: 'Plus Jakarta Sans'};
 export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
 const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.flatMap(({key, phone}) => [`--size-${key}`, ...phone ? [`--phone-${key}`] : []]), FOOTER_WEIGHT);
@@ -166,11 +165,6 @@ function apply() {
   for (const name in defaults) {
     if (name in TAG_DEFAULTS) { if (changed[name]) rules.push(ruleOf(name.slice(4), TAGS[changed[name]].style)); }
     else if (name in SIZED_DEFAULTS) continue;
-    else if ((changed[name] ?? defaults[name]) === TITLE_FONT) {   // without it, a style of the small text asks for the stand-in too
-      const family = titleFamily() || FONT_DEFAULTS[name] !== TITLE_FONT && `"${STAND_IN_FAMILY}",Arial,sans-serif`;
-      if (family) style.setProperty(name, family);
-      else style.removeProperty(name);
-    }
     else if (!(name in changed)) style.removeProperty(name);
     else if (name in FONT_DEFAULTS) {
       loadFont(changed[name]);
@@ -248,6 +242,11 @@ export function startType() {
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '9');
     }
+    if (localStorage.getItem(DESIGN) === '9') {   // Plus Jakarta Sans, with its letters closer together
+      for (const name of [...Object.keys(FONT_DEFAULTS), ...STYLES.filter(({small}) => !small).map(({key}) => `--spacing-${key}`)]) delete changed[name];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '10');
+    }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {
       for (const {key} of STYLES.filter(({small}) => small)) delete changed[`--lines-${key}`];
@@ -255,8 +254,6 @@ export function startType() {
       localStorage.setItem(EVEN, '1');
     }
   } catch (error) { /* storage unavailable */ }
-  subscribeTitleFont(apply);
-  findTitleFont();
   apply();
 }
 
