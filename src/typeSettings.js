@@ -250,6 +250,11 @@ export function startType() {
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '10');
     }
+    if (localStorage.getItem(DESIGN) === '10') {   // on a phone the small text went from 16 to 14
+      for (const {key} of STYLES.filter(({small}) => small)) if (changed[`--phone-${key}`] === 16) delete changed[`--phone-${key}`];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '11');
+    }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {
       for (const {key} of STYLES.filter(({small}) => small)) delete changed[`--lines-${key}`];

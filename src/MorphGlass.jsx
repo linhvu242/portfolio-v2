@@ -13,6 +13,7 @@ const UNIT = 322;                // artboard px per shader unit; gives the curre
 const HALF = 0.6;                 // cube half edge, same as in the shader
 const GAP = 12;                  // artboard px kept free between the cube and the nav line
 const EDGE = 4;                  // the same for the left, right and bottom edge of the window
+const ROOM = {across: 0.72, down: 0.8};   // on a phone: how much of its place, see .hero-stage, the cube takes
 const TUCKED = 0.5;              // size of the cube in a corner, relative to the middle of the stage
 const BASE_DPR = 2;
 const DEG = Math.PI / 180;
@@ -63,7 +64,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
     const pointer = {x: 0, y: 0, active: false, led: false};   // led: the mouse decided where the cube is
     const shown = {yaw: 0, floatPx: 0};   // last drawn pose: the break starts from it
     const lag = {x: 0, y: 0, tx: 0, ty: 0, near: 0};   // near: 0..1, how present the pointer is
-    const drag = {on: false, moved: false, id: 0, x: 0, y: 0, startX: 0, startY: 0, vx: 0, vy: 0, time: 0, free: 1};
+    const drag = {on: false, moved: false, id: 0, x: 0, y: 0, startX: 0, startY: 0, vx: 0, vy: 0, time: 0, free: 1, from: [0, 0]};
     let tuck = 0;                         // 0 = resting size, 1 = small enough to sit in a corner
     const reach = {x: 0, y: 0};           // half size of the turned cube on screen, artboard px
     let navLine = artboard.querySelector('.hero-rule-top')?.offsetTop ?? 57;
@@ -120,7 +121,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       if (stage) {
         rest.x = stage.offsetLeft + stage.offsetWidth / 2;
         rest.y = rest.aim = stage.offsetTop + stage.offsetHeight / 2;
-        rest.scale = Math.min(stage.offsetWidth, stage.offsetHeight) / (2 * HALF * Math.sqrt(3) * UNIT);
+        rest.scale = Math.min(ROOM.across * stage.offsetWidth, ROOM.down * stage.offsetHeight) / (2 * HALF * Math.sqrt(3) * UNIT);
       } else {
         Object.assign(rest, {x: REST.x, y: REST.y * region.h / 900, aim: REST.y, scale: 1});
       }
@@ -331,7 +332,8 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       button.focus({preventScroll: true, focusVisible: false});
       const at = toArtboard(event);
       Object.assign(drag, {on: true, moved: false, id: event.pointerId, startX: event.clientX, startY: event.clientY,
-        x: at.x - rest.x - clock.place.x, y: at.y - rest.y - clock.place.y, vx: 0, vy: 0, time: event.timeStamp});
+        x: at.x - rest.x - clock.place.x, y: at.y - rest.y - clock.place.y, vx: 0, vy: 0, time: event.timeStamp,
+        from: [clock.place.wantX, clock.place.wantY]});
       button.setPointerCapture(event.pointerId);
     };
     const onDrag = event => {
@@ -352,7 +354,11 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       drag.on = false;
       pointer.led = false;
       button.classList.remove('is-dragging');
-      if (event.type === 'pointercancel') { drag.moved = false; return; }
+      if (event.type === 'pointercancel') {   // the finger scrolls the page after all: the cube stays where it was
+        drag.moved = false;
+        [clock.place.wantX, clock.place.wantY] = drag.from;
+        return;
+      }
       // Let go while moving: it glides on a little.
       if (drag.moved && !reduced.matches && event.timeStamp - drag.time < 60) {
         moveTo(rest.x + clock.place.wantX + drag.vx * 140, rest.y + clock.place.wantY + drag.vy * 140);

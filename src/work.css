@@ -88,8 +88,8 @@
   .work-design-grid { padding-bottom:32px; }
   .work-design-row .work-design-media { height:auto; aspect-ratio:672 / 541; }
   .work-design-caption { margin-top:14px; }
-  .work-design-tags { height:calc(var(--text-info)*1.1375 + 13px); }
-  .work-design-tags span { font-size:calc(var(--text-info)*.875); }   /* 14 beside 16, as on a desktop */
+  .work-design-tags { --kind:calc(var(--text-info)*6/7); height:calc(var(--kind)*1.3 + 13px); }   /* 12 beside 14 */
+  .work-design-tags span { font-size:var(--kind); }
   .work-design-card + .work-design-card:before { right:0; bottom:auto; width:auto; height:1px; }
   .work-design-wrap.is-open .work-design-card + .work-design-card:before { animation-name:draw-x; }
   .work-design-card { --turn:0s!important; }

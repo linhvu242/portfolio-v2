@@ -29,13 +29,13 @@
  */
 :root{
   --font-body:"Google Sans Variable",Arial,sans-serif;
-  --weight-body:400; --size-body:16; --phone-body:16; --lines-body:1.6; --spacing-body:0;
+  --weight-body:400; --size-body:16; --phone-body:14; --lines-body:1.6; --spacing-body:0;
   --font-label:"Google Sans Variable",Arial,sans-serif;
-  --weight-label:400; --size-label:16; --phone-label:16; --lines-label:1.6; --spacing-label:0;
+  --weight-label:400; --size-label:16; --phone-label:14; --lines-label:1.6; --spacing-label:0;
   --font-info:"Google Sans Variable",Arial,sans-serif;
-  --weight-info:400; --size-info:16; --phone-info:16; --lines-info:1.6; --spacing-info:0;
+  --weight-info:400; --size-info:16; --phone-info:14; --lines-info:1.6; --spacing-info:0;
   --font-action:"Google Sans Variable",Arial,sans-serif;
-  --weight-action:400; --size-action:16; --phone-action:16; --lines-action:1.6; --spacing-action:0;
+  --weight-action:400; --size-action:16; --phone-action:14; --lines-action:1.6; --spacing-action:0;
   --font-sub:"Plus Jakarta Sans Variable",Arial,sans-serif;
   --weight-sub:600; --size-sub:24; --phone-sub:20; --lines-sub:1.4; --spacing-sub:-.5;
   --font-section:"Plus Jakarta Sans Variable",Arial,sans-serif;
