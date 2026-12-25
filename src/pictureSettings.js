@@ -8,14 +8,13 @@ import {TUNE_PAGE} from './tuning';
 export const PICTURES = {
   hover: true, ringBend: .04, ringSplit: .01, ringLight: .04, ringTime: 1.4,   // the round wave as the mouse comes in, see Ripple.jsx
   wakeBend: .022, wakeSplit: .007, wakeSize: .13, wakeLast: 1.6, signs: 0, signSize: 10,   // the wake of the mouse, see wake.js; without signs, the ring of "View" is the only round thing there
-  viewSize: 60, viewText: 0, viewRing: 1, viewRingLight: .55   // viewText 0: the size of the buttons of the page
+  viewSize: 60, viewRing: 1, viewRingLight: .55
 };
 
 /* `px`: shown as it is; the others as a part of the most they can be. */
 export const PICTURE_GROUPS = [
   {name: 'Nút View', items: [
     {k: 'viewSize', label: 'Kích thước nút', min: 30, max: 200, step: 1, px: true},
-    {k: 'viewText', label: 'Cỡ chữ trong nút', min: 8, max: 48, step: 1, px: true},
     {k: 'viewRing', label: 'Độ dày vòng tròn', min: 0, max: 6, step: .5, px: true},
     {k: 'viewRingLight', label: 'Độ rõ vòng tròn', min: 0, max: 1, step: .01}
   ]},
@@ -52,10 +51,9 @@ export function savePictures(settings) {
 }
 
 /** The button "View" is drawn by CSS, see glass-hover.css. */
-export function styleView({viewSize, viewText, viewRing, viewRingLight}) {
+export function styleView({viewSize, viewRing, viewRingLight}) {
   const {style} = document.documentElement;
   style.setProperty('--view-size', `${viewSize}px`);
   style.setProperty('--view-ring', `${viewRing}px`);
   style.setProperty('--view-ring-light', viewRingLight);
-  if (viewText) style.setProperty('--view-text', `${viewText}px`); else style.removeProperty('--view-text');
 }

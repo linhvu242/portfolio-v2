@@ -23,7 +23,6 @@ const TEXT = {
     portrait: 'Portrait of Lingg Vu',
     sections: {top: 'Hero', work: 'Selected works', process: 'Process', contact: 'Contact', footer: 'Footer'},
     works: 'Works',
-    view: 'View',
     openProject: name => `Open ${name} project`,
     tags: {},
     projects: [
@@ -93,7 +92,6 @@ const TEXT = {
     portrait: 'Chân dung Lingg Vu',
     sections: {top: 'Mở đầu', work: 'Dự án chọn lọc', process: 'Quy trình', contact: 'Liên hệ', footer: 'Chân trang'},
     works: 'Dự án',
-    view: 'Xem',
     openProject: name => `Mở dự án ${name}`,
     tags: {'Case Study': 'Nghiên cứu tình huống', 'Web Dashboard': 'Trang quản trị web', 'Product Design': 'Thiết kế sản phẩm', 'Mobile App': 'Ứng dụng di động'},
     projects: [

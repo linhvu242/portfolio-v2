@@ -11,7 +11,6 @@ export default function PictureSettingsPanel({settings, onChange}) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const change = (k, value) => { onChange({...settings, [k]: value}); setNote(''); };
-  const now = k => k === 'viewText' && !settings.viewText ? parseFloat(getComputedStyle(document.querySelector('.glass-view') ?? document.body).fontSize) : settings[k];
   const copy = async () => {
     const text = JSON.stringify(settings, null, 2);
     try {
@@ -29,8 +28,8 @@ export default function PictureSettingsPanel({settings, onChange}) {
         {on && <label className="glass-settings-check"><input type="checkbox" checked={settings[on.k]} onChange={event => change(on.k, event.target.checked)}/> {on.label}</label>}
         {items.map(item => <div className="glass-settings-row" key={item.k}>
           <label htmlFor={`picture-${item.k}`}>{item.label}</label>
-          <output htmlFor={`picture-${item.k}`}>{shown(item, now(item.k))}</output>
-          <input id={`picture-${item.k}`} type="range" min={item.min} max={item.max} step={item.step} value={now(item.k)} disabled={on && !settings[on.k]}
+          <output htmlFor={`picture-${item.k}`}>{shown(item, settings[item.k])}</output>
+          <input id={`picture-${item.k}`} type="range" min={item.min} max={item.max} step={item.step} value={settings[item.k]} disabled={on && !settings[on.k]}
             onChange={event => change(item.k, Number(event.target.value))}/>
         </div>)}
       </fieldset>)}

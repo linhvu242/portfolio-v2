@@ -79,9 +79,8 @@ function CursorLineTrail() {
 
 function GlassHover() {
   const labelRef = useRef(null);
-  const {text} = useLanguage();
   useEffect(() => attachGlassHover(labelRef.current), []);
-  return <div ref={labelRef} className="glass-view" aria-hidden="true"><span className="framed-words">{text.view}</span></div>;
+  return <div ref={labelRef} className="glass-view" aria-hidden="true"/>;
 }
 
 const sections=[
