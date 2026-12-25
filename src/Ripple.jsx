@@ -90,9 +90,16 @@ export default function Ripple({src, settingsRef, enabled}) {
       loaded = true;
       renderer.initTexture(texture);   // now, or the first wave would wait for it
       renderer.compile(scene, camera);
+      wake?.prepare(frame.offsetWidth / frame.offsetHeight || 1);
+      measure(frame.getBoundingClientRect());
     });
     uniforms.tex.value = texture;
 
+    // As many px as are seen; not anew for every small change of its size.
+    const measure = ({width, height}) => {
+      const want = Math.min(CANVAS, Math.round(width * Math.min(2, devicePixelRatio)));
+      if (height && Math.abs(want - across) > across * .02) { across = want; renderer.setSize(want, Math.round(want * height / width), false); }
+    };
     const draw = time => {
       if (dead) return;
       raf = requestAnimationFrame(draw);
@@ -112,7 +119,7 @@ export default function Ripple({src, settingsRef, enabled}) {
       const stirred = wake?.move(seconds, aspect, mouse, settings);
       if (!running && !stirred) { node.style.opacity = '0'; return; }
 
-      const shape = aspect * texture.image.height / texture.image.width, eased = 1 - (1 - ring) ** 2;
+      const shape = aspect * texture.image.height / texture.image.width, eased = ring * ring * (3 - 2 * ring);   // sets off and arrives softly
       uniforms.crop.value.set(Math.min(1, shape), Math.min(1, 1 / shape));
       uniforms.aspect.value = aspect;
       uniforms.high.value = high;
@@ -121,9 +128,7 @@ export default function Ripple({src, settingsRef, enabled}) {
       if (stirred) uniforms.wake.value = wake.texture;
       uniforms.stir.value.set(settings.wakeBend, settings.wakeSplit, settings.signs, stirred ? 1 : 0);
       uniforms.signSize.value = settings.signSize;
-      // As many px as are seen; not anew for every small change of its size.
-      const want = Math.min(CANVAS, Math.round(box.width * Math.min(2, devicePixelRatio)));
-      if (Math.abs(want - across) > across * .02) { across = want; renderer.setSize(want, Math.round(want / aspect), false); }
+      measure(box);
       renderer.render(scene, camera);
       node.style.opacity = '1';
     };

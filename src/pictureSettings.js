@@ -6,8 +6,8 @@
 import {TUNE_PAGE} from './tuning';
 
 export const PICTURES = {
-  hover: true, ringBend: .1, ringSplit: .03, ringLight: .12, ringTime: .9,   // the round wave as the mouse comes in, see Ripple.jsx
-  wakeBend: .045, wakeSplit: .02, wakeSize: .11, wakeLast: 1.2, signs: .2, signSize: 10,   // the wake of the mouse, see wake.js
+  hover: true, ringBend: .04, ringSplit: .01, ringLight: .04, ringTime: 1.4,   // the round wave as the mouse comes in, see Ripple.jsx
+  wakeBend: .022, wakeSplit: .007, wakeSize: .13, wakeLast: 1.6, signs: 0, signSize: 10,   // the wake of the mouse, see wake.js; without signs, the ring of "View" is the only round thing there
   viewSize: 60, viewText: 0, viewRing: 1, viewRingLight: .55   // viewText 0: the size of the buttons of the page
 };
 

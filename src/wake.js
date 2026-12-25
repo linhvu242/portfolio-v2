@@ -47,25 +47,39 @@ export function createWake(renderer) {
   mesh.frustumCulled = false;
   const scene = new THREE.Scene().add(mesh), camera = new THREE.Camera();
   let left = 0, hand = null;
+  const flow = {x: 0, y: 0};   // how fast the mouse moves, evened out: its steps are not all the same
+  const fit = aspect => {
+    const cols = Math.round(ROWS * aspect);
+    if (Math.abs(cols - past.width) > 2) { past.setSize(cols, ROWS); next.setSize(cols, ROWS); }
+  };
 
   return {
     get moving() { return left > 0; },
     get texture() { return past.texture; },
+    /** Has everything made before the mouse comes, which would otherwise stumble over it. */
+    prepare(aspect) {
+      fit(aspect);
+      [past, next].forEach(target => renderer.initRenderTarget(target));
+      renderer.compile(scene, camera);
+    },
     /** `mouse` = where it is, in heights from the middle of the picture, or null. Returns whether there is something to see. */
     move(seconds, aspect, mouse, {wakeSize, wakeLast}) {
       if (!seconds) return left > 0;
-      const from = hand ?? mouse, x = mouse ? (mouse.x - from.x) / seconds : 0, y = mouse ? (mouse.y - from.y) / seconds : 0;
+      const from = hand ?? mouse, ease = 1 - Math.exp(-seconds * 12);
+      if (!hand) flow.x = flow.y = 0;
+      flow.x += ((mouse ? (mouse.x - from.x) / seconds : 0) - flow.x) * ease;
+      flow.y += ((mouse ? (mouse.y - from.y) / seconds : 0) - flow.y) * ease;
+      const {x, y} = flow;
       const pace = Math.hypot(x, y), slower = Math.min(1, FASTEST / (pace || 1));
       hand = mouse && {x: mouse.x, y: mouse.y};
-      if (pace > .02) left = wakeLast * REST;
+      if (mouse && pace > .02) left = wakeLast * REST;
       else left -= seconds;
       if (left <= 0) return false;
-      const cols = Math.round(ROWS * aspect);
-      if (Math.abs(cols - past.width) > 2) { past.setSize(cols, ROWS); next.setSize(cols, ROWS); }
+      fit(aspect);
       uniforms.cell.value.set(1 / past.width, 1 / ROWS);
       if (mouse) uniforms.way.value.set(from.x, from.y, mouse.x, mouse.y);
       uniforms.speed.value.set(x * slower, y * slower);
-      uniforms.force.value = Math.min(1, pace / .6) * .8;
+      uniforms.force.value = mouse ? Math.min(1, pace / .8) * .4 : 0;
       uniforms.aspect.value = aspect;
       uniforms.wide.value = wakeSize;
       uniforms.keep.value = Math.exp(-3 * seconds / wakeLast);
