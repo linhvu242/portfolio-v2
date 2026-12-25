@@ -4,8 +4,9 @@
 .process-curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .process-curtain[hidden]{display:none}
 /* Its letters come in and go out one by one, see ProcessSection. */
-.process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(56px,3.89vw);width:min(max(1074px,74.6vw),calc(100% - 32px));margin:0 auto;text-align:center;text-wrap:balance;font:var(--weight-footer) var(--text-section)/var(--lines-section) var(--font-section);letter-spacing:var(--track-section);--type-style:section;color:#fff}
-@media(min-width:960px){.process-line{display:block}}   /* each line centred, so the block sits in the middle of the opening */
+.process-title{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:min(56px,3.89vw);width:calc(100% - 32px);margin:0 auto;text-align:center;text-wrap:balance;font:var(--weight-footer) var(--text-section)/var(--lines-section) var(--font-section);letter-spacing:var(--track-section);--type-style:section;color:#fff}
+@media(min-width:960px){.process-title{width:calc(100% - 48*100vw/1440)}.process-line{display:block}}
+/* Over the 12 columns of the page, between its margins, each line centred, so the block sits in the middle of the opening. */
 .process-word{display:inline-block;white-space:nowrap}
 .process-grain{display:inline-block}
 .process-letter{display:inline-block;opacity:0}

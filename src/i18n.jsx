@@ -31,7 +31,7 @@ const TEXT = {
       {short: 'Reservation management dashboard.'}
     ],
     processName: ['Design', 'Process'],
-    headline: ['From problem to working product,', 'I\u00a0own the outcome,', 'not just the screens.'],
+    headline: ['From problem to working product,', 'I\u00a0own the outcome, not just the screens.'],
     steps: ['Frame', 'Explore', 'Build', 'Optimize'],
     stepAbout: [
       'Define the outcome first: who it helps, why it matters and how we’ll know it works.',
@@ -99,7 +99,7 @@ const TEXT = {
       {short: 'Trang quản lý đặt phòng.'}
     ],
     processName: ['Quy trình', 'thiết kế'],
-    headline: ['Từ vấn đề tới sản phẩm chạy được,', 'tôi chịu trách nhiệm về kết quả,', 'không chỉ màn hình.'],
+    headline: ['Từ vấn đề tới sản phẩm chạy được,', 'tôi chịu trách nhiệm về kết quả, không chỉ màn hình.'],
     steps: ['Xác định', 'Khám phá', 'Xây dựng', 'Tối ưu'],
     stepAbout: [
       'Xác định kết quả trước: giúp ai, vì sao quan trọng và làm sao biết là hiệu quả.',
