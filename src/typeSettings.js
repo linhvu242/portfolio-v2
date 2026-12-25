@@ -256,6 +256,9 @@ export function startType() {
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(EVEN, '1');
     }
+    // What was set here and then written into type.css is no change any more, so it does not hold back the next one.
+    changed = Object.fromEntries(Object.entries(changed).filter(([name, value]) => value !== defaults[name]));
+    localStorage.setItem(KEY, JSON.stringify(changed));
   } catch (error) { /* storage unavailable */ }
   apply();
 }

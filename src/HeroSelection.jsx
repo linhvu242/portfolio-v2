@@ -151,7 +151,7 @@ const SEAT = .066;   // of the size: the letters of that typeface stand so much 
    the box 886 wide, the first line set in by 273 and the last one half empty. All in px of the drawing. */
 const INDENT = 268;   // px: the first line starts behind the arrow
 function fittingSize(length, room) {
-  const a = 1.1*length*.53/886, b = 1.1*(INDENT/886 + .5);
+  const a = 1.2*length*.53/886, b = 1.2*(INDENT/886 + .5);
   return (Math.sqrt(b*b + 4*a*Math.max(0, room)) - b)/(2*a);
 }
 

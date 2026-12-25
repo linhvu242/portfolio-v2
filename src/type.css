@@ -21,8 +21,8 @@
  * The headline of Process, and the slogan and the contact in the footer, take their weight from --weight-footer, as in the design;
  * the rest is that of `section` and `large`. So the weight of `section` is that of the introduction of the Hero.
  *
- * Only LINGG VU and the logo stand outside: they are drawings. The line heights are those of the design. They leave just
- * enough room for the stacked marks of Vietnamese in the titles there are (looked at in both languages): 1.1 for `section`, and 1 for `large`,
+ * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave enough
+ * room for the stacked marks of Vietnamese in the titles there are (looked at in both languages): 1.2 for `section`, and 1 for `large`,
  * as the slogan of the footer has no line in Vietnamese with a letter that hangs under it. The small text has a fixed size. The titles
  * (section, large, name) have the size given here on a window up to 1440 px, the width of the design, and grow with a wider one (--wide). --spacing is the space between letters in px at the desktop size; on a phone it shrinks with the text.
  * --type-style, set wherever a style is used, only tells the panel its name.
@@ -39,7 +39,7 @@
   --font-sub:"Plus Jakarta Sans Variable",Arial,sans-serif;
   --weight-sub:600; --size-sub:24; --phone-sub:20; --lines-sub:1.4; --spacing-sub:-.5;
   --font-section:"Plus Jakarta Sans Variable",Arial,sans-serif;
-  --weight-section:600; --size-section:42; --phone-section:32; --lines-section:1.1; --spacing-section:-.8;
+  --weight-section:600; --size-section:42; --phone-section:32; --lines-section:1.2; --spacing-section:-1.3;
   --font-large:"Plus Jakarta Sans Variable",Arial,sans-serif;
   --weight-large:600; --size-large:80; --phone-large:44; --lines-large:1; --spacing-large:-1.6;
   --font-display:"Plus Jakarta Sans Variable",Arial,sans-serif;
@@ -90,4 +90,3 @@
 }
 /* The space between two words is narrow in Plus Jakarta Sans, the more so with its letters closer together. */
 :is(.hero-intro,.process-title,.about-lead,.work-design-caption h3,.site-footer-slogan,.site-footer-contact a,[data-text=hero-time],[data-text=hero-available]){word-spacing:.05em}
-@media(min-width:960px){.hero-intro:lang(vi){word-spacing:0}}   /* its first line just fits */
