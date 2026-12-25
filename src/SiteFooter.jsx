@@ -10,32 +10,20 @@ const EMAIL = 'Hi.linhvu@gmail.com';
 const LINKS = ['about', 'work', 'process'];
 
 /* The lines of the slogan, and those of the contact, never wrap. Where the column is too narrow for the size of the
-   panel, they get smaller together (--most). `behind` is what the last line shares its row with: the button, on a desktop. */
-function fitLines(box, behind = 0) {
+   panel, they get smaller together (--most). */
+function fitLines(box) {
   const lines = [...box.querySelectorAll('[data-fit]')];
   box.style.removeProperty('--most');
   const {width, paddingLeft, paddingRight} = getComputedStyle(box);
-  const room = parseFloat(width) - parseFloat(paddingLeft) - parseFloat(paddingRight);
-  const part = Math.min(...lines.map((line, i) => (i === lines.length - 1 ? room - behind : room) / line.offsetWidth));
+  const room = parseFloat(width) - parseFloat(paddingLeft) - parseFloat(paddingRight), part = room / Math.max(...lines.map(line => line.offsetWidth));
   if (part < 1) box.style.setProperty('--most', `${(parseFloat(getComputedStyle(lines[0]).fontSize) * part - .1).toFixed(2)}px`);
 }
 
-/* Where the last line of the slogan ends, for the button that stands behind it. And its lines, for those of the contact, which stand
-   level with them on a desktop. */
+/* The lines of the slogan, for those of the contact, which stand level with them on a desktop. */
 function placeBeside(slogan, contact) {
-  const {offsetWidth, offsetHeight} = slogan.lastElementChild;
-  slogan.parentElement.style.setProperty('--last', `${offsetWidth}px`);
-  slogan.parentElement.style.setProperty('--row', `${offsetHeight}px`);
-  contact.style.setProperty('--row', `${offsetHeight}px`);
+  contact.style.setProperty('--row', `${slogan.lastElementChild.offsetHeight}px`);
   contact.style.setProperty('--rows', slogan.children.length);
   contact.style.setProperty('--slogan', getComputedStyle(slogan).fontSize);
-}
-
-/* The width that the button takes behind the last line, with the space before it. On a phone it stands under the slogan. */
-function widthBehind(slogan) {
-  const touch = slogan.nextElementSibling;
-  if (getComputedStyle(touch).position !== 'absolute') return 0;
-  return touch.offsetWidth + parseFloat(getComputedStyle(touch).marginLeft);
 }
 
 /* Figma frame 1212:17303. The content comes in like that of the Hero, as soon as the footer comes up. The rules are
@@ -51,7 +39,7 @@ export default function SiteFooter({onAction}) {
 
   useLayoutEffect(() => {
     const slogan = sloganRef.current, contact = contactRef.current, boxes = [slogan, contact];
-    const fit = () => { fitLines(slogan, widthBehind(slogan)); fitLines(contact); placeBeside(slogan, contact); };
+    const fit = () => { boxes.forEach(fitLines); placeBeside(slogan, contact); };
     fit();
     const observer = new ResizeObserver(fit);   // the window, or another font or size
     boxes.forEach(box => [box, ...box.children].forEach(part => observer.observe(part)));
@@ -70,7 +58,7 @@ export default function SiteFooter({onAction}) {
     return () => observer.disconnect();
   }, []);
 
-  return <footer ref={footerRef} id="contact" className={`viewport site-footer${landed ? ' is-landed' : ''}`} aria-label={text.sections.contact}>
+  return <footer ref={footerRef} id="contact" className={`viewport site-footer${landed ? ' is-landed' : ''}`} style={{'--slogan-lines': text.slogan.length}} aria-label={text.sections.contact}>
     <div className="site-footer-middle" aria-hidden="true"/>
     <div className="site-footer-main">
       <div className="site-footer-lead">
