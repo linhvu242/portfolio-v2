@@ -22,7 +22,8 @@
 .site-footer-call{position:relative}
 .site-footer-touch{position:absolute;left:calc(24*var(--u) + var(--last) + min(24px,24*var(--u)));bottom:0;height:var(--row);display:flex;align-items:center}
 .site-footer-touch a{position:relative;top:calc(var(--row)*.07);box-sizing:border-box;display:grid;place-items:center;height:clamp(36px,45*var(--u),45px);min-width:min(212px,212*var(--u));padding:0 16px;border:.5px solid #666;border-radius:99px;white-space:nowrap}
-.site-footer-touch span{position:relative}
+.site-footer-touch span{position:relative;text-box:trim-both cap alphabetic}   /* its capitals in the middle, and not its line: the font stands high in that */
+@supports not (text-box:trim-both cap alphabetic){.site-footer-touch span{top:.14em}}
 .site-footer-touch svg{position:absolute;left:calc(100% + 10px);top:50%;width:10px;height:10px;margin-top:-5px;opacity:0;transform:translate(-10px,10px)}
 /* Figma frame 1260:17846: the button turns white, and the words make room for an arrow that comes in along its own direction. */
 @media(hover:hover){
