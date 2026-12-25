@@ -7,7 +7,7 @@ import {useLanguage} from './i18n';
 import './footer.css';
 
 const EMAIL = 'Hi.linhvu@gmail.com';
-const SLOGAN = ['Work for money', 'Design for love'];   // the same in both languages
+const SLOGAN = ['Work For', 'Money Design', 'For Love'];   // the same in both languages
 const LINKS = ['about', 'work', 'process'];
 
 /* The lines of the slogan, and those of the contact, never wrap. Where the column is too narrow for the size of the
@@ -18,6 +18,13 @@ function fitLines(box) {
   const {width, paddingLeft, paddingRight} = getComputedStyle(box);
   const room = parseFloat(width) - parseFloat(paddingLeft) - parseFloat(paddingRight), wide = Math.max(...lines.map(line => line.offsetWidth));
   if (wide > room) box.style.setProperty('--most', `${(parseFloat(getComputedStyle(lines[0]).fontSize) * room / wide - .1).toFixed(2)}px`);
+}
+
+/* Where the last line of the slogan ends, for the button that stands behind it. */
+function placeTouch(slogan) {
+  const {offsetWidth, offsetHeight} = slogan.lastElementChild;
+  slogan.parentElement.style.setProperty('--last', `${offsetWidth}px`);
+  slogan.parentElement.style.setProperty('--row', `${offsetHeight}px`);
 }
 
 /* Figma frame 1212:17303. The content comes in like that of the Hero, as soon as the footer comes up. The rules are
@@ -32,7 +39,7 @@ export default function SiteFooter({onAction}) {
   const [signSeen, setSignSeen] = useState(false);
 
   useLayoutEffect(() => {
-    const boxes = [sloganRef.current, contactRef.current], fit = () => boxes.forEach(fitLines);
+    const boxes = [sloganRef.current, contactRef.current], fit = () => { boxes.forEach(fitLines); placeTouch(sloganRef.current); };
     fit();
     const observer = new ResizeObserver(fit);   // the window, or another font or size
     boxes.forEach(box => [box, ...box.children].forEach(part => observer.observe(part)));
@@ -61,9 +68,14 @@ export default function SiteFooter({onAction}) {
             {LINKS.map(id => <button key={id} type="button" data-text="footer-nav" className="glass-link" onClick={() => onAction(id)}><GlassLink>{text.footerNav[id]}</GlassLink></button>)}
           </nav>
         </div>
-        <h2 ref={sloganRef} data-text="footer-slogan" className={`site-footer-slogan${landed ? ' is-soft-in' : ''}`} aria-label={SLOGAN.join(', ')}>
-          {SLOGAN.map((line, i) => <span key={line} data-fit><SoftText text={line} first={5 * i}/></span>)}
-        </h2>
+        <div className="site-footer-call">
+          <h2 ref={sloganRef} data-text="footer-slogan" className={`site-footer-slogan${landed ? ' is-soft-in' : ''}`} aria-label="Work for money, design for love">
+            {SLOGAN.map((line, i) => <span key={line} data-fit><SoftText text={line} first={5 * i}/></span>)}
+          </h2>
+          <div className="site-footer-touch"><a data-text="footer-button" href={`mailto:${EMAIL}`}>
+            <span>{text.touch}<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M8.336 2.84 1.176 10 0 8.824l7.16-7.16H.849V0H10v9.151H8.336z"/></svg></span>
+          </a></div>
+        </div>
       </div>
       <div className="site-footer-side">
         <div className="site-footer-top">

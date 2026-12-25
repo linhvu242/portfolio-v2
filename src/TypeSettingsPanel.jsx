@@ -36,7 +36,7 @@ export default function TypeSettingsPanel() {
   const [note, setNote] = useState('');
   const change = (name, value) => { setType({[name]: value}); setNote(''); };
   const warning = tagNote();
-  const notes = [useFooterNote('footer-contact', 'email và số điện thoại cùng', values, compact), useFooterNote('footer-slogan', 'câu Work for money / Design for love', values, compact)];
+  const notes = [useFooterNote('footer-contact', 'email và số điện thoại cùng', values, compact), useFooterNote('footer-slogan', 'câu Work For Money Design For Love', values, compact)];
   const copy = async () => {
     const text = JSON.stringify(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== '')), null, 2);   // of the tags only the chosen ones
     try {
