@@ -10,20 +10,32 @@ const EMAIL = 'Hi.linhvu@gmail.com';
 const LINKS = ['about', 'work', 'process'];
 
 /* The lines of the slogan, and those of the contact, never wrap. Where the column is too narrow for the size of the
-   panel, they get smaller together (--most). */
-function fitLines(box) {
+   panel, they get smaller together (--most). `behind` is what the last line shares its row with: the button, on a desktop. */
+function fitLines(box, behind = 0) {
   const lines = [...box.querySelectorAll('[data-fit]')];
   box.style.removeProperty('--most');
   const {width, paddingLeft, paddingRight} = getComputedStyle(box);
-  const room = parseFloat(width) - parseFloat(paddingLeft) - parseFloat(paddingRight), wide = Math.max(...lines.map(line => line.offsetWidth));
-  if (wide > room) box.style.setProperty('--most', `${(parseFloat(getComputedStyle(lines[0]).fontSize) * room / wide - .1).toFixed(2)}px`);
+  const room = parseFloat(width) - parseFloat(paddingLeft) - parseFloat(paddingRight);
+  const part = Math.min(...lines.map((line, i) => (i === lines.length - 1 ? room - behind : room) / line.offsetWidth));
+  if (part < 1) box.style.setProperty('--most', `${(parseFloat(getComputedStyle(lines[0]).fontSize) * part - .1).toFixed(2)}px`);
 }
 
-/* Where the last line of the slogan ends, for the button that stands behind it. */
-function placeTouch(slogan) {
+/* Where the last line of the slogan ends, for the button that stands behind it. And its lines, for those of the contact, which stand
+   level with them on a desktop. */
+function placeBeside(slogan, contact) {
   const {offsetWidth, offsetHeight} = slogan.lastElementChild;
   slogan.parentElement.style.setProperty('--last', `${offsetWidth}px`);
   slogan.parentElement.style.setProperty('--row', `${offsetHeight}px`);
+  contact.style.setProperty('--row', `${offsetHeight}px`);
+  contact.style.setProperty('--rows', slogan.children.length);
+  contact.style.setProperty('--slogan', getComputedStyle(slogan).fontSize);
+}
+
+/* The width that the button takes behind the last line, with the space before it. On a phone it stands under the slogan. */
+function widthBehind(slogan) {
+  const touch = slogan.nextElementSibling;
+  if (getComputedStyle(touch).position !== 'absolute') return 0;
+  return touch.offsetWidth + parseFloat(getComputedStyle(touch).marginLeft);
 }
 
 /* Figma frame 1212:17303. The content comes in like that of the Hero, as soon as the footer comes up. The rules are
@@ -38,7 +50,8 @@ export default function SiteFooter({onAction}) {
   const [signSeen, setSignSeen] = useState(false);
 
   useLayoutEffect(() => {
-    const boxes = [sloganRef.current, contactRef.current], fit = () => { boxes.forEach(fitLines); placeTouch(sloganRef.current); };
+    const slogan = sloganRef.current, contact = contactRef.current, boxes = [slogan, contact];
+    const fit = () => { fitLines(slogan, widthBehind(slogan)); fitLines(contact); placeBeside(slogan, contact); };
     fit();
     const observer = new ResizeObserver(fit);   // the window, or another font or size
     boxes.forEach(box => [box, ...box.children].forEach(part => observer.observe(part)));

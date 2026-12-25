@@ -1,6 +1,6 @@
 .work-artboard { color: white; }
 .work-rule { position:absolute; left:0; width:100%; height:1px; background:#343434; pointer-events:none; }
-.work-title { position:absolute; margin:0; line-height:1; font-family:"Plus Jakarta Sans Variable",Arial,sans-serif; font-weight:700; transform-origin:top left; white-space:pre; }
+.work-title { position:absolute; margin:0; line-height:1; font-family:"Haffer XH","Plus Jakarta Sans Variable",Arial,sans-serif; font-weight:600; transform-origin:top left; white-space:pre; }
 .work-text { position:absolute; line-height:1; white-space:pre; user-select:text; }
 .work-description { white-space:pre-wrap; }
 .work-dot { position:absolute; left:24px; top:427px; width:10px; height:10px; background:white; }

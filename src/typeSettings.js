@@ -118,11 +118,11 @@ export function tagNote() {
 /* The first of each is what the page comes with. All have the marks of Vietnamese and the weights of WEIGHTS. */
 const GOOGLE = ['Arimo', 'Google Sans Flex', 'Inter', 'Inter Tight', 'Be Vietnam Pro', 'Manrope', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
   'Lexend', 'Work Sans', 'Archivo', 'Bricolage Grotesque', 'Raleway', 'Playfair Display', 'Lora', 'Noto Serif'];
-const OWN = {'Plus Jakarta Sans': 'Plus Jakarta Sans Variable', 'Google Sans': 'Google Sans Variable'};
+const OWN = {'Haffer XH': 'Haffer XH', 'Plus Jakarta Sans': 'Plus Jakarta Sans Variable', 'Google Sans': 'Google Sans Variable'};
 export const FONTS = [...Object.keys(OWN), ...GOOGLE];
 /** The small text of the Hero that has the typeface of the titles. */
 export const HERO_FONT = '--font-hero';
-const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans' : 'Plus Jakarta Sans'])), [HERO_FONT]: 'Plus Jakarta Sans'};
+const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans' : 'Haffer XH'])), [HERO_FONT]: 'Plus Jakarta Sans'};
 export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
 const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.flatMap(({key, phone}) => [`--size-${key}`, ...phone ? [`--phone-${key}`] : []]), FOOTER_WEIGHT);
@@ -254,6 +254,11 @@ export function startType() {
       for (const {key} of STYLES.filter(({small}) => small)) if (changed[`--phone-${key}`] === 16) delete changed[`--phone-${key}`];
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '11');
+    }
+    if (localStorage.getItem(DESIGN) === '11') {   // Haffer XH for the titles, which comes in SemiBold only
+      for (const name of [...STYLES.filter(({small}) => !small).map(({key}) => `--font-${key}`), '--weight-display']) delete changed[name];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '12');
     }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {

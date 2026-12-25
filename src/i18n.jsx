@@ -41,7 +41,7 @@ const TEXT = {
       'Design in code, on a solid system, so ideas can be used and tested early.',
       'Test with users, measure against the goal and iterate on what the evidence shows.'],
     contactLabel: '(Contact)',
-    slogan: ['Work for', 'money Design', 'for love'],
+    slogan: ['Work for money', 'Design for love'],
     sloganSpoken: 'Work for money, design for love',
     touch: 'Get in touch',
     footerNav: {about: 'About', work: 'Work', process: 'Process', top: 'Back to top'},
