@@ -37,7 +37,7 @@ const SUNK = .32;   // what is left of the outer lines, once drawn, where the ru
    on the right and up again on the left. First on the ellipse, then on the widest circle, and over again. The rim
    has none: there the strong ring is the light. */
 const RUNS = [{rx: 100, ry: 192}, {rx: 245, ry: 245}];
-const TURN = 5, FROM = 10, TO = 170;   // seconds for one line, and the way it goes in that time, in degrees from the top
+const TURN = 3.85, FROM = 10, TO = 170;   // seconds for one line, and the way it goes in that time, in degrees from the top
 // Across the line's box, so along the curve only the last 28 degrees at each end are lit, softly.
 const STREAK = [[0, .95], [.02, .4], [.06, 0], [.94, 0], [.98, .4], [1, .95]];
 
