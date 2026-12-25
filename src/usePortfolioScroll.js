@@ -24,15 +24,6 @@ export default function usePortfolioScroll(modalOpen) {
       Array.from(document.querySelectorAll('.viewport:not(.work-viewport):not(.process-scroll-track > .viewport)')),
       {align: ['start']}
     );
-    // The pictures of Works fill one screen: whoever stops close to it sees them all. On a phone they stand one under the other.
-    const wide = window.matchMedia('(min-width: 960px)');
-    let removeWorks = null;
-    const updateWide = () => {
-      removeWorks?.();
-      removeWorks = wide.matches ? snap.addElements([...document.querySelectorAll('.work-design-grid')], {align: ['start']}) : null;
-    };
-    updateWide();
-    wide.addEventListener('change', updateWide);
     const updateMotion = () => {
       if (motion.matches) snap.stop();
       else if (!lenis.isStopped) snap.start();
@@ -52,8 +43,6 @@ export default function usePortfolioScroll(modalOpen) {
     return () => {
       motion.removeEventListener('change', updateMotion);
       window.removeEventListener('popstate', onHistory);
-      wide.removeEventListener('change', updateWide);
-      removeWorks?.();
       removeSections();
       snap.destroy();
       lenis.destroy();

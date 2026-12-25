@@ -4,7 +4,6 @@ import Cloth, {SILK} from './Cloth';
 import {useLanguage} from './i18n';
 import {TUNING} from './tuning';
 import {revealed} from './revealSound';
-import {enterOnScreen} from './enterOnScreen';
 import './work.css';
 
 export const projects = [{
@@ -46,14 +45,12 @@ export function WorkProject({onAction, index=0}) {
 }
 
 
-/* The pictures as they stand in the design: two large ones, then three of different widths. Each is one of `projects`.
-   They are wide and low on most screens, so what has to be seen whole stands above, and Lotus Expert has a picture
-   with more of its background at the sides. `at`: which part of the height is kept, from 0, the top, to 1.
+/* The pictures as they stand in the design: two large ones, then three of different widths. Each is one of `projects`; the
+   two with the sharpest pictures are the large ones.
    The last place waits for its project: until then it shows the first one, as the design does. `tags`: only these there. */
-const LOTUS = {id: 0, image: '/figma/works-lotus-wide.webp', width: 2640, height: 1200};
 const ROWS = [
-  [LOTUS, {id: 3, at: .3}],
-  [{id: 1}, {id: 2}, {...LOTUS, tags: ['Case Study']}]
+  [{id: 0}, {id: 3}],
+  [{id: 1}, {id: 2}, {id: 0, tags: ['Case Study']}]
 ];
 const COUNT = `(0${ROWS.flat().length})`;
 
@@ -90,21 +87,15 @@ export default function WorkSelection({scale,onAction}) {
         tail=reduced||tail<0?goal:goal>tail?Math.min(1,tail+gone/COUNT_TIME):Math.max(0,tail-2*gone/COUNT_TIME);
         count.current.style.setProperty('--sweep',(tail*COUNT_SWEEP).toFixed(3));
       }
-      // Then the projects open. Whoever is already scrolling through them does not wait; they close again off screen.
-      if(tail>=.95||rect.top<-.35*window.innerHeight)root.current.classList.add('is-open');
+      // With it all the projects open at once, also those further down: first the lines, then the pictures, see work.css.
+      // Whoever is already scrolling through them does not wait; they close again off screen.
+      if(goal||rect.top<-.35*window.innerHeight)root.current.classList.add('is-open');
       else if(rect.top>=window.innerHeight)root.current.classList.remove('is-open');
       stamp=now;
       raf=requestAnimationFrame(tick);
     }
     raf=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(raf);
-  },[]);
-  // Once the section is open, each part comes in when it is well on the screen, and waits again when it is back below it.
-  // The lines belong to their row and all open with it: the last one would wait too long by itself, at the foot of the screen.
-  useEffect(()=>{
-    const all=query=>[...root.current.querySelectorAll(query)];
-    const stop=[enterOnScreen(all('.work-design-heads'),'25%'),enterOnScreen(all('.work-design-band,.work-design-card'),'12%')];
-    return ()=>stop.forEach(run=>run());
   },[]);
   return <div ref={root} className="work-design-wrap" style={{'--u':`${scale}px`}}>
     {TUNING&&<aside data-lenis-prevent style={{position:'fixed',right:16,top:80,zIndex:10000,width:panel?260:'auto',maxHeight:'75vh',overflow:'auto',background:'#171717',color:'#fff',border:'1px solid #444',borderRadius:8,padding:10,font:'12px Arial',display:visible?'flex':'none',flexDirection:'column',gap:10}}>
@@ -118,16 +109,16 @@ export default function WorkSelection({scale,onAction}) {
         <h2 ref={title} data-text="work-title" className="work-design-title is-soft-scrubbed" aria-label={text.works}><SoftText key={text.works} text={text.works}/></h2>
         <p ref={count} data-text="work-count" className="work-design-count is-soft-scrubbed"><span className="sr-only">{COUNT}</span><SoftText text={COUNT}/></p>
       </div>
-      <div className="work-enter work-design-heads"><p data-text="work-mark" className="work-design-index">[B]</p></div>
+      <div className="work-design-heads"><p data-text="work-mark" className="work-design-index">[B]</p></div>
     </div>
     <div className="work-design-grid">
       {ROWS.map((row,line)=><div key={line} className="work-design-band">
         <div className="work-design-rule"/>
         <div className={`work-design-row work-design-row-${row.length}`}>
-          {row.map(({id,tags,at=.5,...own},i)=>{const {title:name,tags:all,image,width,height}={...projects[id],...own};return <article key={i} className="work-design-card work-enter">
+          {row.map(({id,tags},i)=>{const {title:name,tags:all,image,width,height}=projects[id],turn=line*2+i;return <article key={i} className="work-design-card" style={{'--turn':`${turn*.1}s`}}>
             <button type="button" className="work-design-media" onClick={()=>onAction(`work-${id}`)} aria-label={text.openProject(name)}>
-              <img src={image} width={width} height={height} alt="" draggable="false" style={{objectPosition:`50% ${at*100}%`}}/>
-              <Cloth src={image} at={at} turn={line*2+i} settingsRef={settingsRef} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
+              <img src={image} width={width} height={height} alt="" draggable="false"/>
+              <Cloth src={image} turn={turn} settingsRef={settingsRef} enabled={settings.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
             </button>
             <div className="work-design-caption">
               <h3 data-text="work-caption">{name}</h3>
@@ -137,7 +128,6 @@ export default function WorkSelection({scale,onAction}) {
         </div>
         {line===ROWS.length-1&&<div className="work-design-rule"/>}
       </div>)}
-      <div className="work-design-end"/>
     </div>
   </div>;
 }

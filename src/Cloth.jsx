@@ -24,10 +24,10 @@ const VERTEX = `
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
   }`;
 const FRAGMENT = `
-  uniform sampler2D tex;uniform vec2 crop,threads;uniform float at;uniform float folds,shine,weave,eye,aspect;
+  uniform sampler2D tex;uniform vec2 crop,threads;uniform float folds,shine,weave,eye,aspect;
   uniform vec4 drop;uniform vec4 glass;uniform vec2 pull;   // drop: place, reach, how much of it is there; glass: split, bend, time, tint
   varying vec2 vUv;varying vec3 vNormal;varying vec3 vPlace;
-  vec3 picture(vec2 uv){return texture2D(tex,clamp(uv,.002,.998)*crop+(1.-crop)*vec2(.5,1.-at)).rgb;}   // fills its frame, as with object-fit:cover
+  vec3 picture(vec2 uv){return texture2D(tex,clamp(uv,.002,.998)*crop+(1.-crop)*.5).rgb;}   // fills its frame, as with object-fit:cover
   // The colours of the cube, each with a stretch of its own: orange, magenta, blue.
   vec3 tint(float t){
     vec3 a=mix(vec3(1.,.36,.05),vec3(.75,.16,.7),smoothstep(.27,.4,t));
@@ -71,8 +71,7 @@ const FRAGMENT = `
     #include <colorspace_fragment>
   }`;
 
-/** `at`: which part of the height of the picture is kept where it is cut, from 0, the top, to 1. */
-export default function Cloth({src, at = .5, turn, settingsRef, enabled}) {
+export default function Cloth({src, turn, settingsRef, enabled}) {
   const host = useRef(null);
   useEffect(() => {
     if (!enabled || !host.current) return undefined;
@@ -86,7 +85,7 @@ export default function Cloth({src, at = .5, turn, settingsRef, enabled}) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 20);
     camera.position.z = EYE;
     const geometry = new THREE.PlaneGeometry(1, 1, GRID.cols, GRID.rows);
-    const uniforms = {tex: {value: null}, crop: {value: new THREE.Vector2(1, 1)}, at: {value: at}, threads: {value: new THREE.Vector2(THREADS, THREADS * .8)}, folds: {value: 1}, shine: {value: 0}, weave: {value: 0}, eye: {value: EYE},
+    const uniforms = {tex: {value: null}, crop: {value: new THREE.Vector2(1, 1)}, threads: {value: new THREE.Vector2(THREADS, THREADS * .8)}, folds: {value: 1}, shine: {value: 0}, weave: {value: 0}, eye: {value: EYE},
       aspect: {value: 1}, drop: {value: new THREE.Vector4(0, 0, 1, 0)}, glass: {value: new THREE.Vector4()}, pull: {value: new THREE.Vector2()}};
     const material = new THREE.ShaderMaterial({uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide});
     const mesh = new THREE.Mesh(geometry, material);
@@ -154,6 +153,6 @@ export default function Cloth({src, at = .5, turn, settingsRef, enabled}) {
       node.style.opacity = '0';
       picture.style.visibility = '';
     };
-  }, [src, at, turn, enabled, settingsRef]);
+  }, [src, turn, enabled, settingsRef]);
   return <span ref={host} aria-hidden="true" style={{position: 'absolute', inset: 0, opacity: 0, pointerEvents: 'none'}}/>;
 }

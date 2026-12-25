@@ -1,6 +1,7 @@
 /* Sits just over "Scroll" of the Hero, in line with its right edge, and stays there down the page.
    The word and a small wave: the wave runs while there is sound, and all of it dims when it is off. */
 .sound-toggle{position:fixed;z-index:50;right:max(6px,calc(100vw*24/1440 - 10px));bottom:max(16px,calc(100vw*32/1440));height:36px;padding:0 10px;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;display:flex;align-items:center;gap:8px;font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action;transition:opacity .3s,bottom .4s var(--reveal-ease)}
+@media(min-width:960px){.sound-toggle.is-over-works{mix-blend-mode:normal;text-shadow:0 0 2px rgb(0 0 0/.55),0 1px 5px rgb(0 0 0/.45)}.is-over-works svg{filter:drop-shadow(0 0 2px rgb(0 0 0/.6))}}
 /* In the last line of the footer, at the start of its right column: "Back to top" has the edge. See the padding of .site-footer-bar. */
 @media(min-width:960px){
   .sound-toggle{animation:sound-returns .5s}
@@ -8,8 +9,6 @@
 }
 @keyframes sound-lands{from{opacity:0}}
 @keyframes sound-returns{from{opacity:0}}   /* the same under another name, so it runs again */
-/* In the middle of the strip under the pictures of Works, see --strip in work.css. */
-@media(min-width:960px){.sound-toggle.is-under-works{bottom:10px}}
 @media(max-width:959px){.sound-toggle{bottom:48px;height:36px;background:#010101;border-radius:18px;mix-blend-mode:normal}.sound-toggle:before{content:'';position:absolute;inset:-4px}.sound-toggle.is-at-end{bottom:15px;background:none}}   /* over the last line of the Hero */
 .sound-toggle[aria-pressed=false]{opacity:.35}
 .sound-toggle.is-waiting{opacity:1;animation:sound-waits 1.4s ease-in-out infinite alternate}

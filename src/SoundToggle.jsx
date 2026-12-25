@@ -26,7 +26,7 @@ export default function SoundToggle({page}) {
   const [playing, setPlaying] = useState(false);
   const [waiting, setWaiting] = useState(false);   // the browser holds the sound back until the visitor presses
   const [atEnd, setAtEnd] = useState(false);
-  const [underWorks, setUnderWorks] = useState(false);
+  const [overWorks, setOverWorks] = useState(false);
   const onRef = useRef(on);
   const applyRef = useRef(() => {});
   const pressRef = useRef(() => {});
@@ -151,12 +151,12 @@ export default function SoundToggle({page}) {
     return () => observer.disconnect();
   }, [page]);
 
-  // While the pictures of Works fill the screen, it steps into the strip left for it under their last line.
+  // Over the pictures of Works it is plain white with a shadow: the blend would leave it grey on grey there.
   useEffect(() => {
-    const strip = document.querySelector('.work-design-end');
-    if (!strip) { setUnderWorks(false); return undefined; }
-    const observer = new IntersectionObserver(([entry]) => setUnderWorks(entry.intersectionRatio >= .8), {threshold: .8, rootMargin: '-84% 0px 0px 0px'});
-    observer.observe(strip);
+    const pictures = document.querySelector('.work-design-grid');
+    if (!pictures) { setOverWorks(false); return undefined; }
+    const observer = new IntersectionObserver(([entry]) => setOverWorks(entry.isIntersecting), {rootMargin: '-92% 0px 0px 0px'});
+    observer.observe(pictures);
     return () => observer.disconnect();
   }, [page]);
 
@@ -168,7 +168,7 @@ export default function SoundToggle({page}) {
     pressRef.current();   // within the press itself, or the browser would not let the sound start
   };
 
-  return <button data-text="sound" type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}${waiting ? ' is-waiting' : ''}${atEnd ? ' is-at-end' : ''}${underWorks ? ' is-under-works' : ''}`} aria-pressed={on && !waiting}
+  return <button data-text="sound" type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}${waiting ? ' is-waiting' : ''}${atEnd ? ' is-at-end' : ''}${overWorks ? ' is-over-works' : ''}`} aria-pressed={on && !waiting}
     onClick={toggle}>
     {waiting ? text.soundWaits : text.sound}
     <svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true">
