@@ -6,6 +6,16 @@
 .sound-toggle[aria-pressed=false]{opacity:.35}
 .sound-toggle.is-waiting{opacity:1;animation:sound-waits 1.4s ease-in-out infinite alternate}
 @keyframes sound-waits{to{opacity:.45}}
+/* In the footer it stands in the last line, under the contact and between the time and "Design by Linggvu". The numbers are those of footer.css. */
+@media(min-width:960px){
+  .sound-toggle{animation:sound-in-corner .5s}
+  .sound-toggle.is-waiting{animation:sound-in-corner .5s,sound-waits 1.4s ease-in-out .5s infinite alternate}
+  .sound-toggle.is-at-end{--u:calc(100vw/1440);right:auto;left:calc(968*var(--u) - 10px);bottom:calc(min(32*var(--u),3.5vh) + 11*var(--u) + var(--text-nav)*var(--lines-info)/2 - 18px);font-size:var(--text-nav);animation-name:sound-in-footer,sound-waits}
+  .sound-toggle:not(.is-waiting).is-at-end{animation-name:sound-in-footer}
+}
+/* Two names for one movement, so that it runs at every change of place. */
+@keyframes sound-in-corner{from{opacity:0}}
+@keyframes sound-in-footer{from{opacity:0}}
 .sound-toggle svg{display:block;overflow:hidden}
 .sound-toggle path{fill:none;stroke:currentColor;stroke-width:2;animation:sound-wave 1.2s linear infinite paused}
 .sound-toggle.is-playing path{animation-play-state:running}
