@@ -28,10 +28,10 @@ const stack = (widths, scale) => {
 };
 const NONE = [0, 0, 0];
 export const SHAPES = [
-  stack([CUBE, CUBE, SLAB], 0.92),    // 01 Discover
-  stack([CUBE, CUBE, CUBE], 1.32),    // 02 Design
+  stack([CUBE, CUBE, SLAB], 0.92),    // 01 Frame
+  stack([CUBE, CUBE, CUBE], 1.32),    // 02 Explore
   stack([CUBE, SLAB, SLAB], 0.9),     // 03 Build
-  [NONE, [BOX, BOX, 0], NONE]         // 04 Validation
+  [NONE, [BOX, BOX, 0], NONE]         // 04 Optimize
 ];
 
 const multiply = (m, n) => {
