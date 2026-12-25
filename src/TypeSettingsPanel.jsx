@@ -90,8 +90,8 @@ export default function TypeSettingsPanel() {
             {phone && <Row name={`--phone-${key}`} label="Cỡ chữ điện thoại" here={compact} range={phone} step={1} unit="px" values={values} onChange={change}/>}
           </details>)}
           <details>
-            <summary><span>Độ đậm chữ lớn cuối trang</span><span className="type-settings-now">{WEIGHTS[values[FOOTER_WEIGHT]]}</span></summary>
-            <ul>{['footer-slogan', 'footer-contact'].map(id => <li key={id}><b data-tag={tagOf(id).tag}>{badgeOf(tagOf(id).tag)}</b>{TEXTS[id].name}</li>)}</ul>
+            <summary><span>Độ đậm chữ Process và chữ lớn cuối trang</span><span className="type-settings-now">{WEIGHTS[values[FOOTER_WEIGHT]]}</span></summary>
+            <ul>{['process-title', 'footer-slogan', 'footer-contact'].map(id => <li key={id}><b data-tag={tagOf(id).tag}>{badgeOf(tagOf(id).tag)}</b>{TEXTS[id].name}</li>)}</ul>
             <div className="type-settings-pair">
               <label>Độ đậm<select data-changed={isChanged(FOOTER_WEIGHT)} value={values[FOOTER_WEIGHT]} onChange={event => change(FOOTER_WEIGHT, Number(event.target.value))}>
                 {Object.entries(WEIGHTS).map(([weight, label]) => <option key={weight} value={weight}>{label}</option>)}

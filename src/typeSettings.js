@@ -28,7 +28,7 @@ export const SIZES = [
   {key: 'name', name: 'Tên dự án dưới ảnh', size: [10, 60], phone: [10, 40]}
 ];
 
-/** The weight of the slogan and the contact in the footer, which the design draws heavier than the titles of the page. */
+/** The weight of the headline of Process and of the slogan and the contact in the footer: heavier than their styles, as in the design. */
 export const FOOTER_WEIGHT = '--weight-footer';
 
 /* The tags to choose from. A text that gets another one takes the style that goes with it. Below the headings they are
@@ -215,6 +215,12 @@ export function startType() {
       delete changed['--lines-large'];
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '4');
+    }
+    if (localStorage.getItem(DESIGN) === '4') {   // "Works" and (05) took the weight of the design
+      delete changed['--weight-large'];
+      delete changed['--weight-display'];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '5');
     }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {

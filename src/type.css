@@ -17,7 +17,8 @@
  *   spec         14             the kind of a project, under its picture
  *   name         24       20    the name of a project, under its picture
  *
- * The slogan and the contact in the footer have a weight of their own there, --weight-footer; the rest is that of `large` and `section`.
+ * The headline of Process, and the slogan and the contact in the footer, take their weight from --weight-footer, as in the design;
+ * the rest is that of `section` and `large`. So the weight of `section` is that of the introduction of the Hero.
  *
  * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
  * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15, but for `large`, whose only one is English. The sizes are fixed
@@ -38,9 +39,9 @@
   --font-section:"Arimo Variable",Arimo,Arial,sans-serif;
   --weight-section:500; --size-section:42; --phone-section:32; --lines-section:1.25; --spacing-section:0;
   --font-large:"Arimo Variable",Arimo,Arial,sans-serif;
-  --weight-large:500; --size-large:80; --phone-large:44; --lines-large:.91; --spacing-large:0;
+  --weight-large:600; --size-large:80; --phone-large:44; --lines-large:.91; --spacing-large:0;
   --font-display:"Arimo Variable",Arimo,Arial,sans-serif;
-  --weight-display:500; --size-display:250; --phone-display:64; --spacing-display:-4.6;
+  --weight-display:600; --size-display:250; --phone-display:64; --spacing-display:-4.6;
 
   --weight-footer:600;
   --size-nav:14; --size-spec:14; --size-name:24; --phone-name:20;

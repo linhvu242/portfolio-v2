@@ -78,7 +78,7 @@
   .work-design-head { height:auto; padding:32px 0 24px; }
   .work-design-line { position:relative; top:auto; left:16px; width:max-content; }
   .work-design-line:lang(vi) { padding-top:calc(var(--text-display)*.16); }   /* the mark on the capital */
-  .work-design-count { margin-left:4px; font:var(--weight-sub) var(--text-sub)/.91 var(--font-sub); letter-spacing:var(--track-sub);--type-style:sub; }
+  .work-design-count { margin-left:4px; font:var(--weight-large) var(--text-sub)/.91 var(--font-sub); letter-spacing:var(--track-sub);--type-style:sub; }
   .work-design-heads { position:relative; height:0; }
   .work-design-index { bottom:0; right:16px; }
   .work-design-row { grid-template-columns:minmax(0,1fr); }
