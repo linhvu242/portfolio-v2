@@ -170,7 +170,7 @@ export default function SoundToggle({page}) {
 
   return <button data-text="sound" type="button" className={`sound-toggle${on && playing ? ' is-playing' : ''}${waiting ? ' is-waiting' : ''}${atEnd ? ' is-at-end' : ''}${overWorks ? ' is-over-works' : ''}`} aria-pressed={on && !waiting}
     onClick={toggle}>
-    {waiting ? text.soundWaits : text.sound}
+    <span className="framed-words">{waiting ? text.soundWaits : text.sound}</span>
     <svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true">
       <path d="M-12 6.5c2.2 0 3.8-5 6-5s3.8 5 6 5 3.8-5 6-5 3.8 5 6 5 3.8-5 6-5 3.8 5 6 5"/>
     </svg>

@@ -72,7 +72,7 @@ export default function SiteFooter({onAction}) {
             {text.slogan.map((line, i) => <span key={line} data-fit><SoftText text={line} first={5 * i}/></span>)}
           </h2>
           <div className="site-footer-touch"><a data-text="footer-button" href={`mailto:${EMAIL}`}>
-            <span>{text.touch}<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M8.336 2.84 1.176 10 0 8.824l7.16-7.16H.849V0H10v9.151H8.336z"/></svg></span>
+            <span className="framed-words">{text.touch}<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M8.336 2.84 1.176 10 0 8.824l7.16-7.16H.849V0H10v9.151H8.336z"/></svg></span>
           </a></div>
         </div>
       </div>

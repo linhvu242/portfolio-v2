@@ -90,3 +90,7 @@
 }
 /* The space between two words is narrow in Plus Jakarta Sans, the more so with its letters closer together. */
 :is(.hero-intro,.process-title,.about-lead,.work-design-caption h3,.site-footer-slogan,.site-footer-contact a,[data-text=hero-time],[data-text=hero-available]){word-spacing:.05em}
+/* Words in a frame, as on a button or a tag, on one line. Their capitals stand in the middle of it and not their line: each browser
+   rounds the place of a line in its own way, and Safari on a phone put them more than 1 px too high. An even line height leaves nothing to round. */
+.framed-words{position:relative;line-height:round(up,1.5em,2px);text-box:trim-both cap alphabetic}
+@supports not (text-box:trim-both cap alphabetic){.framed-words{top:.035em}}

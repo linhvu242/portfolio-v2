@@ -2,8 +2,9 @@
    The word and a small wave: the wave runs while there is sound, and all of it dims when it is off. */
 .sound-toggle{position:fixed;z-index:50;right:max(6px,calc(100vw*24/1440 - 10px));bottom:max(16px,calc(100vw*32/1440));height:36px;padding:0 10px;border:0;background:none;color:#fff;mix-blend-mode:difference;cursor:pointer;display:flex;align-items:center;gap:8px;font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action;transition:opacity .3s,bottom .4s var(--reveal-ease)}
 @media(min-width:960px){.sound-toggle.is-over-works{mix-blend-mode:normal;text-shadow:0 0 2px rgb(0 0 0/.55),0 1px 5px rgb(0 0 0/.45)}.is-over-works svg{filter:drop-shadow(0 0 2px rgb(0 0 0/.6))}}
-@media(max-width:959px){.sound-toggle{bottom:48px;height:36px;background:#010101;border-radius:18px;mix-blend-mode:normal}.sound-toggle:before{content:'';position:absolute;inset:-4px}.sound-toggle.is-at-end{bottom:11px;background:none}}   /* over the last line of the Hero */
+@media(max-width:959px){.sound-toggle{bottom:48px;height:36px;background:#010101;border-radius:18px;mix-blend-mode:normal}.sound-toggle:before{content:'';position:absolute;inset:-4px}.sound-toggle.is-at-end{bottom:calc(var(--text-info)*var(--lines-info)/2 - 1px);background:none}}   /* over the last line of the Hero */
 .sound-toggle[aria-pressed=false]{opacity:.35}
+.sound-toggle.is-at-end .framed-words{top:0;line-height:inherit;text-box:normal}   /* no frame there: on one line with the words of the footer */
 .sound-toggle.is-waiting{opacity:1;animation:sound-waits 1.4s ease-in-out infinite alternate}
 @keyframes sound-waits{to{opacity:.45}}
 /* In the footer it stands in the last line, under the contact, before "Design by Linggvu". The bottom is 16 px, those under that line, and half the line, less half the button. */

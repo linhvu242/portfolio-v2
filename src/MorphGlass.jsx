@@ -9,7 +9,8 @@ import {LOBES, breakStart, canBreak, canHold, phasesOf, stateAt} from './morphTi
 import {isStill} from './pageTransition';
 
 const REST = {x: 761, y: 449};   // on a phone .hero-stage says where, see measure(). Centre of the current Hero cube on the 1440 x 900 artboard
-const UNIT = 322;                // artboard px per shader unit; gives the current cube's outline size
+const UNIT = 322;                // artboard px per shader unit; gives the outline size of the cube in the drawing
+const DESK = 0.8;                // the cube on a desktop next to that one
 const HALF = 0.6;                 // cube half edge, same as in the shader
 const GAP = 12;                  // artboard px kept free between the cube and the nav line
 const EDGE = 4;                  // the same for the left, right and bottom edge of the window
@@ -59,7 +60,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
     // All positions are artboard px. `side` = what a very wide window shows beyond the artboard on each side.
     const region = {w: 1440, h: artboard.offsetHeight || 900, side: 0};
     // Where the cube rests, and how large it is next to the drawing. `aim` is the height the mouse is measured from.
-    const rest = {x: REST.x, y: REST.y, aim: REST.y, scale: 1};
+    const rest = {x: REST.x, y: REST.y, aim: REST.y, scale: DESK};
     const centre = {x: REST.x, y: REST.y};
     const pointer = {x: 0, y: 0, active: false, led: false};   // led: the mouse decided where the cube is
     const shown = {yaw: 0, floatPx: 0};   // last drawn pose: the break starts from it
@@ -123,7 +124,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
         rest.y = rest.aim = stage.offsetTop + stage.offsetHeight / 2;
         rest.scale = Math.min(ROOM.across * stage.offsetWidth, ROOM.down * stage.offsetHeight) / (2 * HALF * Math.sqrt(3) * UNIT);
       } else {
-        Object.assign(rest, {x: REST.x, y: REST.y * region.h / 900, aim: REST.y, scale: 1});
+        Object.assign(rest, {x: REST.x, y: REST.y * region.h / 900, aim: REST.y, scale: DESK});
       }
       dirty = true;
     };

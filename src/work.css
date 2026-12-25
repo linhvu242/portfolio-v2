@@ -44,7 +44,7 @@
 .work-design-tags { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; min-width:0; height:calc(var(--text-info)*1.3 + 13px); overflow:hidden; }
 .work-design-tags { box-sizing:content-box; padding:2px; margin:-2px; }   /* room for the frames, or part of a px of them is cut */
 .work-design-tags:before { content:''; width:0; height:100%; margin-right:-8px; }
-.work-design-tags span { box-sizing:border-box; height:100%; padding:6px 10px; border:.5px solid #666; border-radius:99px; white-space:nowrap; color:#666; font:var(--weight-info) var(--text-info)/1.3 var(--font-info);letter-spacing:var(--track-info);--type-style:info; }
+.work-design-tags>span { box-sizing:border-box; display:grid; place-items:center; height:100%; padding:0 10px; border:.5px solid #666; border-radius:99px; white-space:nowrap; color:#666; font:var(--weight-info) var(--text-info)/1.3 var(--font-info);letter-spacing:var(--track-info);--type-style:info; }
 
 /* How the section comes in, see reveal.css. The title follows the scroll
    instead, and with .is-open the number and all the rest follow, see WorkSelection: the lines run first, and once they
@@ -72,7 +72,7 @@
   .work-design-index { font-size:var(--text-nav); }
   .work-design-caption h3 { --most:calc(var(--size-name)*1.2*var(--u)); font-size:min(var(--text-name),var(--most)); }
   .work-design-tags { height:calc(var(--text-spec)*1.3 + 13px); }
-  .work-design-tags span { font-size:var(--text-spec); }
+  .work-design-tags>span { font-size:var(--text-spec); }
 }
 
 /* Phones: the pictures stand one under the other. */
@@ -89,7 +89,7 @@
   .work-design-row .work-design-media { height:auto; aspect-ratio:672 / 541; }
   .work-design-caption { margin-top:14px; }
   .work-design-tags { --kind:calc(var(--text-info)*6/7); height:calc(var(--kind)*1.3 + 13px); }   /* 12 beside 14 */
-  .work-design-tags span { font-size:var(--kind); }
+  .work-design-tags>span { font-size:var(--kind); }
   .work-design-card + .work-design-card:before { right:0; bottom:auto; width:auto; height:1px; }
   .work-design-wrap.is-open .work-design-card + .work-design-card:before { animation-name:draw-x; }
   .work-design-card { --turn:0s!important; }

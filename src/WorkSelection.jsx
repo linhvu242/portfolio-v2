@@ -119,7 +119,7 @@ export default function WorkSelection({scale,onAction}) {
             </button>
             <div className="work-design-caption">
               <h3 data-text="work-caption">{name}</h3>
-              <div className="work-design-tags">{(tags??[...all].reverse()).map(tag=><span key={tag} data-text="work-type">{text.tags[tag]??tag}</span>)}</div>
+              <div className="work-design-tags">{(tags??[...all].reverse()).map(tag=><span key={tag} data-text="work-type"><span className="framed-words">{text.tags[tag]??tag}</span></span>)}</div>
             </div>
           </article>})}
         </div>
