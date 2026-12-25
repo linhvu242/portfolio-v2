@@ -18,6 +18,7 @@
 /* SiteFooter.jsx sets --most. */
 .site-footer-slogan{padding:0 calc(24*var(--u));font:var(--weight-footer) min(var(--text-large),var(--most,9999px))/var(--lines-large) var(--font-large);letter-spacing:var(--track-large);--type-style:large;white-space:nowrap}
 .site-footer-slogan>span{display:block;width:max-content}
+.site-footer-slogan:lang(vi)>:last-child .soft-word:first-child .soft-letter:nth-child(2){margin-left:calc(.05em - var(--room))}   /* in "Vì" the mark would touch the V */
 /* The button stands behind the last line of the slogan, level with its capitals. */
 .site-footer-call{position:relative}
 .site-footer-touch{position:absolute;left:calc(24*var(--u) + var(--last) + min(24px,24*var(--u)));bottom:0;height:var(--row);display:flex;align-items:center}

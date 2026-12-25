@@ -22,7 +22,8 @@
  * the rest is that of `section` and `large`. So the weight of `section` is that of the introduction of the Hero.
  *
  * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
- * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15, but for `large`, whose only one is English. The sizes are fixed
+ * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15, but for `large`: the slogan of the footer has no line in Vietnamese with a
+ * letter that hangs under it, so the marks of the next one stay clear at .91. The sizes are fixed
  * and do not follow the window. --spacing is the space between letters in px at the desktop size; on a phone it shrinks with the text.
  * --type-style, set wherever a style is used, only tells the panel its name.
  */
