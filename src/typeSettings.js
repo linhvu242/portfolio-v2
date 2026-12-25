@@ -24,6 +24,7 @@ export const STYLES = [
 /* Sizes of the design for some texts of a style, on a desktop only where they have no `phone`; the rest of the style holds for them too. */
 export const SIZES = [
   {key: 'nav', name: 'Chữ nhỏ (menu, Hero, cuối trang)', size: [10, 40]},
+  {key: 'contact', name: '(Liên hệ) ở cuối trang', size: [10, 40]},
   {key: 'spec', name: 'Loại dự án dưới ảnh', size: [10, 40]},
   {key: 'name', name: 'Tên dự án dưới ảnh', size: [10, 60], phone: [10, 40]}
 ];
@@ -76,7 +77,7 @@ export const TEXTS = {
   'sound': {name: 'Âm thanh', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'footer-slogan': {name: 'Work For Money Design For Love', page: 'Cả hai trang', tag: 'H2', style: 'large'},
   'footer-button': {name: 'Nút Get in touch', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'},
-  'footer-label': {name: '(Liên hệ)', page: 'Cả hai trang', tag: 'LABEL', style: 'label', size: 'nav'},
+  'footer-label': {name: '(Liên hệ)', page: 'Cả hai trang', tag: 'LABEL', style: 'label', size: 'contact'},
   'footer-contact': {name: 'Email, số điện thoại', page: 'Cả hai trang', tag: 'INFO', style: 'section'},
   'footer-nav': {name: 'Menu cuối trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'},
   'footer-time': {name: 'Giờ ở cuối trang', page: 'Cả hai trang', tag: 'INFO', style: 'info', size: 'nav'},
@@ -222,6 +223,11 @@ export function startType() {
       delete changed['--weight-display'];
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '5');
+    }
+    if (localStorage.getItem(DESIGN) === '5') {   // the small text went from 14 to 16, but for (Contact) and the kinds of a project
+      for (const name of ['--size-nav', ...STYLES.filter(({small}) => small).map(({key}) => `--size-${key}`)]) if (changed[name] === 14) delete changed[name];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '6');
     }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {

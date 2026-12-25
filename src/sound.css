@@ -6,7 +6,7 @@
 .sound-toggle[aria-pressed=false]{opacity:.35}
 .sound-toggle.is-waiting{opacity:1;animation:sound-waits 1.4s ease-in-out infinite alternate}
 @keyframes sound-waits{to{opacity:.45}}
-/* In the footer it stands in the last line, under the contact and between the time and "Design by Linggvu". The bottom is 16 px, those under that line, and half the line, less half the button. */
+/* In the footer it stands in the last line, under the contact, before "Design by Linggvu". The bottom is 16 px, those under that line, and half the line, less half the button. */
 @media(min-width:960px){
   .sound-toggle{animation:sound-in-corner .5s}
   .sound-toggle.is-waiting{animation:sound-in-corner .5s,sound-waits 1.4s ease-in-out .5s infinite alternate}

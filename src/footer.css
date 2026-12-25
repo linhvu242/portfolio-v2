@@ -21,7 +21,7 @@
 /* The button stands behind the last line of the slogan, level with its capitals. */
 .site-footer-call{position:relative}
 .site-footer-touch{position:absolute;left:calc(24*var(--u) + var(--last) + min(24px,24*var(--u)));bottom:0;height:var(--row);display:flex;align-items:center}
-.site-footer-touch a{position:relative;top:calc(var(--row)*.07);box-sizing:border-box;display:grid;place-items:center;height:clamp(36px,45*var(--u),45px);min-width:min(231px,231*var(--u));padding:0 16px;border:.5px solid #666;border-radius:99px;white-space:nowrap}
+.site-footer-touch a{position:relative;top:calc(var(--row)*.07);box-sizing:border-box;display:grid;place-items:center;height:clamp(36px,45*var(--u),45px);min-width:min(212px,212*var(--u));padding:0 16px;border:.5px solid #666;border-radius:99px;white-space:nowrap}
 .site-footer-touch span{position:relative}
 .site-footer-touch svg{position:absolute;left:calc(100% + 10px);top:50%;width:10px;height:10px;margin-top:-5px;opacity:0;transform:translate(-10px,10px)}
 /* Figma frame 1260:17846: the button turns white, and the words make room for an arrow that comes in along its own direction. */
@@ -42,7 +42,7 @@
 .site-footer-name{--soft-wait:.6s;display:flex;align-items:center;justify-content:space-between}
 .site-footer-name span:first-child{width:calc(920*var(--u))}
 .site-footer-name span:last-child{width:calc(410.108*var(--u))}
-.site-footer-bar{position:relative;display:grid;grid-template-columns:minmax(calc(664.5*var(--u)),max-content) 1fr auto;align-items:center;padding:calc(11*var(--u)) calc(24*var(--u)) 16px;white-space:nowrap}
+.site-footer-bar{position:relative;display:grid;grid-template-columns:minmax(calc(236*var(--u)),max-content) 1fr auto;align-items:center;padding:calc(11*var(--u)) calc(24*var(--u)) 16px;white-space:nowrap}
 
 /* The rules: the one that opens the footer, those over and under the name, and the one that runs down behind it. On a phone
    that one lies over the contact instead. */
@@ -57,8 +57,8 @@
 .site-footer-top button:nth-child(2){--wait:.1s}
 .site-footer-top button:nth-child(3){--wait:.2s}
 .site-footer-side .site-footer-top>*{--wait:.3s}
-.site-footer-touch a{--wait:.6s}
-.site-footer.is-landed .site-footer-touch a{transition:background-color .35s,color .35s}
+/* The button comes once the slogan stands there, whose last letter is number 16. */
+.site-footer.is-landed .site-footer-touch a{--wait:calc(16*var(--reveal-gap) + var(--reveal-turn));animation-duration:.8s;transition:background-color .35s,color .35s}
 .site-footer-touch :is(span,svg){transition:transform .45s var(--reveal-ease),opacity .35s}
 .site-footer-contact>*{--wait:.4s}
 .site-footer .site-footer-contact>:nth-child(n+2){padding-block:.2em;margin-block:-.2em}   /* room for the descenders under the mask */
@@ -80,7 +80,9 @@
 
 @media(min-width:960px){
   .site-footer-side:before{display:none}
-  .site-footer :is([data-text=footer-nav],[data-text=footer-top],[data-text=footer-button],[data-text=footer-note],[data-text=footer-time],[data-text=footer-label]){font-size:var(--text-nav)}
+  .site-footer-bar>:first-child{padding-right:24px}   /* the time stands under the menu, but never closer than this */
+  .site-footer :is([data-text=footer-nav],[data-text=footer-top],[data-text=footer-button],[data-text=footer-note],[data-text=footer-time]){font-size:var(--text-nav)}
+  .site-footer [data-text=footer-label]{font-size:var(--text-contact)}
 }
 
 /* One under the other, with a rule in between. */

@@ -14,7 +14,7 @@
 .about-bar nav{left:calc(378*var(--u));display:flex;gap:calc(44*var(--u))}
 .about-bar [aria-current=page],.about-language button[aria-pressed=false]{color:#666}
 .about-language{left:calc(850*var(--u));display:flex;align-items:center}
-.about-contact{right:calc(18*var(--u));min-width:calc(63.5*var(--u))}
+.about-contact{right:calc(24*var(--u))}
 
 .about-main{display:grid;grid-template-columns:minmax(0,686fr) minmax(0,620fr);column-gap:calc(80*var(--u));align-items:start;padding:calc(42*var(--u)) calc(24*var(--u)) calc(51*var(--u)) calc(30*var(--u))}
 /* The same steps in every section: --near from one line of an entry to the next, --apart from one entry to the next. */

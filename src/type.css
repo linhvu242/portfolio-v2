@@ -13,7 +13,8 @@
  *   display     250       64    "Works" only
  *
  * Some sizes of the design stand beside these, all but the last two for the desktop only: the text keeps the rest of its style.
- *   nav          14             the menu, the small text around the Hero, [B], all the small text of the footer
+ *   nav          16             the menu, the small text around the Hero, [B], the small text of the footer
+ *   contact      14             (Contact) in the footer
  *   spec         14             the kind of a project, under its picture
  *   name         24       20    the name of a project, under its picture
  *
@@ -44,7 +45,7 @@
   --weight-display:600; --size-display:250; --phone-display:64; --spacing-display:-4.6;
 
   --weight-footer:600;
-  --size-nav:14; --size-spec:14; --size-name:24; --phone-name:20;
+  --size-nav:16; --size-contact:14; --size-spec:14; --size-name:24; --phone-name:20;
 
   --track-body:calc(1em*var(--spacing-body)/var(--size-body));
   --track-label:calc(1em*var(--spacing-label)/var(--size-label));
@@ -78,6 +79,7 @@
     --text-large:calc(1px*var(--size-large)/var(--board-scale,1));
     --text-display:calc(1px*var(--size-display));
     --text-nav:calc(1px*var(--size-nav)/var(--board-scale,1));
+    --text-contact:calc(1px*var(--size-contact)/var(--board-scale,1));
     --text-spec:calc(1px*var(--size-spec)/var(--board-scale,1));
     --text-name:calc(1px*var(--size-name)/var(--board-scale,1));
   }
