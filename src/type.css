@@ -23,8 +23,8 @@
  *
  * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave room for the stacked marks of
  * Vietnamese (Ế, Ộ, Ữ): no title of two lines or more goes under 1.15, but for `large`: the slogan of the footer has no line in Vietnamese with a
- * letter that hangs under it, so the marks of the next one stay clear at .91. The sizes are fixed
- * and do not follow the window. --spacing is the space between letters in px at the desktop size; on a phone it shrinks with the text.
+ * letter that hangs under it, so the marks of the next one stay clear at .91. The small text has a fixed size. The titles
+ * (section, large, name) have the size given here on a window up to 1440 px, the width of the design, and grow with a wider one (--wide). --spacing is the space between letters in px at the desktop size; on a phone it shrinks with the text.
  * --type-style, set wherever a style is used, only tells the panel its name.
  */
 :root{
@@ -69,20 +69,22 @@
   --text-display:calc(100vw*var(--phone-display)/390);   /* given for a screen 390 px wide */
 }
 @media(min-width:960px){
+  :root{--wide:max(1px,100vw/1440)}   /* a px of the titles */
+  .hero-artboard{--wide:max(1px,1px*var(--board-scale,1))}
   /* The drawing of the Hero is scaled as a whole (--board-scale). Its text is not: it is set larger or
-     smaller by as much, so on the screen it always has the size given above. "Works" does follow its drawing, see work.css. */
+     smaller by as much, so on the screen it has the size given above. "Works" does follow its drawing, see work.css. */
   :root,.hero-artboard{
     --text-body:calc(1px*var(--size-body)/var(--board-scale,1));
     --text-label:calc(1px*var(--size-label)/var(--board-scale,1));
     --text-info:calc(1px*var(--size-info)/var(--board-scale,1));
     --text-action:calc(1px*var(--size-action)/var(--board-scale,1));
     --text-sub:calc(1px*var(--size-sub)/var(--board-scale,1));
-    --text-section:calc(1px*var(--size-section)/var(--board-scale,1));
-    --text-large:calc(1px*var(--size-large)/var(--board-scale,1));
+    --text-section:calc(var(--wide)*var(--size-section)/var(--board-scale,1));
+    --text-large:calc(var(--wide)*var(--size-large)/var(--board-scale,1));
     --text-display:calc(1px*var(--size-display));
     --text-nav:calc(1px*var(--size-nav)/var(--board-scale,1));
     --text-contact:calc(1px*var(--size-contact)/var(--board-scale,1));
     --text-spec:calc(1px*var(--size-spec)/var(--board-scale,1));
-    --text-name:calc(1px*var(--size-name)/var(--board-scale,1));
+    --text-name:calc(var(--wide)*var(--size-name)/var(--board-scale,1));
   }
 }

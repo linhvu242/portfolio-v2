@@ -100,6 +100,7 @@ export default function TypeSettingsPanel() {
             </div>
           </details>
           <p className="glass-settings-note">LINGG VU (H1 của trang chủ) và logo là hình vẽ nên không đổi theo bảng này.</p>
+          <p className="glass-settings-note">Cỡ tiêu đề ở đây là cỡ trên màn hình rộng 1440 như Figma. Màn hình rộng hơn thì tiêu đề tự to theo tỉ lệ, chữ nhỏ giữ nguyên.</p>
         </fieldset>
         <fieldset>
           <legend>Thẻ</legend>

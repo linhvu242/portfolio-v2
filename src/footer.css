@@ -9,8 +9,9 @@
 .site-footer :is([data-text=footer-note],[data-text=footer-time]){font:var(--weight-info) var(--text-info)/var(--lines-info) var(--font-info);letter-spacing:var(--track-info);--type-style:info}
 
 /* The slogan on the left, the contact on the right. Each has a line of small text at its head. */
-/* --gap, from the small text down to the slogan, gives way on a low window: 306 px are the text, the rest is what the drawing takes. */
-.site-footer-main{--gap:clamp(20px,min(4.45vh,100vh - 350*var(--u) - var(--head) - 306px),40*var(--u));flex:1 0 auto;position:relative;display:grid;grid-template-columns:calc(944*var(--u)) minmax(0,1fr)}
+/* On a low window first the slogan and what goes with it stop growing with the width (--wide), then --gap, from the small text down to the
+   slogan, gives way. 350 are what the drawing takes, 264 the slogan and 42 px the last line. */
+.site-footer-main{--gap:clamp(20px,min(4.45vh,100vh - 350*var(--u) - var(--head) - 264*var(--wide) - 42px),40*var(--u));flex:1 0 auto;position:relative;display:grid;grid-template-columns:calc(944*var(--u)) minmax(0,1fr)}
 .site-footer-main>*{min-width:0;padding-bottom:calc(12*var(--u))}
 .site-footer-top{position:relative;display:flex;align-items:center;justify-content:space-between;height:max(44px,calc(51.5*var(--u)));padding:0 calc(24*var(--u));margin-bottom:var(--gap);white-space:nowrap}
 .site-footer-mark{flex:none;width:max(6px,calc(10*var(--u)));aspect-ratio:1;background:#fff}
@@ -20,8 +21,8 @@
 .site-footer-slogan>span{display:block;width:max-content}
 /* The button stands behind the last line of the slogan, level with its capitals. */
 .site-footer-call{position:relative}
-.site-footer-touch{position:absolute;left:calc(24*var(--u) + var(--last) + min(14px,14*var(--u)));bottom:0;height:var(--row);display:flex;align-items:center}
-.site-footer-touch a{position:relative;top:calc(var(--row)*.0625);box-sizing:border-box;display:grid;place-items:center;height:clamp(36px,45*var(--u),45px);min-width:min(260px,260*var(--u));padding:0 16px;border:.5px solid #666;border-radius:99px;white-space:nowrap}
+.site-footer-touch{position:absolute;left:calc(24*var(--u) + var(--last) + min(14*var(--wide),14*var(--u)));bottom:0;height:var(--row);display:flex;align-items:center}
+.site-footer-touch a{position:relative;top:calc(var(--row)*.0625);box-sizing:border-box;display:grid;place-items:center;height:clamp(36px,45*var(--u),45*var(--wide));min-width:min(260*var(--wide),260*var(--u));padding:0 16px;border:.5px solid #666;border-radius:99px;white-space:nowrap}
 .site-footer-touch span{position:relative;text-box:trim-both cap alphabetic}   /* its capitals in the middle, and not its line: the font stands high in that */
 @supports not (text-box:trim-both cap alphabetic){.site-footer-touch span{top:.14em}}
 .site-footer-touch svg{position:absolute;left:calc(100% + 10px);top:50%;width:10px;height:10px;margin-top:-5px;opacity:0;transform:translate(-10px,10px)}
@@ -34,7 +35,7 @@
 .site-footer-touch a:is(:focus-visible,:active){background:#fff;color:#000}
 .site-footer-touch a:is(:focus-visible,:active) span{transform:translateX(-10px)}
 .site-footer-touch a:is(:focus-visible,:active) svg{opacity:1;transform:none}
-.site-footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:15.6px;padding:min(calc(54.8*var(--u)),6.1vh) calc(24*var(--u)) 0;font-style:normal;white-space:nowrap}
+.site-footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:calc(15.6*var(--wide));padding:min(calc(54.8*var(--u)),6.1vh) calc(24*var(--u)) 0;font-style:normal;white-space:nowrap}
 .site-footer-contact p{margin-bottom:-2px;color:#666;font:var(--weight-label) var(--text-label)/var(--lines-label) var(--font-label);letter-spacing:var(--track-label);--type-style:label}
 .site-footer-contact a{position:relative;font:var(--weight-footer) min(var(--text-section),var(--most,9999px))/var(--lines-section) var(--font-section);letter-spacing:var(--track-section);--type-style:section}
 
@@ -83,6 +84,8 @@
 }
 
 @media(min-width:960px){
+  .viewport.site-footer{--wide:max(1px,min(100vw/1440,(97vh - 350*var(--u) - 62px)/264));
+    --text-section:calc(var(--wide)*var(--size-section));--text-large:calc(var(--wide)*var(--size-large))}
   .site-footer-side:before{display:none}
   .site-footer-bar>:first-child{padding-right:24px}   /* the time stands under the menu, but never closer than this */
   .site-footer :is([data-text=footer-nav],[data-text=footer-top],[data-text=footer-button],[data-text=footer-note],[data-text=footer-time]){font-size:var(--text-nav)}
