@@ -14,13 +14,13 @@
 .orbit-head{fill:url(#orbit-tip)}
 .is-orbit .process-object{left:15.5%;top:20.5%;width:69%}
 /* The words stand around the disc, --r from the middle of the screen. */
-.orbit-words{--gap:min(136px,(50vw - var(--r,0px) - 156px)/2);position:absolute;inset:0;pointer-events:none;opacity:var(--settle);font:var(--weight-action) 16px/1.2 var(--font-action);color:#fff}
+.orbit-words{--gap:min(136px,(50vw - var(--r,0px) - 156px)/2);position:absolute;inset:0;pointer-events:none;opacity:var(--settle);color:#fff}
 .orbit-label,.orbit-slot{position:absolute;white-space:nowrap}
-.orbit-label{right:calc(50% + var(--r,0px) + var(--gap));top:50%;translate:0 -50%}
+.orbit-label{right:calc(50% + var(--r,0px) + var(--gap));top:50%;translate:0 -50%;font:var(--weight-label) var(--text-label)/1.2 var(--font-label);letter-spacing:var(--track-label);--type-style:label}
 .orbit-slot{display:grid}
-.orbit-slot.is-number{left:calc(50% + var(--r,0px) + var(--gap));top:50%;translate:0 -50%}
-.orbit-slot.is-name{left:50%;top:calc(50% - var(--r,0px) - 55px);translate:-50% -50%;text-align:center}
-.orbit-slot.is-about{left:50%;top:calc(50% + var(--r,0px) + 33px);translate:-50% 0;width:min(352px,100% - 48px);white-space:normal;text-align:center;text-wrap:balance}
+.orbit-slot.is-number{left:calc(50% + var(--r,0px) + var(--gap));top:50%;translate:0 -50%;font:var(--weight-info) var(--text-info)/1.2 var(--font-info);letter-spacing:var(--track-info);--type-style:info}
+.orbit-slot.is-name{left:50%;top:calc(50% - var(--r,0px) - 55px);translate:-50% -50%;text-align:center;font:var(--weight-action) var(--text-action)/1.2 var(--font-action);letter-spacing:var(--track-action);--type-style:action}
+.orbit-slot.is-about{left:50%;top:calc(50% + var(--r,0px) + 33px);translate:-50% 0;width:min(352px,100% - 48px);white-space:normal;text-align:center;text-wrap:balance;font:var(--weight-body) var(--text-body)/1.3 var(--font-body);letter-spacing:var(--track-body);--type-style:body}
 .orbit-text{grid-area:1/1;opacity:0;translate:0 12px;filter:blur(6px);transition:opacity .4s,translate .5s,filter .4s}
 .orbit-text[data-on]{opacity:1;translate:0;filter:none;transition-delay:.25s}
 .orbit-ring{pointer-events:none}

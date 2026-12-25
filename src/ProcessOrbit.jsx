@@ -171,14 +171,14 @@ export function OrbitDisc({steps, active, goTo, children}) {
 
 /* Around the dial, on the stage. */
 export function OrbitWords({label, steps, about, active}) {
-  const each = (name, lines) => <div className={`orbit-slot is-${name}`}>
+  const each = (name, id, lines) => <div data-text={id} className={`orbit-slot is-${name}`}>
     {lines.map((line, i) => <span key={i} className="orbit-text" data-on={i === active || undefined} aria-hidden={i !== active}>{line}</span>)}
   </div>;
   return <div className="orbit-words">
-    <span className="orbit-label" aria-hidden="true">{label}</span>
-    {each('name', steps)}
-    {each('number', steps.map((name, i) => count(i)))}
-    {each('about', about)}
+    <span data-text="process-label" className="orbit-label" aria-hidden="true">{label}</span>
+    {each('name', 'process-step', steps)}
+    {each('number', 'process-number', steps.map((name, i) => count(i)))}
+    {each('about', 'process-about', about)}
   </div>;
 }
 
