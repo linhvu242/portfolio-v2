@@ -108,7 +108,7 @@
   transform-origin:50% 50%;
   animation:hero-line-x-reveal var(--hero-line-duration) var(--hero-motion-ease, var(--reveal-ease)) both;
 }
-.hero-rule-mid { animation-delay:var(--hero-line-delay, .18s); }
+.hero-rule-mid, .hero-rule-foot { animation-delay:var(--hero-line-delay, .18s); }
 .hero-grid-line {
   transform-origin:50% 50%;
   animation:hero-line-y-reveal var(--hero-line-duration) var(--hero-motion-ease, var(--reveal-ease)) both;

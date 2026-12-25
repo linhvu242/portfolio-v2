@@ -264,6 +264,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     <div className="hero-rule hero-rule-top" style={{top:53}} aria-hidden="true"/>
     <div className="hero-rule hero-rule-mid" style={{top:331}} aria-hidden="true"/>
     <div className="hero-grid-line hero-grid-reveal" style={{left:944,height}} aria-hidden="true"/>
+    <div className="hero-rule hero-rule-foot" style={{top:height-1}} aria-hidden="true"/>   {/* closes the Hero, where the upright line ends */}
     <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt={text.portrait} draggable="false"/>
     <img className="hero-graphic" src="/figma/789-1273.svg" alt="" style={{left:36.5,top:16,width:4,height:3}}/>
     <img className="hero-graphic" src="/figma/789-1239.svg" alt="" style={{left:382,top:383,width:16,height:15}}/>
