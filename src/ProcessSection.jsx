@@ -7,6 +7,7 @@ import {revealed, revealing} from './revealSound';
 import './process.css';
 import './reveal.css';
 import {isStill} from './pageTransition';
+import {holdScroll} from './usePortfolioScroll';
 import {asked} from './tuning';
 
 const ProcessGlass = lazy(() => import('./ProcessGlass'));
@@ -74,6 +75,13 @@ const NAME = [0.9, 0.9], UNNAME = [0, 0.6];                  // the title comes 
 const FROM = 1.7, SHOWING = 3.2, READ = ORBIT ? 2.4 : 0;   // where it starts, and how many seconds it takes
 const END = DONE + LEAD + READ;
 const INTRO = 3 * (END / DONE) + 0.35 * (END / DONE - 1);    // scroll length of the opening, in viewports: the same pace either way
+/* However fast the visitor scrolls, the page is held at STAY until the whole headline stands there and has stood for PAUSE
+   seconds; at STAY it comes in HURRIED seconds. Only then it melts and the circle and its lines come. The stage is sticky, so
+   the hold is not seen. Where the page got past it all the same (a jump, the swing of a touch), the clock alone waits, and
+   then follows at no more than so much in a second, so the lines are still seen being drawn. */
+const STAY = LEAD + READ + 2.6, PAUSE = 0.5, HURRIED = 2.2;
+const MELTING = 1.8, DRAWING = 3.6, MELTED = LEAD + READ + 3.6;
+const HELD = STAY / END * (INTRO + ENTER) - ENTER;   // STAY as a place on the track, in viewports
 const BREATH = 2.4;   // seconds of the sound that goes with the headline of the orbit
 const RIM_LIGHT = asked('vien') !== null;   // the orbit's light as split along the rim, instead of as smoke
 /* After the last step the orbit draws together and is gone, over SHRINK viewports. The stage stands LEAVE viewports
@@ -139,12 +147,16 @@ export default function ProcessSection() {
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
     const orbit = ORBIT ? createOrbit(stage, dial, title) : null, stopLight = ORBIT ? runLight(stage, dial) : null;
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0, gone = 0, left = 0, breathed = -Infinity;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0, gone = 0, left = 0, breathed = -Infinity, stood = 0, late = false, passed = -Infinity;
     let place = {base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
     try { curtain = createProcessCurtain(canvas, ORBIT); } catch (error) { canvas.hidden = true; }
 
     const read = () => {
-      const height = stage.offsetHeight, top = -track.getBoundingClientRect().top;
+      const height = stage.offsetHeight;
+      let top = -track.getBoundingClientRect().top;
+      const held = HELD * height;
+      if (orbit && visible && top > held && passed <= held + 1 && top - passed < height && stood < PAUSE && !reduced.matches && holdScroll(window.scrollY - top + held)) top = held;
+      passed = top;
       want = clamp((top / height + ENTER) / (INTRO + ENTER)) * END;
       lead = top / height;
       progress = clamp((top - INTRO * height) / (HOLD * STEPS * height));
@@ -161,8 +173,17 @@ export default function ProcessSection() {
       const still = reduced.matches;
       // Follows the scroll, a little softened, in both directions.
       if (still) time = END;
-      else if (time < 0 || Math.abs(want - time) < 0.01) time = want;
-      else time += (want - time) * (1 - Math.exp(-delta * 9));
+      else if (time < 0) {
+        time = want;
+        if (orbit && want > STAY) { typed = 1; stood = PAUSE; }   // the page opened further down
+      } else {
+        const waits = orbit && !gone && time <= STAY && stood < PAUSE, to = waits ? Math.min(want, STAY) : want;
+        if (waits && want > STAY) late = true;
+        let next = Math.abs(to - time) < 0.01 ? to : time + (to - time) * (1 - Math.exp(-delta * 9));
+        if (late && !gone) next = Math.min(next, time + delta * (time < MELTED ? MELTING : DRAWING));
+        time = next;
+        if (gone || want - time < 0.05) late = false;
+      }
       shown = still || Math.abs(progress - shown) < 0.001 ? progress : shown + (progress - shown) * (1 - Math.exp(-delta * 7));
       left = still || Math.abs(gone - left) < 0.001 ? gone : left + (gone - left) * (1 - Math.exp(-delta * 9));
       // t is the clock of the opening; s is the same clock for all that follows the title.
@@ -194,9 +215,10 @@ export default function ProcessSection() {
       // The letters follow the scroll softly and at a bounded pace, so a notch of the wheel does not throw them in at once.
       const ease = 1 - Math.exp(-delta * 6), follow = (from, to, most) => Math.abs(to - from) < 0.002 ? to : from + Math.max(-most, Math.min(most, (to - from) * ease));
       const o = s - READ;   // the orbit's own clock
-      const past = orbit ? o >= 3.5 : s >= SHOW[0];   // scrolled on to the dial: catch up
+      const past = orbit ? gone > 0 : s >= SHOW[0];   // scrolled on past it: catch up
       const goal = still ? 1 : orbit ? +(s >= FROM) : clamp((s - place.lit) / LIT), before = typed;
-      typed = still ? goal : follow(typed, goal, delta / (past ? 0.3 : orbit ? SHOWING : PACE));
+      typed = still ? goal : follow(typed, goal, delta / (past ? 0.3 : orbit ? want > STAY - 0.05 ? HURRIED : SHOWING : PACE));
+      stood = typed === 1 ? stood + delta : 0;
       const rise = still ? 1 - words : typed > 0.995 || past ? glide(t, RISE) : 0;
       raised = still ? rise : follow(raised, rise, delta / 0.6);
       const up = raised;
@@ -220,7 +242,7 @@ export default function ProcessSection() {
         name.style.opacity = (1 - glide(s, UNNAME)).toFixed(3);
       }
       curtain?.draw({line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock, lens});
-      if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || left !== gone || typed !== goal || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
+      if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || left !== gone || typed !== goal || (orbit && typed === 1 && stood < PAUSE) || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
       else last = 0;
     };
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };

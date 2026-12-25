@@ -135,7 +135,7 @@ function App(){
  const act=action=>{
    if(sections.some(s=>s.id===action)){
      const target=document.getElementById(action);
-     if(target && lenisRef.current)lenisRef.current.scrollTo(target, {immediate:matchMedia('(prefers-reduced-motion: reduce)').matches});
+     if(target && lenisRef.current)lenisRef.current.scrollTo(target, {userData:{travels:true},immediate:matchMedia('(prefers-reduced-motion: reduce)').matches});
      else target?.scrollIntoView({behavior:'auto'});
      return;
    }

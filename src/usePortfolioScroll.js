@@ -4,6 +4,16 @@ import Snap from 'lenis/snap';
 import 'lenis/dist/lenis.css';
 import {isLeaving} from './pageTransition';
 
+let current = null;
+
+/** Holds the page at `y`, taking what is left of the visitor's scroll with it. A way asked for in the menu goes on: returns false. */
+export function holdScroll(y) {
+  if (current?.userData?.travels) return false;
+  if (current) current.scrollTo(y, {immediate: true});
+  else window.scrollTo({top: y, behavior: 'instant'});
+  return true;
+}
+
 export default function usePortfolioScroll(modalOpen) {
   const lenisRef = useRef(null);
   const snapRef = useRef(null);
@@ -38,7 +48,7 @@ export default function usePortfolioScroll(modalOpen) {
     };
     window.addEventListener('popstate', onHistory);
     if (window.location.hash) onHistory();
-    lenisRef.current = lenis;
+    lenisRef.current = current = lenis;
     snapRef.current = snap;
     return () => {
       motion.removeEventListener('change', updateMotion);
@@ -47,6 +57,7 @@ export default function usePortfolioScroll(modalOpen) {
       snap.destroy();
       lenis.destroy();
       lenisRef.current = null;
+      if (current === lenis) current = null;
       snapRef.current = null;
     };
   }, []);
