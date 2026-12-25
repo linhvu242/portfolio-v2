@@ -129,7 +129,7 @@ function Stage({section,onAction}) {
 
 function App(){
  const [modal,setModal]=useState(null);
- const {language,text,setLanguage}=useLanguage();
+ const {text}=useLanguage();
  const lenisRef=usePortfolioScroll(Boolean(modal));
  const dialog=useRef(null),lastFocus=useRef(null);
  const act=action=>{
@@ -159,7 +159,6 @@ function App(){
       <p data-text="dialog-text">{text.projects[Number(modal.slice(5))].short}</p>
     </>}
     {modal==='project'&&<><h2 data-text="dialog-name">Lotus Expert</h2><img className="project-preview" src="/figma/lotus-expert-full.webp" alt="Lotus Expert"/><p data-text="dialog-text">{text.projects[0].short}</p></>}
-    {modal==='language'&&<><h2 data-text="dialog-name">{text.language}</h2><div className="choices"><button data-text="dialog-text" lang="en" aria-pressed={language==='en'} onClick={()=>{setLanguage('en');setModal(null)}}>English</button><button data-text="dialog-text" lang="vi" aria-pressed={language==='vi'} onClick={()=>{setLanguage('vi');setModal(null)}}>Tiếng Việt</button></div></>}
     {modal==='linkedin'&&<><h2 data-text="dialog-name">LinkedIn</h2><p data-text="dialog-text">{text.linkedin} <a href="mailto:Hi.linhvu@gmail.com">Hi.linhvu@gmail.com</a>.</p></>}
    </dialog>
    <div className="sr-only">{text.pageTitle}</div>

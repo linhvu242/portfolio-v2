@@ -109,6 +109,7 @@
   transform-origin:50% 50%;
   animation:hero-line-x-reveal var(--hero-line-duration) var(--hero-motion-ease, var(--reveal-ease)) both;
 }
+.hero-rule-top, .hero-rule-mid { background:#1b1b1b; }   /* half as strong as the upright line, as in the design */
 .hero-rule-mid, .hero-rule-foot { animation-delay:var(--hero-line-delay, .18s); }
 .hero-grid-line {
   transform-origin:50% 50%;

@@ -37,7 +37,7 @@ export default function TypeSettingsPanel() {
   const [note, setNote] = useState('');
   const change = (name, value) => { setType({[name]: value}); setNote(''); };
   const warning = tagNote();
-  const notes = [useFooterNote('footer-contact', 'email và số điện thoại cùng', values, compact), useFooterNote('footer-slogan', 'câu Work For Money Design For Love', values, compact)];
+  const notes = [useFooterNote('footer-contact', 'email và số điện thoại cùng', values, compact), useFooterNote('footer-slogan', 'câu Work for money Design for love', values, compact)];
   const copy = async () => {
     const text = JSON.stringify(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== '')), null, 2);   // of the tags only the chosen ones
     try {
@@ -379,7 +379,7 @@ function HoverTag({compact, values, notes}) {
         values={values} onChange={(name, value) => setType({[name]: value})}/>
       {notes.find(({id}) => id === picked.id)?.note}
       {chosen && warning && <p className="type-settings-warning">{warning}</p>}
-      {picked.text.matches('a,button,.about-language') && <button type="button" className="type-picker-follow" onClick={follow}>Bấm nút / mở link này</button>}
+      {picked.text.matches('a,button,.language-switch') && <button type="button" className="type-picker-follow" onClick={follow}>Bấm nút / mở link này</button>}
     </div>}
   </>;
 }

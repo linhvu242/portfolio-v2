@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import AboutCollage from './AboutCollage';
 import GlassLink from './GlassLink';
+import LanguageSwitch from './LanguageSwitch';
 import SiteFooter from './SiteFooter';
 import SiteMenu from './SiteMenu';
 import {SoftText} from './SoftTitle';
@@ -56,7 +57,7 @@ function Entry({name, role, years, children}) {
 
 /* Figma frame 1165:15769, at /about. */
 export default function AboutPage() {
-  const {language, text, setLanguage} = useLanguage();
+  const {language, text} = useLanguage();
   const {nav, about} = text;
   const compact = useCompact();
   const textRef = useRef(null);
@@ -79,11 +80,7 @@ export default function AboutPage() {
         <a data-text="menu" className="glass-link" href="/#work"><GlassLink>{nav.work}</GlassLink></a>
         <a data-text="menu" className="glass-link" href="/#process"><GlassLink>{nav.process}</GlassLink></a>
       </nav>
-      <div data-text="menu" className="about-language" role="group" aria-label={text.language}>
-        <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => setLanguage('en')}>EN</button>
-        <span aria-hidden="true">/</span>
-        <button type="button" lang="vi" aria-label="Tiếng Việt" aria-pressed={language === 'vi'} onClick={() => setLanguage('vi')}>VN</button>
-      </div>
+      <LanguageSwitch className="about-language"/>
       <a data-text="menu" className="about-contact glass-link" href="#contact" onClick={event => { event.preventDefault(); goTo('contact'); }}><GlassLink>{nav.contact}</GlassLink></a>
       </>}
     </header>

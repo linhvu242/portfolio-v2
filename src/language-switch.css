@@ -1,0 +1,5 @@
+.language-switch button{position:relative;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer}
+.language-switch button[aria-pressed=false]{color:#666}
+.language-switch button:before{content:'';position:absolute;inset:-12px -2px -12px -10px}   /* easier to hit */
+.language-switch button:last-child:before{inset:-12px -10px -12px -2px}
+.language-switch button:focus-visible{outline:1px solid #fff;outline-offset:4px}

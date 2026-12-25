@@ -137,8 +137,8 @@ export async function paintScene(canvas, artboard, texScale, region) {
   ctx.clearRect(0, 0, region.w, region.h);
 
   // Rules and the vertical grid line (offset* ignores their reveal animation).
-  ctx.fillStyle = '#343434';
   artboard.querySelectorAll('.hero-rule, .hero-grid-line').forEach(el => {
+    ctx.fillStyle = getComputedStyle(el).backgroundColor;
     ctx.fillRect(el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight);
   });
 

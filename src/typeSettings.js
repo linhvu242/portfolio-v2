@@ -78,7 +78,7 @@ export const TEXTS = {
   'menu': {name: 'Menu trên cùng', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'},
   'phone-menu': {name: 'Menu mở ra trên điện thoại', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'sound': {name: 'Âm thanh', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
-  'footer-slogan': {name: 'Work For Money Design For Love', page: 'Cả hai trang', tag: 'H2', style: 'large'},
+  'footer-slogan': {name: 'Work for money Design for love', page: 'Cả hai trang', tag: 'H2', style: 'large'},
   'footer-button': {name: 'Nút Get in touch', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'},
   'footer-label': {name: '(Liên hệ)', page: 'Cả hai trang', tag: 'LABEL', style: 'label', size: 'contact'},
   'footer-contact': {name: 'Email, số điện thoại', page: 'Cả hai trang', tag: 'INFO', style: 'section'},

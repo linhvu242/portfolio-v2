@@ -10,7 +10,7 @@
 
 /* The slogan on the left, the contact on the right. Each has a line of small text at its head. */
 /* --gap, from the small text down to the slogan, gives way on a low window: 306 px are the text, the rest is what the drawing takes. */
-.site-footer-main{--gap:clamp(20px,min(10.75vh,100vh - 350*var(--u) - var(--head) - 306px),96.5*var(--u));flex:1 0 auto;position:relative;display:grid;grid-template-columns:calc(944*var(--u)) minmax(0,1fr)}
+.site-footer-main{--gap:clamp(20px,min(4.45vh,100vh - 350*var(--u) - var(--head) - 306px),40*var(--u));flex:1 0 auto;position:relative;display:grid;grid-template-columns:calc(944*var(--u)) minmax(0,1fr)}
 .site-footer-main>*{min-width:0;padding-bottom:calc(12*var(--u))}
 .site-footer-top{position:relative;display:flex;align-items:center;justify-content:space-between;height:max(44px,calc(51.5*var(--u)));padding:0 calc(24*var(--u));margin-bottom:var(--gap);white-space:nowrap}
 .site-footer-mark{flex:none;width:max(6px,calc(10*var(--u)));aspect-ratio:1;background:#fff}
@@ -18,7 +18,6 @@
 /* SiteFooter.jsx sets --most. */
 .site-footer-slogan{padding:0 calc(24*var(--u));font:var(--weight-footer) min(var(--text-large),var(--most,9999px))/var(--lines-large) var(--font-large);letter-spacing:var(--track-large);--type-style:large;white-space:nowrap}
 .site-footer-slogan>span{display:block;width:max-content}
-.site-footer-slogan:lang(vi)>:last-child .soft-word:first-child .soft-letter:nth-child(2){margin-left:calc(.05em - var(--room))}   /* in "Vì" the mark would touch the V */
 /* The button stands behind the last line of the slogan, level with its capitals. */
 .site-footer-call{position:relative}
 .site-footer-touch{position:absolute;left:calc(24*var(--u) + var(--last) + min(14px,14*var(--u)));bottom:0;height:var(--row);display:flex;align-items:center}
@@ -49,7 +48,7 @@
 /* The rules: the one that opens the footer, those over and under the name, and the one that runs down behind it. On a phone
    that one lies over the contact instead. */
 .site-footer:before,.site-footer-side:before,.site-footer-sign:before,.site-footer-bar:before{content:'';position:absolute;inset:0 0 auto;height:1px;background:var(--line);opacity:0;transform:scaleX(0)}
-.site-footer:before{top:var(--head)}
+.site-footer:before{top:var(--head);background:#1b1b1b}   /* half as strong as the others, as in the design */
 .site-footer-middle{position:absolute;top:var(--head);bottom:0;left:calc(943*var(--u));width:1px;background:var(--line);opacity:0;transform:scaleY(0);transform-origin:top}
 .site-footer.is-landed:before,.site-footer.is-landed .site-footer-middle,.site-footer.is-landed .site-footer-side:before,.site-footer-sign.is-drawn:before,.site-footer-sign.is-drawn+.site-footer-bar:before{opacity:1;transform:none;transition:opacity var(--reveal-rule) var(--reveal-ease),transform var(--reveal-rule) var(--reveal-ease)}
 
@@ -73,6 +72,9 @@
 .has-loose-cube .process-stage{overflow:visible}
 .has-loose-cube .process-object{opacity:1;clip-path:circle(38%)}
 .process-section.is-cut :is(.process-dial>svg,.process-label){visibility:hidden}
+
+/* A line of half a px, as the design has it, comes out a whole one on a common screen: half as strong there. */
+@media(max-resolution:1.4dppx){.site-footer-touch a:not(:hover,:focus-visible,:active){border-color:#343434}}
 
 @media(prefers-reduced-motion:reduce){
   .site-footer :is(.site-footer-top>span,.site-footer-top p,.site-footer-top button,.site-footer-touch a,.site-footer-contact>*,.site-footer-bar>*){opacity:1;transition:none;animation:none!important}

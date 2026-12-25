@@ -6,6 +6,7 @@ import './fonts.css';
 import GlassLens from './GlassLens';
 import GlassSettingsPanel from './GlassSettingsPanel';
 import {useLanguage} from './i18n';
+import LanguageSwitch from './LanguageSwitch';
 import {isCompact} from './useCompact';
 import LiveTime from './LiveTime';
 import SiteMenu from './SiteMenu';
@@ -98,19 +99,15 @@ function LiquidGlassImage() {
 const heroText = textLayers.filter(layer => layer.y < 900);
 const LANGUAGE = '789:1232', INTRO = '789:1227';
 const find = id => heroText.find(layer => layer.id === id);
-/** The layer with the words of the chosen language. */
-function translate(layer, language, words) {
-  if (layer.id === LANGUAGE) {   // the language in use is the white one
-    const [en, vn] = layer.segments;
-    return language === 'vi' ? {...layer, segments:[{...en, fill:vn.fill}, {...vn, fill:en.fill}]} : layer;
-  }
+/** The layer with its words in the language in use. */
+function translate(layer, words) {
   if (!words) return layer;
   const text = layer.text.match(/^ */)[0] + words.text;   // the intro is set in by its leading spaces
   return {...layer, text, segments:[{...layer.segments[0], text}]};
 }
 const actionById = {
   '789:1219':'contact', '789:1229':'about', '789:1230':'work',
-  '789:1231':'process', '789:1232':'language', '789:1246':'work'
+  '789:1231':'process', '789:1246':'work'
 };
 const links = {'789:1219':'#contact','789:1230':'#work','789:1231':'#process','789:1246':'#work'};
 const heroOrder = [
@@ -143,7 +140,7 @@ function DisplayTitle({layer, compact}) {
   return compact ? <div className="hero-title-word" style={bounds}>{words}</div> : words;
 }
 
-const RIGHT_OF_AVAILABLE = 1440 - 900;   // ends under the language
+const RIGHT_OF_AVAILABLE = 1440 - 900;   // ends under the language, which ends there too
 /* The names of the texts for the panel of the type, see TEXTS in typeSettings.js. */
 const NAMES = {'789:1227':'hero-intro','789:1234':'hero-mark','789:1247':'hero-time','789:1250':'hero-available','789:1246':'hero-scroll',
   '789:1229':'menu','789:1230':'menu','789:1231':'menu','789:1232':'menu','789:1219':'menu'};
@@ -177,13 +174,14 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   const place = drop.replaceAll(`var(--text-${own})`, `var(--tag-size,var(--text-${own}))`).replaceAll(`var(--lines-${kind})`, `var(--tag-lines,var(--lines-${kind}))`);
   const isLiveTime = layer.id === '789:1247';
   const isRight = ['789:1219','789:1246'].includes(layer.id);   // these end at the right margin, whatever the size
+  const isLanguage = layer.id === LANGUAGE;
   const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);
   const type = {fontFamily:`var(--font-${IN_TITLE_FONT.includes(layer.id) ? 'hero' : kind})`, fontWeight:`var(--weight-${isIntro ? 'section' : kind})`, letterSpacing:`var(--track-${kind})`, '--type-style':kind, '--own-size':`var(--text-${kind})`};
   const color = colorOf(layer.segments[0]?.fill[0]);
   // On a phone the stylesheet places and sizes the text.
   const style = compact ? {...type, color, opacity:layer.opacity} : {
-    ...(inRow ? {position:'static'} : isRight ? {right:24} : bottom && !isLiveTime ? {right:RIGHT_OF_AVAILABLE} : {left:layer.x}), top:`calc(${layer.y + (bottom ? height-900 : 0)}px - (${place}))`,
-    width:!isIntro && (bottom || isRight || inRow) ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
+    ...(inRow ? {position:'static'} : isRight ? {right:24} : isLanguage || bottom && !isLiveTime ? {right:RIGHT_OF_AVAILABLE} : {left:layer.x}), top:`calc(${layer.y + (bottom ? height-900 : 0)}px - (${place}))`,
+    width:!isIntro && (bottom || isRight || isLanguage || inRow) ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
     ...type, fontSize:size, lineHeight:line, '--most':isIntro ? `${fit}px` : undefined,
     textAlign:layer.align.toLowerCase(),
     textIndent: isIntro ? INDENT : undefined,
@@ -210,6 +208,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
     {action ? <span className="glass-line">{renderedContent}</span> : renderedContent}
   </>;
   const classes = 'hero-text absolute select-text ' + motionClass + (isIntro ? ' hero-intro' : '') + ' ' + (action ? ' glass-link' : '') + (isMenu ? ' hero-nav-hover' : '') + (layer.id === '789:1250' ? ' hero-available' : '') + textModeClass;
+  if (isLanguage) return <LanguageSwitch className={classes} style={style}/>;
   if (links[layer.id]) return <a data-text={NAMES[layer.id]} className={classes} style={style} href={links[layer.id]}
     onClick={event => {
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -224,7 +223,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
 
 /* `glass` swaps the centrepiece (the motion playground passes its own); the site uses the default. */
 export default function HeroSelection({scale,height,onAction,motionConfig,motionKey,compact=false,glass=<LiquidGlassHero />}) {
-  const {language, text} = useLanguage();
+  const {text} = useLanguage();
   const motionStyle = motionConfig ? {
     '--hero-line-duration': `${motionConfig.lineDuration}s`,
     '--hero-line-delay': `${motionConfig.lineDelay}s`,
@@ -237,7 +236,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
   // The glass is the first child in both layouts, so it lives on when a phone is turned.
   if (compact) {
     const item = id => {
-      const layer = translate(find(id), language, text.hero[id]);
+      const layer = translate(find(id), text.hero[id]);
       return <HeroText key={id} layer={layer} onAction={onAction} compact/>;
     };
     const goTo = id => {
@@ -261,20 +260,20 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     style={{height,'--board-scale':scale,transform:`translate(-50%, -50%) scale(${scale})`,...motionStyle}}>
     <div className="hero-rule hero-rule-top" style={{top:57}} aria-hidden="true"/>
     <div className="hero-rule hero-rule-mid" style={{top:352}} aria-hidden="true"/>
-    <div className="hero-grid-line hero-grid-reveal" style={{left:944,height}} aria-hidden="true"/>
+    <div className="hero-grid-line hero-grid-reveal" style={{left:926,height}} aria-hidden="true"/>
     <div className="hero-rule hero-rule-foot" style={{top:height-1}} aria-hidden="true"/>   {/* closes the Hero, where the upright line ends */}
     <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt={text.portrait} draggable="false"/>
     {logo}
     <div className="hero-lead">
       <img className="hero-graphic" src="/figma/789-1239.svg" alt="" width="16" height="15"/>
-      {['789:1234',INTRO].map(id => <HeroText key={id} layer={translate(find(id), language, text.hero[id])} height={height} onAction={onAction} textMode={motionConfig?.textMode || 'block'} inRow/>)}
+      {['789:1234',INTRO].map(id => <HeroText key={id} layer={translate(find(id), text.hero[id])} height={height} onAction={onAction} textMode={motionConfig?.textMode || 'block'} inRow/>)}
     </div>
 
     <React.Fragment key="glass">{glass}</React.Fragment>
     <h1 className="sr-only">LINGG VU</h1>
-    <div className="hero-menu">{MENU.map(id => <HeroText key={id} layer={translate(find(id), language, text.hero[id])} height={height} onAction={onAction} inRow/>)}</div>
+    <div className="hero-menu">{MENU.map(id => <HeroText key={id} layer={translate(find(id), text.hero[id])} height={height} onAction={onAction} inRow/>)}</div>
     {heroOrder.map(id=>{
-      const layer=translate(find(id), language, text.hero[id]);
+      const layer=translate(find(id), text.hero[id]);
       if(id==='789:1224'||id==='789:1225')return <DisplayTitle key={id} layer={layer}/>;
       return <HeroText key={id} layer={layer} height={height} onAction={onAction} textMode={motionConfig?.textMode || 'block'}/>;
     })}
