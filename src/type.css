@@ -28,22 +28,23 @@
  * --type-style, set wherever a style is used, only tells the panel its name.
  */
 :root{
-  --font-body:"Google Sans Flex Variable",Arial,sans-serif;
+  --font-body:"Google Sans Variable",Arial,sans-serif;
   --weight-body:400; --size-body:16; --phone-body:16; --lines-body:1.6; --spacing-body:0;
-  --font-label:"Google Sans Flex Variable",Arial,sans-serif;
+  --font-label:"Google Sans Variable",Arial,sans-serif;
   --weight-label:400; --size-label:16; --phone-label:16; --lines-label:1.6; --spacing-label:0;
-  --font-info:"Google Sans Flex Variable",Arial,sans-serif;
+  --font-info:"Google Sans Variable",Arial,sans-serif;
   --weight-info:400; --size-info:16; --phone-info:16; --lines-info:1.6; --spacing-info:0;
-  --font-action:"Google Sans Flex Variable",Arial,sans-serif;
+  --font-action:"Google Sans Variable",Arial,sans-serif;
   --weight-action:400; --size-action:16; --phone-action:16; --lines-action:1.6; --spacing-action:0;
-  --font-sub:"Arimo Variable",Arimo,Arial,sans-serif;
+  --font-sub:"Plus Jakarta Sans Variable",Arial,sans-serif;
   --weight-sub:500; --size-sub:24; --phone-sub:20; --lines-sub:1.4; --spacing-sub:0;
-  --font-section:"Arimo Variable",Arimo,Arial,sans-serif;
-  --weight-section:500; --size-section:42; --phone-section:32; --lines-section:1.25; --spacing-section:0;
-  --font-large:"Arimo Variable",Arimo,Arial,sans-serif;
-  --weight-large:600; --size-large:80; --phone-large:44; --lines-large:.91; --spacing-large:0;
-  --font-display:"Arimo Variable",Arimo,Arial,sans-serif;
-  --weight-display:600; --size-display:250; --phone-display:64; --spacing-display:-4.6;
+  --font-section:"Plus Jakarta Sans Variable",Arial,sans-serif;
+  --weight-section:600; --size-section:42; --phone-section:32; --lines-section:1.2; --spacing-section:0;
+  --font-large:"Plus Jakarta Sans Variable",Arial,sans-serif;
+  --weight-large:600; --size-large:80; --phone-large:44; --lines-large:1.1; --spacing-large:0;
+  --font-display:"Plus Jakarta Sans Variable",Arial,sans-serif;
+  --weight-display:600; --size-display:256; --phone-display:64; --spacing-display:0;
+  --font-hero:"Plus Jakarta Sans Variable",Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
 
   --weight-footer:600;
   --size-nav:16; --size-contact:14; --size-spec:14; --size-name:24; --phone-name:20;

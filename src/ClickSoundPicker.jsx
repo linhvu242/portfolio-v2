@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {CLICK_SOUNDS, chooseClick, chosenClick, createClicks} from './clickSounds';
 import {CLICK_LEVEL} from './soundscape';
-import '@fontsource-variable/google-sans-flex';
+import './fonts.css';
 import './click-sounds.css';
 
 /* ?view=click-sounds: a page for the owner to hear the clicks one after another and try one on the site. */

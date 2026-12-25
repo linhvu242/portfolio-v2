@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useLayoutEffect, useRef} from 'react';
 import './reveal.css';
 
 /*
@@ -7,12 +7,44 @@ import './reveal.css';
  * animation of reveal.css; `.is-soft-in` on a parent plays it, and --sweep scrubs it instead.
  */
 
+const pen = document.createElement('canvas').getContext('2d');
+const pairs = new Map();
+/** How much closer the font sets two letters than their widths, in em. */
+function kerning(font, pair) {
+  const key = `${font} ${pair}`;
+  if (!pairs.has(key)) {
+    pen.font = font;
+    const wide = letters => pen.measureText(letters).width;
+    pairs.set(key, ((wide(pair) - [...pair].reduce((sum, letter) => sum + wide(letter), 0)) / 100).toFixed(4));
+  }
+  return pairs.get(key);
+}
+
+/* Letters that stand apart lose the kerning of their font, so each gets it back as --kern, see reveal.css. */
+function useKerning(text) {
+  const words = useRef([]);
+  useLayoutEffect(() => {
+    const kern = () => words.current.forEach(word => {
+      if (!word) return;
+      const {fontFamily, fontWeight} = getComputedStyle(word), font = `${fontWeight} 100px ${fontFamily}`;
+      [...word.children].forEach((letter, i, all) => { if (i) letter.style.setProperty('--kern', `${kerning(font, all[i - 1].textContent + letter.textContent)}em`); });
+    });
+    const again = () => { pairs.clear(); kern(); };   // measured before the font was there
+    kern();
+    document.fonts?.addEventListener('loadingdone', again);
+    window.addEventListener('resize', kern);   // also sent for another font, see typeSettings.js
+    return () => { document.fonts?.removeEventListener('loadingdone', again); window.removeEventListener('resize', kern); };
+  }, [text]);
+  return words;
+}
+
 /** Text split into letters, the first of which comes in as number `first`. Give the heading around it an aria-label. */
 export function SoftText({text, first = 0}) {
+  const words = useKerning(text);
   let index = first;
   return text.split(' ').map((word, w) => <React.Fragment key={w}>
     {w > 0 && ' '}
-    <span className="soft-word" aria-hidden="true">
+    <span ref={node => { words.current[w] = node; }} className="soft-word" aria-hidden="true">
       {[...word].map((letter, i) => <span key={i} className="soft-letter soft-grain" style={{'--i': index++}}><span className="soft-ink">{letter}</span></span>)}
     </span>
   </React.Fragment>);
@@ -24,7 +56,7 @@ export function SoftWordmark({name, first = 0, className = '', style}) {
   return <span className={`soft-wordmark ${className}`} style={{aspectRatio: `${width} / ${height}`, ...style}} aria-hidden="true">
     {letters.map(({from, to, d}, i) => <span key={i} className="soft-letter soft-grain"
       style={{'--i': first + i, fontSize: `${height / width * 100}cqw`, left: `${from / width * 100}%`, width: `${(to - from) / width * 100}%`}}>
-      <svg className="soft-ink" viewBox={`${from} 0 ${to - from} ${height}`}><path d={d} fill="currentColor"/></svg>
+      <svg className="soft-ink" preserveAspectRatio="none" viewBox={`${from} 0 ${to - from} ${height}`}><path d={d} fill="currentColor"/></svg>
     </span>)}
   </span>;
 }

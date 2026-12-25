@@ -31,8 +31,8 @@ const DEG = Math.PI / 180;
 
 // Motion tuning (artboard px / degrees / 1-per-second).
 const FLOAT_PX = 0;
-// Movement area: the whole Hero BELOW the nav bar. The nav rule sits at y=53 (artboard px).
-const NAV_BOTTOM = 54;         // the nav bar's bottom rule; the cube may rise to touch it
+// Movement area: the whole Hero BELOW the nav bar. The nav rule sits at y=57 (artboard px).
+const NAV_BOTTOM = 58;         // the nav bar's bottom rule; the cube may rise to touch it
 const BREATHE = 0;
 const TILT_X = 0;
 const TILT_Y = 0;

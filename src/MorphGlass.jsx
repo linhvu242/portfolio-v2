@@ -66,7 +66,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
     const drag = {on: false, moved: false, id: 0, x: 0, y: 0, startX: 0, startY: 0, vx: 0, vy: 0, time: 0, free: 1};
     let tuck = 0;                         // 0 = resting size, 1 = small enough to sit in a corner
     const reach = {x: 0, y: 0};           // half size of the turned cube on screen, artboard px
-    let navLine = artboard.querySelector('.hero-rule-top')?.offsetTop ?? 53;
+    let navLine = artboard.querySelector('.hero-rule-top')?.offsetTop ?? 57;
     const hole = {x: 0, y: 0, push: 0};
     const rotation = new THREE.Matrix4();
     const euler = new THREE.Euler(0, 0, 0, 'XYZ');
@@ -115,7 +115,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
     const measure = () => {
       region.w = artboard.offsetWidth || region.w;
       region.h = artboard.offsetHeight || region.h;
-      navLine = artboard.querySelector('.hero-rule-top')?.offsetTop ?? 53;
+      navLine = artboard.querySelector('.hero-rule-top')?.offsetTop ?? 57;
       const stage = artboard.querySelector('.hero-stage');
       if (stage) {
         rest.x = stage.offsetLeft + stage.offsetWidth / 2;

@@ -1,13 +1,13 @@
 import React, {useEffect, useId, useRef, useState, useSyncExternalStore} from 'react';
 import {createPortal} from 'react-dom';
-import {FONTS, FOOTER_WEIGHT, SIZES, STYLES, TAGS, TEXTS, WEIGHTS, badgeOf, getType, isChanged, resetType, setType, subscribeType, tagNote, tagOf} from './typeSettings';
-import {IS_TRIAL, STAND_IN, TRIAL, canSearch, getTrial, searchTrial, showTrial, subscribeTrial} from './fontTrial';
+import {FONTS, FOOTER_WEIGHT, HERO_FONT, SIZES, STYLES, TAGS, TEXTS, WEIGHTS, badgeOf, getType, isChanged, resetType, setType, subscribeType, tagNote, tagOf} from './typeSettings';
+import {HAFFER, STAND_IN, canSearch, getHaffer, searchHaffer, showHaffer, subscribeHaffer} from './haffer';
 import useCompact from './useCompact';
 import './glass-settings.css';
 import './type-settings.css';
 
 const FONT_SETS = [['Font mọi tiêu đề', false], ['Font chữ nhỏ', true]]
-  .map(([label, wanted]) => [label, STYLES.filter(({small = false}) => small === wanted).map(({key}) => `--font-${key}`)]);
+  .map(([label, wanted]) => [label, STYLES.filter(({small = false}) => small === wanted).map(({key}) => `--font-${key}`)]).concat([['Giờ, EN/VN, Contact', [HERO_FONT]]]);
 
 const PAGES = ['Trang chủ', 'Trang About', 'Cả hai trang'];
 const sizeOfTag = (tag, values, compact) => values[`--${compact ? 'phone' : 'size'}-${TAGS[tag].style}`];
@@ -126,7 +126,7 @@ export default function TypeSettingsPanel() {
         </label>
         <p className="glass-settings-note" role="status">{note || 'Thay đổi chỉ lưu trong trình duyệt này. Bấm "Sao chép" để gửi lại số.'}</p>
       </div>}
-      {IS_TRIAL && <TrialNote/>}
+      <HafferNote/>
       <div className="glass-settings-actions">
         <button type="button" className="glass-settings-toggle" aria-expanded={open} aria-controls="type-settings-panel"
           onClick={() => setOpen(value => !value)}>{open ? 'Ẩn' : 'Cài đặt chữ'}</button>
@@ -134,37 +134,37 @@ export default function TypeSettingsPanel() {
           <button type="button" className="is-primary" onClick={copy}>Sao chép</button>
           <button type="button" onClick={() => { resetType(); setNote('Đã đặt lại về mặc định.'); }}>Đặt lại</button>
         </>}
-        {IS_TRIAL && <TrialSwitch/>}
+        <HafferSwitch/>
       </div>
     </div>
   </>, document.body);
 }
 
-/* The trial of a font for the titles, see fontTrial.js: which one is seen, and the one of now to compare it with. */
-function TrialSwitch() {
-  const {family, shown} = useSyncExternalStore(subscribeTrial, getTrial);
-  return <div className="font-trial-switch" role="group" aria-label="Font tiêu đề">
-    <button type="button" aria-pressed={shown} onClick={() => showTrial(true)}>{family ? `${TRIAL} ✓` : `${STAND_IN} (tạm)`}</button>
-    <button type="button" aria-pressed={!shown} onClick={() => showTrial(false)}>Arimo</button>
+/* Is Haffer on this computer (see haffer.js)? Then it shows, and the other button shows the font that visitors get. */
+function HafferSwitch() {
+  const {family, shown} = useSyncExternalStore(subscribeHaffer, getHaffer);
+  if (!family) return null;
+  return <div className="haffer-switch" role="group" aria-label="Font tiêu đề">
+    <button type="button" aria-pressed={shown} onClick={() => showHaffer(true)}>{HAFFER} ✓</button>
+    <button type="button" aria-pressed={!shown} onClick={() => showHaffer(false)}>Font khách thấy</button>
   </div>;
 }
 
-const TRIAL_ANSWERS = {
-  '': '',
+const ANSWERS = {
   refused: 'Trình duyệt chưa được phép xem font trong máy. Bấm lại rồi chọn Cho phép (Allow).',
-  missing: `Không thấy ${TRIAL} trong máy. Hãy bấm đúp vào file font để cài, rồi tải lại trang này.`,
+  missing: `Không thấy ${HAFFER} trong máy. Hãy bấm đúp vào file font để cài, rồi mở lại Chrome.`
 };
-function TrialNote() {
-  const {family, missing} = useSyncExternalStore(subscribeTrial, getTrial);
+function HafferNote() {
+  const {family, missing} = useSyncExternalStore(subscribeHaffer, getHaffer);
   const [answer, setAnswer] = useState('');
   const [closed, setClosed] = useState(false);
   if (closed || family && !missing) return null;
-  return <div className="font-trial-note" role="status">
-    <p>{family ? `${TRIAL} trong máy bạn không có chữ tiếng Việt có dấu, các chữ đó đang hiện bằng ${STAND_IN}.`
-      : `Chưa thấy ${TRIAL} trong máy này, tiêu đề đang hiện tạm bằng ${STAND_IN}.${canSearch ? '' : ' Hãy mở link này bằng Chrome trên máy tính có cài font.'}`}</p>
-    {TRIAL_ANSWERS[answer] && <p>{TRIAL_ANSWERS[answer]}</p>}
+  return <div className="haffer-note" role="status">
+    <p>{family ? `${HAFFER} trong máy bạn không có chữ tiếng Việt có dấu, các chữ đó đang hiện bằng ${STAND_IN}.`
+      : `Chưa thấy ${HAFFER} trong máy này, tiêu đề đang hiện bằng font thay thế ${STAND_IN}.${canSearch ? '' : ' Hãy mở trang này bằng Chrome trên máy tính có cài font.'}`}</p>
+    {ANSWERS[answer] && <p>{ANSWERS[answer]}</p>}
     <div>
-      {!family && canSearch && <button type="button" className="is-primary" onClick={async () => setAnswer(await searchTrial())}>Tìm {TRIAL} trong máy</button>}
+      {!family && canSearch && <button type="button" className="is-primary" onClick={async () => setAnswer(await searchHaffer())}>Tìm {HAFFER} trong máy</button>}
       <button type="button" onClick={() => setClosed(true)}>Đóng</button>
     </div>
   </div>;

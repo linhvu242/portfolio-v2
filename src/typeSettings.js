@@ -3,10 +3,10 @@
  * text from there follows. What is changed is kept in this browser only; "Sao chép" in the panel gives all values, to
  * be written into type.css for everyone (a font from Google then also has to be added to the project).
  */
-import {IS_TRIAL, STAND_IN, TRIAL, findTrial, subscribeTrial, trialFamily} from './fontTrial';
+import {HAFFER, IS_TRIAL, STAND_IN, findHaffer, hafferFamily, subscribeHaffer} from './haffer';
 
 const KEY = 'type-settings-v2';
-const TRIAL_KEY = 'type-settings-haffer';   // what is set in the trial of a font, so the page as it is keeps its own
+const TRIAL_KEY = 'type-settings-haffer';   // what is set in the first trial of the font, so the page as it is keeps its own
 const EVEN = 'type-settings-lines-1225';   // set once the small groups have the same line height again
 const DESIGN = 'type-settings-design-1224';   // set once the sizes of the design have taken the place of the saved ones
 const SPLIT = 'type-settings-split';   // set once the saved numbers have been given to the groups below
@@ -60,7 +60,7 @@ export const TEXTS = {
   'work-title': {name: 'Dự án / Works', page: 'Trang chủ', tag: 'H2', style: 'display'},
   'work-count': {name: 'Số (05)', page: 'Trang chủ', tag: 'LABEL', style: 'large', phone: 'sub'},
   'work-mark': {name: 'Ký hiệu [B]', page: 'Trang chủ', tag: 'LABEL', style: 'label', size: 'nav'},
-  'work-caption': {name: 'Tên dự án (Lotus Expert, Fimar...)', page: 'Trang chủ', tag: 'H3', style: 'info', size: 'name'},
+  'work-caption': {name: 'Tên dự án (Lotus Expert, Fimar...)', page: 'Trang chủ', tag: 'H3', style: 'sub', size: 'name'},
   'work-type': {name: 'Loại dự án dưới ảnh', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'spec'},
   'dialog-name': {name: 'Tên trong khung bật lên', page: 'Trang chủ', tag: 'H2', style: 'sub'},
   'dialog-text': {name: 'Chữ trong khung bật lên', page: 'Trang chủ', tag: 'P', style: 'body'},
@@ -115,11 +115,13 @@ export function tagNote() {
 }
 
 /* The first of each is what the page comes with. All have the marks of Vietnamese and the weights of WEIGHTS. */
-const GOOGLE = ['Inter', 'Inter Tight', 'Be Vietnam Pro', 'Manrope', 'Plus Jakarta Sans', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
+const GOOGLE = ['Arimo', 'Google Sans Flex', 'Inter', 'Inter Tight', 'Be Vietnam Pro', 'Manrope', 'Plus Jakarta Sans', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
   'Lexend', 'Work Sans', 'Archivo', 'Bricolage Grotesque', 'Raleway', 'Playfair Display', 'Lora', 'Noto Serif'];
-const OWN = {'Arimo': 'Arimo Variable', 'Google Sans Flex': 'Google Sans Flex Variable'};
-export const FONTS = [...IS_TRIAL ? [TRIAL] : [], ...Object.keys(OWN), ...GOOGLE];
-const FONT_DEFAULTS = Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans Flex' : IS_TRIAL ? TRIAL : 'Arimo']));
+const OWN = {[STAND_IN]: `${STAND_IN} Variable`, 'Google Sans': 'Google Sans Variable'};
+export const FONTS = [HAFFER, ...Object.keys(OWN), ...GOOGLE];
+/** The small text of the Hero that has the typeface of the titles. */
+export const HERO_FONT = '--font-hero';
+const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans' : HAFFER])), [HERO_FONT]: HAFFER};
 export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
 const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.flatMap(({key, phone}) => [`--size-${key}`, ...phone ? [`--phone-${key}`] : []]), FOOTER_WEIGHT);
@@ -165,8 +167,9 @@ function apply() {
   for (const name in defaults) {
     if (name in TAG_DEFAULTS) { if (changed[name]) rules.push(ruleOf(name.slice(4), TAGS[changed[name]].style)); }
     else if (name in SIZED_DEFAULTS) continue;
-    else if ((changed[name] ?? defaults[name]) === TRIAL) {
-      if (trialFamily()) style.setProperty(name, trialFamily());
+    else if ((changed[name] ?? defaults[name]) === HAFFER) {   // without it, a style of the small text asks for the stand-in too
+      const family = hafferFamily() || FONT_DEFAULTS[name] !== HAFFER && `"${OWN[STAND_IN]}",Arial,sans-serif`;
+      if (family) style.setProperty(name, family);
       else style.removeProperty(name);
     }
     else if (!(name in changed)) style.removeProperty(name);
@@ -231,6 +234,11 @@ export function startType() {
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '6');
     }
+    if (localStorage.getItem(DESIGN) === '6') {   // the typefaces of the design, and what goes with them in the titles
+      for (const name of [...Object.keys(FONT_DEFAULTS), '--weight-section', '--lines-section', '--lines-large', '--size-display', '--spacing-display']) delete changed[name];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '7');
+    }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {
       for (const {key} of STYLES.filter(({small}) => small)) delete changed[`--lines-${key}`];
@@ -238,12 +246,9 @@ export function startType() {
       localStorage.setItem(EVEN, '1');
     }
   } catch (error) { /* storage unavailable */ }
-  if (IS_TRIAL) {   // it starts from what is set for the page as it is, but for the font of the titles
-    changed = readSaved(TRIAL_KEY) ?? Object.fromEntries(Object.entries(changed).filter(([name]) => FONT_DEFAULTS[name] !== TRIAL));
-    loadFont(STAND_IN);
-    subscribeTrial(apply);
-    findTrial();
-  }
+  if (IS_TRIAL) changed = readSaved(TRIAL_KEY) ?? changed;
+  subscribeHaffer(apply);
+  findHaffer();
   apply();
 }
 

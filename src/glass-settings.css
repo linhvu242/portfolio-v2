@@ -8,7 +8,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
-  font: 13px/1.4 'Google Sans Flex Variable', 'Arimo Variable', system-ui, sans-serif;
+  font: 13px/1.4 'Google Sans Variable', system-ui, sans-serif;
   color: #eef1f5;
 }
 .glass-settings button {

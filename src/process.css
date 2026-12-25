@@ -12,12 +12,12 @@
 .process-letter{display:inline-block;opacity:0}
 .process-stage{--show:0}
 /* The title of the orbit, where the light is pinched. */
-.process-name{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:50%;translate:0 -50%;margin:0;text-align:center;font:var(--weight-footer) clamp(30px,2.917vw,42px)/1.1 var(--font-section);letter-spacing:var(--track-section);color:#fff}
+.process-name{position:absolute;z-index:1;pointer-events:none;left:0;right:0;top:50%;translate:0 -50%;margin:0;text-align:center;font:var(--weight-footer) clamp(30px,2.917vw,42px)/var(--lines-section) var(--font-section);letter-spacing:var(--track-section);color:#fff}
 .process-name-line{display:block}
 /* The two squares of the design; they come in with the circle. */
 .process-marks{position:absolute;inset:0;pointer-events:none;opacity:var(--show)}
-.process-marks:before,.process-marks:after{content:'';position:absolute;top:50%;translate:0 -50%;width:clamp(6px,.694vw,10px);aspect-ratio:1;background:#fff;left:min(24px,1.667vw)}
-.process-marks:after{left:auto;right:min(24px,1.667vw)}
+.process-marks:before,.process-marks:after{content:'';position:absolute;top:50%;translate:0 -50%;width:clamp(6px,.694vw,10px);aspect-ratio:1;background:#fff;left:min(40px,2.778vw)}
+.process-marks:after{left:auto;right:min(40px,2.778vw)}
 @media(max-width:959px){.process-marks{display:none}}
 .process-dial{position:absolute;left:50%;top:0;aspect-ratio:1;container-type:inline-size;transform-origin:50% 0;opacity:var(--show)}
 .process-dial>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}

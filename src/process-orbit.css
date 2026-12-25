@@ -1,7 +1,7 @@
 /* See ProcessOrbit.jsx. */
 .process-stage{--settle:0;--turn:0;--run:0;--soft:0;--dots:0}
 .is-orbit{margin-bottom:-100vh;margin-bottom:-100svh}   /* the footer comes up over the stage while it still stands */
-.is-orbit .process-marks{display:none}
+.is-orbit .process-marks{opacity:var(--marks,0)}   /* there with the two titles, gone before the disc and its arrows */
 .is-orbit .process-dial{--edge:16%}
 /* The disc is made of the light behind it: it only deepens the middle and lifts the edge, in the same grey. */
 .orbit-disc,.orbit-ring,.orbit-lines{position:absolute;inset:var(--edge);border-radius:50%}

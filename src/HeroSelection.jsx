@@ -2,8 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {SoftWordmark} from './SoftTitle';
 import * as THREE from 'three';
 import textLayers from './figma-text.json';
-import '@fontsource-variable/arimo';
-import '@fontsource-variable/google-sans-flex';
+import './fonts.css';
 import GlassLens from './GlassLens';
 import GlassSettingsPanel from './GlassSettingsPanel';
 import {useLanguage} from './i18n';
@@ -115,7 +114,7 @@ const actionById = {
 };
 const links = {'789:1219':'#contact','789:1230':'#work','789:1231':'#process','789:1246':'#work'};
 const heroOrder = [
-  '789:1274','789:1232','789:1219',
+  '789:1232','789:1219',
   '789:1224','789:1225','789:1234','789:1227','789:1247','789:1250','789:1246'
 ];
 
@@ -127,12 +126,12 @@ function colorOf(fill) {
 function DisplayTitle({layer, compact}) {
   const isLingg = layer.id === '789:1224';
   const bounds = isLingg
-    ? {left:15.94140625, top:71.634765625, width:928.40966796875, height:242.37890625}
-    : {left:1006.35546875, top:76.76953125, width:410.1082458496094, height:234.416015625};
+    ? {left:24, top:86, width:900.4, height:242.38}
+    : {left:1005.9, top:91.14, width:410.1, height:234.42};   // its capitals start level with those of LINGG, and it ends at the margin
   if (compact) {
     delete bounds.left;
     delete bounds.top;
-    bounds.width = `${bounds.width / (410.108 + 928.41 + 32) * 100}%`;   // side by side, with the gap between the words
+    bounds.width = `${(isLingg ? 928.41 : 410.108) / (410.108 + 928.41 + 32) * 100}%`;   // side by side, with the gap between the words
     delete bounds.height;
   }
   // The image is not shown: the glass paints it into the page it refracts.
@@ -144,16 +143,18 @@ function DisplayTitle({layer, compact}) {
   return compact ? <div className="hero-title-word" style={bounds}>{words}</div> : words;
 }
 
-const RIGHT_OF_AVAILABLE = 1440 - 928;   // ends just before the line at 944
+const RIGHT_OF_AVAILABLE = 1440 - 900;   // ends under the language
 /* The names of the texts for the panel of the type, see TEXTS in typeSettings.js. */
 const NAMES = {'789:1227':'hero-intro','789:1234':'hero-mark','789:1247':'hero-time','789:1250':'hero-available','789:1246':'hero-scroll',
   '789:1229':'menu','789:1230':'menu','789:1231':'menu','789:1232':'menu','789:1219':'menu'};
 const MENU = ['789:1229','789:1230','789:1231'];
+const IN_TITLE_FONT = ['789:1219','789:1232','789:1247','789:1250','789:1246'];   // small text in the typeface of the titles
 
 /* The largest size at which the intro of `length` letters fits into `room`. A letter is about half as wide as it is high,
-   the box 915 wide, the first line set in by 409 and the last one half empty. All in px of the drawing. */
+   the box 886 wide, the first line set in by 273 and the last one half empty. All in px of the drawing. */
+const INDENT = 273;   // px: the first line starts behind the arrow
 function fittingSize(length, room) {
-  const a = 1.25*length*.5/915, b = 1.25*(409/915 + .5);
+  const a = 1.2*length*.53/886, b = 1.2*(INDENT/886 + .5);
   return (Math.sqrt(b*b + 4*a*Math.max(0, room)) - b)/(2*a);
 }
 
@@ -161,16 +162,15 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   const bottom = ['789:1247','789:1250','789:1246'].includes(layer.id);
   const action = actionById[layer.id];
   const isIntro = layer.id === INTRO;
-  const isLogo = layer.id === '789:1274';
-  // A style of type.css. The logo is a mark and keeps its own font.
+  // A style of type.css.
   const text = TEXTS[NAMES[layer.id]];
   const kind = compact && text?.phone || text?.style;
   const own = text?.size ?? kind;   // the size alone can differ, see type.css
   // The drawing sets its lines at 1. The sizes and line heights in use are those of type.css, on the same spot.
-  const fit = isIntro && !compact ? fittingSize(layer.text.trim().length, height-431).toFixed(2) : 0;
+  const fit = isIntro && !compact ? fittingSize(layer.text.trim().length, height-437).toFixed(2) : 0;
   const size = isIntro ? `min(var(--text-${own}), ${fit}px)`   // stays clear of the bottom row on a short window
-    : isLogo ? `${layer.size}px` : `var(--text-${own})`;
-  const line = isIntro ? 'var(--lines-section)' : isLogo ? 1 : `var(--lines-${kind})`;
+    : `var(--text-${own})`;
+  const line = isIntro ? 'var(--lines-section)' : `var(--lines-${kind})`;
   // The intro hangs from its first line; the others keep the middle of their line, whatever the size.
   const drop = isIntro ? `(${line} - 1)*${size}/2` : `${line}*${size}/2 - ${layer.size/2}px`;
   // Another tag chosen in the panel brings its own size (--tag-size), and keeps the place.
@@ -178,9 +178,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   const isLiveTime = layer.id === '789:1247';
   const isRight = ['789:1219','789:1246'].includes(layer.id);   // these end at the right margin, whatever the size
   const isMenu = ['789:1219','789:1229','789:1230','789:1231','789:1232'].includes(layer.id);
-  const type = isLogo ? {fontFamily:'"Arimo Variable", Arial, sans-serif', fontWeight:500}
-    : {fontFamily:`var(--font-${kind})`, fontWeight:`var(--weight-${kind})`, letterSpacing:`var(--track-${kind})`, '--type-style':kind, '--own-size':`var(--text-${kind})`};
-  const leading = layer.text.match(/^ +/)?.[0].length || 0;
+  const type = {fontFamily:`var(--font-${IN_TITLE_FONT.includes(layer.id) ? 'hero' : kind})`, fontWeight:`var(--weight-${isIntro ? 'section' : kind})`, letterSpacing:`var(--track-${kind})`, '--type-style':kind, '--own-size':`var(--text-${kind})`};
   const color = colorOf(layer.segments[0]?.fill[0]);
   // On a phone the stylesheet places and sizes the text.
   const style = compact ? {...type, color, opacity:layer.opacity} : {
@@ -188,7 +186,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
     width:bottom || isRight || inRow ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
     ...type, fontSize:size, lineHeight:line, '--most':isIntro ? `${fit}px` : undefined,
     textAlign:layer.align.toLowerCase(),
-    textIndent: isIntro ? leading * layer.size * .278 : undefined,
+    textIndent: isIntro ? INDENT : undefined,
     color,
     opacity:layer.opacity
   };
@@ -221,8 +219,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
     }}>{contentWithMarkers}</a>;
   if (action) return <button data-text={NAMES[layer.id]} className={classes} type="button" style={style}
     onClick={()=>{if(!window.getSelection()?.toString())onAction(action)}}>{contentWithMarkers}</button>;
-  const Tag = isLogo ? 'div' : 'p';
-  return <Tag data-text={NAMES[layer.id]} className={classes} style={style}>{contentWithMarkers}</Tag>;
+  return <p data-text={NAMES[layer.id]} className={classes} style={style}>{contentWithMarkers}</p>;
 }
 
 /* `glass` swaps the centrepiece (the motion playground passes its own); the site uses the default. */
@@ -236,6 +233,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     '--hero-content-stagger': `${motionConfig.stagger}s`,
     '--hero-motion-ease': motionConfig.easing
   } : undefined;
+  const logo = <img className="hero-graphic hero-logo" src="/figma/logo.svg" alt="" draggable="false"/>;
   // The glass is the first child in both layouts, so it lives on when a phone is turned.
   if (compact) {
     const item = id => {
@@ -249,7 +247,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     return <div key={motionKey} className="artboard hero-artboard hero-compact" style={{height}}>
       <React.Fragment key="glass">{glass}</React.Fragment>
       <h1 className="sr-only">LINGG VU</h1>
-      <div className="hero-bar hero-bar-top">{item('789:1274')}<SiteMenu onGo={goTo} className="hero-ui-reveal"/></div>
+      <div className="hero-bar hero-bar-top">{logo}<SiteMenu onGo={goTo} className="hero-ui-reveal"/></div>
       <div className="hero-rule hero-rule-top" aria-hidden="true"/>
       <div className="hero-title-row">{['789:1224','789:1225'].map(id => <DisplayTitle key={id} layer={find(id)} compact/>)}</div>
       <div className="hero-rule hero-rule-mid" aria-hidden="true"/>
@@ -261,13 +259,13 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
   }
   return <div key={motionKey} className="artboard hero-artboard"
     style={{height,'--board-scale':scale,transform:`translate(-50%, -50%) scale(${scale})`,...motionStyle}}>
-    <div className="hero-rule hero-rule-top" style={{top:53}} aria-hidden="true"/>
-    <div className="hero-rule hero-rule-mid" style={{top:331}} aria-hidden="true"/>
+    <div className="hero-rule hero-rule-top" style={{top:57}} aria-hidden="true"/>
+    <div className="hero-rule hero-rule-mid" style={{top:352}} aria-hidden="true"/>
     <div className="hero-grid-line hero-grid-reveal" style={{left:944,height}} aria-hidden="true"/>
     <div className="hero-rule hero-rule-foot" style={{top:height-1}} aria-hidden="true"/>   {/* closes the Hero, where the upright line ends */}
     <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt={text.portrait} draggable="false"/>
-    <img className="hero-graphic" src="/figma/789-1273.svg" alt="" style={{left:36.5,top:16,width:4,height:3}}/>
-    <img className="hero-graphic" src="/figma/789-1239.svg" alt="" style={{left:382,top:383,width:16,height:15}}/>
+    {logo}
+    <img className="hero-graphic" src="/figma/789-1239.svg" alt="" style={{left:260,top:404,width:16,height:15}}/>
 
     <React.Fragment key="glass">{glass}</React.Fragment>
     <h1 className="sr-only">LINGG VU</h1>

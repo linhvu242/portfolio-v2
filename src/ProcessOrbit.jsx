@@ -129,6 +129,7 @@ export function createOrbit(stage, dial, title) {
     title.style.visibility = melt < 1 ? '' : 'hidden';
     title.style.filter = melt > 0 && melt < 1 ? `blur(${(9 * melt).toFixed(2)}px)` : '';
     return {
+      melt,
       off: still ? 1 - words : .8 * glide(t, DIM) + .2 * glide(t, DARK),
       // The rim as the edge of a lens, drawn by the curtain behind.
       lens: {on: lit * lit * (3 - 2 * lit) * (1 - clamp((left - .35) / .5)), radius: radius * scale}

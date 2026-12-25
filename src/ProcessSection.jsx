@@ -223,9 +223,9 @@ export default function ProcessSection() {
       raised = still ? rise : follow(raised, rise, delta / 0.6);
       const up = raised;
       let off = glide(t, FADE);
-      let lens = null;
+      let lens = null, melt = 0;
       if (orbit) {
-        ({off, lens} = orbit(o, still, words, place, left));
+        ({off, lens, melt} = orbit(o, still, words, place, left));
         lens.fill = shown;
         lens.rim = RIM_LIGHT;
       }
@@ -240,6 +240,7 @@ export default function ProcessSection() {
         named = follow(named, still ? 0 : glide(t, NAME), delta / 0.5);
         naming(named, 0);
         name.style.opacity = (1 - glide(s, UNNAME)).toFixed(3);
+        set('--marks', (still ? 1 : named) * (1 - melt));
       }
       curtain?.draw({line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock, lens});
       if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || left !== gone || typed !== goal || (orbit && typed === 1 && stood < PAUSE) || raised !== rise || (naming && named !== glide(time, NAME)))) wake();

@@ -4,14 +4,16 @@
 .about-page :is(a,button){color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
 .about-page :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px}
 
-.about-bar{position:relative;height:max(54px,calc(61*var(--u)));font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action}
+.about-bar{position:relative;height:max(54px,calc(58*var(--u)));font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action}
 .about-bar:after{content:'';position:absolute;inset:auto 0 0;height:1px;background:var(--line);animation:draw-x var(--reveal-rule) var(--reveal-ease) both}
 .about-bar:before{content:'';position:absolute;top:0;bottom:0;left:calc(944*var(--u));width:1px;background:var(--line);animation:draw-y var(--reveal-rule) var(--reveal-ease) both}
-.about-bar>*{position:absolute;top:44.3%;translate:0 -50%}
-.about-page .about-logo{left:calc(24*var(--u));width:max(17px,calc(18*var(--u)))}
+.about-bar>*{position:absolute;top:49.1%;translate:0 -50%}
+.about-page .about-logo{left:calc(24*var(--u));width:max(17px,calc(17.21*var(--u)))}
 .about-logo svg{display:block;width:100%}
 .about-logo:before{content:'';position:absolute;inset:-12px}   /* easier to hit */
-.about-bar nav{left:calc(378*var(--u));display:flex;gap:calc(44*var(--u))}
+.about-bar nav{left:calc(260*var(--u));display:flex;gap:36px}
+.about-language,.about-contact{font-family:var(--font-hero)}
+@media(min-width:960px){.about-bar nav,.about-contact{top:calc(49.1% + 2px)}}   /* the letters on one line with EN/VN */
 .about-bar [aria-current=page],.about-language button[aria-pressed=false]{color:#666}
 .about-language{left:calc(850*var(--u));display:flex;align-items:center}
 .about-contact{right:calc(24*var(--u))}
@@ -24,7 +26,7 @@
 .about-text .about-intro{padding-top:0}
 .about-text section+section:before{content:'';position:absolute;inset:0 0 auto;height:1px;background:var(--line);opacity:0}
 .about-page .about-label{color:#8a8a8a;font:var(--weight-label) var(--text-label)/var(--lines-label) var(--font-label);letter-spacing:var(--track-label);--type-style:label}
-.about-page .about-lead{margin:calc(12*var(--u)) 0;font:var(--weight-sub) var(--text-sub)/var(--lines-sub) var(--font-sub);letter-spacing:var(--track-sub);--type-style:sub;text-wrap:pretty}
+.about-page .about-lead{margin:calc(12*var(--u)) 0;font:var(--weight-section) var(--text-sub)/var(--lines-sub) var(--font-sub);letter-spacing:var(--track-sub);--type-style:sub;text-wrap:pretty}
 .about-page .about-cv{font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action;display:inline-block;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;transition:text-underline-offset .3s var(--reveal-ease)}
 .about-entry{display:grid;gap:var(--near);margin-top:var(--apart)}
 .about-entry-name{font:var(--weight-sub) var(--text-info)/var(--lines-info) var(--font-info);letter-spacing:var(--track-info);--type-style:info}

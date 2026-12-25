@@ -71,7 +71,7 @@ export default function AboutPage() {
   return <><main id="top" className="about-page">
     <header className="about-bar">
       <a className="about-logo" href="/" aria-label={nav.home}>
-        <svg viewBox="0 0 18 22" fill="currentColor" aria-hidden="true"><path d="M12.5 3.275v-3h3.689v3zM1.637 21.275V0h4.314v17.675h9.998v3.6z"/></svg>
+        <svg viewBox="0 0 17.21 25.471" fill="currentColor" aria-hidden="true"><path d="M17.21 22.217v3.254H0V0h4.067v22.217zM12.07 0h4.977v4.977H12.07z"/></svg>
       </a>
       {compact ? <SiteMenu onGo={goTo} current="about"/> : <>
       <nav aria-label={nav.label}>

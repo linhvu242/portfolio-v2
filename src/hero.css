@@ -81,13 +81,14 @@
 }
 .hero-portrait {
   position: absolute;
-  left: 1204px;
-  top: 371px;
+  left: 1205px;
+  top: 377px;
   width: 211px;
   height: 197px;
   pointer-events: none;
 }
 .hero-graphic { position: absolute; pointer-events: none; }
+.hero-logo { left: 24px; top: 16px; width: 17.21px; height: 25.47px; }
 
 /* Hero has no enclosing frame stroke. Internal grid rules remain visible. */
 .hero-artboard { border: 0; box-shadow: none; }
@@ -449,17 +450,17 @@
 }
 
 /* The three links on the left of the menu, as far apart on the screen at every scale of the drawing. */
-.hero-menu{position:absolute;z-index:2;left:378px;top:24px;height:0;display:flex;align-items:center;gap:calc(32px/var(--board-scale,1))}
+.hero-menu{position:absolute;z-index:2;left:260px;top:30px;height:0;display:flex;align-items:center;gap:calc(36px/var(--board-scale,1))}
 
 /* Phones: the parts of the drawing in one column, at reading size. The glass measures .hero-stage
    and the text (MorphGlass, paintScene), so nothing in here but the artboard may be positioned. */
 .hero-viewport .artboard.hero-compact{--edge:16px;inset:0;width:100%;transform:none;display:flex;flex-direction:column}
-.hero-compact :is(.hero-text,.hero-rule,.hero-title-source,.hero-portrait){position:static}
+.hero-compact :is(.hero-text,.hero-rule,.hero-title-source,.hero-portrait,.hero-logo){position:static}
 .hero-compact .soft-wordmark{position:relative}
 .hero-compact .hero-rule{flex:none}
 .hero-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--edge)}
 .hero-bar .hero-text{font-size:var(--own-size);line-height:20px;padding:16px 0}   /* the whole height of the bar can be tapped */
-.hero-bar-top .hero-text:first-child{font-size:28px;line-height:52px;padding:0}
+.hero-bar-top{height:52px}
 .hero-title-row{flex:none;display:flex;justify-content:space-between;align-items:center;padding:16px var(--edge)}
 .hero-title-word{display:grid}
 .hero-title-word>*{grid-area:1/1;width:100%;height:auto}
