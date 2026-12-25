@@ -3,7 +3,10 @@
  * text from there follows. What is changed is kept in this browser only; "Sao chép" in the panel gives all values, to
  * be written into type.css for everyone (a font from Google then also has to be added to the project).
  */
+import {IS_TRIAL, STAND_IN, TRIAL, findTrial, subscribeTrial, trialFamily} from './fontTrial';
+
 const KEY = 'type-settings-v2';
+const TRIAL_KEY = 'type-settings-haffer';   // what is set in the trial of a font, so the page as it is keeps its own
 const EVEN = 'type-settings-lines-1225';   // set once the small groups have the same line height again
 const DESIGN = 'type-settings-design-1224';   // set once the sizes of the design have taken the place of the saved ones
 const SPLIT = 'type-settings-split';   // set once the saved numbers have been given to the groups below
@@ -112,11 +115,11 @@ export function tagNote() {
 }
 
 /* The first of each is what the page comes with. All have the marks of Vietnamese and the weights of WEIGHTS. */
-const GOOGLE = ['Inter', 'Be Vietnam Pro', 'Manrope', 'Plus Jakarta Sans', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
+const GOOGLE = ['Inter', 'Inter Tight', 'Be Vietnam Pro', 'Manrope', 'Plus Jakarta Sans', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
   'Lexend', 'Work Sans', 'Archivo', 'Bricolage Grotesque', 'Raleway', 'Playfair Display', 'Lora', 'Noto Serif'];
 const OWN = {'Arimo': 'Arimo Variable', 'Google Sans Flex': 'Google Sans Flex Variable'};
-export const FONTS = [...Object.keys(OWN), ...GOOGLE];
-const FONT_DEFAULTS = Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans Flex' : 'Arimo']));
+export const FONTS = [...IS_TRIAL ? [TRIAL] : [], ...Object.keys(OWN), ...GOOGLE];
+const FONT_DEFAULTS = Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans Flex' : IS_TRIAL ? TRIAL : 'Arimo']));
 export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
 const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.flatMap(({key, phone}) => [`--size-${key}`, ...phone ? [`--phone-${key}`] : []]), FOOTER_WEIGHT);
@@ -162,6 +165,10 @@ function apply() {
   for (const name in defaults) {
     if (name in TAG_DEFAULTS) { if (changed[name]) rules.push(ruleOf(name.slice(4), TAGS[changed[name]].style)); }
     else if (name in SIZED_DEFAULTS) continue;
+    else if ((changed[name] ?? defaults[name]) === TRIAL) {
+      if (trialFamily()) style.setProperty(name, trialFamily());
+      else style.removeProperty(name);
+    }
     else if (!(name in changed)) style.removeProperty(name);
     else if (name in FONT_DEFAULTS) {
       loadFont(changed[name]);
@@ -178,12 +185,7 @@ function apply() {
 export function startType() {
   const css = getComputedStyle(document.documentElement);
   defaults = {...FONT_DEFAULTS, ...TAG_DEFAULTS, ...SIZED_DEFAULTS, ...Object.fromEntries(NUMBERS.map(name => [name, parseFloat(css.getPropertyValue(name))]))};
-  let saved;
-  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (error) { /* storage unavailable or not ours */ }
-  for (const name in defaults) {
-    const value = saved?.[name];
-    if (name in FONT_DEFAULTS ? FONTS.includes(value) : name in TAG_DEFAULTS ? value in TAGS : name in SIZED_DEFAULTS ? value === '1' : Number.isFinite(value)) changed[name] = value;
-  }
+  changed = readSaved(KEY) ?? {};
   // Before the groups there was only the content. What was set for it held for all of them, so each starts from there.
   try {
     if (!localStorage.getItem(SPLIT)) {
@@ -236,11 +238,26 @@ export function startType() {
       localStorage.setItem(EVEN, '1');
     }
   } catch (error) { /* storage unavailable */ }
+  if (IS_TRIAL) {   // it starts from what is set for the page as it is, but for the font of the titles
+    changed = readSaved(TRIAL_KEY) ?? Object.fromEntries(Object.entries(changed).filter(([name]) => FONT_DEFAULTS[name] !== TRIAL));
+    loadFont(STAND_IN);
+    subscribeTrial(apply);
+    findTrial();
+  }
   apply();
 }
 
+/** What is saved in this browser and still means something. */
+function readSaved(key) {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(key)); } catch (error) { /* storage unavailable or not ours */ }
+  if (!saved) return null;
+  return Object.fromEntries(Object.entries(saved).filter(([name, value]) => name in defaults
+    && (name in FONT_DEFAULTS ? FONTS.includes(value) : name in TAG_DEFAULTS ? value in TAGS : name in SIZED_DEFAULTS ? value === '1' : Number.isFinite(value))));
+}
+
 function update() {
-  try { localStorage.setItem(KEY, JSON.stringify(changed)); } catch (error) { /* storage unavailable */ }
+  try { localStorage.setItem(IS_TRIAL ? TRIAL_KEY : KEY, JSON.stringify(changed)); } catch (error) { /* storage unavailable */ }
   apply();
   listeners.forEach(tell => tell());
 }
