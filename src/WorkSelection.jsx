@@ -1,8 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {SoftText} from './SoftTitle';
-import Cloth, {SILK} from './Cloth';
+import Cloth from './Cloth';
+import SilkSettingsPanel from './SilkSettingsPanel';
+import {loadSilk, saveSilk, styleView} from './silkSettings';
 import {useLanguage} from './i18n';
-import {TUNING} from './tuning';
+import {TUNE_PAGE} from './tuning';
 import {revealed} from './revealSound';
 import './work.css';
 
@@ -61,11 +63,11 @@ const COUNT_TIME=1.4;    // seconds
 export default function WorkSelection({scale,onAction}) {
   const {text}=useLanguage();
   const root=useRef(null), title=useRef(null), count=useRef(null);
-  const [settings,setSettings]=useState(()=>{if(!TUNING)return SILK;try{return {...SILK,...JSON.parse(localStorage.getItem('work-cloth-settings-v3')||'{}')}}catch{return SILK}});
+  const [settings,setSettings]=useState(loadSilk);
   const settingsRef=useRef(settings);
-  const [panel,setPanel]=useState(false), [visible,setVisible]=useState(false);
-  useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{rootMargin:"-1px"});if(root.current)observer.observe(root.current);return()=>observer.disconnect()},[]);
-  useEffect(()=>{settingsRef.current=settings;if(TUNING)try{localStorage.setItem('work-cloth-settings-v3',JSON.stringify(settings))}catch{}},[settings]);
+  const [visible,setVisible]=useState(false);   // the middle of the screen shows Works
+  useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{rootMargin:'-40% 0px'});if(root.current)observer.observe(root.current);return()=>observer.disconnect()},[]);
+  useEffect(()=>{settingsRef.current=settings;saveSilk(settings);styleView(settings)},[settings]);
   useEffect(()=>{
     let raf, sweep=-1, tail=-1, stamp=0;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -98,12 +100,7 @@ export default function WorkSelection({scale,onAction}) {
     return()=>cancelAnimationFrame(raf);
   },[]);
   return <div ref={root} className="work-design-wrap" style={{'--u':`${scale}px`}}>
-    {TUNING&&<aside data-lenis-prevent style={{position:'fixed',right:16,top:80,zIndex:10000,width:panel?260:'auto',maxHeight:'75vh',overflow:'auto',background:'#171717',color:'#fff',border:'1px solid #444',borderRadius:8,padding:10,font:'12px Arial',display:visible?'flex':'none',flexDirection:'column',gap:10}}>
-      <button type="button" onClick={()=>setPanel(v=>!v)} style={{color:'white',background:'#333',padding:8,border:0,borderRadius:4}}>Hiệu ứng lụa {panel?'−':'+'}</button>
-      {panel&&<><label><input type="checkbox" checked={settings.enabled} onChange={e=>setSettings(s=>({...s,enabled:e.target.checked}))}/> Bật hiệu ứng lụa</label>
-      {[['slack','Độ rộng phía dưới (nhiều nếp gấp)',0,.12,.005],['gravity','Độ nặng',.3,6,.1],['damping','Độ lì (cao thì đứng lại nhanh)',.002,.1,.002],['wind','Gió nhẹ khi đứng yên',0,1.5,.05],['depth','Chuột ấn sâu',0,.5,.01],['radius','Vùng chuột ấn',.1,.9,.02],['sway','Đung đưa khi cuộn',0,1.5,.05],['folds','Độ đậm nếp gấp',0,2,.05],['shine','Độ bóng lụa',0,.8,.02],['weave','Thớ vải',0,.2,.01],['prism','Kính ở chuột: tách màu',0,.2,.005],['prismGlow','Kính ở chuột: ánh màu',0,1,.05],['prismSize','Kính ở chuột: độ rộng',.1,1,.02],['prismBend','Kính ở chuột: độ cong',0,.5,.02]].map(([key,label,min,max,step])=><label key={key} style={{display:'grid',gap:4,marginBottom:8}}><span>{label}: {settings[key]}</span><input type="range" min={min} max={max} step={step} value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:Number(e.target.value)}))}/></label>)}
-      <button type="button" onClick={()=>setSettings(SILK)}>Về mặc định</button><button type="button" onClick={()=>navigator.clipboard.writeText(JSON.stringify(settings,null,2))}>Sao chép thông số</button><small>Chỉ lưu trên trình duyệt này.</small></>}
-    </aside>}
+    {TUNE_PAGE&&visible&&<SilkSettingsPanel settings={settings} onChange={setSettings}/>}
     <div className="work-design-head">
       <div className="work-design-line">
         <h2 ref={title} data-text="work-title" className="work-design-title is-soft-scrubbed" aria-label={text.works}><SoftText key={text.works} text={text.works}/></h2>

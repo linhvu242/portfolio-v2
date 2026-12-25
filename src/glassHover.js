@@ -80,6 +80,18 @@ function paint(letter, {near, x, y, reach, em, view}) {
   }
 }
 
+/** The place the glass keeps while its panel is in use: the middle of a picture beside it, the last one if it is still well in view. */
+function placeBeside(panel, before) {
+  const edge = panel.getBoundingClientRect().left - 8;
+  const places = [...document.querySelectorAll('.work-design-media')].filter(media => getComputedStyle(media).opacity > 0.6).map(media => {
+    const box = media.getBoundingClientRect(), right = Math.min(box.right, edge), top = Math.max(box.top, 0), bottom = Math.min(box.bottom, innerHeight);
+    return {media, x: (box.left + right) / 2, y: (top + bottom) / 2, size: Math.max(0, right - box.left) * Math.max(0, bottom - top)};
+  }).sort((a, b) => b.size - a.size);
+  const same = places.find(({media}) => media === before);
+  const best = same?.size > 40000 ? same : places[0];
+  return best?.size > 0 ? best : null;
+}
+
 /** Returns the clean-up. */
 export function attachGlassHover(label) {
   const able = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -87,7 +99,7 @@ export function attachGlassHover(label) {
   const mouse = {x: 0, y: 0, on: false};
   const lit = new Map();   // letter -> its state while it is coloured
   const bend = {text: undefined, on: 0, reach: 100, soft: 1, force: 1, goal: null};   // text: made when first needed
-  let frame = 0, last = 0, scrolled = false;
+  let frame = 0, last = 0, scrolled = false, latest = null;   // latest: the last picture under it
 
   const aim = target => {
     const free = target instanceof Element && !target.closest(COVERS) && !label.closest('[inert]');   // inert: the page is being changed
@@ -97,6 +109,7 @@ export function attachGlassHover(label) {
       const box = lens.media.getBoundingClientRect();
       if (mouse.x < box.left || mouse.x > box.right || mouse.y < box.top || mouse.y > box.bottom || getComputedStyle(lens.media).opacity < 0.6) lens.media = null;
     }
+    if (lens.media) latest = lens.media;
     document.documentElement.classList.toggle('is-viewing', Boolean(lens.media));
   };
 
@@ -184,6 +197,14 @@ export function attachGlassHover(label) {
   const move = event => {
     if (event.pointerType !== 'mouse' || reduced.matches || !able.matches) return;
     if (!mouse.on && !frame) { lens.x = event.clientX; lens.y = event.clientY; }   // comes in where the mouse is
+    const panel = event.target.closest?.('.silk-settings:has(.glass-settings-panel)'), place = panel && placeBeside(panel, latest);
+    if (place) {
+      Object.assign(mouse, {x: place.x, y: place.y, on: true});
+      lens.media = latest = place.media;
+      document.documentElement.classList.add('is-viewing');
+      wake();
+      return;
+    }
     mouse.x = event.clientX;
     mouse.y = event.clientY;
     aim(event.target);

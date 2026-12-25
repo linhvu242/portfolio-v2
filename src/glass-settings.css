@@ -47,3 +47,9 @@
 .glass-settings-actions { display: flex; gap: 8px; margin-top: 12px; }
 .glass-settings-actions .is-primary { background: #ff8a3d; border-color: #ff8a3d; color: #140a02; font-weight: 600; }
 .glass-settings-note { margin: 8px 0 0; font-size: 12px; color: #8b93a0; }
+
+/* The panel for the silk of Works: over the sound button. */
+.silk-settings { bottom: 72px; }
+.silk-settings .glass-settings-panel { max-height: min(calc(100vh - 170px), 640px); }
+.silk-settings-hint { margin: 0 0 12px; }
+.silk-settings input:disabled { opacity: .35; }

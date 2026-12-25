@@ -14,9 +14,6 @@ const CANVAS = 1240;       // px across, at most
 const THREADS = 240;       // of the weave, from side to side
 const WIND = .5;           // how much of the way the page scrolls swings it to the side
 
-/** The look and the movement; tuned in the panel of WorkSelection.jsx. */
-export const SILK = {enabled: true, gravity: 1.2, slack: .022, damping: .022, wind: .35, depth: .13, radius: .36, sway: .3, folds: 1, shine: .22, weave: .05, prism: .055, prismSize: .56, prismBend: .12, prismGlow: .4};
-
 const VERTEX = `
   varying vec2 vUv; varying vec3 vNormal; varying vec3 vPlace;
   void main(){
@@ -114,9 +111,9 @@ export default function Cloth({src, turn, settingsRef, enabled}) {
       const middle = box.left + box.width / 2, limit = value => Math.max(-.05, Math.min(.05, value * settings.sway));
       const slid = place ? (place.y - box.top) / high : 0;
       const drag = {x: limit((place ? (middle - place.x) / high : 0) + slid * WIND), y: limit(slid) * .3};
-      const over = lens.media === frame;
+      const over = lens.media === frame, felt = over && settings.hover;
       if (over) { push.x = (lens.x - middle) / high; push.y = .5 - (lens.y - box.top) / high; }
-      push.on += ((over ? 1 : 0) - push.on) * (1 - Math.exp(-seconds * (over ? 7 : 4)));
+      push.on += ((felt ? 1 : 0) - push.on) * (1 - Math.exp(-seconds * settings.hoverSpeed * (felt ? 1 : .57)));
       if (!sheet.move(seconds, aspect, settings, push, drag)) return;   // `place` stays, so no movement is lost
       place = {x: middle, y: box.top};
 
