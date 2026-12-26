@@ -25,7 +25,7 @@ export const projects = [{
   number:'03', total:'04'
 }, {
   title:'Mandala PMS',
-  tags:['Product Design','Web Dashboard'], image:'/figma/mandala.webp', width:1842, height:1308,
+  tags:['Product Design','Web Dashboard'], image:'/figma/works-mandala.webp', width:1152, height:864,
   number:'04', total:'04'
 }];
 
@@ -49,9 +49,9 @@ export function WorkProject({onAction, index=0}) {
 
 /* The pictures as they stand in the design: two large ones, then three of different widths. Each is one of `projects`; the
    two with the sharpest pictures are the large ones.
-   The last place waits for its project: until then it shows the first one, as the design does. `tags`: only these there. */
+   The last place waits for its project: until then it shows Lotus Expert, as the design does. `tags`: only these there. */
 const ROWS = [
-  [{id: 0}, {id: 3}],
+  [{id: 3}, {id: 0}],
   [{id: 1}, {id: 2}, {id: 0, tags: ['Case Study']}]
 ];
 const COUNT = `(0${ROWS.flat().length})`;
