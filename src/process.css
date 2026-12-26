@@ -1,5 +1,13 @@
 .process-section{position:relative;z-index:1;background:#010101;color:#fff;font-family:var(--font-body)}
-.process-section:after{content:'';position:absolute;z-index:1;inset:auto 0 0;height:1px;background:rgb(255 255 255/.2)}   /* its lower edge, as it goes up over the footer */
+/* As it goes up over the footer it fades from its lower edge upwards, and the footer comes out of the dark under that edge: the more it is
+   up, the taller the fade, until it gives way at the top of the screen. 75% of it lie over the section, the rest under its edge. */
+@property --fade{syntax:'<number>';inherits:false;initial-value:0}
+.process-section:after{--fade:inherit;content:'';position:absolute;z-index:3;inset:auto 0 -20vh;inset:auto 0 -20svh;height:80vh;height:80svh;pointer-events:none;transform-origin:50% 75%;transform:scaleY(var(--fade));background:linear-gradient(rgb(1 1 1/0) 0%,rgb(1 1 1/0.07) 12%,rgb(1 1 1/0.26) 25%,rgb(1 1 1/0.50) 38%,rgb(1 1 1/0.74) 50%,rgb(1 1 1/0.93) 62%,rgb(1 1 1/1) 75%,rgb(1 1 1/0.93) 79%,rgb(1 1 1/0.74) 83%,rgb(1 1 1/0.50) 88%,rgb(1 1 1/0.26) 92%,rgb(1 1 1/0.07) 96%,rgb(1 1 1/0) 100%)}
+@supports(animation-timeline:view()){
+  .process-section{view-timeline:--process}
+  .process-section:after{animation:process-fade ease-in-out both;animation-timeline:--process;animation-range:exit calc(100% - 135svh) exit 100%}
+}
+@keyframes process-fade{0%,100%{transform:scaleY(0)}60%,75%{transform:none}}
 .process-track{position:relative;height:calc(var(--length)*100vh);height:calc(var(--length)*100svh)}
 .process-stage{--glass:0;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .process-curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

@@ -1,6 +1,6 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {attachFall} from './footerFall';
-import {attachReveal} from './footerReveal';
+import {attachReveal, shareSeen} from './footerReveal';
 import {SoftText, SoftWordmark} from './SoftTitle';
 import GlassLink from './GlassLink';
 import LiveTime from './LiveTime';
@@ -30,6 +30,9 @@ export default function SiteFooter({onAction}) {
   const signRef = useRef(null);
   const [landed, setLanded] = useState(false);
   const [signSeen, setSignSeen] = useState(false);
+  const [settled, setSettled] = useState(false);   // the last letter of the name stands there
+  const drawn = landed && signSeen;
+  useEffect(() => { if (!drawn) setSettled(false); }, [drawn]);
 
   useLayoutEffect(() => {
     const boxes = [sloganRef.current, contactRef.current];
@@ -45,12 +48,20 @@ export default function SiteFooter({onAction}) {
     onLand: () => setLanded(true), onLeave: () => setLanded(false)
   }), []);
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio >= 0.3) setSignSeen(true);
-      else if (!entry.isIntersecting) setSignSeen(false);
-    }, {threshold: [0, 0.3]});
-    observer.observe(signRef.current);
-    return () => observer.disconnect();
+    const look = () => {
+      const share = shareSeen(signRef.current, footerRef.current);
+      if (share >= (footerRef.current.hasAttribute('data-behind') ? 0.5 : 0.3)) setSignSeen(true);   // the edge of the curtain is soft
+      else if (!share) setSignSeen(false);
+    };
+    const sizes = new ResizeObserver(look);
+    sizes.observe(document.body);
+    window.addEventListener('scroll', look, {passive: true});
+    window.addEventListener('resize', look);
+    return () => {
+      sizes.disconnect();
+      window.removeEventListener('scroll', look);
+      window.removeEventListener('resize', look);
+    };
   }, []);
 
   return <footer ref={footerRef} id="contact" className={`viewport site-footer${landed ? ' is-landed' : ''}`} style={{'--slogan-lines': text.slogan.length}} aria-label={text.sections.contact}>
@@ -84,7 +95,8 @@ export default function SiteFooter({onAction}) {
         </address>
       </div>
     </div>
-    <div ref={signRef} className={`site-footer-sign${landed && signSeen ? ' is-drawn is-soft-in' : ''}`}>
+    <div ref={signRef} className={`site-footer-sign${drawn ? ' is-drawn is-soft-in' : ''}${drawn && settled ? ' is-settled' : ''}`}
+      onAnimationEnd={event => { if (event.animationName === 'soft-letter' && event.target === signRef.current.querySelector('.soft-wordmark:last-child .soft-letter:last-child .soft-ink')) setSettled(true); }}>
       <div className="site-footer-name" role="img" aria-label="Lingg Vu">
         <SoftWordmark name="lingg"/>
         <SoftWordmark name="vu" first={5}/>

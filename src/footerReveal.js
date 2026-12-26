@@ -19,6 +19,11 @@ export function topOf(element) {
   const seen = element.hasAttribute('data-behind') ? element.previousElementSibling.getBoundingClientRect().bottom : 0;
   return seen > 0 ? seen : element.getBoundingClientRect().top;
 }
+/** How much of `part` of the footer the visitor sees, 0 to 1: neither below the window nor under the curtain. */
+export function shareSeen(part, footer) {
+  const {top, bottom, height} = part.getBoundingClientRect();
+  return Math.max(0, Math.min(bottom, window.innerHeight) - Math.max(top, topOf(footer), 0)) / (height || 1);
+}
 /** Where the page has to be scrolled to for `element` to stand at the top of the window. */
 export function scrollPlaceOf(element) {
   const before = element.hasAttribute('data-behind') && element.previousElementSibling;
@@ -34,6 +39,8 @@ export function attachReveal(footer) {
     const height = curtain.querySelector('.process-stage').offsetHeight;
     const way = 1 + LIFT / 2 - (pageTop(curtain) + curtain.offsetHeight - window.scrollY) / height;   // since it began to rise, in screens
     const more = reduced.matches || way <= 0 || way >= LIFT ? 0 : Math.min(way, LIFT - way) ** 2 / (2 * LIFT);
+    const fade = Math.max(0, Math.min(1, way / 0.81, (1 + LIFT / 2 - way) / 0.34));
+    curtain.style.setProperty('--fade', (fade * fade * (3 - 2 * fade)).toFixed(3));   // process-fade in process.css
     curtain.style.translate = more ? `0 ${(-more * height).toFixed(1)}px` : '';
   };
   const check = () => {
