@@ -130,12 +130,12 @@ function colorOf(fill) {
 function DisplayTitle({layer, compact}) {
   const isLingg = layer.id === '789:1224';
   const bounds = isLingg
-    ? {left:24, top:93, width:913.58, height:267.44}
-    : {left:974.41, top:94.45, width:441.59, height:264.54};   // its capitals start level with those of LINGG, and it ends at the margin
+    ? {left:24, top:93, width:920, height:269.32}   // the second G touches the upright line at 944
+    : {left:967.49, top:93.32, width:448.51, height:268.68};   // its capitals start level with those of LINGG, and it ends at the margin
   if (compact) {
     delete bounds.left;
     delete bounds.top;
-    bounds.width = `${(isLingg ? 913.58 : 441.59) / 1392 * 100}%`;   // side by side, with the gap between the words
+    bounds.width = `${(isLingg ? 920 : 448.51) / 1392 * 100}%`;   // side by side, with the gap between the words
     delete bounds.height;
   }
   // The image is not shown: the glass paints it into the page it refracts.

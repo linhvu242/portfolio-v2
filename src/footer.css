@@ -42,8 +42,8 @@
 .site-footer-contact p{color:#666;font:var(--weight-label) var(--text-label)/1.3 var(--font-label);letter-spacing:var(--track-label);--type-style:label}
 .site-footer-contact a{position:relative;font:var(--weight-footer) min(var(--text-section),var(--most,9999px))/1.1 var(--font-section);letter-spacing:var(--track-section);--type-style:section}
 
-/* The name between two rules, whose second G ends just before the upright line, and the last line of the page under it. The sound button joins that line, see sound.css. */
-.site-footer-sign{position:relative;padding:var(--air) calc(34.4*var(--u)) var(--air) calc(28.5*var(--u))}
+/* The name between two rules, whose second G touches the upright line, and the last line of the page under it. The sound button joins that line, see sound.css. */
+.site-footer-sign{position:relative;padding:var(--air) calc(34.4*var(--u)) var(--air) calc(29.9*var(--u))}
 .site-footer-name{--soft-wait:.3s;display:flex;align-items:center;justify-content:space-between}
 .site-footer-name span:first-child{width:calc(913.582*var(--u))}
 .site-footer-name span:last-child{width:calc(441.592*var(--u))}
