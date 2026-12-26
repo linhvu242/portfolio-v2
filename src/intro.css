@@ -16,7 +16,7 @@
   .intro-count{--size:min(36vw,30svh);left:14px;bottom:calc(72px + env(safe-area-inset-bottom))}
 }
 /* The title is pulled up finished, the rest of the Hero comes in once it is there. */
-.has-intro .hero-title-svg:not(.hero-title-source){animation:none}
+.has-intro .hero-title-svg .soft-part{animation:none}
 .is-intro :is(.sound-toggle,.glass-settings,.type-settings,.picture-settings){visibility:hidden}
 /* On the way up the drawing is one picture that only moves. */
 .is-intro .hero-artboard{will-change:translate}

@@ -1,6 +1,6 @@
 /*
  * How content comes in, the same for the Hero, Works, the footer and About (Process has its own opening):
- *   large titles         fade-title     the whole title at once, after --title-wait
+ *   large titles         soft-in        word by word (a drawn one letter by letter), out of a blur, from the last to the first; white, no grain
  *   text, small, buttons open-soft      opens from the top, with a soft edge
  *   pictures             open-soft      the same, slower
  *   rules                draw-x/draw-y  drawn from the middle
@@ -10,7 +10,8 @@
   --reveal-text:1.2s;
   --reveal-image:1.9s;
   --reveal-rule:1.5s;
-  --reveal-title:.9s;
+  --reveal-turn:1.1s;   /* one word or letter of a title */
+  --reveal-gap:.12s;    /* from one to the next */
 }
 /* Grain sits in the soft edge only: edge x (grain + edge). The mask is gone at the end, so it cuts off
    no descender, underline or focus ring. */
@@ -19,7 +20,7 @@
   99.9%{opacity:1;mask:linear-gradient(#000 40%,transparent 60%) 0 0/100% 250% no-repeat intersect,url(./grain.png) 0 0/160px repeat add,linear-gradient(#000 40%,transparent 60%) 0 0/100% 250% no-repeat}
   to{opacity:1;mask:none}
 }
-@keyframes fade-title{from{opacity:0}to{opacity:1}}
+@keyframes soft-in{from{opacity:0;filter:blur(var(--blur,.16em));transform:translateY(-.08em)}to{opacity:1;filter:blur(0);transform:none}}
 @keyframes draw-x{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
 @keyframes draw-y{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
 
@@ -31,3 +32,11 @@
 .soft-wordmark{position:relative;display:block;container-type:inline-size;color:#fff}
 .soft-wordmark .soft-letter{position:absolute;top:0;height:100%}
 .soft-wordmark .soft-ink{display:block;width:100%;height:100%;overflow:visible}
+.soft-wordmark{--blur:.09em}   /* its letters are measured by the height of the drawing */
+
+/* The parts of a title that come in one by one; --i counts them from the end. `.is-soft-in` on a parent plays it after --title-wait.
+   Scrubbed instead, --sweep is the time within the animation, in seconds, and nothing runs by itself. */
+.soft-part{opacity:0}
+.is-soft-in .soft-part{opacity:1;animation:soft-in var(--reveal-turn) ease-out calc(var(--title-wait,0s) + var(--i)*var(--reveal-gap)) backwards}
+.is-soft-scrubbed .soft-part{animation:soft-in 1s linear calc((var(--i)*.1 - var(--sweep,0))*1s) both paused}
+@media(prefers-reduced-motion:reduce){.soft-part{opacity:1;animation:none!important}}

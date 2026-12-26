@@ -40,7 +40,7 @@ export function attachReveal(footer) {
     const foot = curtain.getBoundingClientRect().bottom, behind = foot < window.innerHeight * (1 + EARLY);
     footer.toggleAttribute('data-behind', behind);
     curtain.toggleAttribute('data-melted', foot < window.innerHeight * MELTED);
-    if (TIED || !behind) return;
+    if (TIED) return;   // also further up the page: a jump from the footer, as by the menu, has to take the dark away again
     const stage = curtain.querySelector('.process-stage'), height = stage.offsetHeight;
     const way = 1 + LIFT / 2 - (pageTop(curtain) + curtain.offsetHeight - window.scrollY) / height;   // since it began to rise, in screens
     stage.style.setProperty('--veil', Math.max(0, Math.min(1, way / (1 + LIFT / 2 - MELTED))).toFixed(4));   // process-veil in process.css

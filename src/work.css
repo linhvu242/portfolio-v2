@@ -47,14 +47,12 @@
 .work-design-tags:before { content:''; width:0; height:100%; margin-right:-8px; }
 .work-design-tags>span { box-sizing:border-box; display:grid; place-items:center; height:100%; padding:0 10px; border:.5px solid #666; border-radius:99px; white-space:nowrap; color:#666; font:var(--weight-info) var(--text-info)/1.3 var(--font-info);letter-spacing:var(--track-info);--type-style:info; }
 
-/* How the section comes in, see reveal.css. .is-shown: the title and the number fade in. .is-open: the lines run (see WorkSelection), and once
-   they have, at --lines, the pictures and their text open one after the other. */
+/* How the section comes in, see reveal.css. The title follows the scroll
+   instead, and with .is-open the number and all the rest follow, see WorkSelection: the lines run first, and once they have, at --lines, the pictures and their text open one after the other. */
 .work-design-rule:before, .work-design-card + .work-design-card:before { content:''; position:absolute; background:#343434; opacity:0; pointer-events:none; }
 .work-design-rule:before { inset:0; }
 .work-design-card + .work-design-card:before { left:0; top:0; bottom:0; width:1px; }
 .work-design-wrap { --lines:1.1s; }
-.work-design-wrap :is(.work-design-title,.work-design-count) { opacity:0; }
-.work-design-wrap.is-shown :is(.work-design-title,.work-design-count) { opacity:1; animation:fade-title var(--reveal-title) ease both; }
 .work-design-wrap :is(.work-design-media,h3,.work-design-tags) { opacity:0; }
 .work-design-wrap.is-open .work-design-rule:before { animation:draw-x var(--reveal-rule) var(--reveal-ease) both; }
 .work-design-wrap.is-open .work-design-card + .work-design-card:before { animation:draw-y var(--reveal-rule) var(--reveal-ease) .2s both; }
@@ -65,7 +63,7 @@
 .work-design-card h3 { --wait:calc(var(--lines) + .6s + var(--turn)); }
 .work-design-card .work-design-tags { --wait:calc(var(--lines) + .74s + var(--turn)); }
 @media (prefers-reduced-motion:reduce) {
-  .work-design-wrap :is(.work-design-title,.work-design-count,.work-design-media,h3,.work-design-tags),.work-design-rule:before,.work-design-card:before { opacity:1!important; animation:none!important; }
+  .work-design-wrap :is(.work-design-media,h3,.work-design-tags),.work-design-rule:before,.work-design-card:before { opacity:1!important; animation:none!important; }
 }
 
 @media (min-width:960px) {

@@ -76,8 +76,8 @@ export default function SiteFooter({onAction}) {
           </nav>
         </div>
         <div className="site-footer-call">
-          <h2 ref={sloganRef} data-text="footer-slogan" className="site-footer-slogan" aria-label={text.sloganSpoken}>
-            {text.slogan.map(line => <span key={line} data-fit><SoftText text={line}/></span>)}
+          <h2 ref={sloganRef} data-text="footer-slogan" className={`site-footer-slogan${landed ? ' is-soft-in' : ''}`} aria-label={text.sloganSpoken}>
+            {text.slogan.map((line, i, all) => <span key={line} data-fit><SoftText text={line} after={all.slice(i + 1).join(' ').split(' ').filter(Boolean).length}/></span>)}
           </h2>
           <div className="site-footer-touch"><a data-text="footer-button" href={`mailto:${EMAIL}`}>
             <span className="framed-words">{text.touch}<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M8.336 2.84 1.176 10 0 8.824l7.16-7.16H.849V0H10v9.151H8.336z"/></svg></span>
@@ -96,9 +96,9 @@ export default function SiteFooter({onAction}) {
         </address>
       </div>
     </div>
-    <div ref={signRef} className={`site-footer-sign${drawn ? ' is-drawn' : ''}`}>
+    <div ref={signRef} className={`site-footer-sign${drawn ? ' is-drawn is-soft-in' : ''}`}>
       <div className="site-footer-name" role="img" aria-label="Lingg Vu">
-        <SoftWordmark name="lingg"/>
+        <SoftWordmark name="lingg" after={2}/>
         <SoftWordmark name="vu"/>
       </div>
     </div>

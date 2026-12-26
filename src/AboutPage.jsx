@@ -16,7 +16,7 @@ import './about.css';
 /* One CV for each language of the page. */
 const CV = {en: '/cv/Linh-Vu-CV-EN.pdf', vi: '/cv/Linh-Vu-CV-VN.pdf'};
 
-const TITLE = 0.6;    // seconds from the start of the title until it is nearly done and the next line may follow
+const TITLE = 1.45;   // seconds from the start of the title until it is nearly done and the next line may follow
 const RULE = 0.6;     // from the start of the rule above a section until it is nearly drawn and its text may follow
 const STEP = 0.14;    // from one line to the next
 const HURRIED = {wait: 0.2, rule: 0.45, step: 0.08};   // once the visitor scrolls: the longest wait for what is above, and a quicker pace
@@ -88,7 +88,7 @@ export default function AboutPage() {
       <div ref={textRef} className="about-text">
         <section className="about-intro">
           <h1 data-text="about-title" className="about-label about-item">({nav.about})</h1>
-          <p data-text="about-lead" className="about-lead"><span className="sr-only">{about.intro}</span><SoftText key={language} text={about.intro}/></p>
+          <p data-text="about-lead" className="about-lead is-soft-in"><span className="sr-only">{about.intro}</span><SoftText key={language} text={about.intro}/></p>
           <a data-text="about-cv" className="about-cv about-item" href={CV[language]} download>{about.cv}</a>
         </section>
         <section>

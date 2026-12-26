@@ -36,23 +36,23 @@ function useKerning(text) {
   return words;
 }
 
-/** Text split into letters. Give the heading around it an aria-label. */
-export function SoftText({text}) {
+/** Text split into words, which come in one by one, and those into letters. `after`: how many parts of the title follow. Give the heading around it an aria-label. */
+export function SoftText({text, after = 0}) {
   const words = useKerning(text);
-  return text.split(' ').map((word, w) => <React.Fragment key={w}>
+  return text.split(' ').map((word, w, all) => <React.Fragment key={w}>
     {w > 0 && ' '}
-    <span ref={node => { words.current[w] = node; }} className="soft-word" aria-hidden="true">
+    <span ref={node => { words.current[w] = node; }} className="soft-word soft-part" style={{'--i': after + all.length - 1 - w}} aria-hidden="true">
       {[...word].map((letter, i) => <span key={i} className="soft-letter"><span className="soft-ink">{letter}</span></span>)}
     </span>
   </React.Fragment>);
 }
 
-/** LINGG, VU or Works as drawn in Figma. One svg per letter. */
-export function SoftWordmark({name, className = '', style}) {
+/** LINGG, VU or Works as drawn in Figma. One svg per letter, which come in one by one. */
+export function SoftWordmark({name, after = 0, className = '', style}) {
   const {width, height, letters} = WORDS[name];
   return <span className={`soft-wordmark ${className}`} style={{aspectRatio: `${width} / ${height}`, ...style}} aria-hidden="true">
-    {letters.map(({from, to, d}, i) => <span key={i} className="soft-letter"
-      style={{fontSize: `${height / width * 100}cqw`, left: `${from / width * 100}%`, width: `${(to - from) / width * 100}%`}}>
+    {letters.map(({from, to, d}, i) => <span key={i} className="soft-letter soft-part"
+      style={{'--i': after + letters.length - 1 - i, fontSize: `${height / width * 100}cqw`, left: `${from / width * 100}%`, width: `${(to - from) / width * 100}%`}}>
       <svg className="soft-ink" preserveAspectRatio="none" viewBox={`${from} 0 ${to - from} ${height}`}><path d={d} fill="currentColor"/></svg>
     </span>)}
   </span>;

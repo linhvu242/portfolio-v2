@@ -40,7 +40,6 @@ const DONE = 10.4;
 /* The circle of the design: 1180 across in a box of 1250, a tick every 5 degrees, a long one every 30. */
 const TICKS = Array.from({length: 72}, (_, i) => ({angle: i * 5, length: i % 6 ? 11 : 30}));
 
-const FADING = 0.35;   // seconds in which a title fades in or out
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
@@ -51,7 +50,7 @@ const LEAD = ORBIT ? 2.6 : 0;
 const PINCH = 0.55, PINCHED = [0.4, 1.2], PART = [0, 1.2];   // how far the light opens for the title, then the rest
 const NAME = [0.9, 0.9], UNNAME = [0, 0.6];                  // the title comes on the clock, and fades LEAD later
 /* There the headline does not follow the scroll: once the light stands open it shows in its own time, word
-   by word in no order, and the circle waits READ longer for it. */
+   by word from the last to the first, and the circle waits READ longer for it. */
 const FROM = 1.7, SHOWING = 3.2, READ = ORBIT ? 2.4 : 0;   // where it starts, and how many seconds it takes
 // On the way back up it leaves in LEAVING seconds at most, and is gone by the time the first title comes back (UNNAME).
 const LEAVING = 0.4, CLEARED = UNNAME[0] + UNNAME[1];
@@ -72,9 +71,11 @@ const LEAVE = ORBIT ? 0.4 : 0;
 // Fast as it starts and slowing to the end, so there is soon room between the edges.
 const spread = time => 1 - (1 - clamp((time - SPREAD[0]) / SPREAD[1])) ** 2;
 
-// A line of text split into words and letters, see gooText.js.
+const TURN = 0.5, STAGGER = 0.08;   // length of the turn of one word, and from one to the next
+
+// A line of text split into words, which take their turns, and those into letters, see gooText.js.
 const Letters = ({line}) => line.split(' ').map((word, w) => <React.Fragment key={w}>
-  <span className="process-word">{[...word].map((letter, i) => <span key={i} className="soft-letter"><span className="soft-ink">{letter}</span></span>)}</span>{' '}
+  <span className="process-word soft-part">{[...word].map((letter, i) => <span key={i} className="soft-letter"><span className="soft-ink">{letter}</span></span>)}</span>{' '}
 </React.Fragment>);
 
 export default function ProcessSection() {
@@ -92,11 +93,24 @@ export default function ProcessSection() {
   useEffect(() => {
     const track = trackRef.current, stage = stageRef.current, canvas = canvasRef.current, title = titleRef.current, name = nameRef.current, dial = dialRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Brings one block of text in and out as soft-in of reveal.css does, `come` from 0 to 1: the last word first.
+    const sweeper = block => {
+      const parts = [...block.querySelectorAll('.process-word')].reverse(), seen = parts.map(() => -1), whole = TURN + STAGGER * (parts.length - 1);
+      return come => parts.forEach((part, i) => {
+        const turn = clamp((come * whole - STAGGER * i) / TURN), v = Math.round((1 - (1 - turn) ** 2) * 100) / 100;
+        if (v === seen[i]) return;
+        seen[i] = v;
+        part.style.opacity = v;
+        part.style.filter = v > 0 && v < 1 ? `blur(${(.16 * (1 - v)).toFixed(3)}em)` : 'none';
+        part.style.transform = v < 1 ? `translateY(${(-.08 * (1 - v)).toFixed(3)}em)` : 'none';
+      });
+    };
+    const headline = sweeper(title), naming = name && sweeper(name);
     const set = writer(stage);
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
     const orbit = ORBIT ? createOrbit(stage, dial, title) : null, stopLight = ORBIT ? runLight(stage, dial) : null;
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, faded = 0, named = 0, raised = 0, gone = false, breathed = -Infinity, stood = 0, late = false, passed = -Infinity;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0, gone = false, breathed = -Infinity, stood = 0, late = false, passed = -Infinity;
     let place = {high: 0, base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
     try { curtain = createProcessCurtain(canvas, ORBIT); } catch (error) { canvas.hidden = true; }
 
@@ -158,7 +172,7 @@ export default function ProcessSection() {
         ticks.forEach((tick, i) => tick.style.setProperty('--on', clamp((turned - TICKS[i].angle) / 6 + (i ? 0 : 1)).toFixed(3)));
       }
       // The headline shows in the middle, goes to the top to make room, and leaves upwards as the circle comes up.
-      // It follows the scroll softly and at a bounded pace, so a notch of the wheel does not throw it in at once.
+      // The words follow the scroll softly and at a bounded pace, so a notch of the wheel does not throw them in at once.
       const ease = 1 - Math.exp(-delta * 6), follow = (from, to, most) => Math.abs(to - from) < 0.002 ? to : from + Math.max(-most, Math.min(most, (to - from) * ease));
       const o = s - READ;   // the orbit's own clock
       const past = orbit ? gone : s >= SHOW[0];   // scrolled on past it: catch up
@@ -181,21 +195,18 @@ export default function ProcessSection() {
       // The headline of the orbit comes in slowly by itself: one breath as its first words show, not again while scrolling to and fro.
       if (!orbit) revealed(come - before);
       else if (before === 0 && come > 0 && !past && !still && now - breathed > BREATH * 2000) { breathed = now; revealing(BREATH); }
-      // It fades as a whole, and is gone before the first title comes back.
-      const full = +(goal > 0 && typed > 0);
-      faded = still ? 1 : follow(faded, full, delta / FADING);
-      if (orbit && !still) faded = Math.min(faded, clamp((s - CLEARED) / (FROM - CLEARED)));
-      title.style.opacity = (faded * (1 - go) * (1 - melt)).toFixed(3);
+      headline(come * (1 - go));
       // The title follows the scroll at a bounded pace too.
       if (name) {
         named = follow(named, still ? 0 : glide(t, NAME), delta / 0.5);
-        name.style.opacity = (named * (1 - glide(s, UNNAME))).toFixed(3);
+        name.style.opacity = (1 - glide(s, UNNAME)).toFixed(3);
+        naming(named);
         set('--marks', (still ? 1 : named) * (1 - melt));
       }
       // What has gone up out of the window is not drawn, with some room for the scroll of this very frame.
       const above = (lead - INTRO - HOLD * STEPS - LEAVE) * place.high - 160;
       curtain?.draw({above, line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock, lens});
-      if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || typed !== goal || (faded !== full && s >= FROM) || (orbit && typed === 1 && stood < PAUSE) || raised !== rise || (name && named !== glide(time, NAME)))) wake();
+      if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || typed !== goal || (orbit && typed === 1 && stood < PAUSE) || raised !== rise || (name && named !== glide(time, NAME)))) wake();
       else last = 0;
     };
     const melted = () => track.parentElement.hasAttribute('data-melted');   // on its way up, see footerReveal.js

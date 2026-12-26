@@ -5,6 +5,7 @@ import PictureSettingsPanel from './PictureSettingsPanel';
 import {loadPictures, savePictures, styleView} from './pictureSettings';
 import {useLanguage} from './i18n';
 import {TUNE_PAGE} from './tuning';
+import {revealed} from './revealSound';
 import './work.css';
 
 export const projects = [{
@@ -55,32 +56,42 @@ const ROWS = [
 ];
 const COUNT = `(0${ROWS.flat().length})`;
 
+const TITLE_SWEEP=1.4;   // five letters, a turn of 1 each, .1 apart, see reveal.css
+const COUNT_TIME=1.4;    // seconds
+
 export default function WorkSelection({scale,onAction}) {
   const {text}=useLanguage();
   const drawn=text.works==='Works';   // the typeface of the design for it (HW Animo) is there as a drawing of this word only
-  const root=useRef(null), title=useRef(null);
+  const root=useRef(null), title=useRef(null), count=useRef(null);
   const [settings,setSettings]=useState(loadPictures);
   const settingsRef=useRef(settings);
   const [visible,setVisible]=useState(false);   // the middle of the screen shows Works
   useEffect(()=>{const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{rootMargin:'-40% 0px'});if(root.current)observer.observe(root.current);return()=>observer.disconnect()},[]);
   useEffect(()=>{settingsRef.current=settings;savePictures(settings);styleView(settings)},[settings]);
   useEffect(()=>{
-    let raf, sweep=-1, open=false, stamp=0;
+    let raf, sweep=-1, tail=-1, stamp=0;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function tick(now){
       if(!root.current)return;
       const rect=root.current.getBoundingClientRect();
-      // Follows the scroll, a little softened: 1 with the title in the upper third.
+      // The title follows the scroll, a little softened: done with the title in the upper third.
       const box=title.current.getBoundingClientRect();
       const want=Math.max(0,Math.min(1,(window.innerHeight-box.top)/(window.innerHeight*.7)));
-      const ease=1-Math.exp(-Math.min(.05,(now-stamp)/1000)*3);
-      sweep=reduced||sweep<0||Math.abs(want-sweep)<.002?want:sweep+(want-sweep)*ease;
-      open=sweep>=(open?.85:.97);
-      if(want>=.2)root.current.classList.add('is-shown');   // the title is well on the screen
-      else if(!want)root.current.classList.remove('is-shown');
-      // Then all the projects open at once, also those further down: first the lines, then the pictures, see work.css.
+      if(want!==sweep){
+        const ease=1-Math.exp(-Math.min(.05,(now-stamp)/1000)*3), before=sweep;
+        sweep=reduced||sweep<0||Math.abs(want-sweep)<.002?want:sweep+(want-sweep)*ease;
+        title.current.style.setProperty('--sweep',(sweep*TITLE_SWEEP).toFixed(3));
+        if(before>=0)revealed(sweep-before);
+      }
+      // The number runs through the same movement on its own clock, once the title is done; back, it leaves first.
+      const goal=sweep>=.97||(tail>0&&sweep>=.85)?1:0, gone=Math.min(.05,(now-stamp)/1000);
+      if(goal!==tail){
+        tail=reduced||tail<0?goal:goal>tail?Math.min(1,tail+gone/COUNT_TIME):Math.max(0,tail-2*gone/COUNT_TIME);
+        count.current.style.setProperty('--sweep',tail.toFixed(3));
+      }
+      // With it all the projects open at once, also those further down: first the lines, then the pictures, see work.css.
       // Whoever is already scrolling through them does not wait; they close again off screen.
-      if(open||rect.top<-.35*window.innerHeight)root.current.classList.add('is-open');
+      if(goal||rect.top<-.35*window.innerHeight)root.current.classList.add('is-open');
       else if(rect.top>=window.innerHeight)root.current.classList.remove('is-open');
       stamp=now;
       raf=requestAnimationFrame(tick);
@@ -92,8 +103,8 @@ export default function WorkSelection({scale,onAction}) {
     {TUNE_PAGE&&visible&&<PictureSettingsPanel settings={settings} onChange={setSettings}/>}
     <div className="work-design-head">
       <div className="work-design-line">
-        <h2 ref={title} data-text="work-title" className={`work-design-title${drawn ? ' is-drawn' : ''}`} aria-label={text.works}>{drawn ? <SoftWordmark name="works"/> : <SoftText key={text.works} text={text.works}/>}</h2>
-        <p data-text="work-count" className="work-design-count"><span className="sr-only">{COUNT}</span><SoftText text={COUNT}/></p>
+        <h2 ref={title} data-text="work-title" className={`work-design-title is-soft-scrubbed${drawn ? ' is-drawn' : ''}`} aria-label={text.works}>{drawn ? <SoftWordmark name="works"/> : <SoftText key={text.works} text={text.works}/>}</h2>
+        <p ref={count} data-text="work-count" className="work-design-count is-soft-scrubbed"><span className="sr-only">{COUNT}</span><SoftText text={COUNT}/></p>
       </div>
     </div>
     <div className="work-design-grid">

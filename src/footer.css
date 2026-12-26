@@ -1,5 +1,5 @@
 /* Everything comes in twice as fast here as in the other sections (reveal.css). */
-.viewport.site-footer{--reveal-text:.6s;--reveal-rule:.75s;--reveal-title:.7s}
+.viewport.site-footer{--reveal-text:.6s;--reveal-rule:.75s;--reveal-turn:.7s;--reveal-gap:.09s}
 /* --u is one pixel of the 1440 px wide design, so the footer scales with the page width like the other sections. It fills one
    screen: a black strip over the first rule (--head), smaller on a low window, and the slogan with the contact takes the height that is
    left. So do the space over and under the name (--air) and that under the last line (--foot), which is never less than 16 px. The page has 100 px between the section before and that rule, the strip included. */
@@ -42,8 +42,8 @@
 .site-footer-contact p{color:#666;font:var(--weight-label) var(--text-label)/1.3 var(--font-label);letter-spacing:var(--track-label);--type-style:label}
 .site-footer-contact a{position:relative;font:var(--weight-footer) min(var(--text-section),var(--most,9999px))/1.1 var(--font-section);letter-spacing:var(--track-section);--type-style:section}
 
-/* The name between two rules, whose second G ends just before the upright line, and the last line of the page under it. The sound button joins that line, see sound.css. */
-.site-footer-sign{position:relative;padding:var(--air) calc(34.4*var(--u)) var(--air) calc(28.5*var(--u))}
+/* The name between two rules, whose second G touches the upright line, and the last line of the page under it. The sound button joins that line, see sound.css. */
+.site-footer-sign{position:relative;padding:var(--air) calc(34.4*var(--u)) var(--air) calc(29.9*var(--u))}
 .site-footer-name{--title-wait:.3s;display:flex;align-items:center;justify-content:space-between}
 .site-footer-name span:first-child{width:calc(913.582*var(--u))}
 .site-footer-name span:last-child{width:calc(441.592*var(--u))}
@@ -62,10 +62,8 @@
 .site-footer-top button:nth-child(2){--wait:.05s}
 .site-footer-top button:nth-child(3){--wait:.1s}
 .site-footer-side .site-footer-top>*{--wait:.15s}
-/* The titles, and the button once the slogan stands there. */
-.site-footer :is(.site-footer-slogan,.site-footer-name){opacity:0}
-.site-footer.is-landed .site-footer-slogan,.site-footer-sign.is-drawn .site-footer-name{opacity:1;animation:fade-title var(--reveal-title) ease var(--title-wait,0s) both}
-.site-footer.is-landed .site-footer-touch a{--wait:.5s;animation-duration:.4s;transition:background-color .35s,color .35s}
+/* The button comes once the slogan stands there: six words. */
+.site-footer.is-landed .site-footer-touch a{--wait:calc(5*var(--reveal-gap) + var(--reveal-turn));animation-duration:.4s;transition:background-color .35s,color .35s}
 .site-footer-touch :is(span,svg){transition:transform .45s var(--reveal-ease),opacity .35s}
 .site-footer-contact>*{--wait:.2s}
 .site-footer .site-footer-contact>:nth-child(n+2){padding-block:.2em;margin-block:-.2em}   /* room for the descenders under the mask */
@@ -89,7 +87,7 @@
 @media(max-resolution:1.4dppx){.site-footer-touch a:not(:hover,:focus-visible,:active){border-color:#343434}}
 
 @media(prefers-reduced-motion:reduce){
-  .site-footer :is(.site-footer-slogan,.site-footer-name,.site-footer-top>span,.site-footer-top p,.site-footer-top button,.site-footer-touch a,.site-footer-contact>*,.site-footer-bar>*){opacity:1;transition:none;animation:none!important}
+  .site-footer :is(.site-footer-top>span,.site-footer-top p,.site-footer-top button,.site-footer-touch a,.site-footer-contact>*,.site-footer-bar>*){opacity:1;transition:none;animation:none!important}
   .site-footer:before,.site-footer-side:before,.site-footer-sign:before,.site-footer-bar:before,.site-footer-middle{opacity:1;transform:none;transition:none!important}
   .site-footer-touch :is(span,svg){transition:none}
 }

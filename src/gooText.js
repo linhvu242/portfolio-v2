@@ -166,10 +166,10 @@ function stands(title) {
   const footer = title.closest('[data-behind]');
   return !footer || title.getBoundingClientRect().top >= topOf(footer);   // not under the Process section
 }
-// So is one of which something is still moving.
+// So is a letter of a part still coming in, or gone again. The others of its title already melt.
 function atRest(ink) {
-  const {opacity, filter} = getComputedStyle(ink);
-  return ink.isConnected && opacity > .99 && (filter === 'none' || filter.startsWith('blur(0px) brightness(1)'));
+  const {opacity, filter} = getComputedStyle(ink.closest('.soft-part'));
+  return ink.isConnected && opacity > .99 && (filter === 'none' || filter === 'blur(0px)');
 }
 
 /** Returns the clean-up. */
