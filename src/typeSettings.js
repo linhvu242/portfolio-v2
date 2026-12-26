@@ -51,13 +51,12 @@ export const TAGS = {
    What is chosen in the panel only changes the look; the element itself is changed in the page once it is final. */
 export const TEXTS = {
   'hero-intro': {name: 'Đoạn giới thiệu đầu trang', page: 'Trang chủ', tag: 'P', style: 'section', phone: 'sub'},
-  'hero-mark': {name: 'Ký hiệu [A]', page: 'Trang chủ', tag: 'LABEL', style: 'label', size: 'nav'},
+  'hero-mark': {name: 'Ký hiệu [A]', page: 'Trang chủ', tag: 'LABEL', style: 'label'},
   'hero-time': {name: 'Giờ hiện tại', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'nav'},
   'hero-available': {name: 'Sẵn sàng nhận việc', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'nav'},
   'hero-scroll': {name: 'Cuộn', page: 'Trang chủ', tag: 'ACTION', style: 'action', size: 'nav'},
   'work-title': {name: 'Dự án / Works', page: 'Trang chủ', tag: 'H2', style: 'display'},
   'work-count': {name: 'Số (05)', page: 'Trang chủ', tag: 'LABEL', style: 'large', phone: 'sub'},
-  'work-mark': {name: 'Ký hiệu [B]', page: 'Trang chủ', tag: 'LABEL', style: 'label', size: 'nav'},
   'work-caption': {name: 'Tên dự án (Lotus Expert, Fimar...)', page: 'Trang chủ', tag: 'H3', style: 'sub', size: 'name'},
   'work-type': {name: 'Loại dự án dưới ảnh', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'spec'},
   'dialog-name': {name: 'Tên trong khung bật lên', page: 'Trang chủ', tag: 'H2', style: 'sub'},
@@ -80,7 +79,7 @@ export const TEXTS = {
   'phone-menu': {name: 'Menu mở ra trên điện thoại', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'sound': {name: 'Âm thanh', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'footer-slogan': {name: 'Work for money Design for love', page: 'Cả hai trang', tag: 'H2', style: 'large'},
-  'footer-button': {name: 'Nút Get in touch', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'},
+  'footer-button': {name: 'Nút Get in touch', page: 'Cả hai trang', tag: 'ACTION', style: 'action'},
   'footer-label': {name: '(Liên hệ)', page: 'Cả hai trang', tag: 'LABEL', style: 'label', size: 'contact'},
   'footer-contact': {name: 'Email, số điện thoại', page: 'Cả hai trang', tag: 'INFO', style: 'section'},
   'footer-nav': {name: 'Menu cuối trang', page: 'Cả hai trang', tag: 'ACTION', style: 'action', size: 'nav'},
@@ -117,12 +116,12 @@ export function tagNote() {
 
 /* The first of each is what the page comes with. All have the marks of Vietnamese and the weights of WEIGHTS. */
 const GOOGLE = ['Arimo', 'Google Sans Flex', 'Inter', 'Inter Tight', 'Be Vietnam Pro', 'Manrope', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
-  'Lexend', 'Work Sans', 'Archivo', 'Bricolage Grotesque', 'Raleway', 'Playfair Display', 'Lora', 'Noto Serif'];
-const OWN = {'Haffer XH': 'Haffer XH', 'Plus Jakarta Sans': 'Plus Jakarta Sans Variable', 'Google Sans': 'Google Sans Variable'};
+  'Lexend', 'Work Sans', 'Archivo', 'Raleway', 'Playfair Display', 'Lora', 'Noto Serif'];
+const OWN = {'Bricolage Grotesque': 'Bricolage Grotesque Variable', 'Haffer XH': 'Haffer XH', 'Plus Jakarta Sans': 'Plus Jakarta Sans Variable', 'Google Sans': 'Google Sans Variable'};
 export const FONTS = [...Object.keys(OWN), ...GOOGLE];
 /** The small text of the Hero that has the typeface of the titles. */
 export const HERO_FONT = '--font-hero';
-const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans' : 'Haffer XH'])), [HERO_FONT]: 'Plus Jakarta Sans'};
+const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key}) => [`--font-${key}`, 'Bricolage Grotesque'])), [HERO_FONT]: 'Bricolage Grotesque'};
 export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
 const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.flatMap(({key, phone}) => [`--size-${key}`, ...phone ? [`--phone-${key}`] : []]), FOOTER_WEIGHT);
@@ -259,6 +258,11 @@ export function startType() {
       for (const name of [...STYLES.filter(({small}) => !small).map(({key}) => `--font-${key}`), '--weight-display']) delete changed[name];
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '12');
+    }
+    if (localStorage.getItem(DESIGN) === '12') {   // Bricolage Grotesque for everything, with the sizes, lines and letters of the design of December 26
+      for (const name of [...Object.keys(FONT_DEFAULTS), ...NUMBERS.filter(name => /^--(size|lines|spacing|weight)-/.test(name))]) delete changed[name];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '13');
     }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {

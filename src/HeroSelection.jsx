@@ -130,12 +130,12 @@ function colorOf(fill) {
 function DisplayTitle({layer, compact}) {
   const isLingg = layer.id === '789:1224';
   const bounds = isLingg
-    ? {left:24, top:86, width:900.4, height:242.38}
-    : {left:1005.9, top:91.14, width:410.1, height:234.42};   // its capitals start level with those of LINGG, and it ends at the margin
+    ? {left:24, top:93, width:913.58, height:267.44}
+    : {left:974.41, top:94.45, width:441.59, height:264.54};   // its capitals start level with those of LINGG, and it ends at the margin
   if (compact) {
     delete bounds.left;
     delete bounds.top;
-    bounds.width = `${(isLingg ? 928.41 : 410.108) / (410.108 + 928.41 + 32) * 100}%`;   // side by side, with the gap between the words
+    bounds.width = `${(isLingg ? 913.58 : 441.59) / 1392 * 100}%`;   // side by side, with the gap between the words
     delete bounds.height;
   }
   // The image is not shown: the glass paints it into the page it refracts.
@@ -152,14 +152,13 @@ const RIGHT_OF_AVAILABLE = 1440 - 900;   // ends under the language, see .hero-m
 const NAMES = {'789:1227':'hero-intro','789:1234':'hero-mark','789:1247':'hero-time','789:1250':'hero-available','789:1246':'hero-scroll',
   '789:1229':'menu','789:1230':'menu','789:1231':'menu','789:1232':'menu','789:1219':'menu'};
 const MENU = ['789:1229','789:1230','789:1231'];
-const IN_TITLE_FONT = ['789:1219','789:1232','789:1247','789:1250','789:1246'];   // small text in the typeface of the titles
-const SEAT = .066;   // of the size: the letters of that typeface stand so much higher in their line than those of the small text
+const IN_TITLE_FONT = ['789:1219','789:1232','789:1247','789:1250','789:1246'];   // small text with a typeface of its own (--font-hero)
 
 /* The largest size at which the intro of `length` letters fits into `room`. A letter is about half as wide as it is high,
-   the box 886 wide, the first line set in by 273 and the last one half empty. All in px of the drawing. */
-const INDENT = 268;   // px: the first line starts behind the arrow
+   the box 900 wide, the first line set in by 273 and the last one half empty. All in px of the drawing. */
+const INDENT = 273;   // px: the first line starts behind the arrow
 function fittingSize(length, room) {
-  const a = 1.2*length*.53/886, b = 1.2*(INDENT/886 + .5);
+  const a = 1.1*length*.51/900, b = 1.1*(INDENT/900 + .5);
   return (Math.sqrt(b*b + 4*a*Math.max(0, room)) - b)/(2*a);
 }
 
@@ -172,12 +171,12 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   const kind = compact && text?.phone || text?.style;
   const own = text?.size ?? kind;   // the size alone can differ, see type.css
   // The drawing sets its lines at 1. The sizes and line heights in use are those of type.css, on the same spot.
-  const fit = isIntro && !compact ? fittingSize(layer.text.trim().length, height-437).toFixed(2) : 0;
+  const fit = isIntro && !compact ? fittingSize(layer.text.trim().length, height-467).toFixed(2) : 0;
   const size = isIntro ? `min(var(--text-${own}), ${fit}px)`   // stays clear of the bottom row on a short window
     : `var(--text-${own})`;
   const line = isIntro ? 'var(--lines-section)' : `var(--lines-${kind})`;
   // These keep the middle of their line, whatever the size. The menu and the intro stand in rows of their own (inRow).
-  const drop = `${line}*${size}/2 - ${layer.size/2}px` + (IN_TITLE_FONT.includes(layer.id) ? ` - ${SEAT}*${size}` : '');
+  const drop = `${line}*${size}/2 - ${layer.size/2}px`;
   // Another tag chosen in the panel brings its own size (--tag-size), and keeps the place.
   const place = drop.replaceAll(`var(--text-${own})`, `var(--tag-size,var(--text-${own}))`).replaceAll(`var(--lines-${kind})`, `var(--tag-lines,var(--lines-${kind}))`);
   const isLiveTime = layer.id === '789:1247';
@@ -189,7 +188,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   // On a phone the stylesheet places and sizes the text.
   const style = compact ? {...type, color, opacity:layer.opacity} : {
     ...(inRow ? {position:'static'} : isRight ? {right:24} : bottom && !isLiveTime ? {right:RIGHT_OF_AVAILABLE} : {left:layer.x}), top:`calc(${layer.y + (bottom ? height-900 : 0)}px - (${place}))`,
-    width:!isIntro && (bottom || inRow) ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
+    width:isIntro ? 900 : bottom || inRow ? 'max-content' : layer.w, minHeight:isIntro ? undefined : layer.h,
     ...type, fontSize:size, lineHeight:line, '--most':isIntro ? `${fit}px` : undefined,
     textAlign:layer.align.toLowerCase(),
     textIndent: isIntro ? INDENT : undefined,
@@ -257,7 +256,6 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
       <div className="hero-bar hero-bar-top">{logo}<SiteMenu onGo={goTo} className="hero-ui-reveal"/></div>
       <div className="hero-rule hero-rule-top" aria-hidden="true"/>
       <div className="hero-title-row">{['789:1224','789:1225'].map(id => <DisplayTitle key={id} layer={find(id)} compact/>)}</div>
-      <div className="hero-rule hero-rule-mid" aria-hidden="true"/>
       <div className="hero-copy">{['789:1234','789:1227'].map(item)}</div>
       <div className="hero-stage" aria-hidden="true"/>
       <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt={text.portrait} draggable="false"/>
@@ -266,9 +264,8 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
   }
   return <div key={motionKey} className="artboard hero-artboard"
     style={{height,'--board-scale':scale,transform:`translate(-50%, -50%) scale(${scale})`,...motionStyle}}>
-    <div className="hero-rule hero-rule-top" style={{top:57}} aria-hidden="true"/>
-    <div className="hero-rule hero-rule-mid" style={{top:352}} aria-hidden="true"/>
-    <div className="hero-grid-line hero-grid-reveal" style={{left:926,height}} aria-hidden="true"/>
+    <div className="hero-rule hero-rule-top" style={{top:68}} aria-hidden="true"/>
+    <div className="hero-grid-line hero-grid-reveal" style={{left:944,height}} aria-hidden="true"/>
     <div className="hero-rule hero-rule-foot" style={{top:height-1}} aria-hidden="true"/>   {/* closes the Hero, where the upright line ends */}
     <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt={text.portrait} draggable="false"/>
     {logo}

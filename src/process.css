@@ -26,7 +26,7 @@
 .process-name-line{display:block}
 /* The two squares of the design; they come in with the circle. */
 .process-marks{position:absolute;inset:0;pointer-events:none;opacity:var(--show)}
-.process-marks:before,.process-marks:after{content:'';position:absolute;top:50%;translate:0 -50%;width:clamp(6px,.694vw,10px);aspect-ratio:1;background:#fff;left:min(40px,2.778vw)}
+.process-marks:before,.process-marks:after{content:'';position:absolute;top:50%;translate:0 -50%;width:clamp(6px,.694vw,10px);aspect-ratio:1;border-radius:15%;background:#fff;left:min(40px,2.778vw)}
 .process-marks:after{left:auto;right:min(40px,2.778vw)}
 @media(max-width:959px){.process-marks{display:none}}
 .process-dial{position:absolute;left:50%;top:0;aspect-ratio:1;container-type:inline-size;transform-origin:50% 0;opacity:var(--show)}
