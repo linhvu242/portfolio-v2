@@ -1,6 +1,7 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {attachFall} from './footerFall';
 import {attachReveal, shareSeen} from './footerReveal';
+import {attachGooName} from './gooName';
 import {SoftText, SoftWordmark} from './SoftTitle';
 import GlassLink from './GlassLink';
 import LiveTime from './LiveTime';
@@ -43,6 +44,7 @@ export default function SiteFooter({onAction}) {
     return () => observer.disconnect();
   }, [text]);   // another language has lines of its own
   useLayoutEffect(() => attachReveal(footerRef.current), []);
+  useEffect(() => attachGooName(signRef.current), []);
   useEffect(() => attachFall({
     footer: footerRef.current, direct: true,
     onLand: () => setLanded(true), onLeave: () => setLanded(false)

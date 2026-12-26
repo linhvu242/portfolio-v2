@@ -1,7 +1,8 @@
 /*
  * What the mouse does to the page, as if a small piece of glass lay under it:
  *   large titles   the letters near it go a little soft, take the colours of the glass and bend, see
- *                  glassText.js; not in the Hero, where only the glass that is there bends them
+ *                  glassText.js; not in the Hero, where only the glass that is there bends them, nor the
+ *                  name in the footer, which melts, see gooName.js
  *   work pictures  are stirred by it, see Ripple.jsx, which reads `lens`; a ring with the word "View"
  *                  stands there in place of the mouse
  * Links and buttons are plain CSS, see glass-hover.css. Touch and reduced motion get none of this.
@@ -11,7 +12,7 @@ import {PAGE_LEAVING} from './pageTransition';
 import {topOf} from './footerReveal';
 import './glass-hover.css';
 
-const TITLES = '.work-design-title, .work-design-count, .process-title, .site-footer-slogan, .site-footer-name, .about-lead';
+const TITLES = '.work-design-title, .work-design-count, .process-title, .site-footer-slogan, .about-lead';
 const LETTERS = '.soft-grain';
 const COVERS = 'dialog, aside, .glass-settings';   // over these the page below stays as it is
 const IN = 10, OUT = 5;      // speed of a letter: about .3s in, .6s out
