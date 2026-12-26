@@ -8,7 +8,7 @@ import {usePage} from './pageTransition';
 const STORAGE_KEY = 'portfolio-language';
 
 /* When the work as a designer began: the years on the About page count up by themselves each time this month comes round.
-   The CVs are fixed files and have their own number. */
+   The CV has its own number, in cv/content.js. */
 const WORK_SINCE = {year: 2021, month: 12};
 const fullYears = ({year, month}, now = new Date()) => now.getFullYear() - year - (now.getMonth() + 1 < month ? 1 : 0);
 const YEARS = fullYears(WORK_SINCE);
