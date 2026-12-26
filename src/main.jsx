@@ -15,6 +15,7 @@ import SoundToggle from './SoundToggle';
 import './style.css';
 import MotionPlayground from './MotionPlayground';
 import {attachGlassHover} from './glassHover';
+import {attachGooText} from './gooText';
 import {LanguageProvider, useLanguage} from './i18n';
 import AboutPage from './AboutPage';
 import {loadCollage} from './AboutCollage';
@@ -83,6 +84,7 @@ function CursorLineTrail() {
 function GlassHover() {
   const labelRef = useRef(null);
   useEffect(() => attachGlassHover(labelRef.current), []);
+  useEffect(attachGooText, []);
   return <div ref={labelRef} className="glass-view" aria-hidden="true"/>;
 }
 

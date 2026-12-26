@@ -1,13 +1,15 @@
 import React, {useState} from 'react';
 import {createPortal} from 'react-dom';
-import {GOO, GOO_GROUPS} from './gooSettings';
+import {GOO, GOO_GROUPS, changeGoo, gooSettings} from './gooSettings';
 import './glass-settings.css';
 
 const shown = ({px, s, max}, value) => px ? `${value}px` : s ? `${value.toFixed(2)}s` : `${Math.round(value / max * 100)}%`;
 
-/* The panel that tunes how the name in the footer melts. A tool for the owner, see tuning.js; not translated. While the mouse is on
-   it, the name melts by itself, see gooName.js. */
-export default function GooSettingsPanel({settings, onChange}) {
+/* The panel that tunes how the large titles melt. A tool for the owner, see tuning.js; not translated. While the mouse is on
+   it, the name melts by itself, see gooText.js. */
+export default function GooSettingsPanel() {
+  const [settings, setSettings] = useState(gooSettings);
+  const onChange = next => { setSettings(next); changeGoo(next); };
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
   const change = (k, value) => { onChange({...settings, [k]: value}); setNote(''); };
@@ -22,7 +24,7 @@ export default function GooSettingsPanel({settings, onChange}) {
   };
   return createPortal(<div className="glass-settings goo-settings" data-lenis-prevent>
     {open && <div id="goo-settings-panel" className="glass-settings-panel" role="group" aria-label="Cài đặt chữ dính">
-      <p className="glass-settings-note picture-settings-hint">Khi chuột ở trên bảng này, hiệu ứng tự chạy qua tên để bạn thấy ngay thay đổi.</p>
+      <p className="glass-settings-note picture-settings-hint">Khi chuột ở trên bảng này, hiệu ứng tự chạy qua tên để bạn thấy ngay thay đổi. Các tiêu đề khác dùng cùng số này.</p>
       <label className="glass-settings-check"><input type="checkbox" checked={settings.on} onChange={event => change('on', event.target.checked)}/> Bật hiệu ứng</label>
       {GOO_GROUPS.map(({name, items}) => <fieldset key={name}>
         <legend>{name}</legend>

@@ -1,9 +1,7 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {attachFall} from './footerFall';
 import {attachReveal, shareSeen} from './footerReveal';
-import {attachGooName} from './gooName';
 import GooSettingsPanel from './GooSettingsPanel';
-import {loadGoo, saveGoo} from './gooSettings';
 import {TUNE_PAGE} from './tuning';
 import {SoftText, SoftWordmark} from './SoftTitle';
 import GlassLink from './GlassLink';
@@ -47,13 +45,6 @@ export default function SiteFooter({onAction}) {
     return () => observer.disconnect();
   }, [text]);   // another language has lines of its own
   useLayoutEffect(() => attachReveal(footerRef.current), []);
-  const [goo, setGoo] = useState(loadGoo);
-  const gooRef = useRef(null);
-  useEffect(() => {
-    gooRef.current = attachGooName(signRef.current, goo);
-    return () => gooRef.current.dispose();
-  }, []);
-  useEffect(() => { gooRef.current.set(goo); saveGoo(goo); }, [goo]);
   useEffect(() => attachFall({
     footer: footerRef.current, direct: true,
     onLand: () => setLanded(true), onLeave: () => setLanded(false)
@@ -76,7 +67,7 @@ export default function SiteFooter({onAction}) {
   }, []);
 
   return <footer ref={footerRef} id="contact" className={`viewport site-footer${landed ? ' is-landed' : ''}`} style={{'--slogan-lines': text.slogan.length}} aria-label={text.sections.contact}>
-    {TUNE_PAGE && signSeen && <GooSettingsPanel settings={goo} onChange={setGoo}/>}
+    {TUNE_PAGE && signSeen && <GooSettingsPanel/>}
     <div className="site-footer-middle" aria-hidden="true"/>
     <div className="site-footer-main">
       <div className="site-footer-lead">

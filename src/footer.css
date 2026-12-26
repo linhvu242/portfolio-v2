@@ -79,11 +79,7 @@
    every frame in which the page moves. */
 .site-footer[data-behind] .site-footer-sign{contain:paint;will-change:transform}   /* and while it comes in, only its own part of the screen */
 .site-footer-sign.is-settled :is(.soft-letter,.soft-ink){opacity:1;animation:none}
-.site-footer-sign.is-settled .soft-letter:not(.is-near){mask:none}
-
-/* The name under the mouse, drawn by gooName.js in place of its letters. */
-.site-footer-goo{position:absolute;z-index:1;pointer-events:none;visibility:hidden}
-.site-footer-name.is-goo .soft-wordmark{visibility:hidden}
+.site-footer-sign.is-settled .soft-letter{mask:none}
 
 /* A cube that falls in from the Process section, see footerFall.js. */
 .process-section.has-loose-cube{z-index:1}
