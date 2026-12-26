@@ -1,0 +1,98 @@
+/* Figma section 1184:16296. --u is one pixel of the 607 px design: 1.4 px on a wide screen, 1 pt in the PDF. */
+/* One whole file for each weight, at the optical size of the design (14). A variable font, or one split by language, breaks Vietnamese words apart in the text of the PDF. */
+@font-face{font-family:'Bricolage Grotesque';font-weight:400;font-display:swap;src:url('./fonts/bricolage-grotesque-400.woff2') format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:500;font-display:swap;src:url('./fonts/bricolage-grotesque-500.woff2') format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:600;font-display:swap;src:url('./fonts/bricolage-grotesque-600.woff2') format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:700;font-display:swap;src:url('./fonts/bricolage-grotesque-700.woff2') format('woff2')}
+@font-face{font-family:'Bricolage Grotesque';font-weight:800;font-display:swap;src:url('./fonts/bricolage-grotesque-800.woff2') format('woff2')}
+:root{--u:min(1.4px,calc((100vw - 48px)/607));--ink:#0a0502;--gray:#616166;--accent:#ea6723;--rule:linear-gradient(90deg,rgb(234 103 35/.5),rgb(234 103 35/0));--rule-light:linear-gradient(90deg,rgb(234 103 35/.25),rgb(234 103 35/.05))}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#010101;color:var(--ink);font:400 calc(10*var(--u))/1.5 'Bricolage Grotesque',sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+:is(a,button):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.cv-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:20px;max-width:calc(607*var(--u));height:64px;margin:auto;background:#010101;color:#fff;font-size:15px}
+.cv-bar button{padding:8px 4px;border:0;background:none;color:#8a8a8a;font:inherit;cursor:pointer}
+.cv-bar button[aria-pressed=true]{color:#fff}
+.cv-language{margin-left:auto}
+.cv-download{padding:9px 16px;border-radius:99px;background:#fff;color:#010101;font-weight:600;transition:background .2s}
+@media(hover:hover){.cv-download:hover{background:#ffd9c4}}
+
+.cv-sheet{position:relative;display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:calc(52*var(--u));width:calc(607*var(--u));min-height:calc(983*var(--u));margin:0 auto 48px;padding:calc(22*var(--u)) calc(34*var(--u)) calc(28*var(--u)) calc(32*var(--u));background:#fff}
+.cv-sheet:before{content:'';position:absolute;top:0;bottom:calc(85*var(--u));left:calc(221*var(--u));width:max(1px,var(--u));background:repeating-linear-gradient(#b9b9b9 0 calc(2*var(--u)),transparent 0 calc(4*var(--u)))}
+.cv-main{width:calc(324*var(--u))}
+.cv-side{width:calc(165*var(--u));padding-top:calc(6*var(--u))}
+
+h1{font-size:calc(24*var(--u));font-weight:600;line-height:1.2}
+h2{color:var(--accent);font-size:calc(11*var(--u));font-weight:800;line-height:calc(16*var(--u));text-transform:uppercase}
+h3{font-size:calc(11*var(--u));font-weight:700;line-height:calc(16*var(--u))}
+strong{font-weight:600}
+.cv-link{font-weight:700}
+.cv-link,.cv-web{text-decoration:underline;text-underline-position:from-font}
+ul{list-style:none}
+li{position:relative}
+
+/* The lines between the parts. */
+.cv-headline,.cv-summary,.cv-experience,.cv-experience article+article,.cv-skills,.cv-education{position:relative}
+:is(.cv-headline,.cv-summary,.cv-experience,.cv-experience article+article,.cv-skills,.cv-education):before{content:'';position:absolute;inset:0 0 auto;height:max(1px,var(--u));background:var(--rule-light)}
+:is(.cv-skills,.cv-education):before{right:calc(-16*var(--u));background:var(--rule)}
+
+.cv-headline{margin-top:calc(8*var(--u));padding-top:calc(8*var(--u));font-size:calc(11*var(--u));font-weight:700;line-height:calc(18*var(--u));letter-spacing:-.03em}
+.cv-summary{margin-top:calc(8*var(--u));padding-top:calc(8*var(--u));line-height:calc(16*var(--u))}
+.cv-experience{margin-top:calc(16*var(--u));padding-top:calc(16*var(--u))}
+.cv-experience article{margin-top:calc(8*var(--u))}
+.cv-experience article+article{margin-top:calc(16*var(--u));padding-top:calc(14*var(--u))}
+.cv-role{display:flex;justify-content:space-between;gap:12px;margin-top:calc(2*var(--u));font-weight:500;line-height:1.4}
+.cv-role span+span{flex:none;color:var(--gray)}
+.cv-about{margin-top:calc(2*var(--u));font-size:calc(8*var(--u))}
+.cv-experience ul{margin-top:calc(12*var(--u));letter-spacing:-.01em}
+.cv-experience li{padding-left:calc(12*var(--u))}
+.cv-experience li+li{margin-top:calc(7*var(--u))}
+.cv-experience li:before{content:'';position:absolute;top:calc(6*var(--u));left:calc(1*var(--u));width:calc(3.4*var(--u));height:calc(3.4*var(--u));border-radius:50%;background:currentColor}
+
+.cv-portrait{display:block;width:100%;aspect-ratio:165/205;object-fit:cover}
+.cv-contact{margin-top:calc(16*var(--u));font-weight:500}
+.cv-contact li{display:flex;gap:calc(8*var(--u))}
+.cv-contact li+li{margin-top:calc(8*var(--u))}
+.cv-contact img{flex:none;width:calc(16*var(--u));height:calc(16*var(--u))}
+.cv-contact a{min-width:0;overflow-wrap:anywhere}
+.cv-skills{margin-top:calc(14*var(--u));padding-top:calc(14*var(--u))}
+.cv-side li{padding-left:calc(15*var(--u));line-height:1.4}
+.cv-side .cv-contact li{padding:0;line-height:1.5}
+.cv-side :is(.cv-skills,.cv-education) li:before{content:'';position:absolute;top:calc(6*var(--u));left:calc(6*var(--u));width:calc(2*var(--u));height:calc(2*var(--u));border-radius:50%;background:currentColor}
+.cv-skills ul{margin-top:calc(8*var(--u))}
+.cv-skills li+li{margin-top:calc(4*var(--u))}
+.cv-skills ul+h2{margin-top:calc(12*var(--u))}
+.cv-education{margin-top:calc(16*var(--u));padding-top:calc(16*var(--u))}
+.cv-education article{margin-top:calc(9*var(--u));color:var(--gray);line-height:1.4}
+.cv-education :is(h3,p){padding-left:calc(8*var(--u))}
+.cv-education h3{color:var(--ink)}
+.cv-education li{margin-top:calc(4*var(--u));font-weight:500}
+
+/* A phone: one column, first who, then how to reach, then the work. The type keeps a size that is read without zooming. */
+@media screen and (max-width:760px){
+  :root{--u:1.5px}
+  .cv-bar{height:56px;padding:0 20px}
+  .cv-sheet{display:flex;flex-direction:column;justify-content:flex-start;gap:0;width:auto;min-height:0;margin:0;padding:28px 20px 40px}
+  .cv-sheet:before{display:none}
+  .cv-main,.cv-side{display:contents}
+  .cv-person{order:1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px;margin-top:24px}
+  .cv-portrait{width:112px}
+  .cv-contact{flex:1 1 200px;margin:0}
+  .cv-experience{order:2}
+  .cv-skills{order:3;margin-top:28px}
+  .cv-education{order:4}
+  .cv-about{font-size:13px}
+  :is(.cv-skills,.cv-education):before{right:0}
+}
+
+/* The PDF: the sheet alone, at the size of the design. scripts/cv-pdf.mjs makes it from this page. */
+@media print{
+  :root{--u:1pt}
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cv-bar{display:none}
+  .cv-sheet{margin:0}
+  .cv-experience li,.cv-education article{break-inside:avoid}
+}

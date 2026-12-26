@@ -29,3 +29,7 @@ Hero Selection uses real HTML text, CSS and Tailwind. Google Sans Flex is bundle
 ## Smooth scrolling
 
 Lenis is initialized in `src/usePortfolioScroll.js` with anchor navigation and proximity section snapping through `lenis/snap`. Reduced-motion preferences are respected. Dialogs retain native scrolling.
+
+## CV
+
+The CV is a page of its own at `/cv` (`/cv?lang=vi` for Vietnamese). Its words are in `src/cv/content.js`; edit that file and deploy. `npm run build` then prints the page to `/cv/Linh-Vu-CV-EN.pdf` and `/cv/Linh-Vu-CV-VN.pdf` (`scripts/cv-pdf.mjs`), so the addresses never change and the download always matches the page. Outside Vercel the build needs Google Chrome, or its path in `PUPPETEER_EXECUTABLE_PATH`.
