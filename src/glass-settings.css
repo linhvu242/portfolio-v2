@@ -53,3 +53,8 @@
 .picture-settings .glass-settings-panel { max-height: min(calc(100vh - 170px), 640px); }
 .picture-settings-hint { margin: 0 0 12px; }
 .picture-settings input:disabled { opacity: .35; }
+
+/* The panel for the name in the footer: over that name, which stays in view. */
+.goo-settings { bottom: min(26.5vw, 45vh); }
+.goo-settings .glass-settings-panel { max-height: calc(100vh - min(26.5vw, 45vh) - 70px); }
+.goo-settings input:disabled { opacity: .35; }

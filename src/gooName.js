@@ -5,15 +5,11 @@
  * The letters are kept as a map of distances to their outline (made once, in px of the 1440 px design). Moving that
  * outline outwards makes them swell; a softened copy of the map rounds the corners and pulls a neck between two
  * letters. At rest the page shows its own sharp letters and nothing is drawn here.
+ * How much and how fast is in gooSettings.js.
  * Mouse only: touch and reduced motion get the plain name.
  */
 import {PAGE_LEAVING} from './pageTransition';
 
-const REACH = 165;           // how far from the mouse the letters swell, all in px of the design
-const GROW = 27;             // by how much, at the mouse
-const MELT = 13;             // how round the corners and necks get
-const HEAD = 7, TAIL = 2.2;  // speed at which the swelling follows the mouse, and its trail behind it
-const IN = 4.5, OUT = 2.4;   // speed at which it swells and settles
 const PAD = 60;              // room around the name
 const WIDE = 2048;           // px of the map
 
@@ -25,16 +21,18 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D uMap;   // r: distance to the outline, inside negative; g: the same, softened
 uniform vec2 uSize, uHead, uTail;
-uniform float uOn;
+uniform float uOn, uGrow, uReach, uWobble, uTime;
 in vec2 vUv; out vec4 ink;
 void main() {
   vec2 at = vUv * uSize, way = uHead - uTail;
   float along = clamp(dot(at - uTail, way) / max(dot(way, way), 1e-3), 0., 1.);
-  float thin = (1. - along) * min(length(way) / ${(2 * REACH).toFixed(1)}, 1.);   // the trail, the longer the thinner at its end
-  float away = length(at - mix(uTail, uHead, along)) / (${REACH.toFixed(1)} * (1. - .4 * thin));
+  float thin = (1. - along) * min(length(way) / (2. * uReach), 1.);   // the trail, the longer the thinner at its end
+  float away = length(at - mix(uTail, uHead, along)) / (uReach * (1. - .4 * thin));
+  vec2 w = at / 90.;
+  away *= 1. + uWobble * .45 * (sin(w.x * 1.7 + uTime * 1.3 + sin(w.y * 1.3 - uTime * .7)) + sin(w.y * 2.1 - uTime * 1.1 + w.x)) * .5;   // flows by itself
   float near = uOn * exp(-2.6 * away * away) * (1. - .3 * thin);
   vec2 far = texture(uMap, vUv).rg;
-  float edge = mix(far.r, far.g, smoothstep(0., .3, near)) - ${GROW.toFixed(1)} * near;
+  float edge = mix(far.r, far.g, smoothstep(0., .3, near)) - uGrow * near;
   ink = vec4(clamp(.5 - edge / max(fwidth(edge), 1e-4), 0., 1.));
 }`;
 
@@ -86,8 +84,8 @@ function soften(map, wide, high, radius) {
   return from;
 }
 
-/** The letters of `name` as {map, wide, high, size}; size is that of the map in px of the design. */
-function drawMap(name, unit) {
+/** The letters of `name` as {map, wide, high, size, soften}; size is that of the map in px of the design, soften(melt) works out its softened half again. */
+function drawMap(name, unit, melt) {
   const box = name.getBoundingClientRect(), size = [box.width / unit + 2 * PAD, box.height / unit + 2 * PAD];
   const zoom = WIDE / size[0], wide = WIDE, high = Math.ceil(size[1] * zoom);
   size[1] = high / zoom;
@@ -101,13 +99,17 @@ function drawMap(name, unit) {
     ctx.fill(new Path2D(svg.querySelector('path').getAttribute('d')));
   });
   const sharp = distances(ctx.getImageData(0, 0, wide, high).data, wide, high);
-  const soft = soften(sharp, wide, high, Math.round(MELT * zoom));
   const map = new Float32Array(wide * high * 2);
-  for (let i = 0; i < sharp.length; i++) { map[i * 2] = sharp[i] / zoom; map[i * 2 + 1] = soft[i] / zoom; }
-  return {map, wide, high, size};
+  sharp.forEach((d, i) => { map[i * 2] = d / zoom; });
+  const melted = {map, wide, high, size, soften(radius) {
+    soften(sharp, wide, high, Math.round(radius * zoom)).forEach((d, i) => { map[i * 2 + 1] = d / zoom; });
+  }};
+  melted.soften(melt);
+  return melted;
 }
 
-function createPainter(canvas, {map, wide, high, size}) {
+function createPainter(canvas, letters) {
+  const {map, wide, high, size} = letters;
   const gl = canvas.getContext('webgl2', {alpha: true, antialias: false});
   if (!gl) return null;
   const program = gl.createProgram();
@@ -126,27 +128,29 @@ function createPainter(canvas, {map, wide, high, size}) {
   gl.enableVertexAttribArray(at);
   gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, wide, high, 0, gl.RG, gl.FLOAT, map);
+  const load = () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, wide, high, 0, gl.RG, gl.FLOAT, map);
+  load();
   [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]
     .forEach(([key, value]) => gl.texParameteri(gl.TEXTURE_2D, key, value));
-  const place = Object.fromEntries(['uSize', 'uHead', 'uTail', 'uOn'].map(key => [key, gl.getUniformLocation(program, key)]));
+  const place = Object.fromEntries(['uSize', 'uHead', 'uTail', 'uOn', 'uGrow', 'uReach', 'uWobble', 'uTime'].map(key => [key, gl.getUniformLocation(program, key)]));
   gl.uniform2f(place.uSize, ...size);
   return {
     size,
     get lost() { return gl.isContextLost(); },
-    draw(head, tail, on) {
+    melt(radius) { letters.soften(radius); load(); },
+    draw(head, tail, on, {grow, reach, wobble}, time) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(place.uHead, head.x, head.y);
       gl.uniform2f(place.uTail, tail.x, tail.y);
-      gl.uniform1f(place.uOn, on);
+      Object.entries({uOn: on, uGrow: grow, uReach: reach, uWobble: wobble, uTime: time}).forEach(([key, value]) => gl.uniform1f(place[key], value));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
     dispose() { gl.getExtension('WEBGL_lose_context')?.loseContext(); }
   };
 }
 
-/** `sign` holds the name and gets `is-settled` once its letters have come in. Returns the clean-up. */
-export function attachGooName(sign) {
+/** `sign` holds the name and gets `is-settled` once its letters have come in. Returns {set, dispose}; set takes other settings. */
+export function attachGooName(sign, first) {
   const footer = sign.closest('footer'), name = sign.querySelector('.site-footer-name');
   const able = window.matchMedia('(hover: hover) and (pointer: fine)');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -155,13 +159,15 @@ export function attachGooName(sign) {
   canvas.setAttribute('aria-hidden', 'true');
   footer.append(canvas);   // not in the sign, which cuts off what swells past it
 
-  const mouse = {x: 0, y: 0, inside: false}, head = {x: 0, y: 0}, tail = {x: 0, y: 0};
-  let painter, on = 0, frame = 0, last = 0, scrolled = false;
+  const mouse = {x: 0, y: 0, inside: false, tuning: false}, head = {x: 0, y: 0}, tail = {x: 0, y: 0};
+  let settings = first, melt = first.melt, painter, on = 0, time = 0, frame = 0, last = 0, scrolled = false;
 
   const show = shown => { name.classList.toggle('is-goo', shown); canvas.style.visibility = shown ? 'visible' : 'hidden'; };
   const aim = target => {
+    mouse.tuning = Boolean(settings.on && sign.classList.contains('is-settled') && target?.closest?.('.goo-settings:has(.glass-settings-panel)'));
+    if (mouse.tuning) { mouse.inside = true; return; }   // it runs over the name by itself
     const box = name.getBoundingClientRect(), room = 40 * innerWidth / 1440;
-    mouse.inside = target instanceof Element && footer.contains(target) && !footer.closest('[inert]') && sign.classList.contains('is-settled')
+    mouse.inside = settings.on && target instanceof Element && footer.contains(target) && !footer.closest('[inert]') && sign.classList.contains('is-settled')
       && mouse.x > box.left - room && mouse.x < box.right + room && mouse.y > box.top - room && mouse.y < box.bottom + room;
   };
 
@@ -172,17 +178,21 @@ export function attachGooName(sign) {
     if (scrolled) { scrolled = false; aim(document.elementFromPoint(mouse.x, mouse.y)); }
     if (!sign.classList.contains('is-settled')) { mouse.inside = false; on = 0; }   // the letters are coming in again
     const box = name.getBoundingClientRect(), unit = innerWidth / 1440;
-    if (mouse.inside && painter === undefined) painter = createPainter(canvas, drawMap(name, unit));
+    if (mouse.inside && painter === undefined) painter = createPainter(canvas, drawMap(name, unit, melt));
     if (!painter || painter.lost) { on = 0; last = 0; show(false); return; }
+    if (melt !== settings.melt) { melt = settings.melt; painter.melt(melt); }
+    time += delta;
 
     const ease = speed => 1 - Math.exp(-delta * speed);
+    const goal = mouse.tuning
+      ? {x: box.width / unit * (.5 - .5 * Math.cos(time * .8)) + PAD, y: box.height / unit * (.5 + .2 * Math.sin(time * 1.3)) + PAD}
+      : {x: (mouse.x - box.left) / unit + PAD, y: (mouse.y - box.top) / unit + PAD};
     if (mouse.inside) {
-      const goal = {x: (mouse.x - box.left) / unit + PAD, y: (mouse.y - box.top) / unit + PAD};
       if (on < .01) { Object.assign(head, goal); Object.assign(tail, goal); }   // starts where the mouse is
-      head.x += (goal.x - head.x) * ease(HEAD); head.y += (goal.y - head.y) * ease(HEAD);
+      head.x += (goal.x - head.x) * ease(settings.follow); head.y += (goal.y - head.y) * ease(settings.follow);
     }
-    tail.x += (head.x - tail.x) * ease(TAIL); tail.y += (head.y - tail.y) * ease(TAIL);
-    on += ((mouse.inside ? 1 : 0) - on) * ease(mouse.inside ? IN : OUT);
+    tail.x += (head.x - tail.x) * ease(1 / settings.trail); tail.y += (head.y - tail.y) * ease(1 / settings.trail);
+    on += ((mouse.inside ? 1 : 0) - on) * ease(1 / (mouse.inside ? settings.swell : settings.settle));
     if (!mouse.inside && on < .004) { on = 0; last = 0; show(false); return; }
 
     const seat = footer.getBoundingClientRect(), ratio = Math.min(2, devicePixelRatio || 1);
@@ -191,10 +201,10 @@ export function attachGooName(sign) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     Object.assign(canvas.style, {width: `${wide}px`, height: `${high}px`,
       left: `${box.left - seat.left - PAD * unit}px`, top: `${box.top - seat.top - PAD * unit}px`});
-    painter.draw(head, tail, on);
+    painter.draw(head, tail, on, settings, time);
     show(true);
-    const still = mouse.inside && on > .998 && Math.hypot(head.x - tail.x, head.y - tail.y) < .1
-      && Math.hypot((mouse.x - box.left) / unit + PAD - head.x, (mouse.y - box.top) / unit + PAD - head.y) < .1;
+    const still = mouse.inside && !mouse.tuning && !settings.wobble && on > .998 && Math.hypot(head.x - tail.x, head.y - tail.y) < .1
+      && Math.hypot(goal.x - head.x, goal.y - head.y) < .1;
     if (still) last = 0; else wake();
   };
   const wake = () => { if (!frame) frame = requestAnimationFrame(run); };
@@ -214,7 +224,7 @@ export function attachGooName(sign) {
   window.addEventListener('blur', leave);
   window.addEventListener(PAGE_LEAVING, leave);
   document.documentElement.addEventListener('mouseleave', leave);
-  return () => {
+  const dispose = () => {
     cancelAnimationFrame(frame);
     window.removeEventListener('pointermove', move);
     window.removeEventListener('scroll', again);
@@ -225,5 +235,9 @@ export function attachGooName(sign) {
     painter?.dispose();
     canvas.remove();
     name.classList.remove('is-goo');
+  };
+  return {
+    set(next) { settings = next; if (!next.on) mouse.inside = false; scrolled = true; wake(); },   // looks again where the mouse is
+    dispose
   };
 }
