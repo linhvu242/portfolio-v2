@@ -19,6 +19,8 @@ import {LanguageProvider, useLanguage} from './i18n';
 import AboutPage from './AboutPage';
 import {loadCollage} from './AboutCollage';
 import PageCurtain from './PageCurtain';
+import Intro from './Intro';
+import {introRuns} from './intro';
 import TypeSettingsPanel from './TypeSettingsPanel';
 import {TUNE_PAGE, asked} from './tuning';
 import {startType} from './typeSettings';
@@ -167,6 +169,7 @@ function App(){
 /* The two pages. What stays while they change: the music, the cursor and the curtain between them. */
 function Site(){
  const page=usePage();
+ const [intro,setIntro]=useState(introRuns);
  useEffect(()=>{const timer=setTimeout(loadCollage,4000);return ()=>clearTimeout(timer)},[]);
  return <>
    <CursorLineTrail/>
@@ -174,6 +177,7 @@ function Site(){
    <SoundToggle page={page}/>
    {page==='about' ? <AboutPage/> : <App/>}
    <PageCurtain/>
+   {intro&&<Intro onEnd={()=>setIntro(false)}/>}
    {TUNE_PAGE&&<TypeSettingsPanel/>}
  </>;
 }

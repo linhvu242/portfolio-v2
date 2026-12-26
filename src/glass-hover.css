@@ -12,8 +12,12 @@
 .is-viewing .cursor-line-trail{opacity:0}
 .is-viewing .work-design-media{cursor:none}
 
-/* Links and buttons: no line on hover. Reached with the keyboard, a rule opens from the middle so the place is seen. */
+/* Links and buttons: no line on hover, those of a menu fade (below). Reached with the keyboard, a rule opens from the middle so the place is seen. */
 .glass-line{position:relative;display:inline-block}
 .glass-line:after{content:'';position:absolute;left:0;right:0;bottom:-.12em;height:max(1px,.05em);background:currentColor;transform:scaleX(0);transition:transform .6s var(--reveal-ease)}
 .glass-link:focus-visible .glass-line:after{transform:none}
 @media(prefers-reduced-motion:reduce){.glass-line:after{transition:none!important}}
+
+/* The menus of the header and the footer: the word under the mouse fades, and nothing else moves. */
+:is([data-text=menu],[data-text=footer-nav],[data-text=footer-top]) .glass-line{transition:opacity .3s ease}
+@media(hover:hover){:is([data-text=menu],[data-text=footer-nav],[data-text=footer-top]):hover .glass-line{opacity:.45}}
