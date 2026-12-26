@@ -1,0 +1,21 @@
+/* The opening of the site, see intro.js. Sizes are those of the design (1440 x 900, Figma 1301:125); --u is one px of it. */
+.intro{position:fixed;inset:0;z-index:900;overflow:hidden;touch-action:none;--u:min(100vw/1440,100svh/620)}
+.intro-sheet{position:absolute;top:0;left:0;width:100%;height:100vh;height:100svh;background:#010101;color:#fff;will-change:transform;opacity:0;transition:opacity .3s}
+.is-shown .intro-sheet{opacity:1}
+.intro-line{position:absolute;left:calc(24*var(--u));right:calc(24*var(--u));bottom:calc(54*var(--u));height:calc(11*var(--u));background:#343434}
+.intro-bar{height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%}
+.intro-count{--size:calc(256*var(--u));position:absolute;left:calc(26*var(--u));bottom:calc(112*var(--u));display:flex;align-items:flex-start;font:600 var(--size)/1 "Haffer XH","Plus Jakarta Sans Variable",Arial,sans-serif;height:.72em}
+/* The capitals fill the box, whatever the line of the font. Each digit has the width of a 0, so the number does not shake. */
+.intro-count>span{display:block;line-height:.72em}
+.intro-digits>span{display:inline-block;width:.65em;text-align:center}
+.intro-digits>span:first-child:nth-last-child(3){width:.52em;text-align:left}   /* the 1 of 100 stands at the margin */
+.intro-percent{font-size:.4972em;margin-left:.1em}
+@media(max-width:959px){
+  .intro{--u:1px}
+  .intro-line{left:16px;right:16px;bottom:calc(40px + env(safe-area-inset-bottom));height:6px}
+  .intro-count{--size:min(36vw,30svh);left:14px;bottom:calc(72px + env(safe-area-inset-bottom))}
+}
+/* The title is pulled up finished, the rest of the Hero comes in once it is there. */
+.has-intro .hero-title-svg .soft-ink{opacity:1;animation:none}
+.has-intro .hero-title-svg .soft-letter{animation:none}
+.is-intro :is(.sound-toggle,.glass-settings,.type-settings,.picture-settings){visibility:hidden}

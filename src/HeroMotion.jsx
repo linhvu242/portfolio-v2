@@ -6,6 +6,7 @@ import {TUNE_PAGE} from './tuning';
 import {createClock, loadSettings, saveSettings} from './morphClock';
 import {MORPH_DEFAULTS, MORPH_SCHEMA, phasesOf} from './morphTimeline';
 import {holdCurtain, isInDark} from './pageTransition';
+import {setGlassReady, whenHeroLands} from './intro';
 import './glass-settings.css';
 
 /* The centrepiece of the Hero: mercury that becomes a glass cube, and the panel that tunes it. */
@@ -19,8 +20,12 @@ export default function HeroMotion() {
 
   const [letCurtainGo] = useState(holdCurtain);
   // The glass is ready. Behind the curtain between the pages it starts as the finished cube.
+  // During the intro of the site it waits until the Hero has been pulled into place.
+  const callOff = useRef(() => {});
+  useEffect(() => () => callOff.current(), []);
   const begin = finished => {
-    clock.set({...finished && {t: phasesOf(live.current).idle}, playing: true});
+    setGlassReady();
+    callOff.current = whenHeroLands(() => clock.set({...finished && {t: phasesOf(live.current).idle}, playing: true}));
     letCurtainGo();
   };
 
