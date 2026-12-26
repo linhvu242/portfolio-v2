@@ -34,6 +34,7 @@ export default function ProcessGlass({step, onFail, streak = 0, light}) {
     const lean = {x: 0, y: 0, toX: 0, toY: 0};
     const glow = {x: 0, y: 0, on: 0};   // where the mouse holds its light
     let frame = 0, last = 0, visible = false, ready = false, disposed = false;
+    const gone = host.closest('.process-section');   // it may have melted on its way up, see footerReveal.js
     let quality = 1, slow = 0, quick = 0, drops = 0;
 
     const resize = () => {
@@ -53,7 +54,7 @@ export default function ProcessGlass({step, onFail, streak = 0, light}) {
     const render = now => {
       frame = 0;
       if (!visible || !ready || disposed) return;
-      if (isStill()) { last = 0; wake(); return; }
+      if (isStill() || gone?.hasAttribute('data-melted')) { last = 0; wake(); return; }
       const real = last ? (now - last) / 1000 : 1 / 60;
       const delta = Math.min(real, 0.05);
       last = now;

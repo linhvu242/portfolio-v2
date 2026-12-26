@@ -50,7 +50,7 @@ export default function SiteFooter({onAction}) {
   useEffect(() => {
     const look = () => {
       const share = shareSeen(signRef.current, footerRef.current);
-      if (share >= (footerRef.current.hasAttribute('data-behind') ? 0.5 : 0.3)) setSignSeen(true);   // the edge of the curtain is soft
+      if (share >= 0.3) setSignSeen(true);
       else if (!share) setSignSeen(false);
     };
     const sizes = new ResizeObserver(look);

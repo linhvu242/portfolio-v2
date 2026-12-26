@@ -170,7 +170,7 @@ export default function ProcessSection() {
     };
     const render = now => {
       frame = 0;
-      if (isStill()) { last = 0; wake(); return; }
+      if (isStill() || melted()) { last = 0; if (visible) wake(); return; }
       const delta = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       clock += delta;
@@ -250,6 +250,7 @@ export default function ProcessSection() {
       if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || typed !== goal || (orbit && typed === 1 && stood < PAUSE) || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
       else last = 0;
     };
+    const melted = () => track.parentElement.hasAttribute('data-melted');   // on its way up, see footerReveal.js
     const wake = () => { if (!frame) frame = requestAnimationFrame(render); };
     const onScroll = () => { read(); if (visible) wake(); };
     const resize = () => {

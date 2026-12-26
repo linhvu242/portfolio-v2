@@ -1,18 +1,14 @@
 .process-section{position:relative;z-index:1;background:#010101;color:#fff;font-family:var(--font-body)}
-/* As it goes up over the footer all of it, the picture too, fades into the dark from its lower edge upwards: the dark comes up over the stage
-   faster than the stage itself goes, soft over 90 of a hundred screens and whole below that. */
+/* As it goes up all of it, the picture too, melts into the dark through a gradient 90 of a hundred screens high, which comes up over the
+   stage from its lower edge, faster than the stage itself goes. Once nothing is left the footer comes in, see footerReveal.js. */
 @property --veil{syntax:'<number>';inherits:false;initial-value:0}
-.process-stage:after{--veil:inherit;content:'';position:absolute;z-index:3;inset:100% 0 auto;height:190vh;height:190svh;pointer-events:none;transform:translateY(calc(var(--veil)*-100%));background:linear-gradient(rgb(1 1 1/0) 0%,rgb(1 1 1/0.043) 5.9%,rgb(1 1 1/0.156) 11.8%,rgb(1 1 1/0.316) 17.8%,rgb(1 1 1/0.500) 23.7%,rgb(1 1 1/0.684) 29.6%,rgb(1 1 1/0.844) 35.5%,rgb(1 1 1/0.957) 41.4%,rgb(1 1 1/1) 47.4%)}
-/* Under that edge the footer comes out of the dark, the softer the more it is up, until this gives way at the top of the screen. */
-@property --fade{syntax:'<number>';inherits:false;initial-value:0}
-.process-section:after{--fade:inherit;content:'';position:absolute;inset:100% 0 auto;height:20vh;height:20svh;pointer-events:none;transform-origin:top;transform:scaleY(var(--fade));background:linear-gradient(rgb(1 1 1/1) 0%,rgb(1 1 1/0.957) 12.5%,rgb(1 1 1/0.844) 25%,rgb(1 1 1/0.684) 37.5%,rgb(1 1 1/0.500) 50%,rgb(1 1 1/0.316) 62.5%,rgb(1 1 1/0.156) 75%,rgb(1 1 1/0.043) 87.5%,rgb(1 1 1/0) 100%)}
+.process-stage:after{--veil:inherit;content:'';position:absolute;z-index:3;inset:100% 0 auto;height:200svh;pointer-events:none;transform:translateY(calc(var(--veil)*-135svh));background:linear-gradient(rgb(1 1 1/0) 0svh,rgb(1 1 1/0.043) 11.25svh,rgb(1 1 1/0.156) 22.5svh,rgb(1 1 1/0.316) 33.75svh,rgb(1 1 1/0.500) 45svh,rgb(1 1 1/0.684) 56.25svh,rgb(1 1 1/0.844) 67.5svh,rgb(1 1 1/0.957) 78.75svh,rgb(1 1 1/1) 90svh)}
 @supports(animation-timeline:view()){
   .process-section{view-timeline:--process}
-  .process-stage:after{animation:process-veil linear both;animation-timeline:--process;animation-range:exit calc(100% - 135svh) exit calc(100% - 15svh)}
-  .process-section:after{animation:process-fade ease-in-out both;animation-timeline:--process;animation-range:exit calc(100% - 135svh) exit 100%}
+  .process-stage:after{animation:process-veil linear both;animation-timeline:--process;animation-range:exit calc(100% - 135svh) exit calc(100% - 45svh)}
 }
-@keyframes process-veil{from{transform:none}to{transform:translateY(-100%)}}
-@keyframes process-fade{0%,100%{transform:scaleY(0)}60%,75%{transform:none}}
+@keyframes process-veil{from{transform:none}to{transform:translateY(-135svh)}}
+.process-section[data-melted]{visibility:hidden}
 .process-track{position:relative;height:calc(var(--length)*100vh);height:calc(var(--length)*100svh)}
 .process-stage{--glass:0;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .process-curtain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

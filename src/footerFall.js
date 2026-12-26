@@ -9,7 +9,6 @@ import {topOf} from './footerReveal';
 
 const LET_GO = 0.6, TAKE_BACK = 0.35;   // how much of the screen the footer covers when it falls / goes back
 const EARLY = 0.2, BACK = 0.08;        // the same where no cube has to fall and nothing should be waited for
-const BEHIND = -0.35, UNSEEN = -0.45;    // and where it lies behind the Process section: there before that goes up, so nothing starts meanwhile
 const FALL = 0.72, LIFT = 0.55;         // seconds
 const PATIENCE = 1500;                  // ms to wait for a cube that is still loading
 const CUBE_WIDE = 0.51, CUBE_HIGH = 0.692;   // the cube within its canvas
@@ -26,6 +25,7 @@ export function attachFall({footer, slot, direct, onLand, onLeave}) {
   const dial = section?.querySelector('.process-dial');
   const cube = section?.querySelector('.process-object');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const letGo = direct ? EARLY : LET_GO, takeBack = direct ? BACK : TAKE_BACK;
   let state = 'home';        // home, waiting, falling, resting, lifting
   let frame = 0, since = 0, from = 0, way = 0;   // way: 0 = in the circle, 1 = in the footer
   let landed = false;
@@ -88,8 +88,7 @@ export function attachFall({footer, slot, direct, onLand, onLeave}) {
   const wake = () => { if (!frame) frame = requestAnimationFrame(run); };
 
   const check = () => {
-    const seen = (window.innerHeight - topOf(footer)) / window.innerHeight, behind = footer.hasAttribute('data-behind');
-    const letGo = behind ? BEHIND : direct ? EARLY : LET_GO, takeBack = behind ? UNSEEN : direct ? BACK : TAKE_BACK;
+    const seen = (window.innerHeight - topOf(footer)) / window.innerHeight;
     const now = performance.now();
     if (reduced.matches) {
       if (state !== 'home') goHome();
