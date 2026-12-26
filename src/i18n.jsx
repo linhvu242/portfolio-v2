@@ -18,7 +18,7 @@ const TEXT = {
     pageTitle: 'Lingg Vu — Product Designer',
     pageDescription: 'Lingg Vu — Product Designer. Selected work and design process.',
     hero: {   // the others as in figma-text.json; the lines of this one hold from the width of the design up, see hero.css
-      '789:1227': {text: 'Product designer with 5 years\nof experience. I turn complex workflows\ninto clear, intuitive digital experiences.'}
+      '789:1227': {text: 'Product designer with 5 years of\nexperience. I turn complex workflows into clear,\nintuitive digital experiences.'}
     },
     portrait: 'Portrait of Lingg Vu',
     sections: {top: 'Hero', work: 'Selected works', process: 'Process', contact: 'Contact', footer: 'Footer'},
@@ -50,7 +50,7 @@ const TEXT = {
     language: 'Language',
     sound: 'Sound',
     soundWaits: 'Click for sound',
-    nav: {menu: 'Menu', label: 'Main', home: 'Home', about: 'About', work: 'Works', process: 'Process', contact: 'Contact'},
+    nav: {menu: 'Menu', label: 'Main', home: 'Home', about: 'About', work: 'Work', process: 'Process', contact: 'Contact'},
     about: {
       pageTitle: 'About — Lingg Vu',
       intro: `I’m Linh Vu, born in 1999 and based in Hanoi, Vietnam. A product designer with ${YEARS} years in e-commerce, fintech and B2B operations software, I make complex workflows simple and use AI to optimize how I work.`,

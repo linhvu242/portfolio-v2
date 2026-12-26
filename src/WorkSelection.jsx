@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {SoftText} from './SoftTitle';
+import {SoftText, SoftWordmark} from './SoftTitle';
 import Ripple from './Ripple';
 import PictureSettingsPanel from './PictureSettingsPanel';
 import {loadPictures, savePictures, styleView} from './pictureSettings';
@@ -25,7 +25,7 @@ export const projects = [{
   number:'03', total:'04'
 }, {
   title:'Mandala PMS',
-  tags:['Product Design','Web Dashboard'], image:'/figma/mandala.webp', width:1842, height:1308,
+  tags:['Product Design','Web Dashboard'], image:'/figma/works-mandala.webp', width:1152, height:864,
   number:'04', total:'04'
 }];
 
@@ -49,9 +49,9 @@ export function WorkProject({onAction, index=0}) {
 
 /* The pictures as they stand in the design: two large ones, then three of different widths. Each is one of `projects`; the
    two with the sharpest pictures are the large ones.
-   The last place waits for its project: until then it shows the first one, as the design does. `tags`: only these there. */
+   The last place waits for its project: until then it shows Lotus Expert, as the design does. `tags`: only these there. */
 const ROWS = [
-  [{id: 0}, {id: 3}],
+  [{id: 3}, {id: 0}],
   [{id: 1}, {id: 2}, {id: 0, tags: ['Case Study']}]
 ];
 const COUNT = `(0${ROWS.flat().length})`;
@@ -62,6 +62,7 @@ const COUNT_TIME=1.4;    // seconds
 
 export default function WorkSelection({scale,onAction}) {
   const {text}=useLanguage();
+  const drawn=text.works==='Works';   // the typeface of the design for it (HW Animo) is there as a drawing of this word only
   const root=useRef(null), title=useRef(null), count=useRef(null);
   const [settings,setSettings]=useState(loadPictures);
   const settingsRef=useRef(settings);
@@ -103,10 +104,9 @@ export default function WorkSelection({scale,onAction}) {
     {TUNE_PAGE&&visible&&<PictureSettingsPanel settings={settings} onChange={setSettings}/>}
     <div className="work-design-head">
       <div className="work-design-line">
-        <h2 ref={title} data-text="work-title" className="work-design-title is-soft-scrubbed" aria-label={text.works}><SoftText key={text.works} text={text.works}/></h2>
+        <h2 ref={title} data-text="work-title" className={`work-design-title is-soft-scrubbed${drawn ? ' is-drawn' : ''}`} aria-label={text.works}>{drawn ? <SoftWordmark name="works"/> : <SoftText key={text.works} text={text.works}/>}</h2>
         <p ref={count} data-text="work-count" className="work-design-count is-soft-scrubbed"><span className="sr-only">{COUNT}</span><SoftText text={COUNT}/></p>
       </div>
-      <div className="work-design-heads"><p data-text="work-mark" className="work-design-index">[B]</p></div>
     </div>
     <div className="work-design-grid">
       {ROWS.map((row,line)=><div key={line} className="work-design-band">
