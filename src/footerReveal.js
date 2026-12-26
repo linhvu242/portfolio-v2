@@ -41,6 +41,7 @@ export function attachReveal(footer) {
     const more = reduced.matches || way <= 0 || way >= LIFT ? 0 : Math.min(way, LIFT - way) ** 2 / (2 * LIFT);
     const fade = Math.max(0, Math.min(1, way / 0.81, (1 + LIFT / 2 - way) / 0.34));
     curtain.style.setProperty('--fade', (fade * fade * (3 - 2 * fade)).toFixed(3));   // process-fade in process.css
+    curtain.querySelector('.process-stage').style.setProperty('--veil', Math.max(0, Math.min(1, way / 1.2)).toFixed(3));   // and process-veil
     curtain.style.translate = more ? `0 ${(-more * height).toFixed(1)}px` : '';
   };
   const check = () => {
