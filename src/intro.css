@@ -6,7 +6,7 @@
 .intro-bar{height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%}
 .intro-count{--size:calc(256*var(--u));position:absolute;left:calc(26*var(--u));bottom:calc(112*var(--u));display:flex;align-items:flex-start;font:600 var(--size)/1 "Haffer XH","Plus Jakarta Sans Variable",Arial,sans-serif;height:.72em}
 /* The capitals fill the box, whatever the line of the font. Each digit has the width of a 0, so the number does not shake. */
-.intro-count>span{display:block;line-height:.72em}
+.intro-count>span{display:block;position:relative;top:.076em;line-height:.72em}
 .intro-digits>span{display:inline-block;width:.65em;text-align:center}
 .intro-digits>span:first-child:nth-last-child(3){width:.52em;text-align:left}   /* the 1 of 100 stands at the margin */
 .intro-percent{font-size:.4972em;margin-left:.1em}
