@@ -2,11 +2,11 @@ import React, {useEffect, useRef} from 'react';
 import {createCount, heroLands, introEnds} from './intro';
 import './intro.css';
 
-const REST = 200;          // ms on 100 before the last pull
-const PULL = 1100;         // ms of that pull
-const LANDS = .78;         // the part of it after which the Hero begins to play
+const PULL = .95;          // seconds from 100 until the Hero is in place
+const LANDS = .88;         // the part of it after which the Hero begins to play
 const SCROLL_KEYS = new Set([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End']);
-const ease = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+/* From 0 to 1 while x does, leaving with the speed it is given and coming to rest softly: no jolt on either side. */
+const glide = (x, speed) => speed * x + (10 - 6 * speed) * x ** 3 + (8 * speed - 15) * x ** 4 + (6 - 3 * speed) * x ** 5;
 
 /* The opening of the site, see intro.js. The black sheet with the number and the drawing of the Hero move as one long page. */
 export default function Intro({onEnd}) {
@@ -16,7 +16,7 @@ export default function Intro({onEnd}) {
     const root = rootRef.current, sheet = sheetRef.current, line = countRef.current;
     const main = document.querySelector('main');
     const count = createCount();
-    let frame = 0, last = 0, full = 0, pull = 0, begun = false, height = 1, hold = 0, shown = -1;
+    let frame = 0, last = 0, full = false, pull = 0, push = 0, begun = false, height = 1, hold = 0, shown = -1;
     window.scrollTo(0, 0);
     main.inert = true;
 
@@ -48,12 +48,13 @@ export default function Intro({onEnd}) {
         const value = count.step(delta);
         write(value);
         place(hold * value);
-        if (value >= 1) full = now;
+        if (value >= 1) full = true;
       } else {
-        const speed = count.hurried ? 1.6 : 1;
-        if (now - full > REST / speed) pull = Math.min(1, pull + delta * 1000 * speed / PULL);
+        const time = PULL / (count.hurried ? 1.3 : 1);
+        if (!pull) push = Math.min(1.8, hold * count.speed * time / Math.max(1, height - hold));   // the speed it has, over that of the pull
+        pull = Math.min(1, pull + delta / time);
         if (!begun && pull > LANDS) { begun = true; heroLands(); }
-        place(hold + (height - hold) * ease(pull));
+        place(hold + (height - hold) * glide(pull, push));
         if (pull === 1) { onEnd(); return; }
       }
       frame = requestAnimationFrame(loop);

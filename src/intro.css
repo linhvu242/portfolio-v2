@@ -19,3 +19,6 @@
 .has-intro .hero-title-svg .soft-ink{opacity:1;animation:none}
 .has-intro .hero-title-svg .soft-letter{animation:none}
 .is-intro :is(.sound-toggle,.glass-settings,.type-settings,.picture-settings){visibility:hidden}
+/* On the way up the drawing is one picture that only moves. */
+.is-intro .hero-artboard{will-change:translate}
+.is-intro .hero-title-svg .soft-grain{mask-image:none}

@@ -1,10 +1,10 @@
 /*
  * The opening of the site: a number counts to 100 on black, and as it grows the page moves up with it, so the Hero
- * is pulled in from under the lower edge. At 100 it goes the rest of the way into place.
+ * is pulled in from under the lower edge. At 100 it runs on into place without a stop.
  *
  * It plays when the home page is loaded, not on the way back from another page, not for an address with a #section, and
- * not for a visitor who asked for less motion. The count is honest at its end: it waits near 65 until the glass of the
- * Hero is ready to be drawn.
+ * not for a visitor who asked for less motion. The count is honest at its end: it slows down near 65 for as long as the
+ * glass of the Hero is not ready to be drawn.
  */
 const params = new URLSearchParams(window.location.search);
 const arrived = performance.getEntriesByType('navigation')[0]?.type;
@@ -43,29 +43,26 @@ export function introEnds() {
   window.history.scrollRestoration = 'auto';
 }
 
-const TURN = .65;          // where the count slows down and waits for the glass
-const BREATH = .55;        // seconds it stays slow at least
+const TURN = .65;          // near here the count waits, if the glass is not ready yet
+const START = 1.2;         // seconds it stays on 00 at most: getting the glass ready takes whole frames, which would show in the movement
 const PATIENCE = 9;        // seconds, then it goes on without the glass
-const FAST = .62, LAST = .6, SLOW = .07;   // of the count, per second
-const HURRY = 2.5;         // times as fast for a visitor who scrolls or presses
+const PACE = .72;          // of the count, per second
+const HURRY = 2;           // times as fast for a visitor who scrolls or presses
 
-/** The count, from 0 to 1. `step(seconds)` moves it on. */
+/** The count, from 0 to 1. `step(seconds)` moves it on; `speed` is what it has at that moment, per second. */
 export function createCount() {
-  let value = 0, speed = 0, spent = 0, slow = 0;
+  let value = 0, spent = 0;
   return {
     hurried: false,
+    speed: 0,
     step(delta) {
-      const time = delta * (this.hurried ? HURRY : 1);
       spent += delta;
-      const free = (glass || spent > PATIENCE) && (slow > BREATH || this.hurried);
-      let want = FAST;
-      if (free && value > TURN - .1) want = Math.min(LAST, (1 - value) * 5 + .06);
-      else if (value > TURN - .15) {
-        slow += time;
-        want = value < TURN ? Math.max(SLOW, (TURN - value) * 4) : Math.max(0, .85 - value) * .3;
-      }
-      speed += (want - speed) * (1 - Math.exp(-time * 6));
-      value = Math.min(1, value + speed * time);
+      if (!value && !glass && spent < START) return 0;
+      const pace = PACE * (this.hurried ? HURRY : 1);
+      const free = glass || spent > PATIENCE;
+      const want = free ? pace : Math.min(pace, Math.max(0, TURN + .1 - value) * 2.5);
+      this.speed += (want - this.speed) * (1 - Math.exp(-delta * 5));
+      value = Math.min(1, value + this.speed * delta);
       return value;
     }
   };
