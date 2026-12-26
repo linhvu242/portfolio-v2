@@ -142,7 +142,7 @@ function DisplayTitle({layer, compact}) {
   const words = <>
     <img className="hero-title-svg hero-title-source" src={isLingg ? '/figma/hero-lingg.svg' : '/figma/hero-vu.svg'}
       alt="" draggable="false" style={compact ? undefined : bounds}/>
-    <SoftWordmark name={isLingg ? 'lingg' : 'vu'} first={isLingg ? 0 : 5} className="hero-title-svg is-soft-in" style={compact ? undefined : bounds}/>
+    <SoftWordmark name={isLingg ? 'lingg' : 'vu'} className="hero-title-svg" style={compact ? undefined : bounds}/>
   </>;
   return compact ? <div className="hero-title-word" style={bounds}>{words}</div> : words;
 }

@@ -162,13 +162,11 @@ function Row({name, label, here, range: [min, max], step, unit, times = 1, value
 const sizeOf = css => Number((parseFloat(css.fontSize) * (parseFloat(css.getPropertyValue('--board-scale')) || 1)).toFixed(1));
 
 /** Not while it waits to come in, or is gone. */
-const isSeen = text => text.checkVisibility?.({opacityProperty: true, visibilityProperty: true}) !== false && text.querySelector('.process-letter')?.style.opacity !== '0';
+const isSeen = text => text.checkVisibility?.({opacityProperty: true, visibilityProperty: true}) !== false;
 
 const range = document.createRange();
 /** Where the words are; the element itself can be wider. */
 function boxOf(text) {
-  // The letters that come in one by one have wide margins of their own, see .soft-grain.
-  if (text.matches('.soft-wordmark') || text.querySelector('.soft-grain')) return text.getBoundingClientRect();
   range.selectNodeContents(text);
   return range.getBoundingClientRect();
 }

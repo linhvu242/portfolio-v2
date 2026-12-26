@@ -1,17 +1,14 @@
 /*
- * How content comes in, the same for the Hero, Works and the footer (Process has its own opening):
- *   large titles         soft-letter    flat, soft and coloured, then sharp and white (as in Process)
- *   text, small, buttons open-soft      opens from the top, with a soft edge
- *   pictures             open-soft      the same, slower
- *   rules                draw-x/draw-y  drawn from the middle
+ * How content comes in. Titles and text do not: they stand there as they are scrolled to. Only the text of the Hero opens, with the rest of it,
+ * and the titles of Process fade as they take each other's place.
+ *   pictures, text of the Hero   open-soft      opens from the top, with a soft edge
+ *   rules                        draw-x/draw-y  drawn from the middle
  */
 :root{
   --reveal-ease:cubic-bezier(.45,.05,.15,1);
   --reveal-text:1.2s;
   --reveal-image:1.9s;
   --reveal-rule:1.5s;
-  --reveal-turn:1.2s;   /* one letter of a title */
-  --reveal-gap:.1s;     /* from one letter to the next */
 }
 /* Grain sits in the soft edge only: edge x (grain + edge). The mask is gone at the end, so it cuts off
    no descender, underline or focus ring. */
@@ -23,35 +20,11 @@
 @keyframes draw-x{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
 @keyframes draw-y{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
 
-/* The same look over a turn as effect 3 and SPECTRUM in ProcessSection.jsx. */
-@keyframes soft-letter{
-  0%{opacity:0;color:rgb(47 107 255);filter:blur(.2em) brightness(.8);transform:scale(1.8,.1);text-shadow:-.09em 0 .08em rgb(255 74 31),.09em 0 .08em rgb(47 107 255)}
-  25%{opacity:1;color:rgb(200 62 196)}
-  50%{color:rgb(255 74 31)}
-  75%{color:rgb(255 190 96)}
-  100%{opacity:1;color:#fff;filter:blur(0) brightness(1);transform:none;text-shadow:0 0 .08em rgb(255 74 31/0),0 0 .08em rgb(47 107 255/0)}
-}
-/* Grain over a title letter while it is soft; --clear goes from 0 (full grain) to 1 (none). It lies on a
-   box around the letter, so the stretching of the letter does not stretch the grain. The mask ends at that
-   box, so it has room for the blur, taken back by the margin. */
-@property --clear{syntax:'<number>';inherits:false;initial-value:1}
-.soft-grain{mask-image:url(./grain.png),linear-gradient(rgb(0 0 0/var(--clear)) 0 0);mask-size:160px;--room:.8em;box-sizing:content-box;padding:var(--room);margin:calc(-1*var(--room));pointer-events:none}
-@keyframes clear-grain{0%,35%{--clear:0}to{--clear:1}}
-
+/* The letters of a title stand in boxes of their own, so that they can melt under the mouse (gooText.js). */
 .soft-word{display:inline-block;white-space:nowrap}
-.soft-letter{display:inline-block}
-.soft-word .soft-letter{margin-left:calc(var(--kern,0em) - var(--room))}
-.soft-ink{display:inline-block;opacity:0}
+.soft-letter{display:inline-block;pointer-events:none}
+.soft-word .soft-letter{margin-left:var(--kern,0em)}
+.soft-ink{display:inline-block}
 .soft-wordmark{position:relative;display:block;container-type:inline-size;color:#fff}
 .soft-wordmark .soft-letter{position:absolute;top:0;height:100%}
 .soft-wordmark .soft-ink{display:block;width:100%;height:100%;overflow:visible}
-.soft-letter,.soft-ink{animation:0s linear both}
-.is-soft-in :is(.soft-letter,.soft-ink){animation-duration:var(--reveal-turn);animation-delay:calc(var(--soft-wait,0s) + var(--i)*var(--reveal-gap))}
-.is-soft-in .soft-letter,.is-soft-scrubbed .soft-letter{animation-name:clear-grain}
-.is-soft-in .soft-ink,.is-soft-scrubbed .soft-ink{animation-name:soft-letter}
-/* Scrubbed: --sweep is the time within the animation, in seconds, and nothing runs by itself. */
-.is-soft-scrubbed :is(.soft-letter,.soft-ink){animation-duration:1s;animation-play-state:paused;animation-delay:calc((var(--i)*var(--soft-stagger,.1) - var(--sweep,0))*1s)}
-
-@media(prefers-reduced-motion:reduce){
-  .soft-letter,.soft-ink{opacity:1;animation:none!important}
-}

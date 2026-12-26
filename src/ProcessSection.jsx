@@ -40,28 +40,7 @@ const DONE = 10.4;
 /* The circle of the design: 1180 across in a box of 1250, a tick every 5 degrees, a long one every 30. */
 const TICKS = Array.from({length: 72}, (_, i) => ({angle: i * 5, length: i % 6 ? 11 : 30}));
 
-/* The headline: the four effects of codrops/ScrollBlurTypography (MIT), scrubbed by the same scroll as
-   the rest of the opening. Each letter (each word for the fourth) has its turn, in reading order.
-   `from` is how a part looks before its turn; v goes 0 to 1 over the turn. The third is the one in use; ?chu=1, 2 or 4 shows another. */
-const px = (v, most) => `blur(${((1 - v) * most).toFixed(3)}em)`;
-const EFFECTS = {
-  1: {stagger: 0.05, show: v => clamp(v * 4), filter: v => `${px(v, 0.2)} brightness(${0.75 + 0.25 * v})`},
-  2: {stagger: 0.05, show: () => 1, filter: v => `${px(v, 0.2)} brightness(${0.75 + 0.25 * v})`},
-  3: {stagger: 0.05, show: v => clamp(v * 4), filter: v => `${px(v, 0.2)} brightness(${0.8 + 0.2 * v})`,
-      transform: v => `scale(${1 + 0.8 * (1 - v)}, ${1 - 0.9 * (1 - v)})`},
-  4: {stagger: 0.04, words: true, ease: v => Math.sin(v * Math.PI / 2), show: v => v, filter: v => px(v, 0.17),
-      transform: v => `skewX(${-20 * (1 - v)}deg)`}
-};
-/* While a part is still soft it carries the colours the glass splits light into: blue, then magenta,
-   red and amber, and white once it is sharp. The turns overlap, so a spectrum runs along the sweep. */
-const SPECTRUM = [[47, 107, 255], [200, 62, 196], [255, 74, 31], [255, 190, 96], [255, 255, 255]];
-const colour = v => {
-  const at = v * (SPECTRUM.length - 1), i = Math.min(SPECTRUM.length - 2, Math.floor(at));
-  return `rgb(${SPECTRUM[i].map((from, k) => Math.round(mix(from, SPECTRUM[i + 1][k], at - i))).join(' ')})`;
-};
-// The two ends of the spectrum, pulled apart to either side as at the edge of the glass.
-const split = v => `${(-0.09 * (1 - v)).toFixed(3)}em 0 .08em rgb(255 74 31 / ${(1 - v).toFixed(2)}), ${(0.09 * (1 - v)).toFixed(3)}em 0 .08em rgb(47 107 255 / ${(1 - v).toFixed(2)})`;
-const TURN = 0.5;   // length of one turn, next to the stagger between turns (the library's default)
+const FADING = 0.35;   // seconds in which a title fades in or out
 
 const clamp = value => Math.min(1, Math.max(0, value));
 const glide = (time, [start, length]) => { const t = clamp((time - start) / length); return t * t * t * (t * (6 * t - 15) + 10); };
@@ -93,9 +72,9 @@ const LEAVE = ORBIT ? 0.4 : 0;
 // Fast as it starts and slowing to the end, so there is soon room between the edges.
 const spread = time => 1 - (1 - clamp((time - SPREAD[0]) / SPREAD[1])) ** 2;
 
-// A line of text split into words and letters, each with its own turn.
+// A line of text split into words and letters, see gooText.js.
 const Letters = ({line}) => line.split(' ').map((word, w) => <React.Fragment key={w}>
-  <span className="process-word">{[...word].map((letter, i) => <span key={i} className="process-grain soft-grain"><span className="process-letter">{letter}</span></span>)}</span>{' '}
+  <span className="process-word">{[...word].map((letter, i) => <span key={i} className="soft-letter"><span className="soft-ink">{letter}</span></span>)}</span>{' '}
 </React.Fragment>);
 
 export default function ProcessSection() {
@@ -113,45 +92,11 @@ export default function ProcessSection() {
   useEffect(() => {
     const track = trackRef.current, stage = stageRef.current, canvas = canvasRef.current, title = titleRef.current, name = nameRef.current, dial = dialRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const effect = EFFECTS[asked('chu')] || EFFECTS[3];
-    const letters = [...title.querySelectorAll('.process-letter')];
-    if (effect.words) letters.forEach(letter => { letter.style.opacity = 1; });
-    if (effect.words && name) name.querySelectorAll('.process-letter').forEach(letter => { letter.style.opacity = 1; });
-    // Sweeps the effect over one block of text: `come` brings it in, `go` takes it out, both 0 to 1.
-    // With `scattered`, the words take their turns in no order and fade in as they sharpen.
-    const sweeper = (block, scattered) => {
-      const parts = [...block.querySelectorAll(effect.words ? '.process-word' : '.process-letter')], seen = parts.map(() => '');
-      const whole = TURN + effect.stagger * (parts.length - 1);   // the whole sweep
-      let turn = (sweep, i) => clamp((sweep * whole - effect.stagger * i) / TURN);
-      if (scattered) {
-        const words = [...block.querySelectorAll('.process-word')];
-        const chance = i => (Math.sin((i + 1) * 12.9898) * 43758.5453) % 1;
-        const order = words.map((word, i) => i).sort((a, b) => chance(a) - chance(b));
-        // Each turn starts somewhere in the first 0.65 of the sweep and lasts the rest.
-        const starts = parts.map(part => order.indexOf(words.indexOf(part.closest('.process-word'))) / Math.max(1, words.length - 1) * 0.65);
-        turn = (sweep, i) => clamp((sweep - starts[i]) / 0.35);
-      }
-      return (come, go) => parts.forEach((part, i) => {
-        const ease = effect.ease || (v => v);
-        const came = ease(turn(come, i)), left = ease(turn(go, i));
-        const v = Math.round(came * (1 - left) * 100) / 100, opacity = Math.round((scattered ? came : effect.show(came)) * (1 - left) * 100) / 100;
-        const key = `${v} ${opacity}`;
-        if (key === seen[i]) return;
-        seen[i] = key;
-        part.style.opacity = opacity;
-        part.style.filter = v < 1 && opacity > 0 ? effect.filter(v) : 'none';
-        part.style.color = v < 1 ? colour(v) : '';
-        part.style.textShadow = v < 1 && opacity > 0 ? split(v) : 'none';
-        if (!effect.words) part.parentElement.style.setProperty('--clear', clamp((v - 0.35) / 0.65).toFixed(3));   // as clear-grain in reveal.css
-        if (effect.transform) part.style.transform = v < 1 ? effect.transform(v) : 'none';
-      });
-    };
     const set = writer(stage);
-    const headline = sweeper(title, ORBIT), naming = name && sweeper(name);
     const object = dial.querySelector('.process-object');
     const arc = dial.querySelector('.process-arc'), ticks = [...dial.querySelectorAll('.process-tick')];
     const orbit = ORBIT ? createOrbit(stage, dial, title) : null, stopLight = ORBIT ? runLight(stage, dial) : null;
-    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, named = 0, raised = 0, gone = false, breathed = -Infinity, stood = 0, late = false, passed = -Infinity;
+    let curtain = null, frame = 0, visible = false, last = 0, clock = 0, time = -1, want = 0, step = 0, progress = 0, shown = 0, lead = 0, typed = 0, faded = 0, named = 0, raised = 0, gone = false, breathed = -Infinity, stood = 0, late = false, passed = -Infinity;
     let place = {high: 0, base: 0, half: 0, halfTop: 0, size: 0, top: 0, rise: 0, lift: 0, middle: 0, lit: 3};
     try { curtain = createProcessCurtain(canvas, ORBIT); } catch (error) { canvas.hidden = true; }
 
@@ -213,7 +158,7 @@ export default function ProcessSection() {
         ticks.forEach((tick, i) => tick.style.setProperty('--on', clamp((turned - TICKS[i].angle) / 6 + (i ? 0 : 1)).toFixed(3)));
       }
       // The headline shows in the middle, goes to the top to make room, and leaves upwards as the circle comes up.
-      // The letters follow the scroll softly and at a bounded pace, so a notch of the wheel does not throw them in at once.
+      // It follows the scroll softly and at a bounded pace, so a notch of the wheel does not throw it in at once.
       const ease = 1 - Math.exp(-delta * 6), follow = (from, to, most) => Math.abs(to - from) < 0.002 ? to : from + Math.max(-most, Math.min(most, (to - from) * ease));
       const o = s - READ;   // the orbit's own clock
       const past = orbit ? gone : s >= SHOW[0];   // scrolled on past it: catch up
@@ -236,18 +181,21 @@ export default function ProcessSection() {
       // The headline of the orbit comes in slowly by itself: one breath as its first words show, not again while scrolling to and fro.
       if (!orbit) revealed(come - before);
       else if (before === 0 && come > 0 && !past && !still && now - breathed > BREATH * 2000) { breathed = now; revealing(BREATH); }
-      headline(come, go);
+      // It fades as a whole, and is gone before the first title comes back.
+      const full = +(goal > 0 && typed > 0);
+      faded = still ? 1 : follow(faded, full, delta / FADING);
+      if (orbit && !still) faded = Math.min(faded, clamp((s - CLEARED) / (FROM - CLEARED)));
+      title.style.opacity = (faded * (1 - go) * (1 - melt)).toFixed(3);
       // The title follows the scroll at a bounded pace too.
-      if (naming) {
+      if (name) {
         named = follow(named, still ? 0 : glide(t, NAME), delta / 0.5);
-        naming(named, 0);
-        name.style.opacity = (1 - glide(s, UNNAME)).toFixed(3);
+        name.style.opacity = (named * (1 - glide(s, UNNAME))).toFixed(3);
         set('--marks', (still ? 1 : named) * (1 - melt));
       }
       // What has gone up out of the window is not drawn, with some room for the scroll of this very frame.
       const above = (lead - INTRO - HOLD * STEPS - LEAVE) * place.high - 160;
       curtain?.draw({above, line: glide(t, LINE), open, full: spread(s), off, beam: 0, time: still ? 0 : clock, lens});
-      if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || typed !== goal || (orbit && typed === 1 && stood < PAUSE) || raised !== rise || (naming && named !== glide(time, NAME)))) wake();
+      if (visible && !still && (lens?.on > 0 || time !== want || shown !== progress || typed !== goal || (faded !== full && s >= FROM) || (orbit && typed === 1 && stood < PAUSE) || raised !== rise || (name && named !== glide(time, NAME)))) wake();
       else last = 0;
     };
     const melted = () => track.parentElement.hasAttribute('data-melted');   // on its way up, see footerReveal.js

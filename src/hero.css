@@ -125,11 +125,6 @@
   --hero-content-duration:calc(var(--reveal-text)*var(--pace));
 }
 .hero-title-source { visibility:hidden; }
-.hero-title-svg.is-soft-in {
-  --reveal-turn:2.64s;
-  --reveal-gap:.22s;
-  --soft-wait:calc(var(--hero-content-delay) - 1s);
-}
 .hero-content-reveal,
 .hero-copy-reveal,
 .hero-ui-reveal,

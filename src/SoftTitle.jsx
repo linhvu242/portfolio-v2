@@ -2,9 +2,7 @@ import React, {useLayoutEffect, useRef} from 'react';
 import './reveal.css';
 
 /*
- * The large titles outside the Process section. They come in like its headline: each letter starts flat,
- * soft and in the colours of the glass, and ends sharp and white. The movement is the `soft-letter`
- * animation of reveal.css; `.is-soft-in` on a parent plays it, and --sweep scrubs it instead.
+ * The large titles, split into letters that stand where the font would set them. gooText.js melts them under the mouse.
  */
 
 const pen = document.createElement('canvas').getContext('2d');
@@ -38,24 +36,23 @@ function useKerning(text) {
   return words;
 }
 
-/** Text split into letters, the first of which comes in as number `first`. Give the heading around it an aria-label. */
-export function SoftText({text, first = 0}) {
+/** Text split into letters. Give the heading around it an aria-label. */
+export function SoftText({text}) {
   const words = useKerning(text);
-  let index = first;
   return text.split(' ').map((word, w) => <React.Fragment key={w}>
     {w > 0 && ' '}
     <span ref={node => { words.current[w] = node; }} className="soft-word" aria-hidden="true">
-      {[...word].map((letter, i) => <span key={i} className="soft-letter soft-grain" style={{'--i': index++}}><span className="soft-ink">{letter}</span></span>)}
+      {[...word].map((letter, i) => <span key={i} className="soft-letter"><span className="soft-ink">{letter}</span></span>)}
     </span>
   </React.Fragment>);
 }
 
-/** LINGG, VU or Works as drawn in Figma. One svg per letter: Safari has no CSS filter inside an svg. */
-export function SoftWordmark({name, first = 0, className = '', style}) {
+/** LINGG, VU or Works as drawn in Figma. One svg per letter. */
+export function SoftWordmark({name, className = '', style}) {
   const {width, height, letters} = WORDS[name];
   return <span className={`soft-wordmark ${className}`} style={{aspectRatio: `${width} / ${height}`, ...style}} aria-hidden="true">
-    {letters.map(({from, to, d}, i) => <span key={i} className="soft-letter soft-grain"
-      style={{'--i': first + i, fontSize: `${height / width * 100}cqw`, left: `${from / width * 100}%`, width: `${(to - from) / width * 100}%`}}>
+    {letters.map(({from, to, d}, i) => <span key={i} className="soft-letter"
+      style={{fontSize: `${height / width * 100}cqw`, left: `${from / width * 100}%`, width: `${(to - from) / width * 100}%`}}>
       <svg className="soft-ink" preserveAspectRatio="none" viewBox={`${from} 0 ${to - from} ${height}`}><path d={d} fill="currentColor"/></svg>
     </span>)}
   </span>;

@@ -14,7 +14,7 @@ import {gooSettings, onGooChange} from './gooSettings';
 const TITLES = '.work-design-title, .work-design-count, .process-title, .site-footer-slogan, .site-footer-name, .about-lead';
 const NAME = '.site-footer-name';   // the settings are those of its letters; those of smaller titles swell less
 const NAME_CAPITAL = 267;    // height of its letters, px of the 1440 px design
-const INKS = '.soft-grain > *';   // the letters, each in the box of its grain, see reveal.css
+const INKS = '.soft-ink';   // the letters, see SoftTitle.jsx
 const COVERS = 'dialog, aside, .glass-settings';   // over these the page below stays as it is
 const CLOSE = 30;            // px of the design around a title where it already moves
 const EARLY = 320;           // px around a title where its map is made
@@ -29,7 +29,7 @@ void main() {
   gl_Position = vec4(vAt.x / uWindow.x * 2. - 1., 1. - vAt.y / uWindow.y * 2., 0., 1.);
 }`;
 
-// The colours lie in rings around the mouse, the same as SPECTRUM in ProcessSection.jsx.
+// The colours lie in rings around the mouse.
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform sampler2D uMap;   // r: distance to the outline, inside negative; g: the same, softened
@@ -160,13 +160,13 @@ function drawLetters(ctx, inks, box, pad, zoom) {
   return ctx.getImageData(0, 0, picture.width, picture.height);
 }
 
-// A title that is fading belongs to its own animation.
+// A title that is fading is left alone.
 function stands(title) {
   if (getComputedStyle(title).opacity < .99) return false;
   const footer = title.closest('[data-behind]');
   return !footer || title.getBoundingClientRect().top >= topOf(footer);   // not under the Process section
 }
-// So does a letter still coming in, or gone again. The others of its title already melt.
+// So is one of which something is still moving.
 function atRest(ink) {
   const {opacity, filter} = getComputedStyle(ink);
   return ink.isConnected && opacity > .99 && (filter === 'none' || filter.startsWith('blur(0px) brightness(1)'));

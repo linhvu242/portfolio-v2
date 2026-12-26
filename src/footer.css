@@ -1,5 +1,5 @@
 /* Everything comes in twice as fast here as in the other sections (reveal.css). */
-.viewport.site-footer{--reveal-text:.6s;--reveal-rule:.75s;--reveal-turn:.6s;--reveal-gap:.05s}
+.viewport.site-footer{--reveal-rule:.75s}
 /* --u is one pixel of the 1440 px wide design, so the footer scales with the page width like the other sections. It fills one
    screen: a black strip over the first rule (--head), smaller on a low window, and the slogan with the contact takes the height that is
    left. So do the space over and under the name (--air) and that under the last line (--foot), which is never less than 16 px. The page has 100 px between the section before and that rule, the strip included. */
@@ -44,7 +44,7 @@
 
 /* The name between two rules, whose second G ends just before the upright line, and the last line of the page under it. The sound button joins that line, see sound.css. */
 .site-footer-sign{position:relative;padding:var(--air) calc(34.4*var(--u)) var(--air) calc(28.5*var(--u))}
-.site-footer-name{--soft-wait:.3s;display:flex;align-items:center;justify-content:space-between}
+.site-footer-name{display:flex;align-items:center;justify-content:space-between}
 .site-footer-name span:first-child{width:calc(913.582*var(--u))}
 .site-footer-name span:last-child{width:calc(441.592*var(--u))}
 .site-footer-bar{position:relative;display:grid;grid-template-columns:minmax(calc(236*var(--u)),max-content) 1fr auto;align-items:center;padding:calc(17*var(--u)) calc(24*var(--u)) var(--foot);white-space:nowrap}
@@ -56,30 +56,9 @@
 .site-footer-middle{position:absolute;top:0;bottom:0;left:calc(943.5*var(--u));width:1px;background:var(--line);opacity:0;transform:scaleY(0);transform-origin:top}
 .site-footer.is-landed:before,.site-footer.is-landed .site-footer-middle,.site-footer.is-landed .site-footer-side:before,.site-footer-sign.is-drawn:before,.site-footer-sign.is-drawn+.site-footer-bar:before{opacity:1;transform:none;transition:opacity var(--reveal-rule) var(--reveal-ease),transform var(--reveal-rule) var(--reveal-ease)}
 
-/* The small text and the contact come in with the movement of the Hero. */
-.site-footer :is(.site-footer-top>span,.site-footer-top p,.site-footer-top button,.site-footer-touch a,.site-footer-contact>*,.site-footer-bar>*){opacity:0;transition:opacity .25s}
-.site-footer.is-landed :is(.site-footer-top>span,.site-footer-top p,.site-footer-top button,.site-footer-touch a,.site-footer-contact>*,.site-footer-bar>*){opacity:1;transition:none;animation:open-soft var(--reveal-text) var(--reveal-ease) var(--wait,0s) both}
-.site-footer-top button:nth-child(2){--wait:.05s}
-.site-footer-top button:nth-child(3){--wait:.1s}
-.site-footer-side .site-footer-top>*{--wait:.15s}
-/* The button comes once the slogan stands there, whose last letter is number 18. */
-.site-footer.is-landed .site-footer-touch a{--wait:calc(18*var(--reveal-gap) + var(--reveal-turn));animation-duration:.4s;transition:background-color .35s,color .35s}
+.site-footer-touch a{transition:background-color .35s,color .35s}
 .site-footer-touch :is(span,svg){transition:transform .45s var(--reveal-ease),opacity .35s}
-.site-footer-contact>*{--wait:.2s}
-.site-footer .site-footer-contact>:nth-child(n+2){padding-block:.2em;margin-block:-.2em}   /* room for the descenders under the mask */
-.site-footer-contact>:nth-child(2){--wait:.27s}
-.site-footer-contact>:nth-child(3){--wait:.34s}
-.site-footer-bar>*{--wait:.7s}
-
-/* After the Process section the name comes last, when all the rest has begun to show. */
-.process-section+.site-footer .site-footer-name{--soft-wait:1.1s}
-.process-section+.site-footer.is-landed .site-footer-touch a{--wait:.9s}
-
-/* Once the name stands there it is plain letters: an animation that has ended, and the mask of the grain, would be worked out again for
-   every frame in which the page moves. */
-.site-footer[data-behind] .site-footer-sign{contain:paint;will-change:transform}   /* and while it comes in, only its own part of the screen */
-.site-footer-sign.is-settled :is(.soft-letter,.soft-ink){opacity:1;animation:none}
-.site-footer-sign.is-settled .soft-letter{mask:none}
+.site-footer[data-behind] .site-footer-sign{contain:paint;will-change:transform}   /* while it comes in, only its own part of the screen */
 
 /* A cube that falls in from the Process section, see footerFall.js. */
 .process-section.has-loose-cube{z-index:1}
@@ -91,7 +70,6 @@
 @media(max-resolution:1.4dppx){.site-footer-touch a:not(:hover,:focus-visible,:active){border-color:#343434}}
 
 @media(prefers-reduced-motion:reduce){
-  .site-footer :is(.site-footer-top>span,.site-footer-top p,.site-footer-top button,.site-footer-touch a,.site-footer-contact>*,.site-footer-bar>*){opacity:1;transition:none;animation:none!important}
   .site-footer:before,.site-footer-side:before,.site-footer-sign:before,.site-footer-bar:before,.site-footer-middle{opacity:1;transform:none;transition:none!important}
   .site-footer-touch :is(span,svg){transition:none}
 }
