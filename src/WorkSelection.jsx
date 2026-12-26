@@ -76,6 +76,8 @@ export default function WorkSelection({scale,onAction}) {
       const ease=1-Math.exp(-Math.min(.05,(now-stamp)/1000)*3);
       sweep=reduced||sweep<0||Math.abs(want-sweep)<.002?want:sweep+(want-sweep)*ease;
       open=sweep>=(open?.85:.97);
+      if(want>=.2)root.current.classList.add('is-shown');   // the title is well on the screen
+      else if(!want)root.current.classList.remove('is-shown');
       // Then all the projects open at once, also those further down: first the lines, then the pictures, see work.css.
       // Whoever is already scrolling through them does not wait; they close again off screen.
       if(open||rect.top<-.35*window.innerHeight)root.current.classList.add('is-open');

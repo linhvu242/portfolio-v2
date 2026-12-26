@@ -44,10 +44,13 @@ h3.about-entry-role{font-weight:var(--weight-sub)}   /* names stand out from the
 .about-skills{display:grid;gap:var(--near);margin-top:var(--apart)}
 @media(hover:hover){.about-cv:hover{text-underline-offset:.35em}}
 
-/* The text stands there; the bar opens, and the rules between the sections are drawn as they are reached. */
+/* Comes in with the movements of the Hero, one after the other from the top down; AboutPage.jsx sets --wait. */
+.about-lead{--title-wait:.5s;animation:fade-title var(--reveal-title) ease var(--title-wait) both}
 .about-bar>:not(nav),.about-bar nav>*{animation:open-soft var(--reveal-text) var(--reveal-ease) .2s both}
-.about-text .is-in:before{animation:draw-x .85s var(--reveal-ease) both}
-@media(prefers-reduced-motion:reduce){.about-bar:before,.about-bar:after,.about-bar>:not(nav),.about-bar nav>*,.about-text section+section:before{opacity:1;animation:none!important}.about-cv{transition:none}}
+.about-item{opacity:0}
+.is-in .about-item{animation:open-soft var(--reveal-text) var(--reveal-ease) var(--wait,0s) both}
+.about-text .is-in:before{animation:draw-x .85s var(--reveal-ease) var(--wait,0s) both}
+@media(prefers-reduced-motion:reduce){.about-bar:before,.about-bar:after,.about-bar>:not(nav),.about-bar nav>*,.about-text section+section:before,.about-lead,.about-item{opacity:1;animation:none!important}.about-cv{transition:none}}
 
 @media(min-width:960px){
   .about-bar{font-size:var(--text-nav)}
@@ -61,6 +64,7 @@ h3.about-entry-role{font-weight:var(--weight-sub)}   /* names stand out from the
   .about-page .site-menu-button{padding:0 16px}
   .about-page .about-logo{position:relative;top:auto;left:auto}
   .about-main{display:flex;flex-direction:column;align-items:stretch;gap:32px;padding:24px 16px 64px}
+  .about-lead{--title-wait:.9s}
   .about-text section{padding-top:20px}
   .about-text section+section{margin-top:24px}
   .about-page .about-lead{margin:12px 0 8px}

@@ -22,7 +22,8 @@ function fitLines(box) {
   if (part < 1) box.style.setProperty('--most', `${(parseFloat(getComputedStyle(lines[0]).fontSize) * part - .1).toFixed(2)}px`);
 }
 
-/* Figma frame 1212:17303. The text stands there; the rules are drawn as they come on screen. */
+/* Figma frame 1212:17303. The content comes in like that of the Hero, as soon as the footer comes up. The rules are
+   drawn and the name follows once they are on screen. */
 export default function SiteFooter({onAction}) {
   const {text} = useLanguage();
   const footerRef = useRef(null);
