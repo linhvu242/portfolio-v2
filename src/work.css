@@ -21,13 +21,13 @@
 .viewport.work-viewport { position:relative; width:100%; height:auto; overflow:clip; }
 .work-design-wrap { position:relative; width:100%; background:#010101; color:#fff; }
 .work-design-head { position:relative; height:calc((var(--size-display)*.7 + 174.8)*var(--u)); }   /* its capitals are .7 of its size */
-.work-design-line { position:absolute; bottom:calc(60.5*var(--u)); left:calc(24*var(--u)); display:flex; align-items:center; white-space:nowrap; }
-@media (min-width:960px) { .work-design-count { position:relative; top:calc(-1*var(--u)); } }
+.work-design-line { position:absolute; bottom:calc(60.5*var(--u)); left:calc(24*var(--u)); display:flex; align-items:flex-start; white-space:nowrap; }
 .work-design-title, .work-design-count { margin:0; white-space:nowrap; }
 .work-design-title { font:var(--weight-display) var(--text-display)/1 var(--font-display);letter-spacing:var(--track-display);--type-style:display; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
 /* A drawing of the word: its box is that of the capital, and the round letters go a little under it. */
 .work-design-title.is-drawn { width:2.918em; height:.722em; margin-left:.006em; }
-.work-design-count { margin-left:calc(73.5*var(--u)); font:var(--weight-large) var(--text-large)/1 var(--font-large);letter-spacing:var(--track-large);--type-style:large; }
+/* Its brackets start level with the top of the capital: what the font leaves over them is taken off. */
+.work-design-count { margin-top:-.125em; margin-left:calc(73.5*var(--u)); font:var(--weight-large) var(--text-large)/1 var(--font-large);letter-spacing:var(--track-large);--type-style:large; }
 .work-design-grid { position:relative; padding-bottom:calc(28*var(--u)); }
 .work-design-rule { position:relative; height:1px; pointer-events:none; }
 .work-design-row { display:grid; }
@@ -78,7 +78,7 @@
   .work-design-head { height:auto; padding:32px 0 24px; }
   .work-design-line { position:relative; bottom:auto; left:16px; width:max-content; }
   .work-design-line:lang(vi) { padding-top:calc(var(--text-display)*.16); }   /* the mark on the capital */
-  .work-design-count { margin-left:10px; font:var(--weight-large) var(--text-sub)/.91 var(--font-sub); letter-spacing:var(--track-sub);--type-style:sub; }
+  .work-design-count { margin-top:-.1em; margin-left:10px; font:var(--weight-large) var(--text-sub)/.91 var(--font-sub); letter-spacing:var(--track-sub);--type-style:sub; }
   .work-design-row { grid-template-columns:minmax(0,1fr); }
   .work-design-row .work-design-card { padding:16px; }
   .work-design-grid { padding-bottom:32px; }
