@@ -41,7 +41,7 @@ function Block({block, media, sample}) {
   if (sub) return <h3 {...place}>{sub}</h3>;
   if (quote) return <blockquote {...place} className="case-quote">{quote}</blockquote>;
   if (small) return <p className="case-quote is-small">{small}</p>;
-  if (list) return <ul>{list.map(line => <li key={line}>{rich(line)}</li>)}</ul>;
+  if (list) return <ul>{list.map(line => <li key={line} className={line.startsWith('**') ? 'is-key' : undefined}>{rich(line)}</li>)}</ul>;
   if (numbers) return <div>
     <dl className="case-numbers">{numbers.map(([value, name]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
     <p className="case-note">{note}</p>

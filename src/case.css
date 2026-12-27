@@ -1,10 +1,13 @@
 /* A case study, see CasePage.jsx, after Figma frame 1323:56. Only the name and the three numbers are in the typeface of the
    titles; all else is in that of the text. The header is that of About (about.css); --u is one pixel of the 1440 px design. */
-.case-page{--edge:calc(40*var(--u));--gray:#666;--rule:#343434;--panel:#343434;--card:#1e1e1e;line-height:1.5}
+/* In a paragraph the words that matter are white, the rest --text. */
+.case-page{--edge:calc(40*var(--u));--gray:#666;--text:#a0a0a0;--rule:#343434;--panel:#343434;--card:#1e1e1e;line-height:1.5}
 .case-page :is(dl,dd,figure,ul,blockquote){margin:0;padding:0}
 .case-page [tabindex="-1"]:focus{outline:none}
 .case-page :is(img,video){display:block;width:100%;height:auto}
 .case-page strong{font-weight:600}
+.case-page .case-text section>:is(p:not(.case-label,.case-quote,.case-note),ul),.case-page .case-points dd{color:var(--text)}
+.case-page .case-text section>:is(p,ul) strong{color:#fff}
 .case-page :is(h2,h3,.case-lead,.case-quote,.case-points dt){font-family:var(--font-body);text-wrap:pretty}
 .case-page .case-label{color:#fff;font-size:14px;font-weight:500;line-height:20px;text-transform:uppercase}
 
@@ -41,6 +44,7 @@
 .case-text ul{display:grid;gap:16px;list-style:none}
 .case-text li{position:relative;padding-left:24px}
 .case-text li:before{content:'';position:absolute;left:9px;top:.65em;width:4px;height:4px;border-radius:50%;background:currentColor}
+.case-text li.is-key:before{background:#fff}
 .case-page .case-text .case-quote{padding:10px 0 10px 25px;border-left:1px solid #fff;font-size:32px;font-weight:600;line-height:40px;letter-spacing:-.32px}
 .case-page .case-text section>.case-quote.is-small{margin-top:32px;padding-left:17px;font-size:20px;line-height:28px;letter-spacing:0}
 
@@ -64,7 +68,7 @@
 .case-summary-button img{width:20px;height:22px}
 .case-page .case-points{display:grid;gap:16px;width:100%;max-height:calc(100svh - 120px);padding:20px;border-radius:16px;overflow-y:auto;background:var(--card);box-shadow:var(--glow);opacity:0;visibility:hidden;translate:0 12px;transition:opacity .25s,translate .35s var(--reveal-ease),visibility .25s}
 .case-page .is-open .case-points{opacity:1;visibility:visible;translate:none;pointer-events:auto}
-.case-points dt{margin-bottom:4px;color:var(--gray);font-size:14px;line-height:20px}
+.case-points dt{margin-bottom:4px;font-size:15px;font-weight:600;line-height:22px}
 .case-points dd{font-size:15px;line-height:22px}
 
 /* The wireframe is drawn for a wide screen; on a narrow one it keeps a width at which it can be used, and is pushed sideways. */
