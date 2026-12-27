@@ -6,27 +6,29 @@ import {loadPictures, savePictures, styleView} from './pictureSettings';
 import {useLanguage} from './i18n';
 import {TUNE_PAGE} from './tuning';
 import {revealed} from './revealSound';
-import {caseAddress} from './caseStudies';
+import {CASES, caseAddress} from './caseStudies';
 import './work.css';
 
+/* `widths`: the sizes a picture is there in, of which the browser takes the one that fits the screen; the largest is `width`. */
+const picture=(name,widths,height)=>({image:`${name}-${widths.at(-1)}.webp`,srcSet:widths.map(width=>`${name}-${width}.webp ${width}w`).join(', '),width:widths.at(-1),height});
 export const projects = [{
-  title:'Lotus Expert',
+  title:'Lotus Xpert',
   tags:['Case Study','Web Dashboard'],
-  image:'/figma/works-lotus.webp', width:1600, height:1200,
+  ...picture('/work/lotus-xpert/cover',[1280,1920,2880],1424),
   number:'01',
   total:'04',
   action:'project'
 }, {
   title:'Fimar',
-  tags:['Product Design','Mobile App'], image:'/figma/works-fimar.webp', width:768, height:512,
+  tags:['Product Design','Mobile App'], ...picture('/figma/works-fimar',[768],512),
   number:'02', total:'04'
 }, {
   title:'OOTD',
-  tags:['Product Design','Mobile App'], image:'/figma/works-ootd.webp', width:1024, height:683,
+  tags:['Product Design','Mobile App'], ...picture('/figma/works-ootd',[1024],683),
   number:'03', total:'04'
 }, {
   title:'Mandala PMS',
-  tags:['Product Design','Web Dashboard'], image:'/figma/works-mandala.webp', width:1152, height:864,
+  tags:['Product Design','Web Dashboard'], ...picture('/figma/works-mandala',[1152,2304],1728),
   number:'04', total:'04'
 }];
 
@@ -50,19 +52,22 @@ export function WorkProject({onAction, index=0}) {
 
 /* The pictures as they stand in the design: two large ones, then three of different widths. Each is one of `projects`; the
    two with the sharpest pictures are the large ones.
-   The last place waits for its project: until then it shows Lotus Expert, as the design does. `tags`: only these there. */
+   The last place waits for its project: until then it shows Lotus Xpert, as the design does. `tags`: only these there. */
 const ROWS = [
   [{id: 3}, {id: 0}],
   [{id: 1}, {id: 2}, {id: 0, tags: ['Case Study']}]
 ];
 const COUNT = `(0${ROWS.flat().length})`;
+/* How wide a picture is drawn, which fills a frame of `frame` by `high` px of the design (work.css) and is cut to it. */
+const FRAMES = [[[672,541],[672,541]],[[582,361],[416,361],[346,361]]], PHONE = 672/541;
+const sizesOf = ({width,height},[frame,high]) => `(max-width: 959px) ${Math.ceil(100*Math.max(1,width/height/PHONE))}vw, ${Math.ceil(Math.max(frame,high*width/height)/14.4)}vw`;
 
 
 const TITLE_SWEEP=1.4;   // five letters, a turn of 1 each, .1 apart, see reveal.css
 const COUNT_TIME=1.4;    // seconds
 const OPEN_AT=.92;       // where the top of the projects is when they open, in heights of the screen
 
-export default function WorkSelection({scale}) {
+export default function WorkSelection({scale,onAction}) {
   const {text}=useLanguage();
   const root=useRef(null), grid=useRef(null), title=useRef(null), count=useRef(null);
   const [settings,setSettings]=useState(loadPictures);
@@ -113,11 +118,12 @@ export default function WorkSelection({scale}) {
       {ROWS.map((row,line)=><div key={line} className="work-design-band">
         <div className="work-design-rule"/>
         <div className={`work-design-row work-design-row-${row.length}`}>
-          {row.map(({id,tags},i)=>{const {title:name,tags:all,image,width,height}=projects[id],turn=line*2+i;return <article key={i} className="work-design-card" style={{'--turn':`${turn*.06}s`}}>
-            <a href={caseAddress(id)} className="work-design-media" aria-label={text.openProject(name)} draggable="false">
-              <img src={image} width={width} height={height} alt="" draggable="false"/>
+          {row.map(({id,tags},i)=>{const {title:name,tags:all,image,srcSet,width,height}=projects[id],turn=line*2+i,written=Boolean(CASES[id].content),Media=written?'a':'button';return <article key={i} className="work-design-card" style={{'--turn':`${turn*.06}s`}}>
+            {/* a project whose case study is not written yet opens as a picture */}
+            <Media {...(written?{href:caseAddress(id),draggable:false}:{type:'button',onClick:()=>onAction(`work-${id}`)})} className="work-design-media" aria-label={text.openProject(name)}>
+              <img src={image} srcSet={srcSet} sizes={sizesOf(projects[id],FRAMES[line][i])} width={width} height={height} alt="" draggable="false"/>
               <Ripple src={image} settingsRef={settingsRef} enabled={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
-            </a>
+            </Media>
             <div className="work-design-caption">
               <h3 data-text="work-caption">{name}</h3>
               <div className="work-design-tags">{(tags??[...all].reverse()).map(tag=><span key={tag} data-text="work-type"><span className="framed-words">{text.tags[tag]??tag}</span></span>)}</div>

@@ -20,6 +20,9 @@ export const PAGE_LEAVING = 'portfolio:page-leaving';
 
 const pageAt = path => path === '/' ? 'home' : /^\/about\/?$/.test(path) ? 'about' : caseAt(path) >= 0 ? path.replace(/\/$/, '') : null;   // a case study goes by its path
 
+// A case study that is not there yet, or not any more: on to the works.
+if (window.location.pathname.startsWith('/work/') && !pageAt(window.location.pathname)) window.history.replaceState(null, '', '/#work');
+
 let page = pageAt(window.location.pathname) ?? 'home';
 let curtain = null;           // the element, once it is on the page
 let busy = false, dark = false, still = false;

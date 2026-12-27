@@ -5,7 +5,7 @@ import './closing.css';
 import HeroSelection from './HeroSelection';
 import HeroMotion from './HeroMotion';
 import {KeychainEditor} from './FooterKeychain';
-import WorkSelection, {WorkProject} from './WorkSelection';
+import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import useCompact from './useCompact';
 import usePortfolioScroll from './usePortfolioScroll';
 import ProcessSection from './ProcessSection';
@@ -127,7 +127,7 @@ function Stage({section,onAction}) {
    <HeroSelection compact={compact} scale={scale} height={heroHeight} onAction={onAction} glass={<HeroMotion/>}/>
  </section>;
  if(section.id==='work')return <section ref={ref} id="work" className="viewport work-viewport" aria-label={text.sections.work}>
-   <WorkSelection scale={scale}/>
+   <WorkSelection scale={scale} onAction={onAction}/>
  </section>;
  if(section.id==='process')return <ProcessSection/>;
  return <SiteFooter onAction={onAction}/>;
@@ -159,7 +159,12 @@ function App(){
    <main>{sections.map(section=><Stage key={section.id} section={section} onAction={act}/>)}</main>
    <dialog ref={dialog} data-lenis-prevent onCancel={()=>setModal(null)} onClick={e=>{if(e.target===dialog.current)setModal(null)}}>
     <button className="close" onClick={()=>setModal(null)} aria-label={text.close}>×</button>
-    {modal==='project'&&<><h2 data-text="dialog-name">Lotus Expert</h2><img className="project-preview" src="/figma/lotus-expert-full.webp" alt="Lotus Expert"/><p data-text="dialog-text">{text.projects[0].short}</p></>}
+    {modal?.startsWith('work-') && projects[Number(modal.slice(5))] && <>
+      <h2 data-text="dialog-name">{projects[Number(modal.slice(5))].title}</h2>
+      <img className="project-preview" src={projects[Number(modal.slice(5))].image} alt=""/>
+      <p data-text="dialog-text">{text.projects[Number(modal.slice(5))].short}</p>
+    </>}
+    {modal==='project'&&<><h2 data-text="dialog-name">Lotus Xpert</h2><img className="project-preview" src="/figma/lotus-expert-full.webp" alt="Lotus Xpert"/><p data-text="dialog-text">{text.projects[0].short}</p></>}
     {modal==='linkedin'&&<><h2 data-text="dialog-name">LinkedIn</h2><p data-text="dialog-text">{text.linkedin} <a href="mailto:Hi.linhvu@gmail.com">Hi.linhvu@gmail.com</a>.</p></>}
    </dialog>
    <div className="sr-only">{text.pageTitle}</div>

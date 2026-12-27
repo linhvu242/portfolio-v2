@@ -144,7 +144,7 @@ export default function CasePage({index}) {
   const {language} = useLanguage();
   const words = CASE_TEXT[language], {name, content} = CASES[index], page = content?.[language] ?? sampleOf(language);
   const project = projects[index], cover = content?.MEDIA.cover ?? {src: project.image, width: project.width, height: project.height};
-  const sample = page.sample && words.sample, after = (index + 1) % CASES.length;
+  const sample = page.sample && words.sample, after = CASES.findIndex((other, i) => i > index && other.content), next = after < 0 ? CASES.findIndex(({content}, i) => content && i !== index) : after;
   const mainRef = useRef(null), contentsRef = useRef(null), endRef = useRef(null);
   const lenisRef = usePortfolioScroll(false);
   const [reading, setReading] = useState(null);   // the last place of the contents that has gone by the top of the screen
@@ -159,7 +159,10 @@ export default function CasePage({index}) {
     else if (document.getElementById(section)) scrollTo(section);
     else navigate(`/#${section}`);   // on the home page
   };
-  const visit = id => scrollTo(id, -72).focus({preventScroll: true});
+  const visit = id => {   // below what stays at the top of the screen
+    const main = mainRef.current, contents = contentsRef.current, pinned = main.querySelector('.about-bar').offsetHeight + (getComputedStyle(contents).display === 'flex' ? contents.offsetHeight : 0);
+    scrollTo(id, -pinned - 60).focus({preventScroll: true});
+  };
   const jump = id => event => {
     event.preventDefault();
     visit(id);
@@ -213,9 +216,9 @@ export default function CasePage({index}) {
       </div>
     </div>
 
-    <a ref={endRef} className="case-next" href={caseAddress(after)}>
-      <span className="case-label">({words.next})</span>
-      <span className="case-next-name">{CASES[after].name} <span aria-hidden="true">→</span></span>
+    <a ref={endRef} className="case-next" href={next < 0 ? '/#work' : caseAddress(next)}>
+      <span className="case-label">({next < 0 ? words.more : words.next})</span>
+      <span className="case-next-name">{next < 0 ? words.works : CASES[next].name} <span aria-hidden="true">→</span></span>
     </a>
     <Summary words={words} sections={page.sections} texts={page.summary} sample={sample} endRef={endRef} lenisRef={lenisRef} onJump={visit}/>
   </main>

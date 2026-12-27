@@ -1,10 +1,10 @@
 /* --u is one pixel of the 1440 px design, so the page scales with its width like the other sections. */
-.about-page{overflow-x:clip;--u:calc(100vw/1440);--line:rgb(255 255 255/.2);min-height:100vh;min-height:100svh;background:#010101;color:#fff;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body}
+.about-page{overflow-x:clip;--u:calc(100vw/1440);--bar:max(54px,calc(69*var(--u)));--line:rgb(255 255 255/.2);min-height:100vh;min-height:100svh;background:#010101;color:#fff;font:var(--weight-body) var(--text-body)/var(--lines-body) var(--font-body);letter-spacing:var(--track-body);--type-style:body}
 .about-page :is(h1,h2,h3,p){margin:0}
 .about-page :is(a,button){color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
 .about-page :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px}
 
-.about-bar{position:relative;height:max(54px,calc(69*var(--u)));font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action}
+.about-bar{position:sticky;top:0;z-index:30;height:var(--bar);background:#010101;font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action}
 .about-bar:after{content:'';position:absolute;inset:auto 0 0;height:1px;background:#343434;animation:draw-x var(--reveal-rule) var(--reveal-ease) both}
 .about-bar:before{content:'';position:absolute;top:0;bottom:0;left:calc(944*var(--u));width:1px;background:var(--line);animation:draw-y var(--reveal-rule) var(--reveal-ease) both}
 .about-bar>*{position:absolute;top:49.1%;translate:0 -50%}

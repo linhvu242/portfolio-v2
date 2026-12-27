@@ -1,0 +1,120 @@
+/* The wireframe in a case study, see CaseWireframe.jsx. Black, white and gray only. */
+.case-wf{--ink:#111;--soft:#767676;--hair:#d4d4d4;--fill:#f3f3f3}
+.case-wf button:disabled{cursor:inherit}
+
+/* The three ways to look at it, and the words that go with each. They keep one height, so that nothing below moves. */
+.wf-ways{display:flex;flex-wrap:wrap;gap:4px}
+.case-page .wf-ways button{padding:8px 12px;border-radius:4px;color:var(--gray);font-size:14px;line-height:20px;transition:color .3s,background-color .3s}
+.case-page .wf-ways button[aria-pressed=true]{background:var(--panel);color:#fff;font-weight:500}
+.wf-words{display:grid;min-height:132px;padding:20px 0 24px}
+.wf-notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.case-page .wf-notes button{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;gap:6px 8px;color:var(--text);font-size:14px;line-height:20px;text-align:left}
+.wf-notes strong{color:#fff}
+.wf-notes button>span:last-child{grid-column:1/-1;text-wrap:pretty}
+.wf-note-number{display:grid;place-items:center;width:20px;height:20px;border:1px solid #fff;border-radius:50%;color:#fff;font-size:11px;font-weight:600;line-height:1;transition:color .2s,background-color .2s}
+[aria-pressed=true]>.wf-note-number{background:#fff;color:#000}
+.wf-step{display:flex;align-items:start;justify-content:space-between;gap:24px}
+.case-page .wf-step p{display:grid;gap:6px;max-width:640px;color:var(--text)}
+.case-page .wf-step p strong{color:#fff;font-size:14px;line-height:20px}
+.case-page .wf-step button{flex:none;padding:9px 16px;border:1px solid #fff;border-radius:4px;color:#fff;font-size:14px;line-height:20px;transition:opacity .3s,color .3s,background-color .3s}
+.case-page .wf-step button:disabled{opacity:.3}
+.case-page .wf-step .is-last{background:#fff;color:#000}
+
+/* The sheet, on the grid of the final screen, which is 1602 wide: --w is one of its pixels. */
+.wf-view{border-radius:12px;overflow:auto hidden;background:#fff;scrollbar-width:none}
+.wf-sheet{--w:calc(max(var(--wide),860px)/1602);--rows:13;position:relative;display:grid;grid-template:repeat(2,calc(62*var(--w))) calc(58*var(--w)) auto/calc(67*var(--w)) minmax(0,1fr);width:calc(1602*var(--w));color:var(--ink);font-size:calc(18*var(--w));line-height:1.3;white-space:nowrap;user-select:none}
+.case-wf{container-type:inline-size}
+.case-wf .case-frame{--wide:calc(100cqi - 48px)}
+.wf-icon{flex:none;width:1.15em;height:1.15em}
+.wf-side{grid-row:1/-1;display:flex;flex-direction:column;align-items:center;gap:calc(24*var(--w));padding-top:calc(14*var(--w));border-right:1px solid var(--hair);background:var(--fill)}
+.wf-side b{width:calc(34*var(--w));height:calc(34*var(--w));margin-bottom:calc(6*var(--w));border-radius:50%;background:var(--ink)}
+.wf-side i{width:calc(28*var(--w));height:calc(28*var(--w));border:1px solid #a8a8a8;border-radius:calc(6*var(--w))}
+.wf-side .is-on{border-color:var(--ink);background:var(--ink)}
+.wf-top,.wf-title,.wf-chips,.wf-tools,.wf-foot{display:flex;align-items:center;gap:calc(12*var(--w));padding:0 calc(18*var(--w))}
+.wf-top{border-bottom:1px solid var(--hair);background:var(--fill)}
+.wf-sheet b{font-weight:600}
+.wf-top b{margin-right:auto}
+.wf-top span{display:flex;gap:calc(14*var(--w))}
+.wf-top i{width:calc(20*var(--w));height:calc(20*var(--w));border:1px solid #a8a8a8;border-radius:calc(5*var(--w))}
+.wf-top .wf-face{width:calc(30*var(--w));height:calc(30*var(--w));border-radius:50%;background:var(--hair)}
+.wf-title{position:relative;z-index:2;border-bottom:1px solid var(--hair)}
+.wf-title>b{margin-right:auto;font-size:calc(20*var(--w))}
+.case-wf .wf-box{display:inline-flex;align-items:center;gap:calc(8*var(--w));height:calc(38*var(--w));padding:0 calc(14*var(--w));border:1px solid #a8a8a8;border-radius:calc(5*var(--w));background:#fff;color:var(--ink);line-height:1}
+.case-wf .wf-box.is-dark{border-color:var(--ink);background:var(--ink);color:#fff}
+.case-wf .wf-box.is-square{justify-content:center;width:calc(38*var(--w));padding:0}
+.case-wf .wf-search{position:relative;width:calc(612*var(--w));color:var(--soft)}
+.case-wf .wf-search.is-full{border-color:var(--ink);color:var(--ink)}
+.wf-caret{display:inline-block;width:1px;height:1.1em;margin-left:1px;background:currentColor;vertical-align:-.2em}
+.wf-dates{position:absolute;right:calc(18*var(--w));top:calc(56*var(--w));display:grid;grid-template-columns:auto calc(230*var(--w));align-items:center;gap:calc(14*var(--w)) calc(24*var(--w));padding:calc(22*var(--w));border:1px solid var(--ink);border-radius:calc(6*var(--w));background:#fff}
+.wf-dates b{grid-column:1/-1}
+.wf-dates span.wf-box{color:var(--soft)}
+.wf-dates small{margin-left:auto;color:var(--soft);font-size:.85em}
+.wf-chips{justify-content:space-between;border-bottom:1px solid var(--hair)}
+.wf-chips>div{position:relative;display:flex;gap:calc(22*var(--w))}
+.wf-chip{display:inline-flex;align-items:center;gap:calc(8*var(--w));height:calc(34*var(--w))}
+.wf-chip i,.case-wf .wf-check{display:inline-block;box-sizing:border-box;width:calc(18*var(--w));height:calc(18*var(--w));border:1px solid #a8a8a8;border-radius:calc(3*var(--w));background:#fff}
+.wf-sheet i.is-on{border-color:var(--ink);background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='m4.5 9.5 3 3 6-7'/%3E%3C/svg%3E") center/100%}
+.wf-side i.is-on{background-image:none}
+.wf-chip[aria-pressed=true]{font-weight:600}
+
+.wf-panel{margin:calc(18*var(--w));border:1px solid var(--hair);border-radius:calc(6*var(--w));min-width:0}
+.wf-tools{position:relative;height:calc(62*var(--w));padding:0 calc(14*var(--w))}
+.case-wf .wf-in{margin-left:auto}
+.wf-table{position:relative}
+.wf-scroll{height:calc((var(--rows) + 1)*46*var(--w) + 1px);overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.wf-scroll table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:calc(1882*var(--w))}
+.wf-scroll :is(th,td){box-sizing:border-box;height:calc(46*var(--w));padding:0 calc(14*var(--w));border-bottom:1px solid var(--hair);background:#fff;font-weight:400;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.wf-scroll th{border-top:1px solid var(--hair);background:var(--fill);font-weight:600}
+.wf-scroll tr:last-child td{border-bottom-color:var(--hair)}
+.wf-scroll .is-check{position:sticky;left:0;z-index:1;width:calc(52*var(--w));padding-right:0}
+.wf-scroll .is-check>*{vertical-align:middle}
+.wf-scroll .is-id{position:sticky;left:calc(52*var(--w));z-index:1;width:calc(170*var(--w))}
+.wf-scroll .is-name{position:sticky;left:calc(222*var(--w));z-index:1;width:calc(200*var(--w));border-right:1px solid var(--hair)}
+.wf-scroll .is-type{width:calc(190*var(--w))}
+.wf-scroll .is-room{width:calc(220*var(--w))}
+.wf-scroll :is(.is-arrival,.is-departure){width:calc(180*var(--w))}
+.wf-scroll .is-balance{width:calc(170*var(--w));text-align:right;font-variant-numeric:tabular-nums}
+.wf-scroll .is-guests{width:calc(120*var(--w))}
+.wf-scroll .is-action{position:sticky;right:0;z-index:1;width:calc(104*var(--w));border-left:1px solid var(--hair);text-align:center}
+.wf-scroll u{text-underline-offset:.2em}
+.wf-scroll small{margin-left:calc(10*var(--w));padding:calc(2*var(--w)) calc(7*var(--w));border:1px solid #a8a8a8;border-radius:calc(3*var(--w));font-size:.8em;text-transform:uppercase}
+.wf-scroll .is-chosen td{background:#e6e6e6}
+.wf-scroll .is-wanted{cursor:pointer}
+.wf-pins{position:absolute;inset:0 auto 0 0;width:calc(422*var(--w));pointer-events:none}
+.wf-ends{position:absolute;inset:0 0 0 auto;width:calc(104*var(--w));pointer-events:none}
+.wf-foot{height:calc(62*var(--w));padding:0 calc(14*var(--w))}
+.wf-foot span:nth-child(2){margin-left:auto;color:var(--soft)}
+.wf-message{position:absolute;z-index:3;left:50%;bottom:calc(110*var(--w));translate:-50% 0;padding:calc(14*var(--w)) calc(24*var(--w));border-radius:calc(6*var(--w));background:var(--ink);color:#fff;font-weight:500;animation:wf-in .4s ease both}
+
+/* The number of a note, on the corner of its part. */
+.wf-number{position:absolute;z-index:3;left:calc(-13*var(--w));top:calc(-13*var(--w));display:grid;place-items:center;width:calc(30*var(--w));height:calc(30*var(--w));border:2px solid #fff;border-radius:50%;background:var(--ink);color:#fff;font-size:calc(17*var(--w));font-weight:600;line-height:1}
+.wf-number.is-on{z-index:6}
+.wf-chips .wf-number{left:calc(-16*var(--w));top:calc(-16*var(--w))}
+.wf-tools .wf-number{left:calc(-15*var(--w));top:calc(-15*var(--w))}
+.wf-pins .wf-number{left:calc(207*var(--w));top:calc(-15*var(--w))}
+.wf-ends .wf-number{left:calc(37*var(--w));top:calc(-15*var(--w))}
+
+/* What matters now is outlined, the rest steps back. A part to press breathes until it is pressed. */
+.wf-marks{position:absolute;z-index:5;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;animation:wf-in .3s ease both}
+.wf-veil{fill:rgb(255 255 255/.62)}
+.wf-marks rect{fill:none;stroke:#000;stroke-width:2.5}
+.is-asking .wf-veil{fill:rgb(255 255 255/.4)}
+.is-asking rect{animation:wf-ask 1.3s ease-in-out infinite alternate}
+@keyframes wf-in{from{opacity:0}}
+@keyframes wf-ask{from{stroke-width:1.5}to{stroke-width:4.5}}
+@media(hover:hover){
+  .case-page .wf-ways button:hover{color:#fff}
+  .case-page .wf-step button:not(:disabled):hover{opacity:.7}
+}
+@media(prefers-reduced-motion:reduce){.case-wf *{animation:none!important;transition:none!important}.is-asking rect{stroke-width:3.5}}
+
+@media(max-width:959px){
+  .case-wf .case-frame{--wide:calc(100cqi - 16px)}
+  .wf-sheet{--rows:8}
+  .wf-words{min-height:250px;padding:12px 0 16px}
+  /* One note is open at a time. */
+  .wf-notes{grid-template-columns:minmax(0,1fr);align-content:start;gap:0}
+  .case-page .wf-notes button{padding:9px 0}
+  .wf-notes button[aria-pressed=false]>span:last-child{display:none}
+  .wf-step{flex-direction:column;justify-content:start;gap:16px}
+}

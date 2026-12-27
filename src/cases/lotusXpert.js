@@ -83,13 +83,28 @@ export const vi = {
       {p: 'Tôi cùng đội phát triển đi qua từng tình huống trên wireframe để thống nhất cách xử lý. Từ đó, tôi xác định **thông tin nào cần hiện trước, bộ lọc nào cần dễ tìm và thao tác nào cần đặt ngay trên bảng**.'},
       {p: 'Khi đã chốt luồng, tôi dùng màu sắc, kiểu chữ và các thành phần của Lotus Xpert để hoàn thiện giao diện.'},
       {wireframe: {
-        page: 'wireframe.html', title: 'Wireframe tương tác của danh sách đặt phòng', close: 'Đóng hướng dẫn',
-        guides: [
-          ['Tra cứu đặt phòng', 'Tìm đúng lượt đặt bằng thông tin sẵn có, chẳng hạn tên khách hoặc mã đặt phòng.'],
-          ['Lọc loại khách và trạng thái đặt phòng', 'Lọc theo Walk in, Group hoặc trạng thái đặt phòng để nhanh chóng thu hẹp danh sách.'],
-          ['Thao tác nhanh', 'Sử dụng nhóm công cụ để thêm mới, in, sao chép hoặc xử lý đặt phòng đang chọn.'],
-          ['Thao tác theo từng dòng', 'Mở menu Action để xem và thực hiện các thao tác dành riêng cho từng lượt đặt.'],
-          ['Tuỳ chỉnh bảng', 'Bật, ẩn hoặc sắp xếp lại các cột để danh sách phù hợp với công việc của bạn.']
+        title: 'Wireframe của danh sách đặt phòng', why: 'Vì sao đặt ở đây', again: 'Làm lại', step: 'Bước',
+        notes: [
+          ['Ô tìm kiếm', 'Lễ tân thường bắt đầu bằng tên hoặc mã đặt phòng, nên tìm kiếm là bước đầu tiên.'],
+          ['Bộ lọc trạng thái', 'Nằm ngay trên bảng để lễ tân xem đúng nhóm khách cần xử lý, không phải đọc từng dòng.'],
+          ['Cột ghim', 'Mã đặt phòng và tên khách đứng yên khi cuộn ngang, để lễ tân giữ đúng dòng đang đối chiếu.'],
+          ['Nút thao tác', 'Thao tác chung nằm trên thanh công cụ, thao tác của từng lượt đặt nằm ở cuối dòng.']
+        ],
+        tries: [
+          {name: 'Tìm khách trùng tên', steps: [
+            'Khách tên Trần Hải Yến đến quầy trả phòng. Bấm vào ô tìm kiếm để gõ tên khách.',
+            'Có ba lượt đặt trùng tên. Mở Advanced Search để lọc thêm theo ngày.',
+            'Khách trả phòng hôm nay. Chọn ngày đi 18/09/2025.',
+            'Chỉ còn một lượt đặt. Đối chiếu mã đặt phòng với khách rồi chọn dòng này.',
+            'Đã chọn đúng lượt đặt. Bấm Check Out để xác nhận trả phòng.',
+            'Xong. Lượt đặt chuyển sang Checked Out.'
+          ]},
+          {name: 'Xem khách sắp đến', steps: [
+            'Lễ tân chuẩn bị đón khách trong ca. Bấm Due In trên bảng.',
+            'Bảng chỉ còn khách sắp đến. Khách Lê Quốc Dũng vừa tới quầy, chọn dòng của khách.',
+            'Số phòng và trạng thái buồng phòng nằm cạnh nhau, phòng 305 đã được kiểm tra. Bấm Check In.',
+            'Xong. Lượt đặt chuyển sang In House, danh sách còn bốn khách sắp đến.'
+          ]}
         ]
       }}
     ]},
@@ -196,13 +211,28 @@ export const en = {
       {p: 'The development team and I went through each situation on the wireframe to agree on how to handle it. From there, I determined **which information should come first, which filters should be easy to find and which actions belong right on the table**.'},
       {p: 'Once the flow was settled, I used the colours, typography and components of Lotus Xpert to complete the interface.'},
       {wireframe: {
-        page: 'wireframe-en.html', title: 'Interactive wireframe of the reservation list', close: 'Close the guide',
-        guides: [
-          ['Look up a reservation', 'Find the right reservation with the information at hand, such as the guest’s name or the reservation number.'],
-          ['Filter by guest type and status', 'Filter by Walk in, Group or reservation status to narrow the list down quickly.'],
-          ['Quick actions', 'Use the tools to add, print, copy or process the selected reservation.'],
-          ['Actions for each row', 'Open the Action menu to see and carry out the actions for a single reservation.'],
-          ['Customise the table', 'Show, hide or reorder columns so that the list fits your work.']
+        title: 'Wireframe of the reservation list', why: 'Why it sits here', again: 'Start over', step: 'Step',
+        notes: [
+          ['Search box', 'Receptionists usually start with a name or a reservation number, so search is the first step.'],
+          ['Status filters', 'Right on the table, so receptionists see the guests that need handling without reading every row.'],
+          ['Pinned columns', 'Reservation number and guest name stay in place when scrolling sideways, to keep to the row being checked.'],
+          ['Action buttons', 'General actions sit on the toolbar, those of a single reservation at the end of its row.']
+        ],
+        tries: [
+          {name: 'Find the right guest by name', steps: [
+            'A guest named Trần Hải Yến is at the desk to check out. Press the search box to type the name.',
+            'Three reservations share the name. Open Advanced Search to narrow them down by date.',
+            'The guest is leaving today. Choose the departure date 18/09/2025.',
+            'One reservation is left. Check its number with the guest, then select the row.',
+            'The right reservation is selected. Press Check Out to confirm.',
+            'Done. The reservation moves to Checked Out.'
+          ]},
+          {name: 'See who is arriving', steps: [
+            'The receptionist is preparing for arrivals. Press Due In above the table.',
+            'Only guests due to arrive are left. Lê Quốc Dũng has just reached the desk, so select that row.',
+            'Room number and housekeeping status sit side by side, and room 305 has been inspected. Press Check In.',
+            'Done. The reservation moves to In House, and four guests are still due to arrive.'
+          ]}
         ]
       }}
     ]},

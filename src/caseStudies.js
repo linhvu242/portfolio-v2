@@ -1,7 +1,7 @@
 /*
  * The case studies, each a page at /work/<slug>, in the order of `projects` in WorkSelection.jsx. A case study that is
- * written has its words in a file of its own under cases/; the others show what belongs there, marked as a sample
- * (caseText.js).
+ * written has its words in a file of its own under cases/, as `content`. The others have no page yet: their address leads to
+ * the works. A new one can be begun from the outline in caseText.js.
  */
 import * as lotusXpert from './cases/lotusXpert';
 
@@ -14,5 +14,5 @@ export const CASES = [
 
 export const caseAddress = index => `/work/${CASES[index].slug}`;
 
-/** The number of the case study at a path such as /work/fimar, or -1. */
-export const caseAt = path => CASES.findIndex(({slug}) => path.replace(/\/$/, '') === `/work/${slug}`);
+/** The number of the case study at a path such as /work/lotus-expert, or -1. */
+export const caseAt = path => CASES.findIndex(({slug, content}) => content && path.replace(/\/$/, '') === `/work/${slug}`);

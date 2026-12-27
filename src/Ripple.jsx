@@ -10,7 +10,7 @@ import {lens} from './glassHover';
 import {isStill} from './pageTransition';
 import {createWake, drawSigns, SIGNS} from './wake';
 
-const CANVAS = 1240;       // px across, at most
+const CANVAS = 1800;       // px across, at most
 const CALM = .15;          // seconds in which a picture comes to rest when the mouse has left it
 
 const VERTEX = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
