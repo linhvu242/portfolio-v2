@@ -24,6 +24,7 @@
 .work-design-line { position:absolute; bottom:calc(60.5*var(--u)); left:calc(24*var(--u)); display:flex; align-items:flex-start; white-space:nowrap; }
 .work-design-title, .work-design-count { margin:0; white-space:nowrap; }
 .work-design-title { font:var(--weight-display) var(--text-display)/1 var(--font-display);letter-spacing:var(--track-display);--type-style:display; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
+@supports not (text-box-trim:trim-both) { .work-design-title:not(.is-drawn) { margin:-.103em 0 -.222em; } }   /* the same by hand, for Anybody */
 /* A drawing of the word: its box is that of the capital, and the round letters go a little under it. */
 .work-design-title.is-drawn { width:2.918em; height:.722em; margin-left:.006em; }
 /* Its brackets start level with the top of the capital: what the font leaves over them is taken off. */

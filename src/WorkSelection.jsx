@@ -56,13 +56,16 @@ const ROWS = [
 ];
 const COUNT = `(0${ROWS.flat().length})`;
 
+/* true: "Works" as in the design, in HW Animo, which is there as a drawing of this word only. For now it is on trial in the typeface of --font-display. */
+const DRAWN=false;
+
 const TITLE_SWEEP=1.4;   // five letters, a turn of 1 each, .1 apart, see reveal.css
 const COUNT_TIME=1.4;    // seconds
 const OPEN_AT=.92;       // where the top of the projects is when they open, in heights of the screen
 
 export default function WorkSelection({scale,onAction}) {
   const {text}=useLanguage();
-  const drawn=text.works==='Works';   // the typeface of the design for it (HW Animo) is there as a drawing of this word only
+  const drawn=DRAWN&&text.works==='Works';
   const root=useRef(null), grid=useRef(null), title=useRef(null), count=useRef(null);
   const [settings,setSettings]=useState(loadPictures);
   const settingsRef=useRef(settings);
