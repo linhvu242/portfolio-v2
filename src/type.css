@@ -48,7 +48,7 @@
   --font-hero:"Google Sans Variable",Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
 
   --weight-footer:600;
-  --weight-intro:400;   /* the introduction of the Hero, lighter than the other titles */
+  --weight-intro:600;   /* the introduction of the Hero */
   --size-nav:14; --size-contact:14; --size-spec:14; --size-name:24; --phone-name:20;
 
   --track-body:calc(1em*var(--spacing-body)/var(--size-body));

@@ -158,7 +158,7 @@ const IN_TITLE_FONT = ['789:1219','789:1232','789:1247','789:1250','789:1246']; 
    the box 900 wide, the first line set in by 278.3 and the last one half empty. All in px of the drawing. */
 const INDENT = 278.3;   // px: the first line starts behind the arrow
 function fittingSize(length, room) {
-  const a = 1.2*length*.47/900, b = 1.2*(INDENT/900 + .5);
+  const a = 1.2*length*.5/900, b = 1.2*(INDENT/900 + .5);
   return (Math.sqrt(b*b + 4*a*Math.max(0, room)) - b)/(2*a);
 }
 
