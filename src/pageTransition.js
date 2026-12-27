@@ -8,6 +8,7 @@
  */
 import {useSyncExternalStore} from 'react';
 import {flushSync} from 'react-dom';
+import {caseAt} from './caseStudies';
 
 const CLOSE = {duration: 800, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both'};
 const OPEN = {...CLOSE, duration: 900};
@@ -17,7 +18,7 @@ const PATIENCE = 2500;   // ms to wait for a page that is still getting ready
 /** Sent on window as the visitor leaves for the other page. */
 export const PAGE_LEAVING = 'portfolio:page-leaving';
 
-const pageAt = path => path === '/' ? 'home' : /^\/about\/?$/.test(path) ? 'about' : null;
+const pageAt = path => path === '/' ? 'home' : /^\/about\/?$/.test(path) ? 'about' : caseAt(path) >= 0 ? path.replace(/\/$/, '') : null;   // a case study goes by its path
 
 let page = pageAt(window.location.pathname) ?? 'home';
 let curtain = null;           // the element, once it is on the page
@@ -124,7 +125,7 @@ async function run(address, scroll) {
   if (isLeaving()) run(null, window.history.state?.scroll);   // back was pressed in the meantime
 }
 
-/** Goes to `/`, `/#section` or `/about`. */
+/** Goes to `/`, `/#section`, `/about` or `/work/<slug>`. */
 export function navigate(address) {
   if (busy) return;
   if (pageAt(new URL(address, window.location.href).pathname) === page) { window.location.assign(address); return; }

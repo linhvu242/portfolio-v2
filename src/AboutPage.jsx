@@ -1,12 +1,9 @@
 import React, {useEffect, useRef} from 'react';
 import AboutCollage from './AboutCollage';
 import EvenLines from './EvenLines';
-import GlassLink from './GlassLink';
-import LanguageSwitch from './LanguageSwitch';
+import SiteBar from './SiteBar';
 import SiteFooter from './SiteFooter';
-import SiteMenu from './SiteMenu';
 import {useLanguage} from './i18n';
-import useCompact from './useCompact';
 import usePortfolioScroll from './usePortfolioScroll';
 import {enterOnScreen} from './enterOnScreen';
 import {navigate} from './pageTransition';
@@ -59,7 +56,6 @@ function Entry({name, role, years, children}) {
 export default function AboutPage() {
   const {language, text} = useLanguage();
   const {nav, about} = text;
-  const compact = useCompact();
   const textRef = useRef(null);
   const lenisRef = usePortfolioScroll(false);
   const goTo = section => {
@@ -70,20 +66,7 @@ export default function AboutPage() {
   };
   useEffect(() => enterOnScreen([...textRef.current.children], '8%', createQueue()), []);
   return <><main id="top" className="about-page">
-    <header className="about-bar">
-      <a className="about-logo" href="/" aria-label={nav.home}>
-        <svg viewBox="0 0 13 19.914" fill="currentColor" aria-hidden="true"><path d="M0 19.9136V0H4.25238V13.898C4.25238 14.5203 4.42524 14.9352 4.73639 15.2463C5.04754 15.5575 5.46241 15.6958 6.08471 15.6958H12.9992V19.9136H0Z"/><path d="M8.4019 1.6792C8.4019 0.814899 9.05877 0.158027 9.92307 0.158027H11.4788C12.3431 0.158027 13 0.814899 13 1.6792V3.3041C13 4.1684 12.3431 4.82528 11.4788 4.82528H9.92307C9.05877 4.82528 8.4019 4.1684 8.4019 3.3041V1.6792Z"/></svg>
-      </a>
-      {compact ? <SiteMenu onGo={goTo} current="about"/> : <>
-      <nav aria-label={nav.label}>
-        <a data-text="menu" href="/about" aria-current="page">{nav.about}</a>
-        <a data-text="menu" className="glass-link" href="/#work"><GlassLink>{nav.work}</GlassLink></a>
-        <a data-text="menu" className="glass-link" href="/#process"><GlassLink>{nav.process}</GlassLink></a>
-      </nav>
-      <LanguageSwitch className="about-language"/>
-      <a data-text="menu" className="about-contact glass-link" href="#contact" onClick={event => { event.preventDefault(); goTo('contact'); }}><GlassLink>{nav.contact}</GlassLink></a>
-      </>}
-    </header>
+    <SiteBar current="about" onGo={goTo}/>
     <div className="about-main">
       <div ref={textRef} className="about-text">
         <section className="about-intro">

@@ -6,6 +6,7 @@ import {loadPictures, savePictures, styleView} from './pictureSettings';
 import {useLanguage} from './i18n';
 import {TUNE_PAGE} from './tuning';
 import {revealed} from './revealSound';
+import {caseAddress} from './caseStudies';
 import './work.css';
 
 export const projects = [{
@@ -61,7 +62,7 @@ const TITLE_SWEEP=1.4;   // five letters, a turn of 1 each, .1 apart, see reveal
 const COUNT_TIME=1.4;    // seconds
 const OPEN_AT=.92;       // where the top of the projects is when they open, in heights of the screen
 
-export default function WorkSelection({scale,onAction}) {
+export default function WorkSelection({scale}) {
   const {text}=useLanguage();
   const root=useRef(null), grid=useRef(null), title=useRef(null), count=useRef(null);
   const [settings,setSettings]=useState(loadPictures);
@@ -113,10 +114,10 @@ export default function WorkSelection({scale,onAction}) {
         <div className="work-design-rule"/>
         <div className={`work-design-row work-design-row-${row.length}`}>
           {row.map(({id,tags},i)=>{const {title:name,tags:all,image,width,height}=projects[id],turn=line*2+i;return <article key={i} className="work-design-card" style={{'--turn':`${turn*.06}s`}}>
-            <button type="button" className="work-design-media" onClick={()=>onAction(`work-${id}`)} aria-label={text.openProject(name)}>
+            <a href={caseAddress(id)} className="work-design-media" aria-label={text.openProject(name)} draggable="false">
               <img src={image} width={width} height={height} alt="" draggable="false"/>
               <Ripple src={image} settingsRef={settingsRef} enabled={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
-            </button>
+            </a>
             <div className="work-design-caption">
               <h3 data-text="work-caption">{name}</h3>
               <div className="work-design-tags">{(tags??[...all].reverse()).map(tag=><span key={tag} data-text="work-type"><span className="framed-words">{text.tags[tag]??tag}</span></span>)}</div>

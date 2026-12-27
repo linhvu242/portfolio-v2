@@ -11,7 +11,7 @@ import {PAGE_LEAVING} from './pageTransition';
 import {topOf} from './footerReveal';
 import {gooSettings, onGooChange} from './gooSettings';
 
-const TITLES = '.work-design-title, .work-design-count, .process-title, .site-footer-slogan, .site-footer-name, .about-lead';
+const TITLES = '.work-design-title, .work-design-count, .process-title, .site-footer-slogan, .site-footer-name, .about-lead, .case-title';
 const NAME = '.site-footer-name';   // the settings are those of its letters; those of smaller titles swell less
 const NAME_CAPITAL = 267;    // height of its letters, px of the 1440 px design
 const INKS = '.soft-ink';   // the letters, see SoftTitle.jsx
