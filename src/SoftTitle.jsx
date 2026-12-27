@@ -36,11 +36,11 @@ function useKerning(text) {
   return words;
 }
 
-/** Text split into words, which come in one by one, and those into letters. `after`: how many parts of the title follow. Give the heading around it an aria-label. */
-export function SoftText({text, after = 0}) {
+/** Text split into words, which come in one by one, and those into letters. `after`: how many parts of the title follow; `breaks`: the words that start a new line. Give the heading around it an aria-label. */
+export function SoftText({text, after = 0, breaks = []}) {
   const words = useKerning(text);
   return text.split(' ').map((word, w, all) => <React.Fragment key={w}>
-    {w > 0 && ' '}
+    {w > 0 && (breaks.includes(w) ? <br/> : ' ')}
     <span ref={node => { words.current[w] = node; }} className="soft-word soft-part" style={{'--i': after + all.length - 1 - w}} aria-hidden="true">
       {[...word].map((letter, i) => <span key={i} className="soft-letter"><span className="soft-ink">{letter}</span></span>)}
     </span>

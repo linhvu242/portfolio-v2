@@ -1,10 +1,10 @@
 import React, {useEffect, useRef} from 'react';
 import AboutCollage from './AboutCollage';
+import EvenLines from './EvenLines';
 import GlassLink from './GlassLink';
 import LanguageSwitch from './LanguageSwitch';
 import SiteFooter from './SiteFooter';
 import SiteMenu from './SiteMenu';
-import {SoftText} from './SoftTitle';
 import {useLanguage} from './i18n';
 import useCompact from './useCompact';
 import usePortfolioScroll from './usePortfolioScroll';
@@ -88,7 +88,7 @@ export default function AboutPage() {
       <div ref={textRef} className="about-text">
         <section className="about-intro">
           <h1 data-text="about-title" className="about-label about-item">({nav.about})</h1>
-          <p data-text="about-lead" className="about-lead is-soft-in"><span className="sr-only">{about.intro}</span><SoftText key={language} text={about.intro}/></p>
+          <EvenLines key={language} data-text="about-lead" className="about-lead is-soft-in" phrases={about.intro}/>
           <a data-text="about-cv" className="about-cv about-item" href={CV[language]} download>{about.cv}</a>
         </section>
         <section>
