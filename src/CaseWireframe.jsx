@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 
 /* The wireframe of the reservation list, as it stands in the design (code layer 1323:174): a page of its own in a frame
-   (public/work/lotus-xpert/wireframe.html) in which everything can be clicked, and five numbers over it that explain it. */
+   (public/work/lotus-xpert/wireframe.html, -en in English) in which everything can be clicked, and five numbers over it that explain it. */
 const SPOTS = [   // where each number stands until the frame has loaded, %; `at`: what it then stands beside, and on which side
   {left: 53.6, top: 7.3, at: '.top .search', side: 'left', place: 'bottom'},
   {left: 82.3, top: 13.1, at: '#chips label:last-of-type', side: 'right', place: 'left'},
@@ -11,7 +11,7 @@ const SPOTS = [   // where each number stands until the frame has loaded, %; `at
 ];
 const SIZE = 2.459;   // of a number, % of the width
 
-export default function CaseWireframe({title, close, guides}) {
+export default function CaseWireframe({page, title, close, guides}) {
   const frameRef = useRef(null);
   const [spots, setSpots] = useState(SPOTS);
   const [open, setOpen] = useState(-1);
@@ -48,11 +48,11 @@ export default function CaseWireframe({title, close, guides}) {
     window.addEventListener('keydown', key);
     connect();
     return () => { stop(); frame.removeEventListener('load', connect); window.removeEventListener('keydown', key); };
-  }, [place]);
+  }, [place, page]);
 
   return <div className="case-wireframe">
     <div className="case-stage">
-      <iframe ref={frameRef} src="/work/lotus-xpert/wireframe.html" title={title} loading="lazy"/>
+      <iframe key={page} ref={frameRef} src={`/work/lotus-xpert/${page}`} title={title} loading="lazy"/>
       {open >= 0 && <button type="button" className="case-scrim" aria-label={close} onClick={() => setOpen(-1)}/>}
       {spots.map(({left, top, place: side}, i) => <React.Fragment key={i}>
         <button type="button" className="case-spot" style={{left: `${left}%`, top: `${top}%`}} aria-label={`${i + 1}. ${guides[i][0]}`} aria-expanded={open === i}

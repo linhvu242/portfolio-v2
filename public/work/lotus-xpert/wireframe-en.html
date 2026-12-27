@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reservation List Wireframe</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: modern mid-fidelity wireframe of a hotel PMS screen
+   IDEA: Lotus Xpert reservation list, every control clickable
+   PICTURE: the working table itself
+   COLOUR and TYPE: neutral greys, one charcoal accent, Inter
+   LAYOUT: sidebar + header + filters + icon toolbar + table + pager */
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--ink:#1f2329;--mut:#7a808a;--line:#e3e5e9;--line2:#cfd3d9;--acc:#2b2f36;--soft:#eef0f3;--ph:#d9dce1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:12px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+svg.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh;transition:grid-template-columns .2s ease}
+.app>div{display:flex;flex-direction:column;min-height:0}
+aside{background:#fff;border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;padding:2px 6px 14px}
+.logo i{width:24px;height:24px;border-radius:8px;background:var(--ph);display:block}
+.nav{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;color:#4a505a;cursor:pointer}
+.nav:hover{background:var(--soft)}.nav.on{background:var(--acc);color:#fff}.nav.sub{padding-left:30px}
+.nav .dot{width:14px;height:14px;border-radius:5px;background:var(--ph)}.nav .chev{margin-left:auto;color:var(--mut)}
+aside .made{margin-top:auto;color:var(--mut);font-size:12px;padding:8px}
+.app.nav-collapsed{grid-template-columns:56px minmax(0,1fr)}
+.app.nav-collapsed aside{overflow:hidden}.app.nav-collapsed .logo{justify-content:center;padding-inline:0}
+.app.nav-collapsed .logo span,.app.nav-collapsed .nav .chev,.app.nav-collapsed .nav.sub,.app.nav-collapsed aside .made{display:none}
+.app.nav-collapsed .nav{justify-content:center;gap:0;font-size:0}
+header{position:sticky;top:0;z-index:45;display:flex;align-items:center;gap:16px;padding:0 16px;height:44px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-weight:600}header .hi{display:flex;gap:8px;margin-right:auto}
+header .hi span{width:24px;height:24px;border-radius:8px;background:var(--soft);display:grid;place-items:center;color:var(--mut)}
+header .meta{font-size:12px;color:var(--mut);text-align:right;line-height:1.3}
+.avatar{width:24px;height:24px;border-radius:50%;background:var(--ph)}
+main{padding:12px 12px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.top h1{font-size:17px;margin:0 auto 0 0;font-weight:700}
+.search{position:relative;width:min(300px,100%)}.search svg{position:absolute;left:9px;top:8px;color:var(--mut)}
+.search input{width:100%;height:30px;border:1px solid var(--line2);border-radius:8px;padding:0 28px 0 30px;background:#fff}
+.search .x{position:absolute;right:4px;top:4px;border:0;background:none;width:22px;height:22px;border-radius:6px;cursor:pointer;color:var(--mut);display:none}
+.inp{height:30px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;background:#fff;width:100%}
+.btn{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-weight:500}
+.btn:hover{background:var(--soft)}.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.p:hover{background:#000}
+.btn.g{background:var(--soft);border-color:var(--line2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ib{width:30px;height:30px;border:1px solid var(--line2);border-radius:8px;background:#fff;cursor:pointer;display:inline-grid;place-items:center;position:relative;padding:0}
+.ib.w{width:40px;grid-auto-flow:column;gap:2px}.ib:hover,.ib.on{background:var(--soft);border-color:var(--acc)}
+.ib:disabled{opacity:.4;cursor:not-allowed}
+.tip{position:relative}.tip:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;z-index:30;pointer-events:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;background:#fff;padding:7px 10px;border-radius:10px;border:1px solid var(--line);margin-bottom:0;align-items:center}
+.chip-group{display:flex;flex-wrap:wrap;gap:6px 11px;align-items:center}
+.chip-kinds{align-self:stretch;flex-wrap:nowrap;padding-left:12px;border-left:1px solid var(--line2);justify-content:center}
+.chips label{display:flex;gap:7px;align-items:center;cursor:pointer;color:#3b4049}
+input[type=checkbox]{accent-color:var(--acc);width:13px;height:13px;cursor:pointer}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px}
+.bar{position:relative;z-index:6;display:flex;gap:6px;padding:8px 10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}.bar .sp{margin-left:auto}
+.dd{position:relative}
+.pop{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0000001f;z-index:40;min-width:200px;padding:6px;display:none}
+.pop.on{display:block}.pop.r{left:auto;right:0}
+.pop button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.pop button:hover{background:var(--soft)}.pop button:disabled{opacity:.4;cursor:not-allowed}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1200px;font-size:11.5px}
+th,td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f8f9fa;font-weight:600;font-size:11.5px;color:#4a505a;cursor:pointer;user-select:none}
+th.nos{cursor:default}th .ar{color:var(--mut);font-size:11px}
+th.act,td.act{position:sticky;right:0;background:inherit;box-shadow:-1px 0 0 var(--line);text-align:center}
+th.act{background:#f8f9fa}tbody tr{background:#fff}tbody tr:hover,tbody tr.sel{background:#f1f2f5}
+th.pin-check,td.pin-check{position:sticky;left:0;z-index:2;width:32px;min-width:32px;max-width:32px;background:inherit}
+th.res,td.res{position:sticky;left:32px;z-index:2;width:96px;min-width:96px;background:inherit}
+th.guest,td.guest{position:sticky;left:128px;z-index:2;width:116px;min-width:116px;background:inherit;box-shadow:1px 0 0 var(--line)}
+.scroll.scrolled-x th.guest,.scroll.scrolled-x td.guest{box-shadow:1px 0 0 var(--line),8px 0 14px -8px rgba(31,35,41,.45)}
+thead th.pin-check,thead th.res,thead th.guest{z-index:5;background:#f8f9fa}
+td.n{text-align:right;font-variant-numeric:tabular-nums}a.lnk{color:var(--ink);text-decoration:underline;cursor:pointer;font-weight:500}
+.neg{font-weight:600}.neg::before{content:"−"}
+.rs{font-size:9px;font-weight:600;color:var(--mut);border:1px solid var(--line2);border-radius:4px;padding:0 3px;margin-left:3px}
+.st{display:inline-block;padding:1px 7px;border-radius:20px;font-size:11px;font-weight:500;border:1px solid var(--line2);background:var(--soft)}
+.dots{border:0;background:none;cursor:pointer;width:26px;height:24px;border-radius:6px;display:inline-grid;place-items:center}.dots:hover,.dots.on{background:var(--soft)}
+.amenu{position:fixed;min-width:210px}
+.foot{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap}.foot .sp{margin-left:auto}
+.pg{min-width:28px;height:28px;border:1px solid var(--line2);border-radius:8px;background:#fff;cursor:pointer}.pg.on{background:var(--acc);color:#fff;border-color:var(--acc)}.pg:disabled{opacity:.4}
+.ps{width:auto;height:28px}
+.fill td{background:#fafafa}tbody tr.fill:hover{background:inherit}
+.empty{height:600px;padding:48px;text-align:center;color:var(--mut)}
+.ov{position:fixed;inset:0;background:#1f232966;display:none;z-index:50}.ov.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:#fff;padding:22px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:60;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,94vw);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;z-index:60;display:none}
+.modal.on{display:block}.modal.wide{width:min(820px,96vw)}
+.mh{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}.mh h2{margin:0;font-size:16px;margin-right:auto}
+.mb{padding:20px}.mf{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line)}
+.f{display:grid;gap:5px;margin-bottom:14px}.f label{font-size:13px;color:#4a505a;font-weight:500}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 18px;border-radius:8px;z-index:90;display:none}
+.cc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;background:var(--bg)}
+.cbox{background:#fff;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;height:400px}
+.cbox .hd{display:flex;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px}.cbox .hd span{margin-left:auto;color:var(--mut);font-weight:400}
+.cbox .search{width:auto;margin:12px 14px 6px}
+.clist{overflow:auto;padding:4px 14px 14px;flex:1}
+.citem{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;margin-bottom:8px;background:#fff;cursor:grab}
+.vis .citem{background:var(--soft)}.citem.drag{opacity:.4}.citem.over{border-color:var(--acc);border-style:dashed}
+.citem .mv{margin-left:auto;border:0;background:none;cursor:pointer;color:var(--mut);width:26px;height:26px;border-radius:6px}.citem .mv:hover{background:var(--line)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px}.kv div:nth-child(odd){color:var(--mut)}
+.tr{display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+#ftip{position:fixed;z-index:95;width:max-content;max-width:calc(100vw - 16px);background:var(--acc);color:#fff;font-size:12px;padding:6px 10px;border-radius:6px;white-space:normal;pointer-events:none;display:none;box-shadow:0 6px 18px #0003}
+:root.dk{--bg:#16181c;--card:#1f2228;--ink:#e6e8eb;--mut:#9aa0a8;--line:#2e323a;--line2:#3c414a;--acc:#e6e8eb;--soft:#2a2e35;--ph:#3c414a}
+:root.dk aside,:root.dk header,:root.dk .chips,:root.dk .panel,:root.dk .pop,:root.dk .modal,:root.dk .drawer,:root.dk .cbox,:root.dk .citem,:root.dk tbody tr,:root.dk .btn,:root.dk .ib,:root.dk .inp,:root.dk .search input,:root.dk .pg{background:var(--card);color:var(--ink)}
+:root.dk th,:root.dk th.act{background:#252830}:root.dk tbody tr:hover,:root.dk tbody tr.sel{background:var(--soft)}
+:root.dk .btn.p,:root.dk .pg.on,:root.dk .nav.on{background:var(--acc);color:#16181c}
+.login{position:fixed;inset:0;background:var(--bg);z-index:99;display:none;place-items:center}.login.on{display:grid}
+.login form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;width:min(360px,92vw)}
+.note{color:var(--mut);font-size:11px;margin-top:6px}
+/* pinned layout: only table scrolls */
+@media(min-width:861px){
+.app{height:100vh;overflow:hidden}
+.app>div{display:flex;flex-direction:column;min-height:0;height:100vh}
+aside{height:100vh}
+main{flex:1;display:flex;flex-direction:column;min-height:0;padding-bottom:12px}
+.panel{flex:1;display:flex;flex-direction:column;min-height:0}
+.panel>.scroll{flex:1;overflow:auto;min-height:0}
+thead th{position:sticky;top:0;z-index:3}thead th.act{z-index:4}
+main>.note{margin:8px 0 0}
+}
+@media(prefers-reduced-motion:reduce){.drawer,.app{transition:none}}
+@media(max-width:860px){.app{grid-template-columns:1fr}.app aside{display:none}.app.nav-open aside{display:flex;position:fixed;inset:0 auto 0 0;width:200px;z-index:70;box-shadow:12px 0 30px #0003}.nav-menu-btn{position:fixed;top:7px;left:8px;z-index:80}header{padding-left:48px}.g2,.cc{grid-template-columns:1fr}}
+@media(max-width:520px){.chips{grid-template-columns:1fr}.chip-kinds{min-height:26px;padding:6px 0 0;border-left:0;border-top:1px solid var(--line2)}}
+</style><style>html,body{height:100%;overflow:hidden!important}
+.app,.app>div{height:var(--h,100vh)!important;min-height:0!important;overflow:hidden}
+.app>aside{height:var(--h,100vh);overflow:hidden}
+main{flex:1;min-height:0;display:flex!important;flex-direction:column;overflow:hidden}
+main>*{flex-shrink:0}
+main .panel{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+main .panel .scroll{flex:0 1 auto;min-height:0;max-height:calc(100vh - 250px);overflow:auto}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4 1v-7.5z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+<symbol id="i-kebab" viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="18" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M15 3H8a3 3 0 0 0-3 3v9"/><path d="M9 21h7a3 3 0 0 0 3-3V9"/><path d="m2 12 3 3 3-3M22 12l-3-3-3 3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18v-6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6M3 15h18M3 18v2M21 18v2"/><path d="M7 9V6h10v3"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><path d="M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M4 12h11M11 8l4 4-4 4"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M9 12h11M16 8l4 4-4 4"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18" cy="12" r="1.4" fill="currentColor"/></symbol>
+<symbol id="i-cols" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></g></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="i-door" viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="15" cy="12" r="1" fill="currentColor"/></symbol>
+<symbol id="i-rate" viewBox="0 0 24 24"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+<symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18h18M4 8l4 4 4-7 4 7 4-4-2 10H6z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-l" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-r" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</defs></svg>
+
+<div class="app">
+<aside><div class="logo"><i></i><span>LOTUS XPERT</span></div>
+<div class="nav"><span class="dot"></span>Sales & Reservation<svg class="i chev"><use href="#i-chev"/></svg></div>
+<div class="nav sub">Booking</div><div class="nav sub on">Reservation</div>
+<div class="nav"><span class="dot"></span>Front desk<svg class="i chev"><use href="#i-chev"/></svg></div>
+<div class="nav"><span class="dot"></span>House Keeping<svg class="i chev"><use href="#i-chev"/></svg></div>
+<div class="nav"><span class="dot"></span>Minibar<svg class="i chev"><use href="#i-chev"/></svg></div>
+<div class="nav"><span class="dot"></span>Laundry<svg class="i chev"><use href="#i-chev"/></svg></div>
+<div class="nav"><span class="dot"></span>Report<svg class="i chev"><use href="#i-chev"/></svg></div>
+<div class="nav"><span class="dot"></span>Master data<svg class="i chev"><use href="#i-chev"/></svg></div>
+<div class="nav"><span class="dot"></span>Administrator<svg class="i chev"><use href="#i-chev"/></svg></div>
+<div class="made">Wireframe · sample data</div></aside>
+<div>
+<header><button class="ib nav-menu-btn" id="navMenuBtn" aria-label="Collapse navigation" aria-expanded="true"><svg class="i"><use href="#i-menu"/></svg></button><b>Mandala Hotel & Suites Bắc Giang</b><div class="hi"><span></span><span></span><span></span><span><svg class="i"><use href="#i-bell"/></svg></span></div>
+<div class="meta">Vietnam (GMT+7)<br><span id="clock"></span></div><div class="dd"><button class="btn" id="userBtn" data-pop="popUser" style="border:0;padding:0 6px"><span class="avatar"></span><span>Admin</span><svg class="i" style="width:14px"><use href="#i-chev"/></svg></button>
+<div class="pop r" id="popUser"><button data-u="info">Info</button><button data-u="theme">Change Theme</button><button data-u="lang">Change Language</button><button data-u="logout">Logout</button></div></div></header>
+<main>
+<div class="top"><h1>Reservation</h1>
+<div class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="Search by Res.no, Booking no, Guest name, TA…"><button class="x" id="qx" aria-label="Clear"><svg class="i"><use href="#i-x"/></svg></button></div>
+<button class="btn" id="advBtn"><svg class="i"><use href="#i-filter"/></svg>Advanced search <span id="advCount"></span></button></div>
+<div class="chips" id="chips"></div>
+<div class="panel">
+<div class="bar">
+<button class="btn p" id="addBtn"><svg class="i"><use href="#i-plus"/></svg>Add</button>
+<div class="dd"><button class="ib w tip" data-tip="Print" data-pop="popPrint"><svg class="i"><use href="#i-print"/></svg><svg class="i" style="width:14px"><use href="#i-kebab"/></svg></button>
+<div class="pop" id="popPrint"><button data-tb="Print Res Confirmation">Print Res Confirmation</button><button data-tb="Print Registration">Print Registration</button><button data-tb="Print FO Invoice">Print FO Invoice</button></div></div>
+<div class="dd"><button class="ib w tip" data-tip="Copy" data-pop="popCopy"><svg class="i"><use href="#i-copy"/></svg><svg class="i" style="width:14px"><use href="#i-kebab"/></svg></button>
+<div class="pop" id="popCopy"><button data-tb="copyRes">Copy Reservation</button><button data-tb="copyAll">Copy All</button></div></div>
+<button class="ib tip" data-tip="Change room" data-row="room"><svg class="i"><use href="#i-swap"/></svg></button>
+<button class="ib tip" data-tip="History" data-row="hist"><svg class="i"><use href="#i-clock"/></svg></button>
+<button class="ib tip" data-tip="Assign room" data-row="assign"><svg class="i"><use href="#i-bed"/></svg></button>
+<button class="ib tip" data-tip="Move reservation" data-row="move"><svg class="i"><use href="#i-move"/></svg></button>
+<span id="selInfo" style="color:var(--mut);margin-left:6px"></span><span class="sp"></span>
+<button class="btn g" id="ciBtn"><svg class="i"><use href="#i-in"/></svg>Check In</button><button class="btn g" id="coBtn"><svg class="i"><use href="#i-out"/></svg>Check Out</button>
+</div>
+<div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<div class="foot"><button class="btn" id="colBtn"><svg class="i"><use href="#i-cols"/></svg>Customise columns</button><span class="sp"></span>
+<span id="total"></span><span id="pager" style="display:flex;gap:4px"></span>
+<select id="ps" class="inp ps"><option value="10">10 / page</option><option value="15" selected>15 / page</option><option value="30">30 / page</option><option value="50">50 / page</option></select></div>
+</div>
+<p class="note">Wireframe prototype — sample data; every action is kept in this page only. The tooltips of the 4 icon buttons are placeholder names.</p>
+</main></div></div>
+
+<div class="pop amenu" id="amenu"></div>
+<div class="ov" id="ov"></div>
+
+<div class="drawer" id="adv"><div style="display:flex;align-items:center;margin-bottom:18px"><h2 style="margin:0;font-size:17px;margin-right:auto">Advanced search</h2><button class="ib" data-close><svg class="i"><use href="#i-x"/></svg></button></div>
+<div class="f"><label>Room share</label><select class="inp" id="a_share"><option value="">Select</option><option>Yes</option><option>No</option></select></div>
+<div class="f"><label>Building</label><select class="inp" id="a_bld"></select></div>
+<div class="f"><label>Room Type</label><select class="inp" id="a_type"></select></div>
+<div class="f"><label>Room</label><input class="inp" id="a_room" placeholder="Select"></div>
+<div class="f"><label>Market segment</label><select class="inp" id="a_mkt"></select></div>
+<div class="f"><label>Sub segment</label><select class="inp" id="a_sub"></select></div>
+<div class="f"><label>Arrival</label><div class="g2"><input type="date" class="inp" id="a_af" aria-label="Arrival from"><input type="date" class="inp" id="a_at" aria-label="Arrival to"></div></div>
+<div class="f"><label>Departure</label><div class="g2"><input type="date" class="inp" id="a_df" aria-label="Departure from"><input type="date" class="inp" id="a_dt" aria-label="Departure to"></div></div>
+<div style="display:flex;gap:8px;margin-top:auto;padding-top:12px"><button class="btn" id="advReset"><svg class="i"><use href="#i-reset"/></svg>Reset to default</button><button class="btn p" id="advGo" style="margin-left:auto">Search</button></div></div>
+
+<div class="modal" id="form"><div class="mh"><h2 id="fTitle">New reservation</h2><button class="ib" data-close><svg class="i"><use href="#i-x"/></svg></button></div><div class="mb">
+<div class="g2">
+<div class="f"><label>Guest name *</label><input class="inp" id="f_guest"></div>
+<div class="f"><label>Booking no</label><input class="inp" id="f_book" placeholder="Auto"></div>
+<div class="f"><label>Room Type *</label><select class="inp" id="f_type"></select></div>
+<div class="f"><label>Room</label><select class="inp" id="f_room"></select></div>
+<div class="f"><label>Arrival *</label><input type="datetime-local" class="inp" id="f_arr"></div>
+<div class="f"><label>Departure *</label><input type="datetime-local" class="inp" id="f_dep"></div>
+<div class="f"><label>Adults</label><input type="number" min="1" class="inp" id="f_ad"></div>
+<div class="f"><label>Children</label><input type="number" min="0" class="inp" id="f_ch"></div>
+<div class="f"><label>Company</label><select class="inp" id="f_comp"></select></div>
+<div class="f"><label>Rate (VND / night)</label><input type="number" class="inp" id="f_rate"></div>
+</div><p id="fErr" style="margin:0;font-weight:600"></p></div>
+<div class="mf"><button class="btn" data-close>Cancel</button><button class="btn p" id="fSave">Save</button></div></div>
+
+<div class="modal" id="gen"><div class="mh"><h2 id="gTitle"></h2><button class="ib" data-close><svg class="i"><use href="#i-x"/></svg></button></div><div class="mb" id="gBody"></div>
+<div class="mf" id="gFoot"></div></div>
+
+<div class="modal wide" id="colsM"><div class="mh"><h2>Customise columns</h2><button class="ib" data-close><svg class="i"><use href="#i-x"/></svg></button></div>
+<div class="mb cc">
+<div class="cbox"><div class="hd">Hidden columns</div><div class="search"><svg class="i"><use href="#i-search"/></svg><input id="hq" placeholder="Search by columns"></div><div class="clist" id="hidList" data-zone="hid"></div></div>
+<div class="cbox vis"><div class="hd">Visible columns<span>Drag to reorder</span></div><div class="search"><svg class="i"><use href="#i-search"/></svg><input id="vq" placeholder="Search by columns"></div><div class="clist" id="visList" data-zone="vis"></div></div>
+</div>
+<div class="mf"><button class="btn" id="colReset" style="margin-right:auto"><svg class="i"><use href="#i-reset"/></svg>Reset to default</button><button class="btn" data-close>Cancel</button><button class="btn p" id="colApply">Apply</button></div></div>
+<div class="toast" id="toast"></div><div id="ftip"></div>
+<div class="login" id="login"><form id="loginF"><div class="logo" style="padding:0 0 18px"><i></i>LOTUS XPERT</div>
+<div class="f"><label>Username</label><input class="inp" value="admin"></div><div class="f"><label>Password</label><input class="inp" type="password" value="wireframe"></div>
+<button class="btn p" style="width:100%;justify-content:center">Login</button><p class="note">Wireframe — press Login to go back.</p></form></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const TYPES=['Executive Twin','Executive Double','Deluxe King','Superior Twin','Suite'];
+const COMPS=['Công ty Cổ phần Du lịch và Tiếp thị Giao thông Vận tải Việt Nam (Vietravel)','Tổng Công ty Du lịch Sài Gòn TNHH MTV (Saigontourist Group)','Tập đoàn Công nghiệp – Viễn thông Quân đội (Viettel)','Ngân hàng Thương mại Cổ phần Ngoại thương Việt Nam (Vietcombank)','Tổng Công ty Hàng không Việt Nam – CTCP (Vietnam Airlines)','Công ty Cổ phần Tập đoàn FPT','Công ty TNHH Samsung Electronics Việt Nam','Tập đoàn Điện lực Việt Nam (EVN)','Công ty TNHH Canon Việt Nam','Agoda Company Pte. Ltd.','Booking.com B.V.','Công ty Cổ phần Tập đoàn Hòa Phát'];
+const BLD=['Main','Tower B'],MKT=['Corporate','OTA','Travel Agent','Walk-in'],SUB=['Leisure','MICE','Government','Long stay'],PKG=['Room only','BB','HB','FB'];
+const RS=['INSPECTED','DIRTY','PICKUP','CLEAN'];
+const STAT=['Reserved','Due in','In House','Due out','Checked out','Cancelled','No-show'];
+const NAMES=['Chien Cao','Nguyễn Hoàng Bảo Ngọc Thiên Kim','Tôn Nữ Hoàng Phương Thảo Nguyên','Christopher Alexander Montgomery-Williamson','Le Hoang Nam','Pham Minh Chau','John Smith','Kim Ji-woo','Vo Thanh Tam','Dang Quoc Bao','Emma Wilson','Hoang Lan','Bui Duc Long','Tanaka Yuki','Do Mai Anh','Ngo Gia Huy'];
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const sfmt=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fd=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+const money=v=>Math.abs(v).toLocaleString('en-US');
+const today=new Date(2025,9,2,15,32);
+const roomsOf=t=>{const i=TYPES.indexOf(t);return Array.from({length:8},(_,k)=>`M-1${i+1}${pad(k+1)}`)};
+let rows=[];
+for(let i=0;i<96;i++){
+ const st=STAT[i%16===15?6:[2,2,0,1,2,3,2,4,5,0,1,2,2,3,2][i%15]];
+ const off=({Reserved:3,'Due in':0,'In House':-2,'Due out':-3,'Checked out':-5,Cancelled:2,'No-show':-1})[st]+((i*5)%4)-(st==='In House'?(i%3):0);
+ const a=new Date(2025,9,2+off,12+(i%5),[0,15,30,45][i%4]),d=new Date(a);d.setDate(d.getDate()+1+(i%6));d.setHours(13,0);
+ const t=TYPES[(i*3)%5],grp=i%4===0,bd=new Date(a);bd.setDate(bd.getDate()-7-i%10);
+ rows.push({id:i,res:`R2510${pad(2+Math.floor(i/14))}.${String(i+1).padStart(4,'0')}`,book:grp?`B251002.000${1+i%5}`:(i%5===2?'':`B2510${pad(1+i%9)}.00${pad(i)}`),guest:i===2?'Check Booking Confirmation':NAMES[(i*7+3)%NAMES.length],type:t,room:st==='Cancelled'?'':roomsOf(t)[i%8],rs:RS[i%4],arr:a,dep:d,ad:1+(i%3===0),ch:i%7===0?1:0,bal:i%4===1?-(1500000+i*731119):(i%5===0?0:i*250000),comp:COMPS[(i*5)%12],st,kind:grp?'Group':'Individual',bld:BLD[i%2],mkt:MKT[i%4],sub:SUB[i%4],share:i%9===0?'Yes':'No',pkg:PKG[i%4],bdate:bd,special:i%3===0?'Airport pickup':'',ta:i%2?`TA-${8800+i}`:'',rate:900000+(i%5)*250000,master:false,main:true,alert:'',trace:'',hist:[`${fd(bd)} — Created by Quyet Ho`]});
+}
+const COLS={res:'Res.No',book:'Booking no',guest:'Guest name',type:'Room Type',room:'Room',arr:'Arrival',dep:'Departure',pax:'#Guest',bal:'Balance',comp:'Company',pkg:'Package',mkt:'Market segment',sub:'Sub segment',st:'Status',bdate:'Booking date',special:'Special service',bld:'Building',ta:'TA Rec Loc'};
+const DEF_VIS=['res','guest','book','type','room','arr','dep','pax','bal','comp'],DEF_HID=['pkg','mkt','sub','st','bdate','special','bld','ta'];
+let visCols=[...DEF_VIS],hidCols=[...DEF_HID],dVis,dHid;
+let flt={st:new Set(['In House']),kind:new Set(['Individual','Group'])},q='',adv={},sort={k:'arr',d:1},page=1,ps=15,sel=new Set(),menuId=null;
+
+const opts=(el,arr,ph)=>{$(el).innerHTML=(ph?[`<option value="">${ph}</option>`]:[]).concat(arr.map(x=>`<option>${esc(x)}</option>`)).join('')};
+opts('#a_bld',BLD,'Select');opts('#a_type',TYPES,'Select');opts('#a_mkt',MKT,'Select');opts('#a_sub',SUB,'Select');opts('#f_type',TYPES);opts('#f_comp',COMPS,'—');
+
+function chips(){
+ $('#chips').innerHTML=`<div class="chip-group chip-statuses">${STAT.map(s=>`<label><input type="checkbox" data-st="${s}" ${flt.st.has(s)?'checked':''}>${s}</label>`).join('')}</div><div class="chip-group chip-kinds">${['Individual','Group'].map(s=>`<label><input type="checkbox" data-kind="${s}" ${flt.kind.has(s)?'checked':''}>${s==='Individual'?'Walk in':s}</label>`).join('')}</div>`;}
+function list(){const ql=q.toLowerCase(),A=adv,day=s=>new Date(s+'T00:00'),end=s=>new Date(day(s).getTime()+864e5);
+ let r=rows.filter(x=>(flt.st.size===0||flt.st.has(x.st))&&flt.kind.has(x.kind)&&(!ql||[x.res,x.book,x.guest,x.room,x.comp,x.ta].join(' ').toLowerCase().includes(ql)));
+ if(A.share)r=r.filter(x=>x.share===A.share);if(A.bld)r=r.filter(x=>x.bld===A.bld);if(A.type)r=r.filter(x=>x.type===A.type);if(A.room)r=r.filter(x=>x.room.toLowerCase().includes(A.room.toLowerCase()));if(A.mkt)r=r.filter(x=>x.mkt===A.mkt);if(A.sub)r=r.filter(x=>x.sub===A.sub);
+ if(A.af)r=r.filter(x=>x.arr>=day(A.af));if(A.at)r=r.filter(x=>x.arr<end(A.at));if(A.df)r=r.filter(x=>x.dep>=day(A.df));if(A.dt)r=r.filter(x=>x.dep<end(A.dt));
+ const k=sort.k,v=x=>k==='pax'?x.ad+x.ch:x[k];return r.sort((a,b)=>(v(a)>v(b)?1:v(a)<v(b)?-1:0)*sort.d);}
+const tr=(s,w)=>s?`<span class="tr" style="max-width:${w}px">${esc(s)}</span>`:'';
+const cell={res:r=>`<a class="lnk" data-view="${r.id}">${esc(r.res)}</a>${r.master?' <span class="rs">M</span>':''}${r.alert?' <span class="rs">!</span>':''}`,book:r=>esc(r.book),guest:r=>tr(r.guest,100),type:r=>tr(r.type,84),
+ room:r=>r.room?`${esc(r.room)}<span class="rs">${r.rs}</span>`:'<span style="color:var(--mut)">Unassigned</span>',arr:r=>sfmt(r.arr),dep:r=>sfmt(r.dep),pax:r=>`${r.ad} | ${r.ch}`,
+ bal:r=>`<span class="${r.bal<0?'neg':''}">${money(r.bal)}</span>`,comp:r=>tr(r.comp,84),pkg:r=>esc(r.pkg),mkt:r=>esc(r.mkt),sub:r=>esc(r.sub),st:r=>`<span class="st">${r.st}</span>`,bdate:r=>fd(r.bdate),special:r=>esc(r.special),bld:r=>esc(r.bld),ta:r=>esc(r.ta)};
+function render(){chips();const all=list(),pages=Math.max(1,Math.ceil(all.length/ps));if(page>pages)page=pages;
+ const cur=all.slice((page-1)*ps,page*ps),allSel=cur.length&&cur.every(r=>sel.has(r.id));
+ $('#th').innerHTML=`<tr><th class="nos pin-check"><input type="checkbox" id="selAll" ${allSel?'checked':''} aria-label="Select all"></th>`+visCols.map(k=>`<th class="${k}" data-sort="${k}">${COLS[k]} <span class="ar">${sort.k===k?(sort.d>0?'▲':'▼'):'↕'}</span></th>`).join('')+'<th class="nos act">Action</th></tr>';
+ $('#tb').innerHTML=cur.length?cur.map(r=>`<tr class="${sel.has(r.id)?'sel':''}"><td class="pin-check"><input type="checkbox" data-sel="${r.id}" ${sel.has(r.id)?'checked':''}></td>`+visCols.map(k=>`<td class="${k} ${k==='bal'?'n':''}">${cell[k](r)}</td>`).join('')+`<td class="act"><button class="dots ${menuId===r.id?'on':''}" data-menu="${r.id}" aria-label="Actions">${ic('dots')}</button></td></tr>`).join('')
+  :`<tr><td colspan="${visCols.length+2}" class="empty">No reservations match the filters.</td></tr>`;
+ if(cur.length&&cur.length<Math.min(ps,15))$('#tb').insertAdjacentHTML('beforeend',Array.from({length:Math.min(ps,15)-cur.length},()=>`<tr class="fill"><td colspan="${visCols.length+2}">&nbsp;</td></tr>`).join(''));
+ $('#total').textContent=`Total ${all.length}`;
+ let p=`<button class="pg" data-pg="prev" ${page===1?'disabled':''}>‹</button>`;for(let i=1;i<=pages;i++)p+=`<button class="pg ${i===page?'on':''}" data-pg="${i}">${i}</button>`;$('#pager').innerHTML=p+`<button class="pg" data-pg="next" ${page===pages?'disabled':''}>›</button>`;
+ const s=[...sel].map(i=>rows[i]);$('#selInfo').textContent=sel.size?`${sel.size} selected`:'';
+ $('#ciBtn').disabled=!s.length||!s.every(r=>['Reserved','Due in'].includes(r.st));$('#coBtn').disabled=!s.length||!s.every(r=>['In House','Due out'].includes(r.st));
+ const n=Object.values(adv).filter(Boolean).length;$('#advCount').textContent=n?`(${n})`:'';$('#qx').style.display=q?'block':'none';}
+
+const MENU=[['edit','Edit','edit'],['dep','Deposit','cash'],['cci','Cancel C/I','undo'],['room','Change Room','door'],['rate','Change Rate','rate'],['stay','Change Stay Info','cal'],['pkg','Change Package','box'],['master','Set Master','crown'],['main','Set Main Guest','user'],['move','Move Reservation','move'],['trace','Trace','note'],['alert','Alert','bell']];
+const allowed=(a,r)=>{const live=!['Checked out','Cancelled','No-show'].includes(r.st);return a==='cci'?r.st==='In House':['trace','alert'].includes(a)||live};
+function openMenu(btn,id){const r=rows[id],m=$('#amenu');m.innerHTML=MENU.map(([a,l,i])=>`<button data-a="${a}" data-id="${id}" ${allowed(a,r)?'':'disabled'}>${ic(i)}${l}</button>`).join('');
+ m.classList.add('on');const b=btn.getBoundingClientRect(),h=m.offsetHeight,w=m.offsetWidth;
+ m.style.left=Math.max(8,Math.min(b.left-w-8,innerWidth-w-8))+'px';m.style.top=(b.bottom+h+8>innerHeight?Math.max(8,b.top-h-6):b.bottom+6)+'px';}
+const closePops=()=>{$$('.pop.on').forEach(p=>p.classList.remove('on'));$$('.ib.on').forEach(b=>b.classList.remove('on'));if(menuId!==null){menuId=null;render()}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)};
+const open=id=>{closePops();$('#ov').classList.add('on');$(id).classList.add('on')};
+const close=()=>$$('.modal.on,.drawer.on,#ov.on').forEach(e=>e.classList.remove('on'));
+let okFn;
+function dlg(title,body,okLabel,fn){$('#gTitle').textContent=title;$('#gBody').innerHTML=body;okFn=fn;$('#gFoot').innerHTML=`<button class="btn" data-close>${okLabel?'Cancel':'Close'}</button>`+(okLabel?`<button class="btn p" id="gOk">${okLabel}</button>`:'');open('#gen');const ok=$('#gOk');if(ok)ok.onclick=()=>{if(okFn()!==false){close();render()}}}
+const log=(r,m)=>r.hist.push(`${fmt(new Date())} — ${m}`);
+const roomSel=(r,id='m_room')=>{const used=new Set(rows.filter(x=>x.id!==r.id&&['In House','Due in','Reserved','Due out'].includes(x.st)).map(x=>x.room));return `<div class="f"><label>Room type</label><select class="inp" id="m_type">${TYPES.map(t=>`<option ${t===r.type?'selected':''}>${t}</option>`).join('')}</select></div><div class="f"><label>Room</label><select class="inp" id="${id}">${roomsOf(r.type).map(x=>`<option ${x===r.room?'selected':''} ${used.has(x)?'disabled':''}>${x}${used.has(x)?' (occupied)':''}</option>`).join('')}</select></div>`};
+const bindType=r=>{$('#m_type').onchange=e=>{const t=e.target.value;$('#m_room').innerHTML=roomsOf(t).map(x=>`<option>${x}</option>`).join('')}};
+function act(a,id){const r=rows[id];closePops();
+ if(a==='view'){dlg(`${r.res} — ${r.guest}`,`<div class="kv">${[['Booking no',r.book||'—'],['Status',r.st],['Kind',r.kind],['Room Type',r.type],['Room',r.room?r.room+' ('+r.rs+')':'Unassigned'],['Arrival',fmt(r.arr)],['Departure',fmt(r.dep)],['Nights',Math.round((r.dep-r.arr)/864e5)],['Adults / Children',r.ad+' / '+r.ch],['Rate',r.rate.toLocaleString('en-US')+' VND'],['Balance',(r.bal<0?'−':'')+money(r.bal)+' VND'],['Company',r.comp||'—'],['Package',r.pkg],['Market / Sub',r.mkt+' / '+r.sub],['Alert',r.alert||'—'],['Trace',r.trace||'—']].map(([k,v])=>`<div>${k}</div><div>${esc(v)}</div>`).join('')}</div>`)}
+ else if(a==='edit'||a==='stay')form(r);
+ else if(a==='dep')dlg('Deposit — '+r.res,`<div class="g2"><div class="f"><label>Amount (VND)</label><input type="number" class="inp" id="m_amt" value="1000000"></div><div class="f"><label>Payment method</label><select class="inp"><option>Cash</option><option>Credit card</option><option>Bank transfer</option></select></div></div><div class="f"><label>Note</label><input class="inp"></div>`,'Post deposit',()=>{const v=+$('#m_amt').value;if(!(v>0))return false;r.bal-=v;log(r,'Deposit '+v.toLocaleString('en-US'));toast('Posted deposit for '+r.res)});
+ else if(a==='cci')dlg('Cancel check-in',`<p>Cancel the check-in of <b>${esc(r.guest)}</b> (${esc(r.res)})? The reservation goes back to Due in.</p>`,'Confirm',()=>{r.st='Due in';log(r,'Cancel C/I');toast('Cancelled check-in')});
+ else if(a==='room'||a==='assign'){dlg((a==='room'?'Change room — ':'Assign room — ')+r.res,roomSel(r)+`<div class="f"><label>Reason</label><select class="inp"><option>Guest request</option><option>Maintenance</option><option>Upgrade</option></select></div>`,'Save',()=>{r.type=$('#m_type').value;r.room=$('#m_room').value;log(r,'Room → '+r.room);toast(`${r.res} → ${r.room}`)});bindType(r)}
+ else if(a==='rate')dlg('Change rate — '+r.res,`<div class="g2"><div class="f"><label>Current rate</label><input class="inp" disabled value="${r.rate.toLocaleString('en-US')}"></div><div class="f"><label>New rate (VND)</label><input type="number" class="inp" id="m_rate" value="${r.rate}"></div></div>`,'Save',()=>{const v=+$('#m_rate').value;if(!(v>0))return false;r.rate=v;log(r,'Rate → '+v);toast('Rate updated')});
+ else if(a==='pkg')dlg('Change package — '+r.res,`<div class="f"><label>Package</label><select class="inp" id="m_pkg">${PKG.map(p=>`<option ${p===r.pkg?'selected':''}>${p}</option>`).join('')}</select></div>`,'Save',()=>{r.pkg=$('#m_pkg').value;log(r,'Package → '+r.pkg);toast('Package updated')});
+ else if(a==='master'){const g=rows.filter(x=>x.book&&x.book===r.book);g.forEach(x=>x.master=false);r.master=true;log(r,'Set as master');toast(r.res+' is now master'+(g.length>1?` of ${g.length} rooms`:''));render()}
+ else if(a==='main')dlg('Set main guest — '+r.res,`<div class="f"><label>Main guest</label><input class="inp" id="m_g" value="${esc(r.guest)}"></div>`,'Save',()=>{const v=$('#m_g').value.trim();if(!v)return false;r.guest=v;log(r,'Main guest → '+v);toast('Main guest updated')});
+ else if(a==='move')dlg('Move reservation — '+r.res,`<div class="f"><label>Move to booking</label><select class="inp" id="m_bk">${[...new Set(rows.map(x=>x.book).filter(Boolean))].sort().map(b=>`<option ${b===r.book?'selected':''}>${b}</option>`).join('')}</select></div>`,'Move',()=>{r.book=$('#m_bk').value;log(r,'Moved to '+r.book);toast(`Moved ${r.res} → ${r.book}`)});
+ else if(a==='trace')dlg('Trace — '+r.res,`<div class="g2"><div class="f"><label>Department</label><select class="inp"><option>Front desk</option><option>Housekeeping</option><option>F&B</option></select></div><div class="f"><label>Date</label><input type="date" class="inp"></div></div><div class="f"><label>Message</label><input class="inp" id="m_t" value="${esc(r.trace)}"></div>`,'Save',()=>{r.trace=$('#m_t').value;toast('Trace saved')});
+ else if(a==='alert')dlg('Alert — '+r.res,`<div class="f"><label>Show alert on</label><select class="inp"><option>Check-in</option><option>Check-out</option><option>Both</option></select></div><div class="f"><label>Message</label><input class="inp" id="m_al" value="${esc(r.alert)}"></div>`,'Save',()=>{r.alert=$('#m_al').value.trim();toast(r.alert?'Alert set':'Alert removed')});
+ else if(a==='hist')dlg('History — '+r.res,`<div class="kv" style="grid-template-columns:1fr">${r.hist.map(h=>`<div style="color:var(--ink)">${esc(h)}</div>`).join('')}</div>`);
+}
+let editId=null;const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fRooms=v=>{$('#f_room').innerHTML='<option value="">Unassigned</option>'+roomsOf($('#f_type').value).map(x=>`<option>${x}</option>`).join('');$('#f_room').value=v||''};
+$('#f_type').onchange=()=>fRooms('');
+function form(r){editId=r?r.id:null;$('#fTitle').textContent=r?'Edit '+r.res:'New reservation';$('#fErr').textContent='';
+ $('#f_guest').value=r?.guest||'';$('#f_book').value=r?.book||'';$('#f_type').value=r?.type||TYPES[0];fRooms(r?.room);
+ $('#f_arr').value=iso(r?r.arr:today);$('#f_dep').value=iso(r?r.dep:new Date(today.getTime()+864e5));$('#f_ad').value=r?.ad||1;$('#f_ch').value=r?.ch||0;$('#f_comp').value=r?.comp||'';$('#f_rate').value=r?.rate||1000000;open('#form')}
+$('#fSave').onclick=()=>{const g=$('#f_guest').value.trim(),a=new Date($('#f_arr').value),d=new Date($('#f_dep').value);
+ if(!g)return $('#fErr').textContent='Please enter a guest name.';if(!(d>a))return $('#fErr').textContent='Departure must be after arrival.';
+ const v={guest:g,book:$('#f_book').value.trim(),type:$('#f_type').value,room:$('#f_room').value,arr:a,dep:d,ad:+$('#f_ad').value||1,ch:+$('#f_ch').value||0,comp:$('#f_comp').value,rate:+$('#f_rate').value||0};
+ if(editId!==null){Object.assign(rows[editId],v);log(rows[editId],'Edited');toast('Saved '+rows[editId].res)}
+ else{const id=rows.length;rows.push({id,res:`R251002.${String(id+1).padStart(4,'0')}`,rs:'CLEAN',bal:0,st:a.toDateString()===today.toDateString()?'Due in':'Reserved',kind:'Individual',bld:'Main',mkt:'Walk-in',sub:'Leisure',share:'No',pkg:'Room only',bdate:new Date(),special:'',ta:'',master:false,main:true,alert:'',trace:'',hist:[fmt(new Date())+' — Created'],...v});
+  flt.st.add(rows[id].st);sort={k:'res',d:-1};page=1;toast('Created '+rows[id].res)}
+ close();render()};
+const doSt=(st,label)=>{const ids=[...sel];dlg(label,`<p>${label} ${ids.length} reservation(s)?</p>${st==='Checked out'&&ids.some(i=>rows[i].bal!==0)?'<p><b>Note:</b> some reservations still have an unpaid balance.</p>':''}`,'Confirm',()=>{ids.forEach(i=>{rows[i].st=st;log(rows[i],label)});sel.clear();toast(`${label}: ${ids.length} reservation(s)`)})};
+$('#ciBtn').onclick=()=>doSt('In House','Check In');$('#coBtn').onclick=()=>doSt('Checked out','Check Out');
+
+/* customise columns */
+function colUI(){const hq=$('#hq').value.toLowerCase(),vq=$('#vq').value.toLowerCase();
+ const item=(k,i,z)=>`<div class="citem" draggable="true" data-k="${k}" data-z="${z}">${ic('grip')}#${i+1} ${COLS[k]}<button class="mv" data-mv="${k}" aria-label="${z==='vis'?'Hide':'Show'}">${z==='vis'?'←':'→'}</button></div>`;
+ $('#hidList').innerHTML=dHid.map((k,i)=>COLS[k].toLowerCase().includes(hq)?item(k,i,'hid'):'').join('')||'<p class="note">No columns.</p>';
+ $('#visList').innerHTML=dVis.map((k,i)=>COLS[k].toLowerCase().includes(vq)?item(k,i,'vis'):'').join('')||'<p class="note">No columns.</p>';}
+$('#colBtn').onclick=()=>{dVis=[...visCols];dHid=[...hidCols];$('#hq').value=$('#vq').value='';colUI();open('#colsM')};
+$('#hq').oninput=colUI;$('#vq').oninput=colUI;
+$('#colReset').onclick=()=>{dVis=[...DEF_VIS];dHid=[...DEF_HID];colUI()};
+$('#colApply').onclick=()=>{if(!dVis.length)return toast('At least 1 column must be shown');visCols=['res','guest'].filter(k=>dVis.includes(k)).concat(dVis.filter(k=>!['res','guest'].includes(k)));hidCols=dHid;close();render();toast('Columns updated')};
+let dragK=null;
+document.addEventListener('dragstart',e=>{const it=e.target.closest?.('.citem');if(it){dragK=it.dataset.k;it.classList.add('drag');e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragend',()=>{dragK=null;$$('.citem').forEach(x=>x.classList.remove('drag','over'))});
+document.addEventListener('dragover',e=>{if(!dragK||!e.target.closest?.('.clist'))return;e.preventDefault();$$('.citem.over').forEach(x=>x.classList.remove('over'));e.target.closest('.citem')?.classList.add('over')});
+document.addEventListener('drop',e=>{const zone=e.target.closest?.('.clist');if(!dragK||!zone)return;e.preventDefault();
+ const tgt=e.target.closest('.citem'),to=zone.dataset.zone==='vis'?dVis:dHid;dVis=dVis.filter(k=>k!==dragK);dHid=dHid.filter(k=>k!==dragK);
+ const arr=zone.dataset.zone==='vis'?dVis:dHid,idx=tgt&&tgt.dataset.k!==dragK?arr.indexOf(tgt.dataset.k):-1;idx<0?arr.push(dragK):arr.splice(idx,0,dragK);colUI()});
+
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('[data-close]')||t.id==='ov'){close();return}
+ const mv=t.closest('[data-mv]');if(mv){const k=mv.dataset.mv;if(dVis.includes(k)){dVis=dVis.filter(x=>x!==k);dHid.push(k)}else{dHid=dHid.filter(x=>x!==k);dVis.push(k)}colUI();return}
+ const m=t.closest('[data-menu]');if(m){const id=+m.dataset.menu,was=menuId===id;closePops();if(!was){menuId=id;render();openMenu($(`[data-menu="${id}"]`),id)}return}
+ const a=t.closest('[data-a]');if(a){if(!a.disabled)act(a.dataset.a,+a.dataset.id);return}
+ const pb=t.closest('[data-pop]');if(pb){const p=$('#'+pb.dataset.pop),was=p.classList.contains('on');closePops();if(!was){p.classList.add('on');pb.classList.add('on')}return}
+ const tb=t.closest('[data-tb]');if(tb){closePops();const n=sel.size,x=tb.dataset.tb;
+  if(x==='copyAll'||x==='copyRes'){if(n!==1)return toast('Select exactly 1 reservation to copy');const src=rows[[...sel][0]],cnt=x==='copyAll'?rows.filter(r=>r.book&&r.book===src.book).length||1:1;
+   dlg(x==='copyAll'?'Copy All':'Copy Reservation',`<p>Create ${cnt} new reservation(s) from ${esc(src.res)}${x==='copyAll'&&src.book?' (whole booking '+esc(src.book)+')':''}.</p><div class="f"><label>Number of copies</label><input type="number" min="1" class="inp" id="m_n" value="1"></div>`,'Copy',()=>{const k=Math.max(1,+$('#m_n').value||1),srcs=x==='copyAll'&&src.book?rows.filter(r=>r.book===src.book):[src];for(let j=0;j<k;j++)srcs.forEach(s=>{const id=rows.length;rows.push({...s,id,res:`R251002.${String(id+1).padStart(4,'0')}`,room:'',st:'Reserved',bal:0,hist:[fmt(new Date())+' — Copied from '+s.res]})});flt.st.add('Reserved');sel.clear();toast(`Created ${k*srcs.length} reservation(s)`)});return}
+  return n?toast(`${x}: ${n} reservation(s)`):toast('Select at least 1 reservation')}
+ const rb=t.closest('[data-row]');if(rb){if(sel.size!==1)return toast('Select exactly 1 reservation');act(rb.dataset.row,[...sel][0]);return}
+ if(!t.closest('.pop'))closePops();
+ const v=t.closest('[data-view]');if(v)act('view',+v.dataset.view);
+ const s=t.closest('[data-sort]');if(s){const k=s.dataset.sort;sort=sort.k===k?{k,d:-sort.d}:{k,d:1};render()}
+ const p=t.closest('[data-pg]');if(p&&!p.disabled){const x=p.dataset.pg;page=x==='prev'?page-1:x==='next'?page+1:+x;render()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.st){t.checked?flt.st.add(t.dataset.st):flt.st.delete(t.dataset.st);page=1;render()}
+ if(t.dataset.kind){t.checked?flt.kind.add(t.dataset.kind):flt.kind.delete(t.dataset.kind);page=1;render()}
+ if(t.dataset.sel){const i=+t.dataset.sel;t.checked?sel.add(i):sel.delete(i);render()}
+ if(t.id==='selAll')list().slice((page-1)*ps,page*ps).forEach(r=>t.checked?sel.add(r.id):sel.delete(r.id)),render()});
+const app=$('.app'),navMenuBtn=$('#navMenuBtn');
+function syncNavButton(){const expanded=innerWidth<=860?app.classList.contains('nav-open'):!app.classList.contains('nav-collapsed');navMenuBtn.setAttribute('aria-expanded',expanded);navMenuBtn.setAttribute('aria-label',expanded?'Collapse navigation':'Expand navigation')}
+navMenuBtn.onclick=()=>{innerWidth<=860?app.classList.toggle('nav-open'):app.classList.toggle('nav-collapsed');syncNavButton()};
+$('aside').addEventListener('click',e=>{if(innerWidth<=860&&e.target.closest('.nav')){app.classList.remove('nav-open');syncNavButton()}});
+addEventListener('resize',()=>{innerWidth<=860?app.classList.remove('nav-collapsed'):app.classList.remove('nav-open');syncNavButton()});syncNavButton();
+$('#q').oninput=e=>{q=e.target.value;page=1;render()};$('#qx').onclick=()=>{$('#q').value=q='';render();$('#q').focus()};
+$('#ps').onchange=e=>{ps=+e.target.value;page=1;render()};
+const tableScroll=$('.scroll');tableScroll.addEventListener('scroll',()=>tableScroll.classList.toggle('scrolled-x',tableScroll.scrollLeft>0),{passive:true});
+$('#addBtn').onclick=()=>form(null);$('#advBtn').onclick=()=>open('#adv');
+const advIds={share:'a_share',bld:'a_bld',type:'a_type',room:'a_room',mkt:'a_mkt',sub:'a_sub',af:'a_af',at:'a_at',df:'a_df',dt:'a_dt'};
+$('#advGo').onclick=()=>{for(const k in advIds)adv[k]=$('#'+advIds[k]).value;page=1;close();render()};
+$('#advReset').onclick=()=>{for(const k in advIds)$('#'+advIds[k]).value='';adv={};render()};
+addEventListener('scroll',()=>{if(menuId!==null)closePops()},true);addEventListener('resize',()=>{if(menuId!==null)closePops()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();closePops()}});
+const tick=()=>{const d=new Date();$('#clock').textContent=`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};tick();setInterval(tick,1000);
+document.addEventListener('mouseover',e=>{const s=e.target.closest?.('.tr'),t=$('#ftip');if(!s||s.scrollWidth<=s.clientWidth){t.style.display='none';return}
+ t.textContent=s.textContent;t.style.display='block';const b=s.getBoundingClientRect(),z=parseFloat(document.documentElement.style.zoom)||1,vw=innerWidth/z;
+ t.style.left=Math.max(8,Math.min(b.left/z,vw-t.offsetWidth-8))+'px';t.style.top=b.bottom/z+4+'px'});
+addEventListener('scroll',()=>$('#ftip').style.display='none',true);
+document.addEventListener('click',e=>{const u=e.target.closest('[data-u]');if(!u)return;closePops();const x=u.dataset.u;
+ if(x==='info')dlg('Account info',`<div class="kv">${[['Username','admin'],['Full name','Admin'],['Role','Administrator'],['Hotel','Mandala Hotel & Suites Bắc Giang'],['Email','admin@lotusxpert.vn'],['Last login','02/10/2025 08:15']].map(([k,v])=>`<div>${k}</div><div>${esc(v)}</div>`).join('')}</div>`);
+ else if(x==='theme')dlg('Change Theme',`<label style="display:flex;gap:8px;margin-bottom:10px"><input type="radio" name="th" value="light" ${document.documentElement.classList.contains('dk')?'':'checked'}>Light</label><label style="display:flex;gap:8px"><input type="radio" name="th" value="dark" ${document.documentElement.classList.contains('dk')?'checked':''}>Dark</label>`,'Apply',()=>{const v=document.querySelector('input[name=th]:checked').value;document.documentElement.classList.toggle('dk',v==='dark');toast('Theme: '+v)});
+ else if(x==='lang')dlg('Change Language',`<label style="display:flex;gap:8px;margin-bottom:10px"><input type="radio" name="lg" value="English" checked>English</label><label style="display:flex;gap:8px"><input type="radio" name="lg" value="Tiếng Việt">Tiếng Việt</label>`,'Apply',()=>toast('Language: '+document.querySelector('input[name=lg]:checked').value+' (wireframe)'));
+ else if(x==='logout')dlg('Logout','<p>Are you sure you want to log out?</p>','Logout',()=>{$('#login').classList.add('on')})});
+$('#loginF').onsubmit=e=>{e.preventDefault();$('#login').classList.remove('on');toast('Welcome back, Admin')};
+render();
+}
+</script></body></html>

@@ -17,9 +17,16 @@
 .case-title{margin-left:-.05em!important;font:600 calc(125*var(--u))/1 var(--font-large);white-space:nowrap}
 .case-lead{grid-column:4;align-self:center;font-size:clamp(24px,32*var(--u),40px);font-weight:500;line-height:1.25}
 .case-facts{grid-column:1/-1;display:grid;grid-template-columns:subgrid}
-.case-facts dt{color:var(--gray)}
+.case-facts dt{color:var(--gray);white-space:nowrap}
 .case-facts dd{margin-top:6px!important;padding-right:16px!important;font-weight:500}
 .case-cover img{aspect-ratio:1440/777;object-fit:cover}
+/* --work and --process are measured by CasePage.jsx. The words of the menu stand close, so a long value goes on a second line. */
+@media(min-width:960px){
+  .case-facts.is-under-menu{grid-template-columns:var(--work,25.5%) calc(var(--process,42.5%) - var(--work,25.5%)) minmax(0,1fr) calc(100%*552/1360)}
+  .is-under-menu>:is(:nth-child(2),:nth-child(3)) dd{padding-right:0!important}
+  .is-under-menu>:nth-child(2) dd{width:min-content}
+  .is-under-menu>:nth-child(3) dd{white-space:nowrap}
+}
 
 .case-body{display:grid;grid-template-columns:minmax(0,322fr) minmax(0,1009fr);column-gap:calc(27*var(--u));padding:calc(64*var(--u)) calc(42*var(--u)) calc(96*var(--u)) var(--edge)}
 .case-contents{position:sticky;top:24px;align-self:start;display:grid;gap:20px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:none;padding-top:17px}
@@ -61,29 +68,60 @@
 .case-numbers dd{font:600 clamp(64px,96*var(--u),112px)/.95 var(--font-large);letter-spacing:-.02em}
 .case-page .case-text .case-note{margin-top:12px;color:var(--gray);font-size:14px;line-height:20px}
 
-/* The button and what it opens stand in one box at the foot of the screen, which itself lets the mouse through. */
-.case-page .case-summary{--glow:-1px 3px 7.4px rgb(255 255 255/.1);position:fixed;z-index:40;left:50%;bottom:max(20px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:12px;width:min(480px,100vw - 32px);translate:-50% 0;pointer-events:none;transition:opacity .3s,visibility .3s}
+.case-page .case-summary{position:fixed;z-index:40;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50% 0;transition:opacity .3s,visibility .3s}
 .case-summary.is-away{opacity:0;visibility:hidden}
-.case-page .case-summary-button{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:12px;background:var(--card);box-shadow:var(--glow);color:#fff;font:400 16px/24px var(--font-body);white-space:nowrap;cursor:pointer;pointer-events:auto;transition:filter .3s}
-.case-summary-button img{width:20px;height:22px}
-.case-page .case-points{position:relative;display:grid;gap:16px;width:100%;max-height:calc(100svh - 120px);padding:20px;border-radius:16px;overflow-y:auto;background:var(--card);box-shadow:var(--glow);opacity:0;visibility:hidden;translate:0 12px;transition:opacity .25s,translate .35s var(--reveal-ease),visibility .25s}
-.case-page .is-open .case-points{opacity:1;visibility:visible;translate:none;pointer-events:auto}
-/* While the page is read, the light runs through the button as well; the summary comes out of it with a last glow. */
-.case-light{position:fixed;z-index:39;inset:0;width:100%;height:100%;pointer-events:none}
-.case-page{--light:#6f8dff,#a06bff,#ff6fa8,#ff9a62}
-.is-reading .case-summary-button span{background:linear-gradient(90deg,#fff 0 35%,var(--light),#fff 65%) 100% 0/300% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:case-read 1.1s linear infinite}
-.is-reading .case-summary-button img{animation:case-cube 1.1s ease-in-out infinite}
-.case-points:before{content:'';position:absolute;inset:0;padding:1px;border-radius:inherit;background:linear-gradient(100deg,var(--light));mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;pointer-events:none}
-.is-open .case-points{animation:case-glow 1.8s ease-out}
-.is-open .case-points:before{animation:case-rim 1.8s ease-out}
-.is-open .case-points>div{animation:case-gather .55s var(--reveal-ease) calc(.08s + var(--i)*.11s) backwards}
-@keyframes case-read{to{background-position:0 0}}
-@keyframes case-cube{50%{scale:1.18;filter:brightness(1.7) saturate(1.3)}}
-@keyframes case-glow{from{box-shadow:0 0 48px rgb(140 90 255/.55),0 12px 90px rgb(255 90 150/.35)}}
-@keyframes case-rim{from{opacity:1}}
-@keyframes case-gather{from{opacity:0;filter:blur(8px);transform:translateY(14px)}}
-.case-points dt{margin-bottom:4px;font-size:15px;font-weight:600;line-height:22px}
-.case-points dd{font-size:15px;line-height:22px}
+.case-page .case-summary-button{position:relative;display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:12px;background:var(--card);box-shadow:-1px 3px 7.4px rgb(255 255 255/.1);color:#fff;font:400 16px/24px var(--font-body);white-space:nowrap;cursor:pointer}
+/* The glass cube: a quarter turn in 60 drawn frames, after which it looks the same again. Behind it a glow that breathes. */
+.case-cube{position:relative;width:24px;height:24px;margin:0 -2px;overflow:visible}
+.case-cube i{position:absolute;inset:0;background:url(/work/summary-cube.webp) 0 0/6000% 100%;animation:case-spin 7s steps(60) infinite;filter:brightness(1.15);transition:filter .8s,scale .8s}
+.case-cube:before{content:'';position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(from 200deg,#4f7dff,#9a5cff,#ff5c9e,#ff8a4c,#4f7dff);mask:radial-gradient(closest-side,rgb(0 0 0/.8),rgb(0 0 0/.3) 50%,transparent);opacity:.45;animation:case-pulse 1.5s ease-in-out infinite alternate}
+.is-reading .case-cube i{filter:brightness(1.7);scale:1.12}
+@keyframes case-spin{to{background-position:-6000% 0}}
+@keyframes case-pulse{from{scale:.75}to{scale:1.15}}
+
+/* The summary itself, over the page. It stands outside of .case-page, in the body. */
+.case-popup{position:fixed;z-index:200;inset:0;display:grid;place-items:center;padding:24px;background:rgb(1 1 1/.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:400 16px/24px var(--font-body);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility .4s}
+.case-popup.is-open{opacity:1;visibility:visible;pointer-events:auto;transition-duration:.6s}
+.case-popup-card{display:flex;flex-direction:column;width:min(800px,100%);max-height:min(760px,100svh - 48px);border:1px solid #343434;border-radius:20px;background:#1e1e1e;box-shadow:0 24px 80px rgb(0 0 0/.5),-1px 3px 24px rgb(255 255 255/.06);outline:none;overflow:hidden;transform:translateY(24px) scale(.97);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.is-open .case-popup-card{transform:none}
+.case-popup :is(h2,h3,ul){margin:0;padding:0;font:inherit;letter-spacing:0}
+.case-popup header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 16px 28px;border-bottom:1px solid #343434}
+.case-popup h2{font-size:20px;font-weight:600;line-height:28px}
+.case-popup button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;color:#fff;cursor:pointer;transition:background-color .3s}
+.case-popup-list{padding:4px 28px 28px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4a4a4a transparent}
+.case-popup section{display:grid;grid-template-columns:180px minmax(0,1fr);gap:8px 24px;padding:20px 0}
+.case-popup section+section{border-top:1px solid #343434}
+.case-popup a{color:#fff;font-weight:600;text-decoration:none}
+.case-popup a span{display:inline-block;margin-left:6px;opacity:.45;transition:translate .3s,opacity .3s}
+.case-popup ul{display:grid;gap:8px;list-style:none;color:#a0a0a0}
+.case-popup li{position:relative;padding-left:16px}
+.case-popup li:before{content:'';position:absolute;left:2px;top:10px;width:4px;height:4px;border-radius:50%;background:currentColor}
+.case-popup strong{color:#fff;font-weight:600}
+.case-popup :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:2px}
+.is-open .case-popup-list section{animation:case-gather .8s cubic-bezier(.22,1,.36,1) calc(.2s + var(--i)*.08s) backwards}
+@keyframes case-gather{from{opacity:0;transform:translateY(16px)}}
+
+/* The light around the screen while the page is read, in the colours of the cube: two pictures of it, turned half round, fade
+   into each other. They are drawn once; only their opacity and size move. Fuller in the corners. */
+:is(.case-page,.case-aura){--blue:#4f7dff;--violet:#9a5cff;--pink:#ff5c9e;--orange:#ff8a4c}
+.case-aura{position:fixed;z-index:39;inset:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 1.3s cubic-bezier(.4,0,.3,1),visibility 1.3s}
+.case-aura.is-reading{opacity:1;visibility:visible;transition-duration:.8s}
+.case-aura i{--from:0deg;--corner:min(46vmin,420px);--side:min(11vmin,96px);--soft:rgb(0 0 0/.55),rgb(0 0 0/.34) 22%,rgb(0 0 0/.16) 48%,rgb(0 0 0/.05) 74%,transparent;position:absolute;inset:0;background:conic-gradient(from var(--from),var(--blue),var(--violet),var(--pink),var(--orange),var(--pink),var(--violet),var(--blue));mask:radial-gradient(circle var(--corner) at 0 0,var(--soft)) 0 0/var(--corner) var(--corner),radial-gradient(circle var(--corner) at 100% 0,var(--soft)) 100% 0/var(--corner) var(--corner),radial-gradient(circle var(--corner) at 0 100%,var(--soft)) 0 100%/var(--corner) var(--corner),radial-gradient(circle var(--corner) at 100% 100%,var(--soft)) 100% 100%/var(--corner) var(--corner),linear-gradient(var(--soft)) 0 0/100% var(--side),linear-gradient(0deg,var(--soft)) 0 100%/100% var(--side),linear-gradient(90deg,var(--soft)) 0 0/var(--side) 100%,linear-gradient(-90deg,var(--soft)) 100% 0/var(--side) 100%;mask-repeat:no-repeat;will-change:opacity,transform;animation:case-breathe 1.5s ease-in-out infinite alternate,case-turn 2.6s ease-in-out infinite alternate}
+.case-aura i+i{--from:180deg;animation-direction:alternate,alternate-reverse}
+.case-aura.is-closed i{animation-play-state:paused}
+@keyframes case-breathe{from{transform:scale(1.07)}to{transform:none}}
+@keyframes case-turn{from{opacity:1}to{opacity:.15}}
+
+/* A thin light goes round the button: clearly once when it is there, then faintly now and then, until it has been pressed. */
+.case-rim{--rim:.3;position:absolute;inset:0;padding:1.5px;border-radius:inherit;overflow:hidden;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.case-rim:before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,var(--blue),var(--violet),var(--pink),var(--orange));opacity:var(--rim);transition:opacity .5s}
+.case-rim i{position:absolute;left:50%;top:50%;width:110%;aspect-ratio:1;margin:-55% 0 0 -55%;background:conic-gradient(transparent 55%,var(--blue) 68%,var(--violet) 78%,var(--pink) 88%,#ffd9c2 97%,transparent);opacity:0;animation:case-lap 3s cubic-bezier(.45,.1,.4,1) 1.2s,case-laps 9s ease-in-out 8s infinite}
+.is-read .case-rim i{animation:none}
+.is-reading .case-rim{--rim:.7}
+.is-reading .case-rim i{opacity:1;animation:case-round 2s linear infinite}
+@keyframes case-lap{from{transform:rotate(-90deg);opacity:0}15%,80%{opacity:1}to{transform:rotate(330deg);opacity:0}}
+@keyframes case-laps{from{transform:rotate(-90deg);opacity:0}6%,28%{opacity:.6}36%,to{transform:rotate(330deg);opacity:0}}
+@keyframes case-round{to{transform:rotate(360deg)}}
 
 /* The wireframe is drawn for a wide screen; on a narrow one it keeps a width at which it can be used, and is pushed sideways. */
 .case-wireframe{padding:31px 23px;border-radius:16px;background:var(--panel);overflow-x:auto}
@@ -112,7 +150,10 @@
 .case-next-name>span{display:inline-block;transition:translate .45s var(--reveal-ease)}
 @media(hover:hover){
   .case-page :is(.case-back,.case-stop):hover{color:#fff}
-  .case-page .case-summary-button:hover{filter:brightness(1.3)}
+  .case-page .case-summary-button:hover .case-rim{--rim:1}
+  .case-page .case-summary-button:hover .case-cube i{filter:brightness(1.5)}
+  .case-popup button:hover{background:#343434}
+  .case-popup a:hover span{translate:3px 0;opacity:1}
   .case-next:hover .case-next-name>span{translate:.15em 0}
 }
 
@@ -121,14 +162,20 @@
 .case-item{animation:open-soft var(--reveal-text) var(--reveal-ease) .1s both}
 :is(.case-lead,.case-facts).case-item{animation-delay:.5s}
 @media(prefers-reduced-motion:reduce){
-  .case-item,.case-summary *,.case-points:before{animation:none!important}
-  .case-page :is(a,.case-spot,.case-next-name>span,.case-summary,.case-points){transition:none}
+  .case-item,.case-summary *,.case-summary :before,.case-popup *{animation:none!important}
+  .case-popup,.case-popup *,.case-aura{transition:none!important}
+  .case-page :is(a,.case-spot,.case-next-name>span,.case-summary){transition:none}
 }
 
 @media(max-width:959px){
   .case-page{--edge:16px}
   /* On one line with the sound button, which leaves it room by showing its wave only. */
   .case-page .case-summary{bottom:42px}
+  .case-popup{padding:12px}
+  .case-popup-card{max-height:calc(100svh - 24px)}
+  .case-popup header{padding:8px 8px 8px 20px}
+  .case-popup-list{padding:0 20px 20px}
+  .case-popup section{grid-template-columns:minmax(0,1fr);padding:18px 0}
   body:has(.case-page) .sound-toggle:not(.is-at-end) .framed-words{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .case-head{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-block:12px 28px}
   .case-page .case-back{padding-block:10px}

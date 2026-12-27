@@ -1,6 +1,7 @@
 /*
  * The case study of Lotus Xpert, Figma frame 1323:56, in both languages. **bold** works in every text.
- * The summary opens from the button that stays on the screen; it only says again, in short, what the text says.
+ * The summary opens from the button that stays on the screen; it says again, in short, what the text says:
+ * for each section its main points, which open under the name of the section.
  *
  * A section: `group` is its name in the contents, `label` the line above it, `rule` a line over it.
  * Its blocks: {h} title, {sub} small title, {p}, {list}, {quote}, {small} a quote in the size of a small title, {label},
@@ -8,16 +9,23 @@
  */
 const folder = '/work/lotus-xpert/';
 
-/* `video` plays where it is given, with `src` as its first picture. */
+/* Each picture is there in the widths of `widths`, of which the browser takes the one that fits the screen; the largest is that of
+   the original. A video plays in place of its picture, and has a smaller copy for phones. */
+const picture = (name, widths, height, more) => ({
+  src: `${folder}${name}-${widths.at(-1)}.webp`, srcSet: widths.map(width => `${folder}${name}-${width}.webp ${width}w`).join(', '),
+  small: `${folder}${name}-${widths[0]}.webp`, width: widths.at(-1), height, ...more
+});
+const film = (name, width, height) => picture(name, [1080, width], height, {video: `${folder}${name}.mp4`, smallVideo: `${folder}${name}-small.mp4`, framed: true});
 export const MEDIA = {
-  cover: {src: `${folder}cover.webp`, width: 2880, height: 1424},
-  smartHotel: {src: `${folder}smart-hotel.webp`, video: `${folder}smart-hotel.mp4`, width: 1600, height: 976, framed: true},
-  feedback: {src: `${folder}feedback.webp`, width: 1922, height: 1216, framed: true},
-  frontDesk: {src: `${folder}front-desk.webp`, width: 1009, height: 636},
-  decision1: {src: `${folder}decision-1.webp`, video: `${folder}decision-1.mp4`, width: 1600, height: 998, framed: true},
-  decision2: {src: `${folder}decision-2.webp`, video: `${folder}decision-2.mp4`, width: 1600, height: 998, framed: true},
-  decision3: {src: `${folder}decision-3.webp`, video: `${folder}decision-3.mp4`, width: 1600, height: 998, framed: true},
-  decision4: {src: `${folder}decision-4.webp`, video: `${folder}decision-4.mp4`, width: 1600, height: 998, framed: true}
+  cover: picture('cover', [1280, 1920, 2880], 1424),
+  smartHotel: film('smart-hotel', 1920, 1172),
+  feedback: picture('feedback', [1080, 2302], 1457, {framed: true}),
+  feedbackEn: picture('feedback-en', [1080, 2302], 1457, {framed: true}),   // the same sheet, translated cell by cell
+  frontDesk: picture('front-desk', [1080, 1920], 1173),
+  decision1: film('decision-1', 1922, 1200),
+  decision2: film('decision-2', 1922, 1200),
+  decision3: film('decision-3', 1922, 1200),
+  decision4: film('decision-4', 1922, 1200)
 };
 
 export const vi = {
@@ -25,10 +33,13 @@ export const vi = {
   cover: 'Danh sách đặt phòng của Lotus Xpert trên màn hình máy tính',
   facts: [['Vai trò', 'Product Designer'], ['Nền tảng', 'Web Dashboard'], ['Thời gian', '6 tháng'], ['Kỹ năng', 'Nghiên cứu, phân tích nghiệp vụ, thiết kế giao diện']],
   summary: [
-    ['Vấn đề', 'Trên Smart Hotel, lễ tân phải dò từng dòng để biết bước tiếp theo. Người mới cần ít nhất bốn tháng để dùng phần mềm thành thạo.'],
-    ['Việc tôi làm', 'Tôi là nhà thiết kế duy nhất của sản phẩm. Tôi đến khách sạn quan sát, rà soát nghiệp vụ cùng BA và dùng Claude dựng wireframe tương tác để thử luồng.'],
-    ['Giải pháp', 'Đặt tìm kiếm và bộ lọc trạng thái ngay trên bảng, ghim cột để đối chiếu, và để mỗi bộ phận tự thêm cột họ cần.'],
-    ['Kết quả', '90% sự hài lòng nhân viên, 4/5 khách sạn đã triển khai, ước tính tiết kiệm 500 triệu đồng chi phí đào tạo mỗi năm.']
+    ['Trên Smart Hotel, bộ lọc và nút bấm dồn dập nên lễ tân **phải dò từng dòng** mới biết bước tiếp theo.', 'Danh sách đặt phòng phục vụ **lễ tân, thu ngân, buồng phòng, kế toán và nhà hàng**.'],
+    ['Thông tin **nằm rải ở nhiều màn hình và cửa sổ**, phải mở từng chỗ để đối chiếu.', 'Nhân viên khó biết đang ở đâu, giao diện thiếu nhất quán, **bảng tải chậm và khó đọc**.', 'Lễ tân mới cần **ít nhất bốn tháng** để dùng thành thạo, khách sạn tốn thêm công đào tạo.'],
+    ['Tôi là **nhà thiết kế duy nhất** của sản phẩm, từ phân tích nghiệp vụ đến bàn giao.', 'Tôi **đến khách sạn quan sát** nhân viên làm việc tại quầy và rà soát nghiệp vụ cùng BA.'],
+    ['Dùng Claude dựng **wireframe tương tác** để đội phát triển bấm thử trước khi làm giao diện hoàn chỉnh.', 'Bản AI dựng chỉ là bản nháp. **Quyết định về luồng** dựa trên những gì tôi quan sát tại quầy.'],
+    ['**Dễ đối chiếu:** ghim mã đặt phòng và tên khách khi cuộn ngang, tách thao tác chung khỏi thao tác của từng lượt đặt.', '**Dễ tìm:** đặt ô tìm kiếm ngay trên bảng, lọc thêm theo ngày khi khách trùng tên.', '**Dễ lọc:** bộ lọc trạng thái nằm trên bảng để thấy ngay khách sắp đến hoặc sắp trả phòng.', '**Dễ tùy chỉnh:** giữ chín cột mặc định, mỗi bộ phận tự thêm cột họ cần.'],
+    ['**90%** sự hài lòng nhân viên.', '**4/5** khách sạn đã triển khai.', 'Ước tính tiết kiệm **500 triệu đồng** chi phí đào tạo mỗi năm.'],
+    ['**Hiểu nghiệp vụ trước khi thay đổi**, để biết bước kiểm tra nào cần giữ lại.', '**Xây dựng lòng tin với đội nhóm** bằng cách giải thích vấn đề và cùng xem lại tình huống sử dụng.']
   ],
   sections: [
     {group: 'Tổng quan', label: '(01) Tổng quan', blocks: [
@@ -72,7 +83,7 @@ export const vi = {
       {p: 'Tôi cùng đội phát triển đi qua từng tình huống trên wireframe để thống nhất cách xử lý. Từ đó, tôi xác định **thông tin nào cần hiện trước, bộ lọc nào cần dễ tìm và thao tác nào cần đặt ngay trên bảng**.'},
       {p: 'Khi đã chốt luồng, tôi dùng màu sắc, kiểu chữ và các thành phần của Lotus Xpert để hoàn thiện giao diện.'},
       {wireframe: {
-        title: 'Wireframe tương tác của danh sách đặt phòng', close: 'Đóng hướng dẫn',
+        page: 'wireframe.html', title: 'Wireframe tương tác của danh sách đặt phòng', close: 'Đóng hướng dẫn',
         guides: [
           ['Tra cứu đặt phòng', 'Tìm đúng lượt đặt bằng thông tin sẵn có, chẳng hạn tên khách hoặc mã đặt phòng.'],
           ['Lọc loại khách và trạng thái đặt phòng', 'Lọc theo Walk in, Group hoặc trạng thái đặt phòng để nhanh chóng thu hẹp danh sách.'],
@@ -135,10 +146,13 @@ export const en = {
   cover: 'The reservation list of Lotus Xpert on a desktop screen',
   facts: [['Role', 'Product Designer'], ['Platform', 'Web Dashboard'], ['Time', '6 months'], ['Skills', 'Research, workflow analysis, interface design']],
   summary: [
-    ['Problem', 'On Smart Hotel, receptionists had to scan row by row to find their next step. New staff needed at least four months to become fluent.'],
-    ['What I did', 'I was the product’s only designer. I observed staff at the hotel, reviewed the workflows with the BA and used Claude to build an interactive wireframe to test the flows.'],
-    ['Solution', 'Search and status filters right on the table, pinned columns for cross-checking, and columns each department can add for itself.'],
-    ['Result', '90% staff satisfaction, 4 of 5 hotels rolled out, and an estimated 500 million VND saved on training each year.']
+    ['On Smart Hotel, filters and buttons all competed for attention, so receptionists **had to scan row by row** to find their next step.', 'The reservation list serves **reception, cashiers, housekeeping, accounting and the restaurant**.'],
+    ['Information **sat on several screens and windows**, each opened in turn to cross-check.', 'Staff found it hard to tell where they were, the interface was inconsistent, and **tables were slow and hard to read**.', 'New receptionists needed **at least four months** to become fluent, which cost the hotel more training.'],
+    ['I was the product’s **only designer**, from workflow analysis to handoff.', 'I **went to the hotel to observe** staff at the desk and reviewed the workflows with the BA.'],
+    ['I used Claude to build an **interactive wireframe** the development team could click through before I designed the full interface.', 'What the AI built was only a draft. **Decisions about the flow** came from what I observed at the desk.'],
+    ['**Easy to cross-check:** the reservation number and guest name stay pinned when scrolling sideways, and general actions are separate from those of a single reservation.', '**Easy to find:** search sits right on the table, with dates to narrow it down when names match.', '**Easy to filter:** status filters on the table show at once who is about to arrive or check out.', '**Easy to adapt:** nine default columns, and each department adds the ones it needs.'],
+    ['**90%** staff satisfaction.', '**4 of 5** hotels rolled out.', 'An estimated **500 million VND** saved on training each year.'],
+    ['**Understand how the system is used before changing it**, to know which checks have to stay.', '**Build trust with the team** by explaining the problem and going back over the situations together.']
   ],
   sections: [
     {group: 'Overview', label: '(01) Overview', blocks: [
@@ -160,7 +174,7 @@ export const en = {
         'The interface was **inconsistent**, so how to act from one screen to the next was hard to predict.',
         '**Tables loaded slowly and were hard to filter and read** when there was a lot of data.'
       ]},
-      {media: 'feedback', alt: 'A Google Sheets file with staff feedback on the software, in Vietnamese'},
+      {media: 'feedbackEn', alt: 'A Google Sheets file with staff feedback on the software', caption: 'Staff feedback, translated from Vietnamese'},
       {id: 'business-problem', link: 'Business', h: 'The business problem'},
       {p: 'New receptionists usually needed **at least four months to become fluent in the software**, although most were trained for two weeks or less. During that time they were still on desk duty and needed colleagues’ help, so the hotel spent more effort on training and supervision. My goal was to make the screen easier to understand and **shorten the time it takes to get used to it**.'}
     ]},
@@ -182,7 +196,7 @@ export const en = {
       {p: 'The development team and I went through each situation on the wireframe to agree on how to handle it. From there, I determined **which information should come first, which filters should be easy to find and which actions belong right on the table**.'},
       {p: 'Once the flow was settled, I used the colours, typography and components of Lotus Xpert to complete the interface.'},
       {wireframe: {
-        title: 'Interactive wireframe of the reservation list', close: 'Close the guide',
+        page: 'wireframe-en.html', title: 'Interactive wireframe of the reservation list', close: 'Close the guide',
         guides: [
           ['Look up a reservation', 'Find the right reservation with the information at hand, such as the guest’s name or the reservation number.'],
           ['Filter by guest type and status', 'Filter by Walk in, Group or reservation status to narrow the list down quickly.'],
