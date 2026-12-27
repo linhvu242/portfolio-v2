@@ -11,7 +11,7 @@
 .about-page .about-logo{left:calc(24*var(--u));width:max(13px,calc(13*var(--u)))}
 .about-logo svg{display:block;width:100%}
 .about-logo:before{content:'';position:absolute;inset:-12px}   /* easier to hit */
-.about-bar nav{left:calc(260*var(--u));display:flex;gap:41.5px}
+.about-bar nav{left:calc(260*var(--u));display:flex;gap:44.7px}
 .about-bar :is(.about-language,.about-contact){font-family:var(--font-hero)}
 .about-bar [aria-current=page]{color:#666}
 .about-language{right:calc(540*var(--u))}

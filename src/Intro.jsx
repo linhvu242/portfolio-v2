@@ -71,7 +71,7 @@ export default function Intro({onEnd}) {
       last = performance.now();
       frame = requestAnimationFrame(loop);
     };
-    document.fonts.load('600 100px "Bricolage Grotesque Variable"', '0%').then(start, start);
+    document.fonts.load('600 100px Barlow', '0%').then(start, start);
     const late = setTimeout(start, 1500);
 
     const hurry = event => { event.preventDefault(); event.stopPropagation(); count.hurried = true; };

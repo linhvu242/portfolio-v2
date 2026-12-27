@@ -21,7 +21,7 @@
 .site-footer-main>*{min-width:0;padding-bottom:calc(12*var(--u))}
 .site-footer-top{position:relative;display:flex;align-items:center;justify-content:space-between;height:max(44px,calc(51.5*var(--u)));padding:0 calc(24*var(--u));margin-bottom:var(--gap);white-space:nowrap}
 .site-footer-mark{flex:none;width:max(6px,calc(10*var(--u)));aspect-ratio:1;border-radius:15%;background:#fff}
-.site-footer-top nav{position:absolute;left:calc(260*var(--u));display:flex;gap:max(24px,calc(41.5*var(--u)))}
+.site-footer-top nav{position:absolute;left:calc(260*var(--u));display:flex;gap:max(24px,calc(44.7*var(--u)))}
 /* SiteFooter.jsx sets --most. */
 .site-footer-slogan{padding:0 calc(24*var(--u));font:var(--weight-footer) min(var(--text-large),var(--most,9999px))/var(--lines-large) var(--font-large);letter-spacing:var(--track-large);--type-style:large;white-space:nowrap}
 .site-footer-slogan>span{display:block;width:max-content}

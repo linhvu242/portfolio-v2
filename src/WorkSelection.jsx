@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {SoftText, SoftWordmark} from './SoftTitle';
+import {SoftText} from './SoftTitle';
 import Ripple from './Ripple';
 import PictureSettingsPanel from './PictureSettingsPanel';
 import {loadPictures, savePictures, styleView} from './pictureSettings';
@@ -56,8 +56,6 @@ const ROWS = [
 ];
 const COUNT = `(0${ROWS.flat().length})`;
 
-/* true: "Works" as in the design, in HW Animo, which is there as a drawing of this word only. For now it is on trial in the typeface of --font-display. */
-const DRAWN=false;
 
 const TITLE_SWEEP=1.4;   // five letters, a turn of 1 each, .1 apart, see reveal.css
 const COUNT_TIME=1.4;    // seconds
@@ -65,7 +63,6 @@ const OPEN_AT=.92;       // where the top of the projects is when they open, in 
 
 export default function WorkSelection({scale,onAction}) {
   const {text}=useLanguage();
-  const drawn=DRAWN&&text.works==='Works';
   const root=useRef(null), grid=useRef(null), title=useRef(null), count=useRef(null);
   const [settings,setSettings]=useState(loadPictures);
   const settingsRef=useRef(settings);
@@ -107,7 +104,7 @@ export default function WorkSelection({scale,onAction}) {
     {TUNE_PAGE&&visible&&<PictureSettingsPanel settings={settings} onChange={setSettings}/>}
     <div className="work-design-head">
       <div className="work-design-line">
-        <h2 ref={title} data-text="work-title" className={`work-design-title is-soft-scrubbed${drawn ? ' is-drawn' : ''}`} aria-label={text.works}>{drawn ? <SoftWordmark name="works"/> : <SoftText key={text.works} text={text.works}/>}</h2>
+        <h2 ref={title} data-text="work-title" className="work-design-title is-soft-scrubbed" aria-label={text.works}><SoftText key={text.works} text={text.works}/></h2>
         <p ref={count} data-text="work-count" className="work-design-count is-soft-scrubbed"><span className="sr-only">{COUNT}</span><SoftText text={COUNT}/></p>
       </div>
     </div>

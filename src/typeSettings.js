@@ -116,11 +116,11 @@ export function tagNote() {
 /* The first of each is what the page comes with. All have the marks of Vietnamese and the weights of WEIGHTS. */
 const GOOGLE = ['Arimo', 'Google Sans Flex', 'Inter', 'Inter Tight', 'Be Vietnam Pro', 'Manrope', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
   'Lexend', 'Work Sans', 'Archivo', 'Raleway', 'Playfair Display', 'Lora', 'Noto Serif'];
-const OWN = {'Bricolage Grotesque': 'Bricolage Grotesque Variable', 'Haffer XH': 'Haffer XH', 'Plus Jakarta Sans': 'Plus Jakarta Sans Variable', 'Google Sans': 'Google Sans Variable'};
+const OWN = {'Barlow': 'Barlow', 'Bricolage Grotesque': 'Bricolage Grotesque Variable', 'Haffer XH': 'Haffer XH', 'Plus Jakarta Sans': 'Plus Jakarta Sans Variable', 'Google Sans': 'Google Sans Variable'};
 export const FONTS = [...Object.keys(OWN), ...GOOGLE];
 /** The small text of the Hero that has the typeface of the titles. */
 export const HERO_FONT = '--font-hero';
-const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key}) => [`--font-${key}`, 'Bricolage Grotesque'])), [HERO_FONT]: 'Bricolage Grotesque'};
+const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans' : 'Barlow'])), [HERO_FONT]: 'Barlow'};
 export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
 const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.flatMap(({key, phone}) => [`--size-${key}`, ...phone ? [`--phone-${key}`] : []]), FOOTER_WEIGHT);
@@ -262,6 +262,11 @@ export function startType() {
       for (const name of [...Object.keys(FONT_DEFAULTS), ...NUMBERS.filter(name => /^--(size|lines|spacing|weight)-/.test(name))]) delete changed[name];
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '13');
+    }
+    if (localStorage.getItem(DESIGN) === '13') {   // Barlow for the titles and Google Sans for the text, with "Works" in Bold
+      for (const name of [...Object.keys(FONT_DEFAULTS), '--weight-display', '--spacing-display']) delete changed[name];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '14');
     }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {

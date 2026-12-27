@@ -21,31 +21,31 @@
  * The headline of Process, and the slogan and the contact in the footer, take their weight from --weight-footer, as in the design;
  * the rest is that of `section` and `large`. So the weight of `section` is that of the introduction of the Hero.
  *
- * Only LINGG VU, "Works" and the logo stand outside: they are drawings. The line heights leave enough
+ * The titles, and the small text of the Hero but for its menu, are in Barlow; all other text is in Google Sans.
+ * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave enough
  * room for the stacked marks of Vietnamese in the titles there are (looked at in both languages): 1.1 for `section`, and 1 for `large`,
  * as the slogan of the footer has no line in Vietnamese with a letter that hangs under it. The small text has a fixed size. The titles
  * (section, large, name) have the size given here on a window up to 1440 px, the width of the design, and grow with a wider one (--wide). --spacing is the space between letters in px at the desktop size; on a phone it shrinks with the text.
  * --type-style, set wherever a style is used, only tells the panel its name.
  */
 :root{
-  --font-body:"Bricolage Grotesque Variable",Arial,sans-serif;
+  --font-body:"Google Sans Variable",Arial,sans-serif;
   --weight-body:400; --size-body:16; --phone-body:14; --lines-body:1.6; --spacing-body:0;
-  --font-label:"Bricolage Grotesque Variable",Arial,sans-serif;
+  --font-label:"Google Sans Variable",Arial,sans-serif;
   --weight-label:400; --size-label:16; --phone-label:14; --lines-label:1.6; --spacing-label:0;
-  --font-info:"Bricolage Grotesque Variable",Arial,sans-serif;
+  --font-info:"Google Sans Variable",Arial,sans-serif;
   --weight-info:400; --size-info:16; --phone-info:14; --lines-info:1.6; --spacing-info:0;
-  --font-action:"Bricolage Grotesque Variable",Arial,sans-serif;
+  --font-action:"Google Sans Variable",Arial,sans-serif;
   --weight-action:400; --size-action:16; --phone-action:14; --lines-action:1.6; --spacing-action:0;
-  --font-sub:"Bricolage Grotesque Variable",Arial,sans-serif;
+  --font-sub:Barlow,Arial,sans-serif;
   --weight-sub:600; --size-sub:24; --phone-sub:20; --lines-sub:1.3; --spacing-sub:0;
-  --font-section:"Bricolage Grotesque Variable",Arial,sans-serif;
+  --font-section:Barlow,Arial,sans-serif;
   --weight-section:600; --size-section:42; --phone-section:32; --lines-section:1.1; --spacing-section:-1;
-  --font-large:"Bricolage Grotesque Variable",Arial,sans-serif;
+  --font-large:Barlow,Arial,sans-serif;
   --weight-large:600; --size-large:80; --phone-large:44; --lines-large:1; --spacing-large:0;
-  --font-display:Barlow,"Bricolage Grotesque Variable",Arial,sans-serif;   /* on trial, as --font-intro */
-  --weight-display:600; --size-display:256; --phone-display:64; --spacing-display:0;
-  --font-intro:Barlow,"Bricolage Grotesque Variable",Arial,sans-serif;   /* the introduction of the Hero, for now: free, and near to the letters of LINGG VU */
-  --font-hero:"Bricolage Grotesque Variable",Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
+  --font-display:Barlow,Arial,sans-serif;
+  --weight-display:700; --size-display:256; --phone-display:64; --spacing-display:-4;
+  --font-hero:Barlow,Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
 
   --weight-footer:600;
   --size-nav:14; --size-contact:14; --size-spec:14; --size-name:24; --phone-name:20;
@@ -56,6 +56,7 @@
   --track-action:calc(1em*var(--spacing-action)/var(--size-action));
   --track-sub:calc(1em*var(--spacing-sub)/var(--size-sub));
   --track-section:calc(1em*var(--spacing-section)/var(--size-section));
+  --track-intro:-.01em;   /* the introduction of the Hero on a desktop: wider than the other titles of its size */
   --track-large:calc(1em*var(--spacing-large)/var(--size-large));
   --track-display:calc(1em*var(--spacing-display)/var(--size-display));
 
