@@ -20,7 +20,7 @@ export const CV = {
     experience: 'Experience',
     jobs: [
       {
-        company: 'APEC GROUP', role: 'Product Designer', years: '2024 – 2026',
+        company: 'APEC GROUP', role: 'Product Designer', years: '05/2024 – 11/2026',
         about: 'Multi-industry corporation: designed digital products for hotel operations, finance and real estate.',
         points: [
           '**End-to-end design:** Sole designer for the group’s digital products, including a B2B hotel operations platform, a personal finance investment app, and a stock trading application.',
@@ -31,7 +31,7 @@ export const CV = {
         ]
       },
       {
-        company: 'MCBooks', role: 'UI/UX Designer', years: '2022 – 2024',
+        company: 'MCBooks', role: 'UI/UX Designer', years: '03/2022 – 03/2024',
         about: 'Book and education publisher with an education e-commerce platform',
         points: [
           '**E-commerce UX:** designed the [mcbooks.vn](https://mcbooks.vn/) website (home, category, product detail, cart, checkout) and optimized the purchase flow, increasing conversion rate by **20%**.',
@@ -62,7 +62,7 @@ export const CV = {
     experience: 'Kinh nghiệm',
     jobs: [
       {
-        company: 'APEC GROUP', role: 'Product Designer', years: '2024 – 2026',
+        company: 'APEC GROUP', role: 'Product Designer', years: '05/2024 – 11/2026',
         about: 'Tập đoàn đa ngành: thiết kế các sản phẩm số cho mảng vận hành khách sạn, tài chính và bất động sản.',
         points: [
           '**Thiết kế end-to-end:** thiết kế 3 sản phẩm số của tập đoàn với vai trò designer duy nhất, gồm phần mềm vận hành khách sạn (B2B), ứng dụng đầu tư tài chính cá nhân và chứng khoán trên web và mobile.',
@@ -73,7 +73,7 @@ export const CV = {
         ]
       },
       {
-        company: 'MCBooks', role: 'UI/UX Designer', years: '2022 – 2024',
+        company: 'MCBooks', role: 'UI/UX Designer', years: '03/2022 – 03/2024',
         about: 'Đơn vị xuất bản sách và giáo dục, thương mại điện tử giáo dục',
         points: [
           '**UX thương mại điện tử:** thiết kế website [mcbooks.vn](https://mcbooks.vn/) (trang chủ, danh mục, chi tiết sách, giỏ hàng, thanh toán), tối ưu luồng mua hàng giúp tăng **20%** tỷ lệ chuyển đổi.',
