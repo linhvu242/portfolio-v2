@@ -8,6 +8,7 @@ import webIcon from './web.svg';
 import linkedinIcon from './linkedin.png';
 import './cv.css';
 
+const PORTFOLIO_LINK = false;   // "Portfolio" at the top left; hidden until the portfolio is finished
 const STORAGE_KEY = 'portfolio-language';   // the same choice as on the portfolio, see i18n.jsx
 
 /* /cv?lang=vi opens in Vietnamese for everyone; without it, in the language chosen on the portfolio, else English. */
@@ -100,7 +101,7 @@ function Page() {
   const choice = (id, name, label) => <button type="button" lang={id} aria-label={name} aria-pressed={language === id} onClick={() => choose(id)}>{label}</button>;
   return <>
     <nav className="cv-bar">
-      <a href="/">{cv.ui.home}</a>
+      {PORTFOLIO_LINK && <a href="/">{cv.ui.home}</a>}
       <div className="cv-language" role="group" aria-label={cv.ui.language}>{choice('en', 'English', 'EN')}<span aria-hidden="true">/</span>{choice('vi', 'Tiếng Việt', 'VN')}</div>
       <a className="cv-download" href={`/cv/${cv.pdf}`} download>{cv.ui.download}</a>
     </nav>
