@@ -1,7 +1,7 @@
 /* The words around every case study, and what a part that is not written yet says in its place (`ask`). */
 export const CASE_TEXT = {
   en: {
-    back: 'All works',
+    back: 'Back to work',
     summary: 'Summary',
     summarize: 'Quick summary',
     close: 'Close',
@@ -23,7 +23,7 @@ export const CASE_TEXT = {
     }
   },
   vi: {
-    back: 'Tất cả dự án',
+    back: 'Back to work',
     summary: 'Tóm tắt',
     summarize: 'Tóm tắt nhanh bài này',
     close: 'Đóng',

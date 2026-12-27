@@ -11,22 +11,14 @@
 .case-page :is(h2,h3,.case-lead,.case-quote,.case-points dt){font-family:var(--font-body);text-wrap:pretty}
 .case-page .case-label{color:#fff;font-size:14px;font-weight:500;line-height:20px;text-transform:uppercase}
 
-.case-head{display:grid;grid-template-columns:347fr 231fr 230fr 552fr;row-gap:calc(43*var(--u));padding:calc(28*var(--u)) var(--edge) calc(66*var(--u))}
-.case-page .case-back{grid-column:1/-1;justify-self:start;color:var(--gray);transition:color .3s}
+.case-head{display:grid;grid-template-columns:236fr 227fr 345fr 552fr;row-gap:calc(43*var(--u));padding:calc(70.5*var(--u)) var(--edge) calc(61*var(--u))}
 .case-name{grid-column:1/4}
-.case-title{margin-left:-.05em!important;font:600 calc(125*var(--u))/1 var(--font-large);white-space:nowrap}
-.case-lead{grid-column:4;align-self:center;font-size:clamp(24px,32*var(--u),40px);font-weight:500;line-height:1.25}
+.case-title{margin:calc(-12.5*var(--u)) 0 0 -.05em!important;font:600 calc(125*var(--u))/1 var(--font-large);white-space:nowrap}
+.case-lead{grid-column:4;align-self:center;padding-top:calc(17.5*var(--u));letter-spacing:-.01em;font-size:clamp(24px,32*var(--u),40px);font-weight:500;line-height:1.25}
 .case-facts{grid-column:1/-1;display:grid;grid-template-columns:subgrid}
 .case-facts dt{color:var(--gray);white-space:nowrap}
 .case-facts dd{margin-top:6px!important;padding-right:16px!important;font-weight:500}
 .case-cover img{aspect-ratio:1440/777;object-fit:cover}
-/* --work and --process are measured by CasePage.jsx. The words of the menu stand close, so a long value goes on a second line. */
-@media(min-width:960px){
-  .case-facts.is-under-menu{grid-template-columns:var(--work,25.5%) calc(var(--process,42.5%) - var(--work,25.5%)) minmax(0,1fr) calc(100%*552/1360)}
-  .is-under-menu>:is(:nth-child(2),:nth-child(3)) dd{padding-right:0!important}
-  .is-under-menu>:nth-child(2) dd{width:min-content}
-  .is-under-menu>:nth-child(3) dd{white-space:nowrap}
-}
 
 .case-body{display:grid;grid-template-columns:minmax(0,322fr) minmax(0,1009fr);column-gap:calc(27*var(--u));padding:calc(64*var(--u)) calc(42*var(--u)) calc(96*var(--u)) var(--edge)}
 .case-contents{position:sticky;top:24px;align-self:start;display:grid;gap:20px;max-height:calc(100vh - 100px);overflow-y:auto;scrollbar-width:none;padding-top:17px}
@@ -148,7 +140,7 @@
 .case-next-name{font:600 var(--text-large)/1.1 var(--font-large)}
 .case-next-name>span{display:inline-block;transition:translate .45s var(--reveal-ease)}
 @media(hover:hover){
-  .case-page :is(.case-back,.case-stop):hover{color:#fff}
+  .case-page .case-stop:hover{color:#fff}
   .case-page .case-summary-button:hover .case-rim{--rim:1}
   .case-page .case-summary-button:hover .case-cube i{filter:brightness(1.5)}
   .case-popup button:hover{opacity:.45}
@@ -180,11 +172,10 @@
   .case-popup-list{--gap:20px;padding:4px 20px 32px}
   .case-popup section{grid-template-columns:minmax(0,1fr)}
   body:has(.case-page) .sound-toggle:not(.is-at-end) .framed-words{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .case-head{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-block:12px 28px}
-  .case-page .case-back{padding-block:10px}
+  .case-head{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-block:32px 28px}
   .case-name,.case-lead{grid-column:1/-1}
-  .case-title{font-size:min(17vw,96px)}
-  .case-lead{font-size:20px;line-height:28px}
+  .case-title{margin-top:0!important;font-size:min(17vw,96px)}
+  .case-lead{padding-top:0;font-size:20px;line-height:28px}
   .case-facts{margin-top:8px!important;row-gap:16px}
   .case-cover img{aspect-ratio:4/3}
   .case-body{display:block;padding:0 16px 72px}

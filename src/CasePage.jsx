@@ -1,4 +1,4 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import CaseWireframe from './CaseWireframe';
 import SiteBar from './SiteBar';
@@ -8,7 +8,6 @@ import {projects} from './WorkSelection';
 import {CASES, caseAddress} from './caseStudies';
 import {CASE_TEXT, sampleOf} from './caseText';
 import {useLanguage} from './i18n';
-import useCompact from './useCompact';
 import usePortfolioScroll from './usePortfolioScroll';
 import {navigate} from './pageTransition';
 import './reveal.css';
@@ -147,7 +146,7 @@ export default function CasePage({index}) {
   const project = projects[index], cover = content?.MEDIA.cover ?? {src: project.image, width: project.width, height: project.height};
   const sample = page.sample && words.sample, after = (index + 1) % CASES.length;
   const mainRef = useRef(null), contentsRef = useRef(null), endRef = useRef(null);
-  const lenisRef = usePortfolioScroll(false), compact = useCompact();
+  const lenisRef = usePortfolioScroll(false);
   const [reading, setReading] = useState(null);   // the last place of the contents that has gone by the top of the screen
 
   const scrollTo = (id, offset = 0) => {
@@ -175,23 +174,6 @@ export default function CasePage({index}) {
     window.addEventListener('scroll', look, {passive: true});
     return () => window.removeEventListener('scroll', look);
   }, []);
-  // Two of the facts stand under two words of the menu, wherever those are in this window and language: Platform under Work, Time under Process.
-  useLayoutEffect(() => {
-    if (sample) return undefined;
-    const main = mainRef.current, facts = main.querySelector('.case-facts');
-    const align = () => {
-      const from = facts.getBoundingClientRect().left;
-      for (const [name, link] of [['--work', '/#work'], ['--process', '/#process']]) {
-        const word = main.querySelector(`.about-bar nav a[href="${link}"]`);
-        if (word) facts.style.setProperty(name, `${word.getBoundingClientRect().left - from}px`); else facts.style.removeProperty(name);
-      }
-    };
-    align();
-    const observer = new ResizeObserver(align), bar = main.querySelector('.about-bar'), menu = bar.querySelector('nav');
-    observer.observe(bar);
-    if (menu) observer.observe(menu);   // its words get wider with the language and once the font is there
-    return () => observer.disconnect();
-  }, [language, sample, compact]);
   // The contents scroll by themselves where they are longer than the screen: sideways on a phone, down in a low window.
   useEffect(() => {
     const box = contentsRef.current, link = [...box.querySelectorAll('[aria-current]')].find(one => one.offsetWidth);
@@ -200,15 +182,14 @@ export default function CasePage({index}) {
 
   const link = (id, children, className, current) => <a key={id + className} href={`#${id}`} className={className} aria-current={current ? 'true' : undefined} onClick={jump(id)}>{children}</a>;
   return <><main ref={mainRef} id="top" className="about-page case-page">
-    <SiteBar onGo={goTo}/>
+    <SiteBar back={{href: '/#work', label: words.back}}/>
     <header className="case-head">
-      <a className="case-back case-item" href="/#work"><span aria-hidden="true">←</span> {words.back}</a>
       <div className="case-name">
         <p className="case-label case-item">Case study</p>
         <h1 className="case-title is-soft-in" aria-label={name}><SoftText text={name}/></h1>
       </div>
       {page.lead && <p className="case-lead case-item">{page.lead}</p>}
-      <dl className={`case-facts case-item${sample ? '' : ' is-under-menu'}`}>
+      <dl className="case-facts case-item">
         {page.facts.map(([fact, value]) => <div key={fact}><dt>{fact}</dt><dd><Words sample={sample}>{value}</Words></dd></div>)}
       </dl>
     </header>
