@@ -130,24 +130,24 @@ function colorOf(fill) {
 function DisplayTitle({layer, compact}) {
   const isLingg = layer.id === '789:1224';
   const bounds = isLingg
-    ? {left:24, top:89.76, width:919.515, height:281.838}   // the second G touches the upright line at 944
-    : {left:985.63, top:92.91, width:432.597, height:278.689};   // its capitals start level with those of LINGG
+    ? {left:24, top:92.91, width:920, height:269.32}   // the second G touches the upright line at 944
+    : {left:967.49, top:93.23, width:448.51, height:268.68};   // it ends at the margin
   if (compact) {
     delete bounds.left;
     delete bounds.top;
-    bounds.width = `${(isLingg ? 919.515 : 432.597) / 1394.2 * 100}%`;   // side by side, with the gap between the words
+    bounds.width = `${(isLingg ? 920 : 448.51) / 1392 * 100}%`;   // side by side, with the gap between the words
     delete bounds.height;
   }
   // The image is not shown: the glass paints it into the page it refracts.
   const words = <>
     <img className="hero-title-svg hero-title-source" src={isLingg ? '/figma/hero-lingg.svg' : '/figma/hero-vu.svg'}
       alt="" draggable="false" style={compact ? undefined : bounds}/>
-    <SoftWordmark name={isLingg ? 'heroLingg' : 'heroVu'} after={isLingg ? 2 : 0} className="hero-title-svg is-soft-in" style={compact ? undefined : bounds}/>
+    <SoftWordmark name={isLingg ? 'lingg' : 'vu'} after={isLingg ? 2 : 0} className="hero-title-svg is-soft-in" style={compact ? undefined : bounds}/>
   </>;
   return compact ? <div className="hero-title-word" style={bounds}>{words}</div> : words;
 }
 
-const RIGHT_OF_AVAILABLE = 1440 - 893.7;   // ends under the language, see .hero-menu
+const RIGHT_OF_AVAILABLE = 1440 - 897;   // ends under the language, see .hero-menu
 /* The names of the texts for the panel of the type, see TEXTS in typeSettings.js. */
 const NAMES = {'789:1227':'hero-intro','789:1247':'hero-time','789:1250':'hero-available','789:1246':'hero-scroll',
   '789:1229':'menu','789:1230':'menu','789:1231':'menu','789:1232':'menu','789:1219':'menu'};
@@ -155,10 +155,10 @@ const MENU = ['789:1229','789:1230','789:1231'];
 const IN_TITLE_FONT = ['789:1219','789:1232','789:1247','789:1250','789:1246'];   // small text with a typeface of its own (--font-hero)
 
 /* The largest size at which the intro of `length` letters fits into `room`. A letter is about half as wide as it is high,
-   the box 900 wide, the first line set in by 267.5 and the last one half empty. All in px of the drawing. */
-const INDENT = 267.5;   // px: the first line starts behind the arrow
+   the box 900 wide, the first line set in by 277.5 and the last one half empty. All in px of the drawing. */
+const INDENT = 277.5;   // px: the first line starts behind the arrow
 function fittingSize(length, room) {
-  const a = 1.1*length*.51/900, b = 1.1*(INDENT/900 + .5);
+  const a = 1.2*length*.47/900, b = 1.2*(INDENT/900 + .5);
   return (Math.sqrt(b*b + 4*a*Math.max(0, room)) - b)/(2*a);
 }
 
@@ -171,7 +171,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   const kind = compact && text?.phone || text?.style;
   const own = text?.size ?? kind;   // the size alone can differ, see type.css
   // The drawing sets its lines at 1. The sizes and line heights in use are those of type.css, on the same spot.
-  const fit = isIntro && !compact ? fittingSize(layer.text.trim().length, height-467).toFixed(2) : 0;
+  const fit = isIntro && !compact ? fittingSize(layer.text.trim().length, height-445).toFixed(2) : 0;
   const size = isIntro ? `min(var(--text-${own}), ${fit}px)`   // stays clear of the bottom row on a short window
     : `var(--text-${own})`;
   const line = isIntro ? 'var(--lines-section)' : `var(--lines-${kind})`;
@@ -183,7 +183,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   const isRight = layer.id === '789:1246';   // ends at the right margin, whatever the size
   const isLanguage = layer.id === LANGUAGE;
   const isMenu = [...MENU, LANGUAGE, CONTACT].includes(layer.id);
-  const type = {fontFamily:`var(--font-${IN_TITLE_FONT.includes(layer.id) ? 'hero' : kind})`, fontWeight:`var(--weight-${isIntro ? 'section' : kind})`, letterSpacing:isIntro && !compact ? 'var(--track-intro)' : `var(--track-${kind})`, '--type-style':kind, '--own-size':`var(--text-${kind})`};
+  const type = {fontFamily:`var(--font-${IN_TITLE_FONT.includes(layer.id) ? 'hero' : kind})`, fontWeight:`var(--weight-${isIntro ? 'intro' : kind})`, letterSpacing:`var(--track-${kind})`, '--type-style':kind, '--own-size':`var(--text-${kind})`};
   const color = colorOf(layer.segments[0]?.fill[0]);
   // On a phone the stylesheet places and sizes the text.
   const style = compact ? {...type, color, opacity:layer.opacity} : {

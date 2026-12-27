@@ -4,11 +4,11 @@
 .is-shown .intro-sheet{opacity:1}
 .intro-line{position:absolute;left:calc(24*var(--u));right:calc(24*var(--u));bottom:calc(54*var(--u));height:8px;background:#343434}
 .intro-bar{height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%}
-.intro-count{--size:calc(256*var(--u));position:absolute;left:calc(26*var(--u));bottom:calc(112*var(--u));display:flex;align-items:flex-start;font:600 var(--size)/1 Barlow,Arial,sans-serif;height:.72em}
+.intro-count{--size:calc(256*var(--u));position:absolute;left:calc(26*var(--u));bottom:calc(112*var(--u));display:flex;align-items:flex-start;font:600 var(--size)/1 "Jost Viet",Arial,sans-serif;height:.72em}
 /* The capitals fill the box, whatever the line of the font. Each digit has the width of a 0, so the number does not shake. */
-.intro-count>span{display:block;position:relative;top:-.045em;line-height:.72em}
-.intro-digits>span{display:inline-block;width:.58em;text-align:center}
-.intro-digits>span:first-child:nth-last-child(3){width:.42em;text-align:left}   /* the 1 of 100 stands at the margin */
+.intro-count>span{display:block;position:relative;top:-.083em;line-height:.72em}
+.intro-digits>span{display:inline-block;width:.62em;text-align:center}
+.intro-digits>span:first-child:nth-last-child(3){width:.45em;text-align:left}   /* the 1 of 100 stands at the margin */
 .intro-percent{font-size:.4972em;margin-left:.1em}
 @media(max-width:959px){
   .intro{--u:1px}
