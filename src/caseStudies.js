@@ -1,25 +1,16 @@
 /*
- * The case studies, each a page at /work/<slug>, in the order of `projects` in WorkSelection.jsx. This is the only file to
- * change when a case study is written.
- *
- * What is not written yet stays empty: the page then says in gray, marked as a sample, what belongs there (caseText.js).
- *   facts      {role, time, platform, team}              one line each
- *   summary    {problem, role, solution, result}         one or two sentences each: together they are read in half a minute
- *   sections   {context, research, direction, design, result, lessons}   a list of paragraphs each
- * Pictures belong to both languages: `pictures: {design: [{src, width, height, alt: {en, vi}}]}`.
+ * The case studies, each a page at /work/<slug>, in the order of `projects` in WorkSelection.jsx. A case study that is
+ * written has its words in a file of its own under cases/; the others show what belongs there, marked as a sample
+ * (caseText.js).
  */
-const blank = () => ({facts: {}, summary: {}, sections: {}});
+import * as lotusXpert from './cases/lotusXpert';
 
 export const CASES = [
-  {slug: 'lotus-expert', name: 'Lotus Expert', pictures: {}, en: blank(), vi: blank()},
-  {slug: 'fimar', name: 'Fimar', pictures: {}, en: blank(), vi: blank()},
-  {slug: 'ootd', name: 'OOTD', pictures: {}, en: blank(), vi: blank()},
-  {slug: 'mandala-pms', name: 'Mandala PMS', pictures: {}, en: blank(), vi: blank()}
+  {slug: 'lotus-expert', name: 'Lotus Xpert', content: lotusXpert},
+  {slug: 'fimar', name: 'Fimar'},
+  {slug: 'ootd', name: 'OOTD'},
+  {slug: 'mandala-pms', name: 'Mandala PMS'}
 ];
-
-export const FACTS = ['role', 'time', 'platform', 'team'];
-export const SUMMARY = ['problem', 'role', 'solution', 'result'];
-export const SECTIONS = ['context', 'research', 'direction', 'design', 'result', 'lessons'];
 
 export const caseAddress = index => `/work/${CASES[index].slug}`;
 

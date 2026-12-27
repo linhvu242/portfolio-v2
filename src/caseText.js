@@ -4,11 +4,9 @@ export const CASE_TEXT = {
     back: 'All works',
     summary: 'Summary',
     time: '30-second read',
-    read: 'Read the full case study',
     contents: 'Contents',
     next: 'Next project',
     sample: 'Sample',
-    picture: 'Picture goes here',
     facts: {role: 'Role', time: 'Time', platform: 'Platform', team: 'Team'},
     points: {problem: 'Problem', role: 'What I did', solution: 'Solution', result: 'Result'},
     sections: {context: 'Context', research: 'Research', direction: 'Direction', design: 'Design', result: 'Result', lessons: 'What I learned'},
@@ -34,11 +32,9 @@ export const CASE_TEXT = {
     back: 'Tất cả dự án',
     summary: 'Tóm tắt',
     time: 'Đọc trong 30 giây',
-    read: 'Đọc bản đầy đủ',
     contents: 'Mục lục',
     next: 'Dự án tiếp theo',
     sample: 'Mẫu',
-    picture: 'Chỗ đặt hình',
     facts: {role: 'Vai trò', time: 'Thời gian', platform: 'Nền tảng', team: 'Đội ngũ'},
     points: {problem: 'Vấn đề', role: 'Việc tôi làm', solution: 'Giải pháp', result: 'Kết quả'},
     sections: {context: 'Bối cảnh', research: 'Nghiên cứu', direction: 'Hướng giải quyết', design: 'Thiết kế', result: 'Kết quả', lessons: 'Bài học'},
@@ -61,3 +57,16 @@ export const CASE_TEXT = {
     }
   }
 };
+
+/** The page of a case study that is not written yet, in the form of those under cases/. */
+export function sampleOf(language) {
+  const {facts, points, sections, ask} = CASE_TEXT[language];
+  return {
+    sample: true,
+    facts: Object.keys(facts).map(id => [facts[id], ask.facts[id]]),
+    summary: Object.keys(points).map(id => [points[id], ask.points[id]]),
+    sections: Object.keys(sections).map((id, i) => ({
+      group: sections[id], label: `(0${i + 1})`, rule: i > 0, blocks: [{id, h: sections[id]}, {p: ask.sections[id]}]
+    }))
+  };
+}
