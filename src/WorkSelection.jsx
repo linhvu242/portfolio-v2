@@ -58,11 +58,12 @@ const COUNT = `(0${ROWS.flat().length})`;
 
 const TITLE_SWEEP=1.4;   // five letters, a turn of 1 each, .1 apart, see reveal.css
 const COUNT_TIME=1.4;    // seconds
+const OPEN_AT=.92;       // where the top of the projects is when they open, in heights of the screen
 
 export default function WorkSelection({scale,onAction}) {
   const {text}=useLanguage();
   const drawn=text.works==='Works';   // the typeface of the design for it (HW Animo) is there as a drawing of this word only
-  const root=useRef(null), title=useRef(null), count=useRef(null);
+  const root=useRef(null), grid=useRef(null), title=useRef(null), count=useRef(null);
   const [settings,setSettings]=useState(loadPictures);
   const settingsRef=useRef(settings);
   const [visible,setVisible]=useState(false);   // the middle of the screen shows Works
@@ -89,9 +90,9 @@ export default function WorkSelection({scale,onAction}) {
         tail=reduced||tail<0?goal:goal>tail?Math.min(1,tail+gone/COUNT_TIME):Math.max(0,tail-2*gone/COUNT_TIME);
         count.current.style.setProperty('--sweep',tail.toFixed(3));
       }
-      // With it all the projects open at once, also those further down: first the lines, then the pictures, see work.css.
-      // Whoever is already scrolling through them does not wait; they close again off screen.
-      if(goal||rect.top<-.35*window.innerHeight)root.current.classList.add('is-open');
+      // All the projects open at once, also those further down, as soon as the first of them comes up into the screen: first the
+      // lines, then the pictures, see work.css. They do not wait for the title; they close again off screen.
+      if(grid.current.getBoundingClientRect().top<OPEN_AT*window.innerHeight)root.current.classList.add('is-open');
       else if(rect.top>=window.innerHeight)root.current.classList.remove('is-open');
       stamp=now;
       raf=requestAnimationFrame(tick);
@@ -107,11 +108,11 @@ export default function WorkSelection({scale,onAction}) {
         <p ref={count} data-text="work-count" className="work-design-count is-soft-scrubbed"><span className="sr-only">{COUNT}</span><SoftText text={COUNT}/></p>
       </div>
     </div>
-    <div className="work-design-grid">
+    <div ref={grid} className="work-design-grid">
       {ROWS.map((row,line)=><div key={line} className="work-design-band">
         <div className="work-design-rule"/>
         <div className={`work-design-row work-design-row-${row.length}`}>
-          {row.map(({id,tags},i)=>{const {title:name,tags:all,image,width,height}=projects[id],turn=line*2+i;return <article key={i} className="work-design-card" style={{'--turn':`${turn*.1}s`}}>
+          {row.map(({id,tags},i)=>{const {title:name,tags:all,image,width,height}=projects[id],turn=line*2+i;return <article key={i} className="work-design-card" style={{'--turn':`${turn*.06}s`}}>
             <button type="button" className="work-design-media" onClick={()=>onAction(`work-${id}`)} aria-label={text.openProject(name)}>
               <img src={image} width={width} height={height} alt="" draggable="false"/>
               <Ripple src={image} settingsRef={settingsRef} enabled={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
