@@ -31,7 +31,7 @@ export const CV = {
         ]
       },
       {
-        company: 'MCBooks', role: 'UI/UX Designer', years: '03/2022 – 03/2024',
+        company: 'MCBooks', role: 'UI/UX Designer', years: '12/2021 – 03/2024',
         about: 'Book and education publisher with an education e-commerce platform',
         points: [
           '**E-commerce UX:** designed the [mcbooks.vn](https://mcbooks.vn/) website (home, category, product detail, cart, checkout) and optimized the purchase flow, increasing conversion rate by **20%**.',
@@ -73,7 +73,7 @@ export const CV = {
         ]
       },
       {
-        company: 'MCBooks', role: 'UI/UX Designer', years: '03/2022 – 03/2024',
+        company: 'MCBooks', role: 'UI/UX Designer', years: '12/2021 – 03/2024',
         about: 'Đơn vị xuất bản sách và giáo dục, thương mại điện tử giáo dục',
         points: [
           '**UX thương mại điện tử:** thiết kế website [mcbooks.vn](https://mcbooks.vn/) (trang chủ, danh mục, chi tiết sách, giỏ hàng, thanh toán), tối ưu luồng mua hàng giúp tăng **20%** tỷ lệ chuyển đổi.',

@@ -60,7 +60,7 @@ const TEXT = {
       jobs: [
         {name: 'APEC GROUP', role: 'Product Designer', years: '2024 – 2026',
          detail: 'Sole designer for the group’s digital products, from B2B hotel operations software to personal investing and stock trading apps. Built the design system from scratch, cutting UI design time by 60%.'},
-        {name: 'MCBOOKS', role: 'UI/UX Designer', years: '2022 – 2024',
+        {name: 'MCBOOKS', role: 'UI/UX Designer', years: '2021 – 2024',
          detail: 'Publishing and education company. Designed the mcbooks.vn online store, lifting conversion by 20%, and the Biboo reading and audiobook app.'}
       ],
       skills: 'Skills & tools',
@@ -129,7 +129,7 @@ const TEXT = {
       jobs: [
         {name: 'APEC GROUP', role: 'Product Designer', years: '2024 – 2026',
          detail: 'Designer duy nhất phụ trách các sản phẩm số của tập đoàn, từ phần mềm vận hành khách sạn (B2B) đến ứng dụng đầu tư tài chính cá nhân và chứng khoán. Xây dựng design system từ đầu, rút ngắn 60% thời gian thiết kế UI.'},
-        {name: 'MCBOOKS', role: 'UI/UX Designer', years: '2022 – 2024',
+        {name: 'MCBOOKS', role: 'UI/UX Designer', years: '2021 – 2024',
          detail: 'Đơn vị xuất bản sách và giáo dục. Thiết kế website bán sách mcbooks.vn, giúp tăng 20% tỷ lệ chuyển đổi, và ứng dụng đọc, nghe sách Biboo.'}
       ],
       skills: 'Kỹ năng & công cụ',
