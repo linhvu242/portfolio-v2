@@ -1,7 +1,7 @@
 /*
  * The case study of Lotus Xpert, Figma frame 1323:56, in both languages. **bold** works in every text.
  * The summary opens from the button that stays on the screen; it says again, in short, what the text says:
- * for each section its main points, which open under the name of the section.
+ * a few sentences for each section, in the order of the sections.
  *
  * A section: `group` is its name in the contents, `label` the line above it, `rule` a line over it.
  * Its blocks: {h} title, {sub} small title, {p}, {list}, {quote}, {small} a quote in the size of a small title, {label},
@@ -33,13 +33,13 @@ export const vi = {
   cover: 'Danh sách đặt phòng của Lotus Xpert trên màn hình máy tính',
   facts: [['Vai trò', 'Product Designer'], ['Nền tảng', 'Web Dashboard'], ['Thời gian', '6 tháng'], ['Kỹ năng', 'Nghiên cứu, phân tích nghiệp vụ, thiết kế giao diện']],
   summary: [
-    ['Trên Smart Hotel, bộ lọc và nút bấm dồn dập nên lễ tân **phải dò từng dòng** mới biết bước tiếp theo.', 'Danh sách đặt phòng phục vụ **lễ tân, thu ngân, buồng phòng, kế toán và nhà hàng**.'],
-    ['Thông tin **nằm rải ở nhiều màn hình và cửa sổ**, phải mở từng chỗ để đối chiếu.', 'Nhân viên khó biết đang ở đâu, giao diện thiếu nhất quán, **bảng tải chậm và khó đọc**.', 'Lễ tân mới cần **ít nhất bốn tháng** để dùng thành thạo, khách sạn tốn thêm công đào tạo.'],
-    ['Tôi là **nhà thiết kế duy nhất** của sản phẩm, từ phân tích nghiệp vụ đến bàn giao.', 'Tôi **đến khách sạn quan sát** nhân viên làm việc tại quầy và rà soát nghiệp vụ cùng BA.'],
-    ['Dùng Claude dựng **wireframe tương tác** để đội phát triển bấm thử trước khi làm giao diện hoàn chỉnh.', 'Bản AI dựng chỉ là bản nháp. **Quyết định về luồng** dựa trên những gì tôi quan sát tại quầy.'],
-    ['**Dễ đối chiếu:** ghim mã đặt phòng và tên khách khi cuộn ngang, tách thao tác chung khỏi thao tác của từng lượt đặt.', '**Dễ tìm:** đặt ô tìm kiếm ngay trên bảng, lọc thêm theo ngày khi khách trùng tên.', '**Dễ lọc:** bộ lọc trạng thái nằm trên bảng để thấy ngay khách sắp đến hoặc sắp trả phòng.', '**Dễ tùy chỉnh:** giữ chín cột mặc định, mỗi bộ phận tự thêm cột họ cần.'],
-    ['**90%** sự hài lòng nhân viên.', '**4/5** khách sạn đã triển khai.', 'Ước tính tiết kiệm **500 triệu đồng** chi phí đào tạo mỗi năm.'],
-    ['**Hiểu nghiệp vụ trước khi thay đổi**, để biết bước kiểm tra nào cần giữ lại.', '**Xây dựng lòng tin với đội nhóm** bằng cách giải thích vấn đề và cùng xem lại tình huống sử dụng.']
+    'Smart Hotel được nâng cấp thành Lotus Xpert, và tôi thiết kế lại màn hình danh sách đặt phòng. Màn hình cũ dồn nhiều bộ lọc và nút bấm cùng lúc, nên lễ tân phải **dò từng dòng** trong khi khách đứng chờ.',
+    'Để nhận phòng cho khách, lễ tân phải mở nhiều cửa sổ mới đối chiếu đủ thông tin. Người mới thường cần **ít nhất bốn tháng** để dùng thạo, khách sạn vì thế tốn thêm công đào tạo và kèm việc.',
+    'Cả sản phẩm chỉ có mình tôi làm thiết kế. Tôi đến tận quầy xem nhân viên làm việc, và cùng BA, đội phát triển rà lại cách họ dùng danh sách trong ca.',
+    'Trước khi làm giao diện hoàn chỉnh, tôi dùng Claude dựng một **wireframe bấm được** để đội phát triển thử từng tình huống. Đó chỉ là bản nháp. Luồng thao tác được chốt từ những gì tôi thấy ở quầy và trao đổi với đội.',
+    'Mã đặt phòng và tên khách đứng yên khi cuộn ngang. Ô tìm kiếm nằm ngay trên bảng, khách trùng tên thì lọc thêm theo ngày. Bộ lọc trạng thái cho thấy ai sắp đến, ai sắp trả phòng. Bảng có sẵn chín cột, bộ phận nào cần thêm cột nào thì tự bật.',
+    'Sự hài lòng của nhân viên đạt **90%**, và **4/5** khách sạn đã triển khai. Chi phí đào tạo ước tính tiết kiệm được **500 triệu đồng** mỗi năm.',
+    'Phải xem đội vận hành làm việc, tôi mới hiểu vì sao một số bước cần giữ lại. Còn khi muốn sửa một thành phần, tôi nói rõ vấn đề mình thấy rồi cùng cả đội xem lại tình huống sử dụng.'
   ],
   sections: [
     {group: 'Tổng quan', label: '(01) Tổng quan', blocks: [
@@ -146,13 +146,13 @@ export const en = {
   cover: 'The reservation list of Lotus Xpert on a desktop screen',
   facts: [['Role', 'Product Designer'], ['Platform', 'Web Dashboard'], ['Time', '6 months'], ['Skills', 'Research, workflow analysis, interface design']],
   summary: [
-    ['On Smart Hotel, filters and buttons all competed for attention, so receptionists **had to scan row by row** to find their next step.', 'The reservation list serves **reception, cashiers, housekeeping, accounting and the restaurant**.'],
-    ['Information **sat on several screens and windows**, each opened in turn to cross-check.', 'Staff found it hard to tell where they were, the interface was inconsistent, and **tables were slow and hard to read**.', 'New receptionists needed **at least four months** to become fluent, which cost the hotel more training.'],
-    ['I was the product’s **only designer**, from workflow analysis to handoff.', 'I **went to the hotel to observe** staff at the desk and reviewed the workflows with the BA.'],
-    ['I used Claude to build an **interactive wireframe** the development team could click through before I designed the full interface.', 'What the AI built was only a draft. **Decisions about the flow** came from what I observed at the desk.'],
-    ['**Easy to cross-check:** the reservation number and guest name stay pinned when scrolling sideways, and general actions are separate from those of a single reservation.', '**Easy to find:** search sits right on the table, with dates to narrow it down when names match.', '**Easy to filter:** status filters on the table show at once who is about to arrive or check out.', '**Easy to adapt:** nine default columns, and each department adds the ones it needs.'],
-    ['**90%** staff satisfaction.', '**4 of 5** hotels rolled out.', 'An estimated **500 million VND** saved on training each year.'],
-    ['**Understand how the system is used before changing it**, to know which checks have to stay.', '**Build trust with the team** by explaining the problem and going back over the situations together.']
+    'Smart Hotel was being upgraded to Lotus Xpert, and I redesigned its reservation list. The old screen showed so many filters and buttons at once that receptionists had to **scan row by row** while a guest stood waiting.',
+    'Checking in one guest meant opening several windows to compare the details. New receptionists usually needed **at least four months** to get fluent, and the hotel spent extra effort training and supervising them.',
+    'I was the only designer on the product. I went to the front desk to watch people work, and went over how they used the list during a shift with the BA and the development team.',
+    'Before designing the full interface, I used Claude to build a **clickable wireframe** so the development team could try each situation. It was only a draft. The flow itself was settled by what I saw at the desk and by talking it through with the team.',
+    'The reservation number and guest name stay in place when you scroll sideways. Search sits right on the table, with dates to tell apart guests who share a name. Status filters show who is arriving and who is leaving. The table starts with nine columns, and each department turns on whatever else it needs.',
+    'Staff satisfaction reached **90%**, and **4 of 5** hotels have rolled it out. The estimated saving on training is **500 million VND** a year.',
+    'I had to watch the operations team at work to understand why some steps needed to stay. And when I want to change a component, I explain the problem I saw and go back over how it is used with the whole team.'
   ],
   sections: [
     {group: 'Overview', label: '(01) Overview', blocks: [

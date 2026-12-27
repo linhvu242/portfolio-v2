@@ -56,11 +56,11 @@ function Block({block, media, sample}) {
 /** What is written, or in gray what belongs there. */
 const Words = ({sample, children}) => sample ? <span className="case-sample"><span>{sample}</span> {children}</span> : rich(children);
 
-/* The button that stays on the screen, and the summary that opens over the page: the main points of each section, beside its
-   name, which leads there. First the page is read: a soft light breathes around the screen (.case-aura), in time with the cube
+/* The button that stays on the screen, and the summary that opens over the page: a few sentences for each section, beside its
+   number and name, which lead there. First the page is read: a soft light breathes around the screen (.case-aura), in time with the cube
    on the button. A second press opens it at once, and from the second time on it is quicker. The button makes way for the end
    of the page. */
-function Summary({words, sections, points, sample, endRef, lenisRef, onJump}) {
+function Summary({words, sections, texts, sample, endRef, lenisRef, onJump}) {
   const [state, setState] = useState('closed'), [away, setAway] = useState(false), [read, setRead] = useState(false);   // closed, reading or open
   const buttonRef = useRef(null), popupRef = useRef(null), listRef = useRef(null), quickRef = useRef(false), jumpRef = useRef(null);
   const close = () => setState('closed');
@@ -125,11 +125,11 @@ function Summary({words, sections, points, sample, endRef, lenisRef, onJump}) {
           <header><h2 id="case-popup-name">{words.summary}</h2>
             <button type="button" aria-label={words.close} onClick={close}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="1.5"/></svg></button></header>
           <div ref={listRef} className="case-popup-list" data-lenis-prevent="">
-            {sections.map(({group, blocks}, i) => {
+            {sections.map(({group, label, blocks}, i) => {
               const {id} = blocks.find(block => block.id);
               return <section key={group} style={{'--i': i}}>
-                <h3><a href={`#${id}`} onClick={event => { event.preventDefault(); jumpRef.current = () => onJump(id); close(); }}>{group}<span aria-hidden="true">→</span></a></h3>
-                <ul>{points[i].map(point => <li key={point}><Words sample={sample}>{point}</Words></li>)}</ul>
+                <h3><a href={`#${id}`} onClick={event => { event.preventDefault(); jumpRef.current = () => onJump(id); close(); }}>{label.includes(group) ? label : `${label} ${group}`}<span aria-hidden="true">→</span></a></h3>
+                <p><Words sample={sample}>{texts[i]}</Words></p>
               </section>;
             })}
           </div>
@@ -236,7 +236,7 @@ export default function CasePage({index}) {
       <span className="case-label">({words.next})</span>
       <span className="case-next-name">{CASES[after].name} <span aria-hidden="true">→</span></span>
     </a>
-    <Summary words={words} sections={page.sections} points={page.summary} sample={sample} endRef={endRef} lenisRef={lenisRef} onJump={visit}/>
+    <Summary words={words} sections={page.sections} texts={page.summary} sample={sample} endRef={endRef} lenisRef={lenisRef} onJump={visit}/>
   </main>
   <SiteFooter onAction={goTo}/></>;
 }

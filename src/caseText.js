@@ -52,7 +52,7 @@ export function sampleOf(language) {
   return {
     sample: true,
     facts: Object.keys(facts).map(id => [facts[id], ask.facts[id]]),
-    summary: Object.keys(sections).map(id => [ask.sections[id]]),
+    summary: Object.keys(sections).map(id => ask.sections[id]),
     sections: Object.keys(sections).map((id, i) => ({
       group: sections[id], label: `(0${i + 1})`, rule: i > 0, blocks: [{id, h: sections[id]}, {p: ask.sections[id]}]
     }))
