@@ -42,9 +42,9 @@
   --weight-section:600; --size-section:42; --phone-section:32; --lines-section:1.1; --spacing-section:-1;
   --font-large:"Bricolage Grotesque Variable",Arial,sans-serif;
   --weight-large:600; --size-large:80; --phone-large:44; --lines-large:1; --spacing-large:0;
-  --font-display:"Anybody Narrow","Bricolage Grotesque Variable",Arial,sans-serif;   /* on trial, as --font-intro */
+  --font-display:Barlow,"Bricolage Grotesque Variable",Arial,sans-serif;   /* on trial, as --font-intro */
   --weight-display:600; --size-display:256; --phone-display:64; --spacing-display:0;
-  --font-intro:"Anybody Narrow","Bricolage Grotesque Variable",Arial,sans-serif;   /* the introduction of the Hero, for now: free, and near to the letters of LINGG VU */
+  --font-intro:Barlow,"Bricolage Grotesque Variable",Arial,sans-serif;   /* the introduction of the Hero, for now: free, and near to the letters of LINGG VU */
   --font-hero:"Bricolage Grotesque Variable",Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
 
   --weight-footer:600;
