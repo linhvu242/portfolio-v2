@@ -111,6 +111,9 @@
 @media(max-width:959px){
   .case-wf .case-frame{--wide:calc(100cqi - 16px)}
   .wf-sheet{--rows:8}
+  /* Three of one width, in one row. */
+  .wf-ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:4px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--panel)}
+  .case-page .wf-ways button{min-height:52px;padding:4px 8px;line-height:18px;text-align:center;text-wrap:balance}
   .wf-words{min-height:250px;padding:12px 0 16px}
   /* One note is open at a time. */
   .wf-notes{grid-template-columns:minmax(0,1fr);align-content:start;gap:0}

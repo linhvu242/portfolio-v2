@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
+import CaseSections from './CaseSections';
 import CaseWireframe from './CaseWireframe';
 import SiteBar from './SiteBar';
 import SiteFooter from './SiteFooter';
@@ -145,7 +146,7 @@ export default function CasePage({index}) {
   const words = CASE_TEXT[language], {name, content} = CASES[index], page = content?.[language] ?? sampleOf(language);
   const project = projects[index], cover = content?.MEDIA.cover ?? {src: project.image, width: project.width, height: project.height};
   const sample = page.sample && words.sample, after = CASES.findIndex((other, i) => i > index && other.content), next = after < 0 ? CASES.findIndex(({content}, i) => content && i !== index) : after;
-  const mainRef = useRef(null), contentsRef = useRef(null), endRef = useRef(null);
+  const mainRef = useRef(null), contentsRef = useRef(null), sectionsRef = useRef(null), endRef = useRef(null);
   const lenisRef = usePortfolioScroll(false);
   const [reading, setReading] = useState(null);   // the last place of the contents that has gone by the top of the screen
 
@@ -159,10 +160,9 @@ export default function CasePage({index}) {
     else if (document.getElementById(section)) scrollTo(section);
     else navigate(`/#${section}`);   // on the home page
   };
-  const visit = id => {   // below what stays at the top of the screen
-    const main = mainRef.current, contents = contentsRef.current, pinned = main.querySelector('.about-bar').offsetHeight + (getComputedStyle(contents).display === 'flex' ? contents.offsetHeight : 0);
-    scrollTo(id, -pinned - 60).focus({preventScroll: true});
-  };
+  /** The height of what stays at the top of the screen. */
+  const pinned = () => mainRef.current.querySelector('.about-bar').offsetHeight + sectionsRef.current.offsetHeight;
+  const visit = id => scrollTo(id, -pinned() - 60).focus({preventScroll: true});
   const jump = id => event => {
     event.preventDefault();
     visit(id);
@@ -170,22 +170,25 @@ export default function CasePage({index}) {
 
   useEffect(() => {
     const look = () => {
-      const passed = [...mainRef.current.querySelectorAll('[data-stop]')].filter(stop => stop.getBoundingClientRect().top < window.innerHeight * .25);
+      const {top, height} = mainRef.current.querySelector('.case-text').getBoundingClientRect(), start = pinned();
+      sectionsRef.current.style.setProperty('--read', Math.min(1, Math.max(0, (start - top) / (height - window.innerHeight + start))));
+      const line = Math.max(window.innerHeight * .25, pinned() + 80);
+      const passed = [...mainRef.current.querySelectorAll('[data-stop]')].filter(stop => stop.getBoundingClientRect().top < line);
       setReading((passed.at(-1) ?? mainRef.current.querySelector('[data-stop]')).id);
     };
     look();
     window.addEventListener('scroll', look, {passive: true});
     return () => window.removeEventListener('scroll', look);
   }, []);
-  // The contents scroll by themselves where they are longer than the screen: sideways on a phone, down in a low window.
+  // The contents scroll by themselves in a window too low for them.
   useEffect(() => {
     const box = contentsRef.current, link = [...box.querySelectorAll('[aria-current]')].find(one => one.offsetWidth);
-    if (link) box.scrollTo({left: link.offsetLeft - (box.clientWidth - link.offsetWidth) / 2, top: link.offsetTop - (box.clientHeight - link.offsetHeight) / 2, behavior: 'smooth'});
+    if (link) box.scrollTo({top: link.offsetTop - (box.clientHeight - link.offsetHeight) / 2, behavior: 'smooth'});
   }, [reading, language]);
 
   const link = (id, children, className, current) => <a key={id + className} href={`#${id}`} className={className} aria-current={current ? 'true' : undefined} onClick={jump(id)}>{children}</a>;
   return <><main ref={mainRef} id="top" className="about-page case-page">
-    <SiteBar back={{href: '/#work', label: words.back}}/>
+    <SiteBar onGo={goTo} back={{href: '/#work', label: words.back}}/>
     <header className="case-head">
       <div className="case-name">
         <p className="case-label case-item">Case study</p>
@@ -199,6 +202,9 @@ export default function CasePage({index}) {
     <figure className="case-cover"><img className="case-item" src={cover.src} srcSet={cover.srcSet} sizes="(max-width: 959px) 155vw, 100vw" width={cover.width} height={cover.height} alt={page.cover ?? name} draggable="false"/></figure>
 
     <div className="case-body">
+      <CaseSections boxRef={sectionsRef} label={words.contents} closeLabel={words.close} onJump={visit}
+        sections={page.sections.map(({group, blocks}) => ({name: group, id: blocks.find(({id}) => id).id}))}
+        at={Math.max(0, page.sections.findIndex(({blocks}) => blocks.some(({id}) => id && id === reading)))}/>
       <nav ref={contentsRef} className="case-contents" aria-label={words.contents}>
         {page.sections.map(({group, blocks}) => {
           const stops = blocks.filter(({id}) => id), here = stops.some(({id}) => id === reading);

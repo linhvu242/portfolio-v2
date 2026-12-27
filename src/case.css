@@ -21,6 +21,7 @@
 .case-cover img{aspect-ratio:1440/777;object-fit:cover}
 
 .case-body{display:grid;grid-template-columns:minmax(0,322fr) minmax(0,1009fr);column-gap:calc(27*var(--u));padding:calc(64*var(--u)) calc(42*var(--u)) calc(96*var(--u)) var(--edge)}
+.case-sections{display:none}
 .case-contents{position:sticky;top:calc(var(--bar) + 24px);align-self:start;display:grid;gap:20px;max-height:calc(100vh - var(--bar) - 100px);overflow-y:auto;scrollbar-width:none;padding-top:17px}
 .case-contents:before{content:'';position:absolute;top:0;left:0;width:200px;height:1px;background:var(--rule)}
 .case-contents>div{display:grid;justify-items:start;gap:4px}
@@ -164,11 +165,27 @@
   .case-text{padding-top:32px}
   .case-text>section+section{margin-top:48px}
   .case-page .case-text section>figure+.case-decision{margin-top:48px}
-  /* One line with the names of the sections, at the top of the screen while the text goes by. */
-  .case-contents{top:var(--bar);z-index:8;display:flex;gap:4px;max-height:none;margin:0 -16px;padding:0 6px;overflow:auto hidden;background:#010101;border-bottom:1px solid var(--rule);white-space:nowrap}
-  .case-contents:before,.case-page .case-stop{display:none}
-  .case-page .case-group{padding-block:12px;color:var(--gray)}
-  .case-page .case-group[aria-current]{color:#fff}
+  /* One line with the section that is read; the list of all of them comes up from the bottom of the screen. */
+  .case-contents{display:none}
+  .case-sections{position:sticky;z-index:8;top:var(--bar);display:block;margin:0 -16px}
+  .case-page .case-sections-bar{display:flex;align-items:center;gap:12px;width:100%;height:48px;padding:0 16px;background:#010101;border-bottom:1px solid var(--rule);color:#fff;font-size:16px;line-height:24px;text-align:left}
+  .case-page .case-sections-bar:focus-visible{outline-offset:-4px}
+  .case-sections-count{color:var(--text);font-variant-numeric:tabular-nums}
+  .case-sections-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+  .case-sections-bar svg{flex:none;margin-right:3px}
+  .case-sections-line{position:absolute;left:0;right:0;bottom:0;height:2px;background:#fff;transform-origin:0 0;scale:var(--read,0) 1;pointer-events:none}
+  .case-sheet{box-sizing:border-box;inset:auto 0 0;width:100%;max-width:none;height:auto;max-height:85svh;margin:0;padding:0 0 max(12px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--rule);background:#010101;color:#fff;overflow-y:auto;overscroll-behavior:contain}
+  .case-page .case-sheet:focus{outline:none}
+  .case-sheet::backdrop{background:rgb(1 1 1/.7)}
+  .case-sheet-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding-left:16px;background:#010101;border-bottom:1px solid var(--rule)}
+  .case-page .case-sheet-head p{color:var(--text);font-size:14px;line-height:20px}
+  .case-page .case-sheet-head button{display:grid;place-items:center;width:52px;height:52px}
+  .case-sheet ol{margin:0;padding:8px 0;list-style:none}
+  .case-page .case-sheet ol a{display:flex;align-items:center;gap:16px;min-height:52px;padding:0 16px;color:var(--text);font-size:18px;line-height:24px;-webkit-tap-highlight-color:transparent}
+  .case-sheet ol span{width:26px;font-size:14px;font-variant-numeric:tabular-nums}
+  .case-page .case-sheet ol a[aria-current]{color:#fff;font-weight:500}
+  .case-page .case-sheet a:focus-visible{outline-offset:-4px}
+  .case-page .case-sheet a:active{background:var(--panel)}
   .case-page .case-text h2:not(.case-label),.case-page .case-text .case-quote{font-size:24px;line-height:32px}
   .case-page .case-text .case-quote{padding-left:16px}
   .case-page .case-text :is(h3,.case-quote.is-small){font-size:18px;line-height:26px}
@@ -180,4 +197,13 @@
   .case-numbers>div{padding:0 20px}
   .case-numbers>div+div{padding-top:24px}
   .case-numbers>div+div:before{left:20px;right:20px;top:0;width:auto;height:1px}
+}
+html:has(.case-sheet[open]){overflow-y:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .case-sheet,.case-sheet::backdrop{transition:translate .4s var(--reveal-ease),opacity .4s,display .4s allow-discrete,overlay .4s allow-discrete}
+  .case-sheet{translate:0 100%}
+  .case-sheet::backdrop{opacity:0}
+  .case-sheet[open]{translate:0 0}
+  .case-sheet[open]::backdrop{opacity:1}
+  @starting-style{.case-sheet[open]{translate:0 100%}.case-sheet[open]::backdrop{opacity:0}}
 }
