@@ -65,7 +65,7 @@ export const CV = {
         company: 'APEC GROUP', role: 'Product Designer', years: '05/2024 – 11/2026',
         about: 'Tập đoàn đa ngành: thiết kế các sản phẩm số cho mảng vận hành khách sạn, tài chính và bất động sản.',
         points: [
-          '**Thiết kế end-to-end:** thiết kế 3 sản phẩm số của tập đoàn với vai trò designer duy nhất, gồm phần mềm vận hành khách sạn (B2B), ứng dụng đầu tư tài chính cá nhân và chứng khoán, hơn 300 màn hình trên web và mobile.',
+          '**Thiết kế end-to-end:** thiết kế 3 sản phẩm số của tập đoàn với vai trò designer duy nhất, gồm phần mềm vận hành khách sạn (B2B), ứng dụng đầu tư tài chính cá nhân và chứng khoán trên web và mobile.',
           '**Tối ưu quy trình:** tinh giản quy trình nghiệp vụ phức tạp (đặt phòng, check-in/check-out, giao dịch), giảm **30%** số bước thao tác và hạn chế nhầm lẫn của người dùng.',
           '**Xây dựng design system:** xây dựng từ đầu design token, component library và guideline dùng chung cho toàn bộ sản phẩm, chuẩn hóa giao diện và rút ngắn **60%** thời gian thiết kế UI.',
           '**Bàn giao & design QA:** thiết lập quy trình bàn giao rõ ràng; tài liệu hóa trạng thái, edge case và micro-interaction, giảm **40%** lỗi UI sau phát hành. Được ban lãnh đạo ghi nhận là nhân tố giúp tăng tốc độ phát triển.',
