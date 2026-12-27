@@ -44,6 +44,7 @@
   --weight-large:600; --size-large:80; --phone-large:44; --lines-large:1; --spacing-large:0;
   --font-display:"Bricolage Grotesque Variable",Arial,sans-serif;
   --weight-display:600; --size-display:256; --phone-display:64; --spacing-display:0;
+  --font-intro:"Anybody Narrow","Bricolage Grotesque Variable",Arial,sans-serif;   /* the introduction of the Hero, for now: free, and near to the letters of LINGG VU */
   --font-hero:"Bricolage Grotesque Variable",Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
 
   --weight-footer:600;

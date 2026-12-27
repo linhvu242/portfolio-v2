@@ -183,7 +183,7 @@ function HeroText({layer, height, onAction, textMode='block', compact=false, inR
   const isRight = layer.id === '789:1246';   // ends at the right margin, whatever the size
   const isLanguage = layer.id === LANGUAGE;
   const isMenu = [...MENU, LANGUAGE, CONTACT].includes(layer.id);
-  const type = {fontFamily:`var(--font-${IN_TITLE_FONT.includes(layer.id) ? 'hero' : kind})`, fontWeight:`var(--weight-${isIntro ? 'section' : kind})`, letterSpacing:`var(--track-${kind})`, '--type-style':kind, '--own-size':`var(--text-${kind})`};
+  const type = {fontFamily:`var(--font-${isIntro ? 'intro' : IN_TITLE_FONT.includes(layer.id) ? 'hero' : kind})`, fontWeight:`var(--weight-${isIntro ? 'section' : kind})`, letterSpacing:`var(--track-${kind})`, '--type-style':kind, '--own-size':`var(--text-${kind})`};
   const color = colorOf(layer.segments[0]?.fill[0]);
   // On a phone the stylesheet places and sizes the text.
   const style = compact ? {...type, color, opacity:layer.opacity} : {
