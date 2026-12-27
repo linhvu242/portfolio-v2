@@ -24,11 +24,9 @@
 .work-design-line { position:absolute; top:calc(60*var(--u)); left:calc(24*var(--u)); display:flex; align-items:flex-start; white-space:nowrap; }
 .work-design-title, .work-design-count { margin:0; white-space:nowrap; }
 .work-design-title { font:var(--weight-display) var(--text-display)/1 var(--font-display);letter-spacing:var(--track-display);--type-style:display; text-box-trim:trim-both; text-box-edge:cap alphabetic; }
-@supports not (text-box-trim:trim-both) { .work-design-title:not(.is-drawn) { margin:-.187em 0 -.06em; } }   /* the same by hand, for SFU Futura */
-/* A drawing of the word: its box is that of the capital, and the round letters go a little under it. */
-.work-design-title.is-drawn { width:2.497em; height:.722em; margin-left:.01em; }
+@supports not (text-box-trim:trim-both) { .work-design-title { margin:-.187em 0 -.06em; } }   /* the same by hand, for SFU Futura */
 /* Its brackets start level with the top of the capital: what the font leaves over them is taken off. */
-.work-design-count { margin-top:-.11em; margin-left:calc(5*var(--u)); font:var(--weight-large) var(--text-large)/1 var(--font-large);letter-spacing:var(--track-large);--type-style:large; }
+.work-design-count { margin-top:-.11em; margin-left:calc(4*var(--u)); font:var(--weight-large) var(--text-large)/1 var(--font-large);letter-spacing:var(--track-large);--type-style:large; }
 .work-design-grid { position:relative; padding-bottom:calc(28*var(--u)); }
 .work-design-rule { position:relative; height:1px; pointer-events:none; }
 .work-design-row { display:grid; }
@@ -79,7 +77,7 @@
   .work-design-head { height:auto; padding:32px 0 24px; }
   .work-design-line { position:relative; top:auto; left:16px; width:max-content; }
   .work-design-line:lang(vi) { padding-top:calc(var(--text-display)*.16); }   /* the mark on the capital */
-  .work-design-count { margin-top:-.07em; margin-left:2px; font:var(--weight-large) var(--text-sub)/.91 var(--font-sub); letter-spacing:var(--track-sub);--type-style:sub; }
+  .work-design-count { margin-top:-.11em; margin-left:2px; font:var(--weight-large) var(--text-sub)/.91 var(--font-sub); letter-spacing:var(--track-sub);--type-style:sub; }
   .work-design-row { grid-template-columns:minmax(0,1fr); }
   .work-design-row .work-design-card { padding:16px; }
   .work-design-grid { padding-bottom:32px; }

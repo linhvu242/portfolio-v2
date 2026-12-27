@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {SoftText, SoftWordmark} from './SoftTitle';
+import {SoftText} from './SoftTitle';
 import Ripple from './Ripple';
 import PictureSettingsPanel from './PictureSettingsPanel';
 import {loadPictures, savePictures, styleView} from './pictureSettings';
@@ -100,12 +100,11 @@ export default function WorkSelection({scale,onAction}) {
     raf=requestAnimationFrame(tick);
     return()=>cancelAnimationFrame(raf);
   },[]);
-  const drawn=text.works==='Works';   // its typeface in the design is here as a drawing of this word only
   return <div ref={root} className="work-design-wrap" style={{'--u':`${scale}px`}}>
     {TUNE_PAGE&&visible&&<PictureSettingsPanel settings={settings} onChange={setSettings}/>}
     <div className="work-design-head">
       <div className="work-design-line">
-        <h2 ref={title} data-text="work-title" className={`work-design-title is-soft-scrubbed${drawn ? ' is-drawn' : ''}`} aria-label={text.works}>{drawn ? <SoftWordmark name="works"/> : <SoftText key={text.works} text={text.works}/>}</h2>
+        <h2 ref={title} data-text="work-title" className="work-design-title is-soft-scrubbed" aria-label={text.works}><SoftText key={text.works} text={text.works}/></h2>
         <p ref={count} data-text="work-count" className="work-design-count is-soft-scrubbed"><span className="sr-only">{COUNT}</span><SoftText text={COUNT}/></p>
       </div>
     </div>

@@ -22,7 +22,7 @@
  * the rest is that of `section` and `large`. The introduction of the Hero has a weight of its own, --weight-intro.
  *
  * The titles are in SFU Futura (600 is its Heavy); all other text is in Google Sans.
- * Only LINGG VU, "Works" (not its Vietnamese) and the logo stand outside: they are drawings. The line heights leave enough
+ * Only LINGG VU and the logo stand outside: they are drawings. The line heights leave enough
  * room for the stacked marks of Vietnamese in the titles there are (looked at in both languages): 1.2 for `section`, and 1 for `large`,
  * as the slogan of the footer has no line in Vietnamese with a letter that hangs under it. The small text has a fixed size. The titles
  * (section, large, name) have the size given here on a window up to 1440 px, the width of the design, and grow with a wider one (--wide). --spacing is the space between letters in px at the desktop size; on a phone it shrinks with the text.
