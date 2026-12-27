@@ -1,6 +1,6 @@
 /*
  * The case study of Lotus Xpert, Figma frame 1323:56, in both languages. **bold** works in every text.
- * The summary is not in the design: it only says again, in short, what the text below says.
+ * The summary opens from the button that stays on the screen; it only says again, in short, what the text says.
  *
  * A section: `group` is its name in the contents, `label` the line above it, `rule` a line over it.
  * Its blocks: {h} title, {sub} small title, {p}, {list}, {quote}, {small} a quote in the size of a small title, {label},
@@ -11,13 +11,13 @@ const folder = '/work/lotus-xpert/';
 /* `video` plays where it is given, with `src` as its first picture. */
 export const MEDIA = {
   cover: {src: `${folder}cover.webp`, width: 2880, height: 1424},
-  smartHotel: {src: `${folder}smart-hotel.webp`, width: 1920, height: 1224, framed: true},
+  smartHotel: {src: `${folder}smart-hotel.webp`, video: `${folder}smart-hotel.mp4`, width: 1600, height: 976, framed: true},
   feedback: {src: `${folder}feedback.webp`, width: 1922, height: 1216, framed: true},
   frontDesk: {src: `${folder}front-desk.webp`, width: 1009, height: 636},
-  decision1: {src: `${folder}decision-1.webp`, width: 1440, height: 900, framed: true},
-  decision2: {src: `${folder}decision-2.webp`, width: 1440, height: 900, framed: true},
-  decision3: {src: `${folder}decision-3.webp`, width: 1440, height: 900, framed: true},
-  decision4: {src: `${folder}decision-4.webp`, width: 1440, height: 900, framed: true}
+  decision1: {src: `${folder}decision-1.webp`, video: `${folder}decision-1.mp4`, width: 1600, height: 998, framed: true},
+  decision2: {src: `${folder}decision-2.webp`, video: `${folder}decision-2.mp4`, width: 1600, height: 998, framed: true},
+  decision3: {src: `${folder}decision-3.webp`, video: `${folder}decision-3.mp4`, width: 1600, height: 998, framed: true},
+  decision4: {src: `${folder}decision-4.webp`, video: `${folder}decision-4.mp4`, width: 1600, height: 998, framed: true}
 };
 
 export const vi = {
@@ -117,7 +117,7 @@ export const vi = {
     ]},
     {group: 'Kết quả', label: '(06) Kết quả', rule: true, blocks: [
       {id: 'result', link: 'Số liệu của dự án', h: 'Từ dò từng dòng đến thấy ngay việc cần làm'},
-      {numbers: [['90%', 'Sự hài lòng nhân viên'], ['4/5', 'Khách sạn đã triển khai'], ['500tr', 'Tiết kiệm chi phí đào tạo mỗi năm (ước tính)']],
+      {numbers: [['90%', 'Sự hài lòng nhân viên'], ['4/5', 'Khách sạn đã triển khai'], ['500 tr', 'Tiết kiệm chi phí đào tạo mỗi năm (ước tính)']],
         note: 'Số liệu nội bộ tôi nhận được trong dự án.'}
     ]},
     {group: 'Bài học', label: '(07) Bài học', rule: true, blocks: [

@@ -3,7 +3,7 @@ export const CASE_TEXT = {
   en: {
     back: 'All works',
     summary: 'Summary',
-    time: '30-second read',
+    summarize: 'Quick summary',
     contents: 'Contents',
     next: 'Next project',
     sample: 'Sample',
@@ -31,7 +31,7 @@ export const CASE_TEXT = {
   vi: {
     back: 'Tất cả dự án',
     summary: 'Tóm tắt',
-    time: 'Đọc trong 30 giây',
+    summarize: 'Tóm tắt nhanh bài này',
     contents: 'Mục lục',
     next: 'Dự án tiếp theo',
     sample: 'Mẫu',
