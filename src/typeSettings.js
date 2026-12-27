@@ -118,9 +118,9 @@ const GOOGLE = ['Arimo', 'Google Sans Flex', 'Inter', 'Inter Tight', 'Be Vietnam
   'Lexend', 'Work Sans', 'Archivo', 'Raleway', 'Playfair Display', 'Lora', 'Noto Serif'];
 const OWN = {'SFU Futura': 'SFU Futura', 'Barlow': 'Barlow', 'Bricolage Grotesque': 'Bricolage Grotesque Variable', 'Haffer XH': 'Haffer XH', 'Plus Jakarta Sans': 'Plus Jakarta Sans Variable', 'Google Sans': 'Google Sans Variable'};
 export const FONTS = [...Object.keys(OWN), ...GOOGLE];
-/** The small text of the Hero that has the typeface of the titles. */
+/** The typeface of the small text around the Hero. */
 export const HERO_FONT = '--font-hero';
-const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans' : 'SFU Futura'])), [HERO_FONT]: 'SFU Futura'};
+const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans' : 'SFU Futura'])), [HERO_FONT]: 'Google Sans'};
 export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
 const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.flatMap(({key, phone}) => [`--size-${key}`, ...phone ? [`--phone-${key}`] : []]), FOOTER_WEIGHT);
@@ -277,6 +277,11 @@ export function startType() {
       for (const name of [...Object.keys(FONT_DEFAULTS), '--spacing-large']) delete changed[name];
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '16');
+    }
+    if (localStorage.getItem(DESIGN) === '16') {   // the small text of the Hero in Google Sans
+      delete changed[HERO_FONT];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '17');
     }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {

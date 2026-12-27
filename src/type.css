@@ -21,7 +21,7 @@
  * The headline of Process, and the slogan and the contact in the footer, take their weight from --weight-footer, as in the design;
  * the rest is that of `section` and `large`. The introduction of the Hero has a weight of its own, --weight-intro.
  *
- * The titles, and the small text of the Hero but for its menu, are in SFU Futura (600 is its Heavy); all other text is in Google Sans.
+ * The titles are in SFU Futura (600 is its Heavy); all other text is in Google Sans.
  * Only LINGG VU, "Works" (not its Vietnamese) and the logo stand outside: they are drawings. The line heights leave enough
  * room for the stacked marks of Vietnamese in the titles there are (looked at in both languages): 1.2 for `section`, and 1 for `large`,
  * as the slogan of the footer has no line in Vietnamese with a letter that hangs under it. The small text has a fixed size. The titles
@@ -45,7 +45,7 @@
   --weight-large:600; --size-large:80; --phone-large:44; --lines-large:1; --spacing-large:0;
   --font-display:"SFU Futura",Arial,sans-serif;
   --weight-display:600; --size-display:256; --phone-display:64; --spacing-display:-4;
-  --font-hero:"SFU Futura",Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
+  --font-hero:"Google Sans Variable",Arial,sans-serif;   /* the time, the language, "Contact" and the like in the Hero */
 
   --weight-footer:600;
   --weight-intro:400;   /* the introduction of the Hero, lighter than the other titles */

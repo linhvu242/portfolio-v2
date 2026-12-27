@@ -147,7 +147,7 @@ function DisplayTitle({layer, compact}) {
   return compact ? <div className="hero-title-word" style={bounds}>{words}</div> : words;
 }
 
-const RIGHT_OF_AVAILABLE = 1440 - 897;   // ends under the language, see .hero-menu
+const RIGHT_OF_AVAILABLE = 1440 - 899;   // ends under the language, see .hero-menu
 /* The names of the texts for the panel of the type, see TEXTS in typeSettings.js. */
 const NAMES = {'789:1227':'hero-intro','789:1247':'hero-time','789:1250':'hero-available','789:1246':'hero-scroll',
   '789:1229':'menu','789:1230':'menu','789:1231':'menu','789:1232':'menu','789:1219':'menu'};

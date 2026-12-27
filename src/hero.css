@@ -454,7 +454,7 @@
 .hero-menu{position:absolute;z-index:2;left:260px;right:24px;top:33.6px;height:0;display:grid;align-content:center;align-items:baseline}
 .hero-menu>*{grid-area:1/1;display:flex;gap:calc(44.7px/var(--board-scale,1))}
 .hero-menu>:nth-child(n+2){justify-self:end}
-.hero-menu>:nth-child(2){margin-right:520.3px}
+.hero-menu>:nth-child(2){margin-right:524.3px}
 
 /* The arrow and the intro stand on one line, that of its first words, in any font and size: its capitals keep their top.
    The arrow ends a little over that line, as in the design. The padding is for the marks on the capitals while the text opens. */
