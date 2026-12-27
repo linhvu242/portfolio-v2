@@ -14,7 +14,7 @@
 .about-bar nav{left:calc(260*var(--u));display:flex;gap:44.7px}
 .about-bar :is(.about-language,.about-contact){font-family:var(--font-hero)}
 .about-bar [aria-current=page]{color:#666}
-.about-language{right:calc(540*var(--u))}
+.about-language{right:calc(548.3*var(--u))}
 .about-contact{right:calc(24*var(--u))}
 /* The menu, the language and "Contact" on one baseline, as in the Hero. */
 @media(min-width:960px){
@@ -22,7 +22,7 @@
   .about-bar>:not(.about-logo){grid-area:1/1;position:relative;inset:auto;top:calc(-1.5*var(--u));translate:none}
   .about-bar nav{justify-self:start;margin-left:calc(260*var(--u))}
   .about-bar>:is(.about-language,.about-contact){justify-self:end;margin-right:calc(24*var(--u))}
-  .about-bar>.about-language{margin-right:calc(540*var(--u))}
+  .about-bar>.about-language{margin-right:calc(548.3*var(--u))}
 }
 
 .about-main{display:grid;grid-template-columns:minmax(0,686fr) minmax(0,620fr);column-gap:calc(80*var(--u));align-items:start;padding:calc(42*var(--u)) calc(24*var(--u)) calc(51*var(--u)) calc(30*var(--u))}
