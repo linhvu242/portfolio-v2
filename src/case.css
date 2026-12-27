@@ -88,8 +88,9 @@
 .case-popup header{display:flex;align-items:center;justify-content:space-between;padding:32px 30px 28px 40px}
 .case-popup h2{font-size:32px;font-weight:600;line-height:40px;letter-spacing:-.32px}
 .case-popup button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:#fff;cursor:pointer;transition:opacity .3s}
-.case-popup-list{display:grid;gap:36px;padding:4px 40px 48px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#343434 transparent}
+.case-popup-list{--gap:24px;padding:4px 40px 40px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#343434 transparent}
 .case-popup section{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px 24px}
+.case-popup section+section{margin-top:var(--gap);padding-top:var(--gap);border-top:1px solid #343434}
 /* The name looks as it does on the page (.case-label); that it leads there shows under the mouse. */
 .case-popup h3{font-size:14px;font-weight:500;line-height:24px;text-transform:uppercase}
 .case-popup a{color:#fff;text-decoration:underline 1px transparent;text-underline-offset:5px;transition:text-decoration-color .3s}
@@ -176,7 +177,7 @@
   .case-popup-card{max-height:calc(100svh - 24px)}
   .case-popup header{padding:12px 8px 12px 20px}
   .case-popup h2{font-size:24px;line-height:32px}
-  .case-popup-list{gap:28px;padding:4px 20px 32px}
+  .case-popup-list{--gap:20px;padding:4px 20px 32px}
   .case-popup section{grid-template-columns:minmax(0,1fr)}
   body:has(.case-page) .sound-toggle:not(.is-at-end) .framed-words{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .case-head{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-block:12px 28px}
