@@ -116,11 +116,11 @@ export function tagNote() {
 /* The first of each is what the page comes with. All have the marks of Vietnamese and the weights of WEIGHTS. */
 const GOOGLE = ['Arimo', 'Google Sans Flex', 'Inter', 'Inter Tight', 'Be Vietnam Pro', 'Manrope', 'Montserrat', 'Space Grotesk', 'Roboto', 'Open Sans',
   'Lexend', 'Work Sans', 'Archivo', 'Raleway', 'Playfair Display', 'Lora', 'Noto Serif'];
-const OWN = {'Jost': 'Jost Viet', 'Barlow': 'Barlow', 'Bricolage Grotesque': 'Bricolage Grotesque Variable', 'Haffer XH': 'Haffer XH', 'Plus Jakarta Sans': 'Plus Jakarta Sans Variable', 'Google Sans': 'Google Sans Variable'};
+const OWN = {'SFU Futura': 'SFU Futura', 'Barlow': 'Barlow', 'Bricolage Grotesque': 'Bricolage Grotesque Variable', 'Haffer XH': 'Haffer XH', 'Plus Jakarta Sans': 'Plus Jakarta Sans Variable', 'Google Sans': 'Google Sans Variable'};
 export const FONTS = [...Object.keys(OWN), ...GOOGLE];
 /** The small text of the Hero that has the typeface of the titles. */
 export const HERO_FONT = '--font-hero';
-const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans' : 'Jost'])), [HERO_FONT]: 'Jost'};
+const FONT_DEFAULTS = {...Object.fromEntries(STYLES.map(({key, small}) => [`--font-${key}`, small ? 'Google Sans' : 'SFU Futura'])), [HERO_FONT]: 'SFU Futura'};
 export const WEIGHTS = {400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold'};
 
 const NUMBERS = STYLES.flatMap(({key, lines = true}) => [`--weight-${key}`, `--size-${key}`, `--phone-${key}`, ...lines ? [`--lines-${key}`] : [], `--spacing-${key}`]).concat(SIZES.flatMap(({key, phone}) => [`--size-${key}`, ...phone ? [`--phone-${key}`] : []]), FOOTER_WEIGHT);
@@ -268,10 +268,15 @@ export function startType() {
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '14');
     }
-    if (localStorage.getItem(DESIGN) === '14') {   // Jost in place of Barlow, with more room between the lines
+    if (localStorage.getItem(DESIGN) === '14') {   // Futura in place of Barlow, with more room between the lines
       for (const name of [...Object.keys(FONT_DEFAULTS), '--weight-display', '--lines-section', '--spacing-large']) delete changed[name];
       localStorage.setItem(KEY, JSON.stringify(changed));
       localStorage.setItem(DESIGN, '15');
+    }
+    if (localStorage.getItem(DESIGN) === '15') {   // the SFU Futura of the design, with its own spacing
+      for (const name of [...Object.keys(FONT_DEFAULTS), '--spacing-large']) delete changed[name];
+      localStorage.setItem(KEY, JSON.stringify(changed));
+      localStorage.setItem(DESIGN, '16');
     }
     // The descriptions had been set much tighter than the lines around them; the four groups start again from the same height.
     if (!localStorage.getItem(EVEN)) {
