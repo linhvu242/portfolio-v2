@@ -9,6 +9,7 @@ import {CASE_TEXT, sampleOf} from './caseText';
 import {useLanguage} from './i18n';
 import usePortfolioScroll from './usePortfolioScroll';
 import {navigate} from './pageTransition';
+import {readingLight} from './readingLight';
 import './reveal.css';
 import './case.css';
 
@@ -54,38 +55,54 @@ function Block({block, media, sample}) {
 /** What is written, or in gray what belongs there. */
 const Words = ({sample, children}) => sample ? <span className="case-sample"><span>{sample}</span> {children}</span> : rich(children);
 
-/* The button that stays on the screen, and the summary that opens above it. It makes way for the end of the page. */
+/* The button that stays on the screen, and the summary that opens above it, once a light has read the page (readingLight.js):
+   a second press opens it at once, and from the second time on the light is quicker. It makes way for the end of the page. */
 function Summary({words, points, sample, endRef}) {
-  const [open, setOpen] = useState(false), [away, setAway] = useState(false);
-  const boxRef = useRef(null), buttonRef = useRef(null);
+  const [state, setState] = useState('closed'), [away, setAway] = useState(false), open = state === 'open';   // or 'reading'
+  const boxRef = useRef(null), buttonRef = useRef(null), readRef = useRef(false), stopRef = useRef(null);
+  const show = next => {
+    // Once the summary is open the light goes out by itself.
+    if (next !== 'open') stopRef.current?.();
+    setState(next);
+  };
+  const press = () => {
+    if (state === 'reading') stopRef.current?.();
+    if (state !== 'closed') { setState(open ? 'closed' : 'open'); return; }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setState('open'); return; }
+    stopRef.current?.();
+    setState('reading');
+    stopRef.current = readingLight(buttonRef.current, readRef.current ? 1.2 : 2.1, () => setState('open'));
+    readRef.current = true;
+  };
+  useEffect(() => () => stopRef.current?.(), []);
   useEffect(() => {
     const observer = new IntersectionObserver(([{isIntersecting}]) => {
       setAway(isIntersecting);
-      if (isIntersecting) setOpen(false);
+      if (isIntersecting) show('closed');
     }, {rootMargin: '99999px 0px 0px'});   // also when it has gone by
     observer.observe(endRef.current);
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    if (!open) return undefined;
-    const outside = event => { if (!boxRef.current.contains(event.target)) setOpen(false); };
-    const escape = event => { if (event.key === 'Escape') { setOpen(false); buttonRef.current.focus(); } };
+    if (state === 'closed') return undefined;
+    const outside = event => { if (open && !boxRef.current.contains(event.target)) show('closed'); };
+    const escape = event => { if (event.key === 'Escape') { show('closed'); buttonRef.current.focus(); } };
     document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', escape);
     window.addEventListener('blur', leave);   // a click in the wireframe, which is a page of its own
-    function leave() { if (document.activeElement?.tagName === 'IFRAME') setOpen(false); }
+    function leave() { if (document.activeElement?.tagName === 'IFRAME') show('closed'); }
     return () => {
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('keydown', escape);
       window.removeEventListener('blur', leave);
     };
-  }, [open]);
-  return <div ref={boxRef} className={`case-summary${open ? ' is-open' : ''}${away ? ' is-away' : ''}`}>
+  }, [state]);
+  return <div ref={boxRef} className={`case-summary is-${state}${away ? ' is-away' : ''}`}>
     <dl id="case-summary" className="case-points" role="region" aria-label={words.summary} data-lenis-prevent="">
-      {points.map(([point, answer]) => <div key={point}><dt>{point}</dt><dd><Words sample={sample}>{answer}</Words></dd></div>)}
+      {points.map(([point, answer], i) => <div key={point} style={{'--i': i}}><dt>{point}</dt><dd><Words sample={sample}>{answer}</Words></dd></div>)}
     </dl>
-    <button ref={buttonRef} type="button" className="case-summary-button" aria-expanded={open} aria-controls="case-summary" onClick={() => setOpen(!open)}>
-      <img src="/work/summary-cube.webp" width="20" height="22" alt="" draggable="false"/>{words.summarize}
+    <button ref={buttonRef} type="button" className="case-summary-button" aria-expanded={open} aria-busy={state === 'reading'} aria-controls="case-summary" onClick={press}>
+      <img src="/work/summary-cube.webp" width="20" height="22" alt="" draggable="false"/><span>{words.summarize}</span>
     </button>
   </div>;
 }
