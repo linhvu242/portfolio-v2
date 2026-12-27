@@ -51,7 +51,6 @@ export const TAGS = {
    What is chosen in the panel only changes the look; the element itself is changed in the page once it is final. */
 export const TEXTS = {
   'hero-intro': {name: 'Đoạn giới thiệu đầu trang', page: 'Trang chủ', tag: 'P', style: 'section', phone: 'sub'},
-  'hero-mark': {name: 'Ký hiệu [A]', page: 'Trang chủ', tag: 'LABEL', style: 'label'},
   'hero-time': {name: 'Giờ hiện tại', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'nav'},
   'hero-available': {name: 'Sẵn sàng nhận việc', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'nav'},
   'hero-scroll': {name: 'Cuộn', page: 'Trang chủ', tag: 'ACTION', style: 'action', size: 'nav'},

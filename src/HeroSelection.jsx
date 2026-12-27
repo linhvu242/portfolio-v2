@@ -149,7 +149,7 @@ function DisplayTitle({layer, compact}) {
 
 const RIGHT_OF_AVAILABLE = 1440 - 900;   // ends under the language, see .hero-menu
 /* The names of the texts for the panel of the type, see TEXTS in typeSettings.js. */
-const NAMES = {'789:1227':'hero-intro','789:1234':'hero-mark','789:1247':'hero-time','789:1250':'hero-available','789:1246':'hero-scroll',
+const NAMES = {'789:1227':'hero-intro','789:1247':'hero-time','789:1250':'hero-available','789:1246':'hero-scroll',
   '789:1229':'menu','789:1230':'menu','789:1231':'menu','789:1232':'menu','789:1219':'menu'};
 const MENU = ['789:1229','789:1230','789:1231'];
 const IN_TITLE_FONT = ['789:1219','789:1232','789:1247','789:1250','789:1246'];   // small text with a typeface of its own (--font-hero)
@@ -256,7 +256,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
       <div className="hero-bar hero-bar-top">{logo}<SiteMenu onGo={goTo} className="hero-ui-reveal"/></div>
       <div className="hero-rule hero-rule-top" aria-hidden="true"/>
       <div className="hero-title-row">{['789:1224','789:1225'].map(id => <DisplayTitle key={id} layer={find(id)} compact/>)}</div>
-      <div className="hero-copy">{['789:1234','789:1227'].map(item)}</div>
+      <div className="hero-copy">{item(INTRO)}</div>
       <div className="hero-stage" aria-hidden="true"/>
       <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt={text.portrait} draggable="false"/>
       <div className="hero-bar hero-bar-foot">{['789:1247','789:1250','789:1246'].map(item)}</div>
@@ -271,7 +271,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     {logo}
     <div className="hero-lead">
       <img className="hero-graphic" src="/figma/789-1239.svg" alt="" width="16" height="15"/>
-      {['789:1234',INTRO].map(id => <HeroText key={id} layer={translate(find(id), text.hero[id])} height={height} onAction={onAction} textMode={motionConfig?.textMode || 'block'} inRow/>)}
+      <HeroText layer={translate(find(INTRO), text.hero[INTRO])} height={height} onAction={onAction} textMode={motionConfig?.textMode || 'block'} inRow/>
     </div>
 
     <React.Fragment key="glass">{glass}</React.Fragment>
