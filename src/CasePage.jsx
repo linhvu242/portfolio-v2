@@ -128,7 +128,7 @@ function Summary({words, sections, texts, sample, endRef, lenisRef, onJump}) {
             {sections.map(({group, label, blocks}, i) => {
               const {id} = blocks.find(block => block.id);
               return <section key={group} style={{'--i': i}}>
-                <h3><a href={`#${id}`} onClick={event => { event.preventDefault(); jumpRef.current = () => onJump(id); close(); }}>{label.includes(group) ? label : `${label} ${group}`}<span aria-hidden="true">→</span></a></h3>
+                <h3><a href={`#${id}`} onClick={event => { event.preventDefault(); jumpRef.current = () => onJump(id); close(); }}>{label.includes(group) ? label : `${label} ${group}`}</a></h3>
                 <p><Words sample={sample}>{texts[i]}</Words></p>
               </section>;
             })}
