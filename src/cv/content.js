@@ -14,8 +14,8 @@ export const CV = {
     pageTitle: 'Linh Vũ — Product Designer — CV',
     ui: {home: 'Portfolio', language: 'Language', download: 'Download PDF', portrait: 'Portrait of Linh Vũ'},
     name: 'Linh Vũ',
-    headline: 'Product Designer',
-    summary: 'Product Designer with 5 years of experience in fintech, B2B operations software and e-commerce. Starts from user problems and business goals to choose the right thing to solve. Uses AI to shorten research and turn ideas into coded prototypes, so solutions are validated earlier.',
+    headline: 'Product Designer with 5 years of experience in fintech, B2B operations software and e-commerce',
+    summary: 'Specialized in end-to-end product design, design systems and UX evaluation. Skilled at turning complex business workflows into simple, easy-to-use experiences. Works closely with PMs, BAs, developers and QA to make design decisions that improve both user experience and business results.',
     contact,
     experience: 'Experience',
     jobs: [
@@ -62,8 +62,8 @@ export const CV = {
     pageTitle: 'Linh Vũ — Product Designer — CV',
     ui: {home: 'Portfolio', language: 'Ngôn ngữ', download: 'Tải PDF', portrait: 'Chân dung Linh Vũ'},
     name: 'Linh Vũ',
-    headline: 'Product Designer',
-    summary: 'Product Designer với 5 năm kinh nghiệm trong fintech, phần mềm vận hành B2B và thương mại điện tử. Bắt đầu từ vấn đề của người dùng và mục tiêu kinh doanh để chọn đúng việc cần giải quyết. Dùng AI để rút ngắn research và đưa ý tưởng thành prototype bằng code, nhờ đó kiểm chứng giải pháp sớm hơn.',
+    headline: 'Product Designer với 5 năm kinh nghiệm trong lĩnh vực fintech, phần mềm vận hành B2B và thương mại điện tử',
+    summary: 'Chuyên sâu về thiết kế sản phẩm end-to-end, design system và đánh giá trải nghiệm người dùng; có thế mạnh tinh giản các quy trình nghiệp vụ phức tạp thành trải nghiệm dễ dùng. Phối hợp chặt chẽ với PM, BA, developer và QA, đưa ra quyết định thiết kế nhằm cải thiện cả trải nghiệm người dùng lẫn hiệu quả kinh doanh.',
     contact,
     experience: 'Kinh nghiệm',
     jobs: [

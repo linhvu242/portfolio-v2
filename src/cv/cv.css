@@ -39,7 +39,8 @@ li{position:relative}
 :is(.cv-headline,.cv-summary,.cv-experience,.cv-experience article+article,.cv-skills,.cv-education):before{content:'';position:absolute;inset:0 0 auto;height:max(1px,var(--u));background:var(--rule-light)}
 :is(.cv-skills,.cv-education):before{right:calc(-16*var(--u));background:var(--rule)}
 
-.cv-headline{margin-top:calc(8*var(--u));padding-top:calc(8*var(--u));font-size:calc(11*var(--u));font-weight:700;line-height:calc(18*var(--u));letter-spacing:-.03em}
+.cv-headline{margin-top:calc(8*var(--u));padding-top:calc(8*var(--u));font-size:calc(11*var(--u));font-weight:700;line-height:calc(18*var(--u));letter-spacing:-.03em;text-align:justify}
+.cv-main :is(.cv-headline,.cv-summary,.cv-experience):before{right:calc(7*var(--u))}
 .cv-summary{margin-top:calc(8*var(--u));padding-top:calc(8*var(--u));line-height:calc(16*var(--u))}
 .cv-experience{margin-top:calc(16*var(--u));padding-top:calc(16*var(--u))}
 .cv-experience article{margin-top:calc(8*var(--u))}
@@ -84,6 +85,7 @@ li{position:relative}
   .cv-experience{order:2}
   .cv-skills{order:3;margin-top:28px}
   .cv-education{order:4}
+  .cv-headline{text-align:left}
   .cv-about{font-size:13px}
   :is(.cv-skills,.cv-education):before{right:0}
 }
