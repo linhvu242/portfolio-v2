@@ -14,7 +14,6 @@
 .case-page .case-shot li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:0}
 .case-shot li:before{display:none}
 .case-shot strong{color:#fff}
-.case-page .case-note a{text-decoration:underline;text-underline-offset:3px}
 
 @media(max-width:959px){
   .case-shot-picture img{border-radius:8px}

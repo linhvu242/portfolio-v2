@@ -53,7 +53,7 @@ function Shot({src, width, height, marks, alt, good = [], bad = [], words}) {
 }
 
 function Block({block, media, sample, words}) {
-  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot, source} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
+  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
   if (label) return <p className="case-label case-decision">{label}</p>;
   if (h) return <h2 {...place}>{h}</h2>;
   if (sub) return <h3 {...place}>{sub}</h3>;
@@ -65,7 +65,6 @@ function Block({block, media, sample, words}) {
     <p className="case-note">{note}</p>
   </div>;
   if (shot) return <Shot {...shot} {...block} words={words}/>;
-  if (source) return <p className="case-note">{source.before} <a href={source.href} target="_blank" rel="noreferrer">{source.name}</a>{source.after}</p>;
   if (wireframe) return <div><CaseWireframe {...wireframe}/></div>;
   if (block.media) return <Media media={media[block.media]} alt={block.alt} caption={block.caption}/>;
   return <p><Words sample={sample}>{p}</Words></p>;
@@ -219,9 +218,9 @@ export default function CasePage({index = -1, study}) {
         <h1 className="case-title is-soft-in" aria-label={name}><SoftText text={name}/></h1>
       </div>
       {page.lead && <p className="case-lead case-item">{page.lead}</p>}
-      <dl className="case-facts case-item">
+      {page.facts && <dl className="case-facts case-item">
         {page.facts.map(([fact, value]) => <div key={fact}><dt>{fact}</dt><dd><Words sample={sample}>{value}</Words></dd></div>)}
-      </dl>
+      </dl>}
     </header>
     {cover && <figure className="case-cover"><img className="case-item" src={cover.src} srcSet={cover.srcSet} sizes="(max-width: 959px) 155vw, 100vw" width={cover.width} height={cover.height} alt={page.cover ?? name} draggable="false"/></figure>}
 

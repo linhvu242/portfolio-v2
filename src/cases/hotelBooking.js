@@ -1,8 +1,9 @@
 /*
  * How three hotel chains sell rooms on their own websites, at /research/hotel-booking: the research behind the case study of
- * Mandala Hospitality. Its form is that of lotusXpert.js, and it has {shot, alt, good, bad} and {source} as well. What follows from
+ * Mandala Hospitality. Its form is that of lotusXpert.js, and it has {shot, alt, good, bad} as well. What follows from
  * it for Mandala is told in the case study.
- * All three were seen on 28 December 2026, on a computer, from the choice of a room up to the payment, with nothing filled in or sent.
+ * The hotels: Vinpearl Wonderworld Phú Quốc (booking.vinpearl.com), Mường Thanh Luxury Khánh Hòa (booking.muongthanh.com) and
+ * Wink Tuy Hoa Beach (wink-hotels.com, booked at hyatt.com). All three were seen on 28 December 2026, on a computer, from the choice of a room up to the payment, with nothing filled in or sent.
  */
 const shot = (name, width, height, marks) => ({src: `/research/hotel-booking/${name}.webp`, width, height, marks});
 const SHOTS = {
@@ -18,13 +19,10 @@ const SHOTS = {
   winkConfirm: shot('wink-confirm', 1372, 870, [[30, 588, 380, 694], [20, 14, 902, 242]]),
   winkForm: shot('wink-form', 1510, 812, [[1040, 224, 1480, 516], [1048, 88, 1472, 158]])
 };
-const VINPEARL = 'https://booking.vinpearl.com', MUONG_THANH = 'https://booking.muongthanh.com', WINK = 'https://wink-hotels.com/hotels/';
-const chains = ['Vinpearl', 'Mường Thanh', 'Wink Hotels'];
 
 export const vi = {
   title: 'Đối thủ',
   lead: 'Ba chuỗi khách sạn đang bán phòng trên website của họ như thế nào?',
-  facts: [['Website', chains.join(', ')], ['Chuyến thử', '2 người lớn, 1 trẻ em, 2 đêm'], ['Ngày xem', '28/12/2026'], ['Phạm vi', 'Trên máy tính, từ lúc chọn phòng đến bước thanh toán']],
   sections: [
     {group: 'Cách phân tích', label: '(01) Cách phân tích', blocks: [
       {id: 'method', link: 'Ba bước đặt phòng', h: 'Tôi phân tích luồng đặt phòng như thế nào?'},
@@ -33,8 +31,7 @@ export const vi = {
         '**Chọn phòng**: khách có thấy phòng đủ chỗ, tổng tiền, thuế phí và hạn hủy không?',
         '**Điền thông tin**: khách phải nhập những gì, tổng tiền có thay đổi không?',
         '**Thanh toán**: có những cách trả tiền nào, khách có được nhắc lại điều kiện hủy không?'
-      ]},
-      {p: 'Trên mỗi ảnh, **khung xanh** là điểm làm tốt, **khung đỏ** là điểm cần cải thiện. Tôi dừng trước khi bấm trả tiền.'}
+      ]}
     ]},
     {group: 'Vinpearl', label: '(02) Vinpearl', rule: true, blocks: [
       {id: 'vinpearl', link: 'Chọn phòng', h: 'Tổng tiền rõ từ đầu, nhưng thêm một bước mua dịch vụ'},
@@ -58,8 +55,7 @@ export const vi = {
       {shot: SHOTS.vinpearlPayment, alt: 'Các cách thanh toán của Vinpearl', good: [
         '**Bốn cách trả tiền** bày sẵn: thẻ nội địa, thẻ quốc tế, mã QR và ví điện tử.',
         '**Tổng tiền** vẫn nằm cạnh bên lúc chọn cách trả.'
-      ], bad: ['**Trả góp bị mờ đi** mà không nói vì sao không dùng được.']},
-      {source: {before: 'Nguồn:', name: 'booking.vinpearl.com', href: VINPEARL, after: ', Vinpearl Wonderworld Phú Quốc, xem ngày 28/12/2026.'}}
+      ], bad: ['**Trả góp bị mờ đi** mà không nói vì sao không dùng được.']}
     ]},
     {group: 'Mường Thanh', label: '(03) Mường Thanh', rule: true, blocks: [
       {id: 'muong-thanh', link: 'Chọn phòng', h: 'Chỉ hỏi số phòng, chưa hỏi đi mấy người'},
@@ -82,8 +78,7 @@ export const vi = {
       ], bad: [
         '**Điều kiện hủy và thanh toán bằng tiếng Anh**, ngay trước lúc khách trả tiền.',
         '**Chỉ có hai cách trả**, thẻ ATM và thẻ quốc tế, nằm trong ô phải bấm mới thấy. Không có mã QR hay ví điện tử.'
-      ]},
-      {source: {before: 'Nguồn:', name: 'booking.muongthanh.com', href: MUONG_THANH, after: ', Mường Thanh Luxury Khánh Hòa, xem ngày 28/12/2026.'}}
+      ]}
     ]},
     {group: 'Wink Hotels', label: '(04) Wink Hotels', rule: true, blocks: [
       {id: 'wink', link: 'Chọn phòng và giá', h: 'Thuế phí chỉ hiện ở bước điền thông tin'},
@@ -106,8 +101,7 @@ export const vi = {
       {id: 'wink-confirm', link: 'Trước khi bấm đặt', sub: 'Trước khi bấm đặt'},
       {shot: SHOTS.winkConfirm, alt: 'Phần cuối trang thanh toán của Wink trên website Hyatt', good: [
         '**Điều kiện hủy và thanh toán** được nhắc lại ngay trên nút đặt phòng.'
-      ], bad: ['**Tạo tài khoản được bật sẵn**, kèm ô mật khẩu bắt buộc. Khách không muốn phải tự tắt đi.']},
-      {source: {before: 'Nguồn:', name: 'wink-hotels.com', href: WINK, after: ', Wink Tuy Hoa Beach, chuyển sang hyatt.com khi đặt, xem ngày 28/12/2026.'}}
+      ], bad: ['**Tạo tài khoản được bật sẵn**, kèm ô mật khẩu bắt buộc. Khách không muốn phải tự tắt đi.']}
     ]}
   ]
 };
@@ -115,7 +109,6 @@ export const vi = {
 export const en = {
   title: 'Competitors',
   lead: 'How do three hotel chains sell rooms on their own websites?',
-  facts: [['Websites', chains.join(', ')], ['Test trip', '2 adults, 1 child, 2 nights'], ['Seen on', '28 December 2026'], ['Scope', 'On a computer, from choosing a room to the payment']],
   sections: [
     {group: 'Method', label: '(01) Method', blocks: [
       {id: 'method', link: 'Three booking steps', h: 'How I looked at the booking flow'},
@@ -124,8 +117,7 @@ export const en = {
         '**Choosing a room**: can guests see which rooms are large enough, the total, the taxes and fees, and the cancellation deadline?',
         '**Guest details**: what must guests fill in, and does the total change?',
         '**Payment**: how can guests pay, and are they reminded of the cancellation terms?'
-      ]},
-      {p: 'In each picture a **green frame** marks what works well and a **red frame** what needs work. I stopped before paying.'}
+      ]}
     ]},
     {group: 'Vinpearl', label: '(02) Vinpearl', rule: true, blocks: [
       {id: 'vinpearl', link: 'Choosing a room', h: 'A clear total from the start, but an extra step to sell services'},
@@ -149,8 +141,7 @@ export const en = {
       {shot: SHOTS.vinpearlPayment, alt: 'The ways to pay at Vinpearl', good: [
         '**Four ways to pay** in plain sight: local cards, international cards, QR code and e-wallets.',
         '**The total** is still beside them as guests choose how to pay.'
-      ], bad: ['**Instalments are grayed out**, with no word on why.']},
-      {source: {before: 'Source:', name: 'booking.vinpearl.com', href: VINPEARL, after: ', Vinpearl Wonderworld Phú Quốc, seen on 28 December 2026.'}}
+      ], bad: ['**Instalments are grayed out**, with no word on why.']}
     ]},
     {group: 'Mường Thanh', label: '(03) Mường Thanh', rule: true, blocks: [
       {id: 'muong-thanh', link: 'Choosing a room', h: 'Asks how many rooms, not how many people'},
@@ -173,8 +164,7 @@ export const en = {
       ], bad: [
         '**The cancellation and payment terms are in English**, right before guests pay.',
         '**Only two ways to pay**, local and international cards, inside a list that must be opened. No QR code, no e-wallet.'
-      ]},
-      {source: {before: 'Source:', name: 'booking.muongthanh.com', href: MUONG_THANH, after: ', Mường Thanh Luxury Khánh Hòa, seen on 28 December 2026.'}}
+      ]}
     ]},
     {group: 'Wink Hotels', label: '(04) Wink Hotels', rule: true, blocks: [
       {id: 'wink', link: 'Choosing a rate', h: 'Taxes and fees only appear with the guest details'},
@@ -197,8 +187,7 @@ export const en = {
       {id: 'wink-confirm', link: 'Before booking', sub: 'Before booking'},
       {shot: SHOTS.winkConfirm, alt: 'The end of the payment page for Wink on Hyatt’s website', good: [
         '**The cancellation and payment terms** are repeated right above the button.'
-      ], bad: ['**Creating an account is switched on**, with a required password. Guests who do not want one must switch it off.']},
-      {source: {before: 'Source:', name: 'wink-hotels.com', href: WINK, after: ', Wink Tuy Hoa Beach, booked through hyatt.com, seen on 28 December 2026.'}}
+      ], bad: ['**Creating an account is switched on**, with a required password. Guests who do not want one must switch it off.']}
     ]}
   ]
 };
