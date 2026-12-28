@@ -1,16 +1,16 @@
 /*
  * How three hotel chains sell rooms on their own websites, at /research/hotel-booking: the research behind the case study of
- * Mandala Hospitality. Its form is that of lotusXpert.js, and it has {shot, alt, caption}, {table} and {source} as well.
+ * Mandala Hospitality. Its form is that of lotusXpert.js, and it has {shot, alt, good, bad}, {table} and {source} as well.
  * All three were seen on 28 December 2026, on a computer, up to the form for the guest's details.
  */
 const shot = (name, width, height, marks) => ({src: `/research/hotel-booking/${name}.webp`, width, height, marks});
 const SHOTS = {
-  vinpearlRoom: shot('vinpearl-room', 1400, 700, [[950, 440, 1385, 500], [84, 560, 530, 670]]),
-  vinpearlExtras: shot('vinpearl-extras', 1512, 810, [[618, 14, 842, 80], [28, 316, 986, 740]]),
-  muongThanhRoom: shot('muong-thanh-room', 1487, 812, [[704, 22, 958, 124], [72, 686, 992, 766]]),
-  muongThanhForm: shot('muong-thanh-form', 1568, 777, [[26, 356, 1094, 480]]),
-  winkRate: shot('wink-rate', 1568, 743, [[806, 532, 1002, 572]]),
-  winkForm: shot('wink-form', 1510, 812, [[1048, 88, 1472, 158], [1044, 366, 1476, 398]])
+  vinpearlRoom: shot('vinpearl-room', 1400, 700, [[950, 440, 1385, 500], [84, 560, 530, 670], [10, 6, 1236, 74], [596, 548, 888, 646]]),
+  vinpearlExtras: shot('vinpearl-extras', 1512, 810, [[436, 12, 1016, 80], [1028, 492, 1488, 558], [28, 316, 986, 740]]),
+  muongThanhRoom: shot('muong-thanh-room', 1487, 812, [[1090, 616, 1484, 662], [704, 22, 958, 124], [72, 686, 992, 766], [30, 584, 384, 620]]),
+  muongThanhForm: shot('muong-thanh-form', 1568, 777, [[1142, 206, 1566, 766], [26, 356, 1094, 480]]),
+  winkRate: shot('wink-rate', 1568, 743, [[1078, 128, 1424, 268], [806, 532, 1002, 572]]),
+  winkForm: shot('wink-form', 1510, 812, [[1040, 224, 1480, 516], [1048, 88, 1472, 158]])
 };
 const VINPEARL = 'https://booking.vinpearl.com', MUONG_THANH = 'https://booking.muongthanh.com', WINK = 'https://wink-hotels.com/hotels/';
 const chains = ['Vinpearl', 'Mường Thanh', 'Wink Hotels'];
@@ -27,41 +27,67 @@ export const vi = {
       {p: 'Mỗi chuỗi chỉ được xem ở một khách sạn, nên các nhận xét dưới đây nói về luồng đặt phòng tại thời điểm đó.'}
     ]},
     {group: 'Vinpearl', label: '(02) Vinpearl', rule: true, blocks: [
-      {id: 'vinpearl', link: 'Tổng tiền rõ từ đầu', h: 'Tổng tiền rõ từ đầu, nhưng thêm một bước mua dịch vụ'},
-      {p: 'Khi chọn phòng, khách thấy ngay **tổng tiền đã gồm thuế phí** ở cột bên phải. Hạn hủy miễn phí ghi rõ ngày giờ trong từng gói giá.'},
-      {shot: SHOTS.vinpearlRoom, alt: 'Trang chọn phòng của Vinpearl, khoanh đỏ tổng tiền và hạn hủy miễn phí', caption: 'Tổng tiền và hạn hủy hiện cùng lúc với phòng'},
-      {id: 'vinpearl-extras', link: 'Thêm trang mua dịch vụ', sub: 'Một trang mời mua thêm, trước khi điền thông tin'},
-      {p: 'Thanh tiến trình cho khách biết còn mấy bước. Nhưng bước thứ hai là **trang bán thêm dịch vụ**, khách chỉ muốn đặt phòng cũng phải đi qua.'},
-      {shot: SHOTS.vinpearlExtras, alt: 'Trang dịch vụ mua thêm của Vinpearl, khoanh đỏ bước 2 và danh sách dịch vụ', caption: 'Bước 2 trong 3 bước là dịch vụ mua thêm'},
+      {id: 'vinpearl', link: 'Trang chọn phòng', h: 'Tổng tiền rõ từ đầu, nhưng thêm một bước mua dịch vụ'},
+      {sub: 'Trang chọn phòng'},
+      {shot: SHOTS.vinpearlRoom, alt: 'Trang chọn phòng của Vinpearl', good: [
+        '**Tổng tiền** hiện ngay khi chọn phòng, ghi rõ đã gồm thuế phí.',
+        '**Hạn hủy miễn phí** ghi rõ ngày giờ trong từng gói giá.',
+        '**Ngày ở và số khách** luôn hiện phía trên, muốn đổi chỉ cần bấm một nút.'
+      ], bad: ['**Giá thành viên được in to nhất**, trong khi tổng tiền lại tính theo giá công bố. Khách dễ thấy hai con số không khớp.']},
+      {id: 'vinpearl-extras', link: 'Trang mua thêm dịch vụ', sub: 'Trang mua thêm dịch vụ'},
+      {shot: SHOTS.vinpearlExtras, alt: 'Trang dịch vụ mua thêm của Vinpearl', good: [
+        '**Thanh ba bước** cho khách biết mình đang ở đâu.',
+        '**Tổng tiền** vẫn nằm cạnh bên khi sang bước mới.'
+      ], bad: ['**Cả một bước để bán thêm dịch vụ**. Khách chỉ muốn đặt phòng cũng phải đi qua trang này.']},
       {source: {before: 'Nguồn:', name: 'booking.vinpearl.com', href: VINPEARL, after: ', Vinpearl Wonderworld Phú Quốc, xem ngày 28/12/2026.'}}
     ]},
     {group: 'Mường Thanh', label: '(03) Mường Thanh', rule: true, blocks: [
-      {id: 'muong-thanh', link: 'Hỏi số người sau', h: 'Chỉ hỏi số phòng, chưa hỏi đi mấy người'},
-      {p: 'Lúc tìm, khách chỉ nhập được số phòng. **Số người lớn và trẻ em được hỏi sau khi đã chọn phòng**, nên gia đình không biết ngay phòng nào hợp với mình.'},
-      {shot: SHOTS.muongThanhRoom, alt: 'Trang chọn phòng của Mường Thanh, khoanh đỏ ô số phòng và phần chọn số người', caption: 'Số người nằm ở cuối, sau khi đã chọn phòng'},
-      {id: 'muong-thanh-form', link: 'Nhập email hai lần', sub: 'Form yêu cầu nhập email hai lần'},
-      {p: 'Khách phải gõ lại email ở ô thứ hai. Trang cũng **không có thanh tiến trình** để họ biết còn bao nhiêu bước.'},
-      {shot: SHOTS.muongThanhForm, alt: 'Form thông tin của Mường Thanh, khoanh đỏ hai ô email', caption: 'Hai ô email đều bắt buộc'},
+      {id: 'muong-thanh', link: 'Trang chọn phòng', h: 'Chỉ hỏi số phòng, chưa hỏi đi mấy người'},
+      {sub: 'Trang chọn phòng'},
+      {shot: SHOTS.muongThanhRoom, alt: 'Trang chọn phòng của Mường Thanh', good: [
+        '**Tổng tiền cả chuyến** hiện ngay sau khi chọn phòng.'
+      ], bad: [
+        '**Lúc tìm chỉ nhập được số phòng**, chưa hỏi đi mấy người.',
+        '**Số người lớn và trẻ em hỏi sau cùng**, nên gia đình không biết ngay phòng nào hợp.',
+        '**Hạn hủy viết bằng tiếng Anh** trên trang tiếng Việt.'
+      ]},
+      {id: 'muong-thanh-form', link: 'Trang điền thông tin', sub: 'Trang điền thông tin'},
+      {p: 'Từ lúc chọn phòng đến trang này **không có thanh tiến trình** để khách biết còn bao nhiêu bước.'},
+      {shot: SHOTS.muongThanhForm, alt: 'Trang điền thông tin của Mường Thanh', good: [
+        '**Ngày ở, phòng và giá** nằm ngay cạnh form, khách kiểm tra lại được khi đang điền.'
+      ], bad: ['**Email phải nhập hai lần**, cả hai ô đều bắt buộc.']},
       {source: {before: 'Nguồn:', name: 'booking.muongthanh.com', href: MUONG_THANH, after: ', Mường Thanh Luxury Khánh Hòa, xem ngày 28/12/2026.'}}
     ]},
     {group: 'Wink Hotels', label: '(04) Wink Hotels', rule: true, blocks: [
-      {id: 'wink', link: 'Giá chưa gồm thuế phí', h: 'Thuế phí chỉ hiện ở bước điền thông tin'},
-      {p: 'Khi bấm đặt, khách được chuyển từ website của Wink sang **website của Hyatt**. Ở bước chọn giá, khách thấy 1.275.000đ mỗi đêm, tức 2.550.000đ cho hai đêm.'},
-      {shot: SHOTS.winkRate, alt: 'Bước chọn giá của Wink trên website Hyatt, khoanh đỏ giá trung bình mỗi đêm', caption: 'Lúc chọn giá: giá trung bình mỗi đêm'},
-      {id: 'wink-total', link: 'Tổng tiền tăng ở bước sau', sub: 'Sang bước sau, tổng tiền tăng thêm 395.250đ'},
-      {p: 'Đến bước điền thông tin, **tổng tiền thành 2.945.250đ** vì cộng thêm thuế và phí dịch vụ. Phần này được tách rõ từng khoản, nhưng khách chỉ thấy khi đã chọn xong.'},
-      {shot: SHOTS.winkForm, alt: 'Bước điền thông tin, khoanh đỏ tổng tiền và khoản thuế phí', caption: 'Lúc điền thông tin: tổng tiền đã cộng thuế phí'},
+      {id: 'wink', link: 'Trang chọn giá', h: 'Thuế phí chỉ hiện ở bước điền thông tin'},
+      {p: 'Khi bấm đặt, khách được chuyển từ website của Wink sang **website của Hyatt**.'},
+      {sub: 'Trang chọn giá'},
+      {shot: SHOTS.winkRate, alt: 'Bước chọn giá của Wink trên website Hyatt', good: [
+        '**Điều kiện hủy và thanh toán** nằm ngay cạnh giá, trước khi khách bấm đặt.'
+      ], bad: ['**Chỉ có giá trung bình mỗi đêm**: 1.275.000đ, tức 2.550.000đ cho hai đêm. Chưa có tổng tiền và chưa nhắc đến thuế phí.']},
+      {id: 'wink-total', link: 'Trang điền thông tin', sub: 'Trang điền thông tin'},
+      {shot: SHOTS.winkForm, alt: 'Bước điền thông tin của Wink trên website Hyatt', good: [
+        '**Tiền phòng, thuế và phí dịch vụ** được tách rõ từng khoản.'
+      ], bad: ['**Tổng tiền thành 2.945.250đ**, cao hơn 395.250đ so với bước trước.']},
       {source: {before: 'Nguồn:', name: 'wink-hotels.com', href: WINK, after: ', Wink Tuy Hoa Beach, chuyển sang hyatt.com khi đặt, xem ngày 28/12/2026.'}}
     ]},
-    {group: 'So sánh', label: '(05) So sánh', rule: true, blocks: [
-      {id: 'compare', link: 'Khoảng trống cho Mandala', h: 'Chưa website nào gỡ được cả ba điểm nghẽn'},
+    {group: 'Điều rút ra', label: '(05) Điều rút ra', rule: true, blocks: [
+      {id: 'compare', link: 'So sánh ba website', h: 'Chưa website nào gỡ được cả ba điểm nghẽn'},
       {p: 'Mỗi bên làm tốt một phần. Khoảng trống cho Mandala là **làm đủ cả ba trên chính website của mình**.'},
       {table: {head: chains, rows: [
         ['Tổng tiền', 'Hiện ngay khi chọn phòng, ghi rõ đã gồm thuế phí', 'Hiện ngay khi chọn phòng', 'Thuế phí hiện ở bước điền thông tin'],
         ['Số trẻ em', 'Hỏi ngay khi tìm', 'Hỏi sau khi chọn phòng', 'Hỏi ngay khi tìm'],
         ['Hạn hủy', 'Ghi ở từng gói giá', 'Ghi ở từng gói giá, bằng tiếng Anh', 'Hiện khi mở phần chọn giá'],
         ['Các bước', 'Có thanh 3 bước, thêm một trang mua dịch vụ', 'Không có thanh tiến trình', 'Chuyển sang website Hyatt']
-      ]}}
+      ]}},
+      {id: 'lessons', link: 'Bài học cho Mandala', sub: 'Bài học cho Mandala'},
+      {list: [
+        '**Cho thấy tổng tiền ngay khi chọn phòng**, và nói rõ đã gồm thuế phí hay chưa.',
+        '**Hỏi số người lớn và trẻ em ngay lúc tìm**, để gia đình thấy phòng nào đủ chỗ.',
+        '**Ghi hạn hủy bằng tiếng Việt, có ngày giờ cụ thể**, ngay cạnh giá.',
+        '**Không chen trang bán thêm** vào giữa lúc chọn phòng và lúc điền thông tin.',
+        '**Giữ khách trên website của mình** đến hết bước đặt phòng.'
+      ]}
     ]}
   ]
 };
@@ -78,41 +104,67 @@ export const en = {
       {p: 'Only one hotel of each chain was looked at, so what follows describes the booking flow on that day.'}
     ]},
     {group: 'Vinpearl', label: '(02) Vinpearl', rule: true, blocks: [
-      {id: 'vinpearl', link: 'A clear total from the start', h: 'A clear total from the start, but an extra step to sell services'},
-      {p: 'As soon as guests choose a room, they see **the total with taxes and fees included** on the right. Each rate states the exact date and time until which cancelling is free.'},
-      {shot: SHOTS.vinpearlRoom, alt: 'Vinpearl’s room page, with red frames around the total and the free cancellation deadline', caption: 'The total and the cancellation deadline appear along with the room'},
-      {id: 'vinpearl-extras', link: 'A page of extras', sub: 'A page of extras before the guest details'},
-      {p: 'A progress bar shows how many steps are left. But the second step is **a page that sells extra services**, which even guests who only want a room must go through.'},
-      {shot: SHOTS.vinpearlExtras, alt: 'Vinpearl’s page of extra services, with red frames around step 2 and the services', caption: 'Step 2 of 3 is extra services'},
+      {id: 'vinpearl', link: 'Choosing a room', h: 'A clear total from the start, but an extra step to sell services'},
+      {sub: 'Choosing a room'},
+      {shot: SHOTS.vinpearlRoom, alt: 'Vinpearl’s page for choosing a room', good: [
+        '**The total** appears as soon as a room is chosen, with taxes and fees included.',
+        '**The free cancellation deadline** is stated in each rate, to the hour.',
+        '**Dates and guests** stay at the top, one press away from a change.'
+      ], bad: ['**The member price is the largest**, while the total uses the public price. The two figures do not seem to match.']},
+      {id: 'vinpearl-extras', link: 'Extra services', sub: 'Extra services'},
+      {shot: SHOTS.vinpearlExtras, alt: 'Vinpearl’s page of extra services', good: [
+        '**A bar of three steps** tells guests where they are.',
+        '**The total** stays beside them in the new step.'
+      ], bad: ['**A whole step to sell extras**. Even guests who only want a room must go through it.']},
       {source: {before: 'Source:', name: 'booking.vinpearl.com', href: VINPEARL, after: ', Vinpearl Wonderworld Phú Quốc, seen on 28 December 2026.'}}
     ]},
     {group: 'Mường Thanh', label: '(03) Mường Thanh', rule: true, blocks: [
-      {id: 'muong-thanh', link: 'Guests asked for later', h: 'Asks how many rooms, not how many people'},
-      {p: 'The search only takes a number of rooms. **Adults and children are asked for after a room is chosen**, so a family cannot tell right away which room fits.'},
-      {shot: SHOTS.muongThanhRoom, alt: 'Mường Thanh’s room page, with red frames around the number of rooms and the number of guests', caption: 'The number of guests comes last, after the room is chosen'},
-      {id: 'muong-thanh-form', link: 'Email typed twice', sub: 'The form asks for the email twice'},
-      {p: 'Guests must type their email again in a second field. There is also **no progress bar** to tell them how many steps are left.'},
-      {shot: SHOTS.muongThanhForm, alt: 'Mường Thanh’s guest details form, with a red frame around the two email fields', caption: 'Both email fields are required'},
+      {id: 'muong-thanh', link: 'Choosing a room', h: 'Asks how many rooms, not how many people'},
+      {sub: 'Choosing a room'},
+      {shot: SHOTS.muongThanhRoom, alt: 'Mường Thanh’s page for choosing a room', good: [
+        '**The total for the stay** appears right after a room is chosen.'
+      ], bad: [
+        '**The search only takes a number of rooms**, not of people.',
+        '**Adults and children are asked for last**, so a family cannot tell right away which room fits.',
+        '**The cancellation deadline is in English** on a Vietnamese page.'
+      ]},
+      {id: 'muong-thanh-form', link: 'Guest details', sub: 'Guest details'},
+      {p: 'Between choosing a room and this page there is **no progress bar** to tell guests how many steps are left.'},
+      {shot: SHOTS.muongThanhForm, alt: 'Mường Thanh’s page for the guest details', good: [
+        '**Dates, room and price** stand beside the form, so guests can check them as they type.'
+      ], bad: ['**The email must be typed twice**; both fields are required.']},
       {source: {before: 'Source:', name: 'booking.muongthanh.com', href: MUONG_THANH, after: ', Mường Thanh Luxury Khánh Hòa, seen on 28 December 2026.'}}
     ]},
     {group: 'Wink Hotels', label: '(04) Wink Hotels', rule: true, blocks: [
-      {id: 'wink', link: 'Rates without taxes', h: 'Taxes and fees only appear with the guest details'},
-      {p: 'To book, guests are sent from Wink’s website to **Hyatt’s website**. When choosing a rate they see 1,275,000đ per night, or 2,550,000đ for two nights.'},
-      {shot: SHOTS.winkRate, alt: 'Choosing a Wink rate on Hyatt’s website, with a red frame around the average price per night', caption: 'Choosing a rate: the average price per night'},
-      {id: 'wink-total', link: 'The total goes up', sub: 'One step later the total is 395,250đ higher'},
-      {p: 'On the guest details page **the total becomes 2,945,250đ**, as taxes and a service charge are added. Each item is listed clearly, but guests only see it after they have chosen.'},
-      {shot: SHOTS.winkForm, alt: 'The guest details page, with red frames around the total and the taxes and fees', caption: 'Guest details: the total now has taxes and fees'},
+      {id: 'wink', link: 'Choosing a rate', h: 'Taxes and fees only appear with the guest details'},
+      {p: 'To book, guests are sent from Wink’s website to **Hyatt’s website**.'},
+      {sub: 'Choosing a rate'},
+      {shot: SHOTS.winkRate, alt: 'Choosing a Wink rate on Hyatt’s website', good: [
+        '**The cancellation and payment terms** stand beside the price, before guests press Book.'
+      ], bad: ['**Only an average price per night**: 1,275,000đ, or 2,550,000đ for two nights. There is no total yet, and no mention of taxes and fees.']},
+      {id: 'wink-total', link: 'Guest details', sub: 'Guest details'},
+      {shot: SHOTS.winkForm, alt: 'The guest details for Wink on Hyatt’s website', good: [
+        '**The room, tax and service charge** are listed one by one.'
+      ], bad: ['**The total becomes 2,945,250đ**, 395,250đ more than one step before.']},
       {source: {before: 'Source:', name: 'wink-hotels.com', href: WINK, after: ', Wink Tuy Hoa Beach, booked through hyatt.com, seen on 28 December 2026.'}}
     ]},
-    {group: 'Comparison', label: '(05) Comparison', rule: true, blocks: [
-      {id: 'compare', link: 'The opening for Mandala', h: 'No website solves all three yet'},
+    {group: 'Findings', label: '(05) Findings', rule: true, blocks: [
+      {id: 'compare', link: 'The three compared', h: 'No website solves all three yet'},
       {p: 'Each does one part well. The opening for Mandala is to **do all three, on its own website**.'},
       {table: {head: chains, rows: [
         ['Total price', 'Shown as the room is chosen, taxes and fees included', 'Shown as the room is chosen', 'Taxes and fees appear with the guest details'],
         ['Children', 'Asked for in the search', 'Asked for after the room is chosen', 'Asked for in the search'],
         ['Cancellation', 'Stated in each rate', 'Stated in each rate, in English', 'Shown when choosing a rate'],
         ['Steps', 'A bar of 3 steps, with a page of extras', 'No progress bar', 'Moves to Hyatt’s website']
-      ]}}
+      ]}},
+      {id: 'lessons', link: 'Lessons for Mandala', sub: 'Lessons for Mandala'},
+      {list: [
+        '**Show the total as soon as a room is chosen**, and say whether it includes taxes and fees.',
+        '**Ask for adults and children in the search**, so families see which rooms are large enough.',
+        '**State the cancellation deadline in the guest’s language, with a date and time**, beside the price.',
+        '**Put no page of extras** between choosing a room and filling in the details.',
+        '**Keep guests on the hotel’s own website** until the booking is done.'
+      ]}
     ]}
   ]
 };

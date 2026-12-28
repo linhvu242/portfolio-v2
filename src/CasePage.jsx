@@ -37,13 +37,18 @@ function Media({media: {src, srcSet, small, video, smallVideo, width, height, fr
   </figure>;
 }
 
-/* A picture of a website, with red frames around what the text speaks of: `marks`, each [left, top, right, bottom] in the pixels
-   of the picture. */
-function Shot({src, width, height, marks, alt, caption}) {
+/* A picture of a website, with a numbered frame around each thing that is said of it below: green for what works, red for what does
+   not. `marks`: [left, top, right, bottom] in the pixels of the picture; `good` and `bad`: a text for each mark, the good ones first. */
+function Shot({src, width, height, marks, alt, good = [], bad = [], words}) {
+  const tone = i => i < good.length ? 'is-good' : 'is-bad';
+  const notes = (name, texts, from) => texts.length > 0 && <div className={tone(from)}>
+    <p className="case-shot-tone">{name}</p>
+    <ol>{texts.map((text, i) => <li key={text}><b>{from + i + 1}</b><span>{rich(text)}</span></li>)}</ol>
+  </div>;
   return <figure className="case-media case-shot">
-    <div><img src={src} width={width} height={height} alt={alt} loading="lazy" draggable="false"/>
-      {marks.map(([left, top, right, bottom]) => <i key={`${left} ${top}`} aria-hidden="true" style={{left: `${left / width * 100}%`, top: `${top / height * 100}%`, width: `${(right - left) / width * 100}%`, height: `${(bottom - top) / height * 100}%`}}/>)}</div>
-    <figcaption>{caption}</figcaption>
+    <div className="case-shot-picture"><img src={src} width={width} height={height} alt={alt} loading="lazy" draggable="false"/>
+      {marks.map(([left, top, right, bottom], i) => <i key={i} className={tone(i)} aria-hidden="true" style={{left: `${left / width * 100}%`, top: `${top / height * 100}%`, width: `${(right - left) / width * 100}%`, height: `${(bottom - top) / height * 100}%`}}><b>{i + 1}</b></i>)}</div>
+    <figcaption>{notes(words.good, good, 0)}{notes(words.bad, bad, good.length)}</figcaption>
   </figure>;
 }
 
@@ -53,7 +58,7 @@ const Table = ({head, rows}) => <table className="case-table">
   <tbody>{rows.map(([name, ...cells]) => <tr key={name}><th scope="row">{name}</th>{cells.map((cell, i) => <td key={head[i]}><b aria-hidden="true">{head[i]}</b>{cell}</td>)}</tr>)}</tbody>
 </table>;
 
-function Block({block, media, sample}) {
+function Block({block, media, sample, words}) {
   const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot, table, source} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
   if (label) return <p className="case-label case-decision">{label}</p>;
   if (h) return <h2 {...place}>{h}</h2>;
@@ -65,7 +70,7 @@ function Block({block, media, sample}) {
     <dl className="case-numbers">{numbers.map(([value, name]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
     <p className="case-note">{note}</p>
   </div>;
-  if (shot) return <Shot {...shot} alt={block.alt} caption={block.caption}/>;
+  if (shot) return <Shot {...shot} {...block} words={words}/>;
   if (table) return <Table {...table}/>;
   if (source) return <p className="case-note">{source.before} <a href={source.href} target="_blank" rel="noreferrer">{source.name}</a>{source.after}</p>;
   if (wireframe) return <div><CaseWireframe {...wireframe}/></div>;
@@ -238,7 +243,7 @@ export default function CasePage({index = -1, study}) {
       <div className="case-text">
         {page.sections.map(({label, rule, blocks}) => <section key={label} className={rule ? 'has-rule' : undefined}>
           <p className="case-label">{label}</p>
-          {blocks.map((block, i) => <Block key={i} block={block} media={content?.MEDIA} sample={sample}/>)}
+          {blocks.map((block, i) => <Block key={i} block={block} media={content?.MEDIA} sample={sample} words={words}/>)}
         </section>)}
       </div>
     </div>
