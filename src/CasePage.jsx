@@ -52,14 +52,8 @@ function Shot({src, width, height, marks, alt, good = [], bad = [], words}) {
   </figure>;
 }
 
-/* On a phone each row stands by itself, with the name of the column before each cell. */
-const Table = ({head, rows}) => <table className="case-table">
-  <thead><tr><td/>{head.map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
-  <tbody>{rows.map(([name, ...cells]) => <tr key={name}><th scope="row">{name}</th>{cells.map((cell, i) => <td key={head[i]}><b aria-hidden="true">{head[i]}</b>{cell}</td>)}</tr>)}</tbody>
-</table>;
-
 function Block({block, media, sample, words}) {
-  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot, table, source} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
+  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot, source} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
   if (label) return <p className="case-label case-decision">{label}</p>;
   if (h) return <h2 {...place}>{h}</h2>;
   if (sub) return <h3 {...place}>{sub}</h3>;
@@ -71,7 +65,6 @@ function Block({block, media, sample, words}) {
     <p className="case-note">{note}</p>
   </div>;
   if (shot) return <Shot {...shot} {...block} words={words}/>;
-  if (table) return <Table {...table}/>;
   if (source) return <p className="case-note">{source.before} <a href={source.href} target="_blank" rel="noreferrer">{source.name}</a>{source.after}</p>;
   if (wireframe) return <div><CaseWireframe {...wireframe}/></div>;
   if (block.media) return <Media media={media[block.media]} alt={block.alt} caption={block.caption}/>;

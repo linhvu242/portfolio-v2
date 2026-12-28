@@ -1,6 +1,7 @@
 /*
  * How three hotel chains sell rooms on their own websites, at /research/hotel-booking: the research behind the case study of
- * Mandala Hospitality. Its form is that of lotusXpert.js, and it has {shot, alt, good, bad}, {table} and {source} as well.
+ * Mandala Hospitality. Its form is that of lotusXpert.js, and it has {shot, alt, good, bad} and {source} as well. What follows from
+ * it for Mandala is told in the case study.
  * All three were seen on 28 December 2026, on a computer, up to the form for the guest's details.
  */
 const shot = (name, width, height, marks) => ({src: `/research/hotel-booking/${name}.webp`, width, height, marks});
@@ -70,24 +71,6 @@ export const vi = {
         '**Tiền phòng, thuế và phí dịch vụ** được tách rõ từng khoản.'
       ], bad: ['**Tổng tiền thành 2.945.250đ**, cao hơn 395.250đ so với bước trước.']},
       {source: {before: 'Nguồn:', name: 'wink-hotels.com', href: WINK, after: ', Wink Tuy Hoa Beach, chuyển sang hyatt.com khi đặt, xem ngày 28/12/2026.'}}
-    ]},
-    {group: 'Điều rút ra', label: '(05) Điều rút ra', rule: true, blocks: [
-      {id: 'compare', link: 'So sánh ba website', h: 'Chưa website nào gỡ được cả ba điểm nghẽn'},
-      {p: 'Mỗi bên làm tốt một phần. Khoảng trống cho Mandala là **làm đủ cả ba trên chính website của mình**.'},
-      {table: {head: chains, rows: [
-        ['Tổng tiền', 'Hiện ngay khi chọn phòng, ghi rõ đã gồm thuế phí', 'Hiện ngay khi chọn phòng', 'Thuế phí hiện ở bước điền thông tin'],
-        ['Số trẻ em', 'Hỏi ngay khi tìm', 'Hỏi sau khi chọn phòng', 'Hỏi ngay khi tìm'],
-        ['Hạn hủy', 'Ghi ở từng gói giá', 'Ghi ở từng gói giá, bằng tiếng Anh', 'Hiện khi mở phần chọn giá'],
-        ['Các bước', 'Có thanh 3 bước, thêm một trang mua dịch vụ', 'Không có thanh tiến trình', 'Chuyển sang website Hyatt']
-      ]}},
-      {id: 'lessons', link: 'Bài học cho Mandala', sub: 'Bài học cho Mandala'},
-      {list: [
-        '**Cho thấy tổng tiền ngay khi chọn phòng**, và nói rõ đã gồm thuế phí hay chưa.',
-        '**Hỏi số người lớn và trẻ em ngay lúc tìm**, để gia đình thấy phòng nào đủ chỗ.',
-        '**Ghi hạn hủy bằng tiếng Việt, có ngày giờ cụ thể**, ngay cạnh giá.',
-        '**Không chen trang bán thêm** vào giữa lúc chọn phòng và lúc điền thông tin.',
-        '**Giữ khách trên website của mình** đến hết bước đặt phòng.'
-      ]}
     ]}
   ]
 };
@@ -147,24 +130,6 @@ export const en = {
         '**The room, tax and service charge** are listed one by one.'
       ], bad: ['**The total becomes 2,945,250đ**, 395,250đ more than one step before.']},
       {source: {before: 'Source:', name: 'wink-hotels.com', href: WINK, after: ', Wink Tuy Hoa Beach, booked through hyatt.com, seen on 28 December 2026.'}}
-    ]},
-    {group: 'Findings', label: '(05) Findings', rule: true, blocks: [
-      {id: 'compare', link: 'The three compared', h: 'No website solves all three yet'},
-      {p: 'Each does one part well. The opening for Mandala is to **do all three, on its own website**.'},
-      {table: {head: chains, rows: [
-        ['Total price', 'Shown as the room is chosen, taxes and fees included', 'Shown as the room is chosen', 'Taxes and fees appear with the guest details'],
-        ['Children', 'Asked for in the search', 'Asked for after the room is chosen', 'Asked for in the search'],
-        ['Cancellation', 'Stated in each rate', 'Stated in each rate, in English', 'Shown when choosing a rate'],
-        ['Steps', 'A bar of 3 steps, with a page of extras', 'No progress bar', 'Moves to Hyatt’s website']
-      ]}},
-      {id: 'lessons', link: 'Lessons for Mandala', sub: 'Lessons for Mandala'},
-      {list: [
-        '**Show the total as soon as a room is chosen**, and say whether it includes taxes and fees.',
-        '**Ask for adults and children in the search**, so families see which rooms are large enough.',
-        '**State the cancellation deadline in the guest’s language, with a date and time**, beside the price.',
-        '**Put no page of extras** between choosing a room and filling in the details.',
-        '**Keep guests on the hotel’s own website** until the booking is done.'
-      ]}
     ]}
   ]
 };
