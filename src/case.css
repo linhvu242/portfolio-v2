@@ -87,7 +87,8 @@
 /* The name looks as it does on the page (.case-label); that it leads there shows under the mouse. */
 .case-popup h3{font-size:14px;font-weight:500;line-height:24px;text-transform:uppercase}
 .case-popup a{color:#fff;text-decoration:underline 1px transparent;text-underline-offset:5px;transition:text-decoration-color .3s}
-.case-popup p{color:#a0a0a0;text-wrap:pretty}
+.case-popup :is(p,ul){color:#a0a0a0;text-wrap:pretty}
+.case-popup ul{display:grid;gap:12px;margin:0;padding:0;list-style:none}
 .case-popup strong{color:#fff;font-weight:600}
 .case-popup :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:2px}
 .is-open .case-popup-list section{animation:case-gather .8s cubic-bezier(.22,1,.36,1) calc(.2s + var(--i)*.08s) backwards}

@@ -129,7 +129,8 @@ function Summary({words, sections, texts, sample, endRef, lenisRef, onJump}) {
               const {id} = blocks.find(block => block.id);
               return <section key={group} style={{'--i': i}}>
                 <h3><a href={`#${id}`} onClick={event => { event.preventDefault(); jumpRef.current = () => onJump(id); close(); }}>{label.includes(group) ? label : `${label} ${group}`}</a></h3>
-                <p><Words sample={sample}>{texts[i]}</Words></p>
+                {Array.isArray(texts[i]) ? <ul>{texts[i].map(point => <li key={point}><Words sample={sample}>{point}</Words></li>)}</ul>
+                  : <p><Words sample={sample}>{texts[i]}</Words></p>}
               </section>;
             })}
           </div>
