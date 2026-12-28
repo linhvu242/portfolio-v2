@@ -13,6 +13,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/research/:slug",
+      "destination": "/index.html"
+    },
+    {
       "source": "/cv",
       "destination": "/cv.html"
     }

@@ -1,0 +1,24 @@
+/* What only a page of research has, see CasePage.jsx: pictures of websites with red frames, and a table. */
+.case-shot>div{position:relative;border-radius:16px;overflow:hidden;background:#fff}
+.case-shot i{position:absolute;box-sizing:border-box;border:3px solid #ed1217}
+.case-page .case-shot figcaption{text-align:left;text-transform:none;font-weight:400}
+.case-page .case-note a{text-decoration:underline;text-underline-offset:3px}
+
+.case-table{width:100%;margin-top:24px!important;border-collapse:separate;border-spacing:0;padding:16px 32px;border-radius:16px;background:var(--card);text-align:left}
+.case-table :is(th,td){padding:16px 24px 16px 0;vertical-align:top;font-weight:400;color:var(--text)}
+.case-table th{color:#fff;font-weight:500}
+.case-table tbody :is(th,td){border-top:1px solid var(--rule)}
+.case-table tbody th{width:16%}
+.case-table b{display:none}
+@media(max-width:959px){
+  .case-shot>div{border-radius:8px}
+  .case-shot i{border-width:2px}
+  .case-table{padding:4px 20px}
+  .case-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .case-table :is(tbody,tr){display:block}
+  .case-table tr{padding:20px 0}
+  .case-table tr+tr{border-top:1px solid var(--rule)}
+  .case-table tbody :is(th,td){display:block;width:auto;padding:0;border:0}
+  .case-table tbody td{margin-top:12px}
+  .case-table b{display:block;color:#fff;font-size:14px;font-weight:400;line-height:20px}
+}

@@ -4,7 +4,7 @@
  */
 import React, {createContext, useContext, useEffect, useState} from 'react';
 import {usePage} from './pageTransition';
-import {CASES, caseAt} from './caseStudies';
+import {CASES, STUDIES, caseAt, studyAt} from './caseStudies';
 
 const STORAGE_KEY = 'portfolio-language';
 
@@ -165,7 +165,8 @@ export function LanguageProvider({children}) {
   const [language, setLanguage] = useState(savedLanguage);
   const text = TEXT[language];
   const page = usePage();
-  useEffect(() => { document.title = page === 'about' ? text.about.pageTitle : caseAt(page) >= 0 ? `${CASES[caseAt(page)].name} — Lingg Vu` : text.pageTitle; }, [page, text]);
+  useEffect(() => { document.title = page === 'about' ? text.about.pageTitle : caseAt(page) >= 0 ? `${CASES[caseAt(page)].name} — Lingg Vu`
+    : studyAt(page) >= 0 ? `${STUDIES[studyAt(page)].content[language].title} — Lingg Vu` : text.pageTitle; }, [page, text]);
   useEffect(() => {
     document.documentElement.lang = language;
     document.querySelector('meta[name="description"]')?.setAttribute('content', text.pageDescription);

@@ -2,6 +2,7 @@
 export const CASE_TEXT = {
   en: {
     back: 'Back to work',
+    study: 'Research',
     summary: 'Summary',
     summarize: 'Quick summary',
     close: 'Close',
@@ -26,6 +27,7 @@ export const CASE_TEXT = {
   },
   vi: {
     back: 'Back to work',
+    study: 'Nghiên cứu',
     summary: 'Tóm tắt',
     summarize: 'Tóm tắt nhanh bài này',
     close: 'Đóng',
