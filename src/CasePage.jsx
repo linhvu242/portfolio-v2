@@ -6,7 +6,7 @@ import SiteBar from './SiteBar';
 import SiteFooter from './SiteFooter';
 import {SoftText} from './SoftTitle';
 import {projects} from './WorkSelection';
-import {CASES, caseAddress} from './caseStudies';
+import {CASES, caseAddress, wayBack} from './caseStudies';
 import {CASE_TEXT, sampleOf} from './caseText';
 import {useLanguage} from './i18n';
 import usePortfolioScroll from './usePortfolioScroll';
@@ -164,7 +164,7 @@ export default function CasePage({index = -1, study}) {
   const {language} = useLanguage();
   const words = CASE_TEXT[language], {content} = study ?? CASES[index], page = content?.[language] ?? sampleOf(language), name = page.title ?? CASES[index].name;
   const project = projects[index], cover = study ? null : content?.MEDIA.cover ?? {src: project.image, width: project.width, height: project.height};
-  const sample = page.sample && words.sample, after = CASES.findIndex((other, i) => i > index && other.content), next = study ? -1 : after < 0 ? CASES.findIndex(({content}, i) => content && i !== index) : after;
+  const sample = page.sample && words.sample, after = CASES.findIndex((other, i) => i > index && other.content), next = after < 0 ? CASES.findIndex(({content}, i) => content && i !== index) : after;
   const mainRef = useRef(null), contentsRef = useRef(null), sectionsRef = useRef(null), endRef = useRef(null);
   const lenisRef = usePortfolioScroll(false);
   const [reading, setReading] = useState(null);   // the last place of the contents that has gone by the top of the screen
@@ -199,6 +199,11 @@ export default function CasePage({index = -1, study}) {
     window.addEventListener('scroll', look, {passive: true});
     return () => window.removeEventListener('scroll', look);
   }, []);
+  // An address with a #section opens there, below what stays at the top of the screen.
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target?.matches('[data-stop]')) lenisRef.current.scrollTo(target, {offset: -pinned() - 60, immediate: true});
+  }, []);
   // The contents scroll by themselves in a window too low for them.
   useEffect(() => {
     const box = contentsRef.current, link = [...box.querySelectorAll('[aria-current]')].find(one => one.offsetWidth);
@@ -207,7 +212,7 @@ export default function CasePage({index = -1, study}) {
 
   const link = (id, children, className, current) => <a key={id + className} href={`#${id}`} className={className} aria-current={current ? 'true' : undefined} onClick={jump(id)}>{children}</a>;
   return <><main ref={mainRef} id="top" className="about-page case-page">
-    <SiteBar onGo={goTo} back={{href: '/#work', label: words.back}}/>
+    <SiteBar onGo={goTo} back={study ? {href: wayBack(study), label: words.goBack} : {href: '/#work', label: words.back}}/>
     <header className="case-head">
       <div className="case-name">
         <p className="case-label case-item">{study ? words.study : 'Case study'}</p>
@@ -241,10 +246,10 @@ export default function CasePage({index = -1, study}) {
       </div>
     </div>
 
-    <a ref={endRef} className="case-next" href={next < 0 ? '/#work' : caseAddress(next)}>
+    {!study && <a ref={endRef} className="case-next" href={next < 0 ? '/#work' : caseAddress(next)}>
       <span className="case-label">({next < 0 ? words.more : words.next})</span>
       <span className="case-next-name">{next < 0 ? words.works : CASES[next].name} <span aria-hidden="true">→</span></span>
-    </a>
+    </a>}
     {page.summary && <Summary words={words} sections={page.sections} texts={page.summary} sample={sample} endRef={endRef} lenisRef={lenisRef} onJump={visit}/>}
   </main>
   <SiteFooter onAction={goTo}/></>;

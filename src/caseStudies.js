@@ -20,7 +20,10 @@ export const caseAt = path => CASES.findIndex(({slug, content}) => content && pa
 
 /* Research that a case study leads to but that is too long to stand in it, each a page at /research/<slug>. It is not among the
    works: only its address leads there. Its file is like that of a case study, without a summary and a cover, and has its `name`. */
-export const STUDIES = [{slug: 'hotel-booking', content: hotelBooking}];
+export const STUDIES = [{slug: 'hotel-booking', content: hotelBooking, from: {slug: 'mandala-booking', section: 'competitors'}}];
+
+/** Where the way back from a research leads: the section of the case study it belongs to, or the works until that one is written. */
+export const wayBack = ({from: {slug, section}}) => caseAt(`/work/${slug}`) >= 0 ? `/work/${slug}#${section}` : '/#work';
 
 /** The number of the research at a path such as /research/hotel-booking, or -1. */
 export const studyAt = path => STUDIES.findIndex(({slug}) => path.replace(/\/$/, '') === `/research/${slug}`);
