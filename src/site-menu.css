@@ -24,18 +24,6 @@ html:has(.site-menu[open]){overflow-y:hidden}
 .site-menu .site-menu-language button{padding:12px 0;color:#8a8a8a;font:var(--weight-action) var(--text-action)/var(--lines-action) var(--font-action);letter-spacing:var(--track-action);--type-style:action}
 .site-menu .site-menu-language button[aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:4px}
 
-/* On a larger screen it is a panel in the corner, its cross where the button was; the page behind it is dimmed. */
-@media(min-width:960px){
-  .site-menu{--edge:calc(100vw*24/1440);inset:0 0 auto auto;width:400px;height:auto;max-height:100%;border:solid #343434;border-width:0 0 1px 1px}
-  .site-menu::backdrop{background:rgb(1 1 1/.6)}
-  .site-menu-bar{justify-content:flex-end;height:max(54px,calc(100vw*69/1440));padding:0 var(--edge) 0 32px}
-  .site-menu-bar svg{display:none}
-  .site-menu nav{padding:12px 32px}
-  .site-menu-language{margin-top:12px;padding:12px 32px 20px;border-top:1px solid #343434}
-  .site-menu :is(nav a,.site-menu-language button){transition:color .3s}
-  .site-menu nav a:hover,.site-menu-language button:hover{color:#8a8a8a}
-}
-
 /* Opens from the top, and the links come in one after the other. Browsers without @starting-style just show it. */
 @media(prefers-reduced-motion:no-preference){
   .site-menu{clip-path:inset(0 0 100%);transition:clip-path .5s var(--reveal-ease),display .5s allow-discrete,overlay .5s allow-discrete}

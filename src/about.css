@@ -24,15 +24,15 @@
   .about-bar>:is(.about-language,.about-contact){justify-self:end;margin-right:calc(24*var(--u))}
   .about-bar>.about-language{margin-right:calc(548.3*var(--u))}
 }
-/* The bar with the way back, and the menu after it. */
+/* The bar with the way back, after Figma frame 1348:97. On a phone the menu comes after it. */
 .about-bar.is-back:before{display:none}
 .about-bar.is-back:after{background:rgb(255 255 255/.1)}
 .about-back{font-family:var(--font-hero);white-space:nowrap}
 .about-back svg{display:inline-block;width:.667em;margin-right:.46em;vertical-align:-.04em}
 @media(min-width:960px){
-  .about-bar.is-back>:not(.about-logo){align-self:center;top:0}
-  .about-bar>.about-back{justify-self:end;margin-right:calc(24*var(--u) + 48px)}
-  .about-bar.is-back>.site-menu-button{justify-self:end;height:44px;margin-right:calc(24*var(--u) - 12px);padding:0 12px}
+  .about-bar.is-back>:not(.about-logo){top:calc(-3.5*var(--u))}
+  .about-bar.is-back>.about-language{justify-self:start;margin:0 0 0 calc(848*var(--u))}
+  .about-bar>.about-back{justify-self:end;margin-right:calc(32.8*var(--u))}
 }
 
 .about-main{display:grid;grid-template-columns:minmax(0,686fr) minmax(0,620fr);column-gap:calc(80*var(--u));align-items:start;padding:calc(42*var(--u)) calc(24*var(--u)) calc(51*var(--u)) calc(30*var(--u))}
