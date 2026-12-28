@@ -21,11 +21,15 @@ export const vi = {
   lead: 'Ba chuỗi khách sạn đang bán phòng trên website của họ như thế nào?',
   facts: [['Website', chains.join(', ')], ['Chuyến thử', '2 người lớn, 1 trẻ em, 2 đêm'], ['Ngày xem', '28/12/2026'], ['Phạm vi', 'Trên máy tính, từ lúc tìm phòng đến form điền thông tin']],
   sections: [
-    {group: 'Cách xem', label: '(01) Cách xem', blocks: [
-      {id: 'method', link: 'Ba điểm nghẽn', h: 'Cùng một chuyến đi, trên ba website'},
-      {p: 'Mỗi website được xem theo ba điểm nghẽn khiến khách bỏ dở khi đặt phòng:'},
-      {list: ['**Tổng tiền**: khách biết mình phải trả bao nhiêu từ lúc nào?', '**Chưa thể quyết ngay**: khách có đủ thông tin về sức chứa và hạn hủy để bàn với người đi cùng không?', '**Số bước**: từ lúc chọn phòng đến lúc điền thông tin, khách phải làm thêm những gì?']},
-      {p: 'Mỗi chuỗi chỉ được xem ở một khách sạn, nên các nhận xét dưới đây nói về luồng đặt phòng tại thời điểm đó.'}
+    {group: 'Cách phân tích', label: '(01) Cách phân tích', blocks: [
+      {id: 'method', link: 'Ba bước đặt phòng', h: 'Tôi phân tích luồng đặt phòng như thế nào?'},
+      {p: 'Tôi đặt thử **cùng một chuyến đi** trên cả ba website, rồi so sánh ba bước mà khách nào cũng phải đi qua:'},
+      {list: [
+        '**Tìm phòng**: website có hỏi đủ số người lớn và trẻ em không?',
+        '**Chọn phòng và giá**: khách có thấy tổng tiền, thuế phí và hạn hủy không?',
+        '**Điền thông tin**: khách phải nhập những gì, tổng tiền có thay đổi không?'
+      ]},
+      {p: 'Trên mỗi ảnh, **khung xanh** là điểm làm tốt, **khung đỏ** là điểm cần cải thiện. Tôi dừng ở form điền thông tin, chưa xem bước thanh toán.'}
     ]},
     {group: 'Vinpearl', label: '(02) Vinpearl', rule: true, blocks: [
       {id: 'vinpearl', link: 'Trang chọn phòng', h: 'Tổng tiền rõ từ đầu, nhưng thêm một bước mua dịch vụ'},
@@ -81,10 +85,14 @@ export const en = {
   facts: [['Websites', chains.join(', ')], ['Test trip', '2 adults, 1 child, 2 nights'], ['Seen on', '28 December 2026'], ['Scope', 'On a computer, from the search to the guest details form']],
   sections: [
     {group: 'Method', label: '(01) Method', blocks: [
-      {id: 'method', link: 'Three sticking points', h: 'The same trip on three websites'},
-      {p: 'Each website was looked at through the three points where guests give up on a booking:'},
-      {list: ['**Total price**: when do guests learn what they will pay?', '**Not ready to decide**: do they have what they need, such as room capacity and the cancellation deadline, to talk it over with the others?', '**Number of steps**: what else must they do between choosing a room and filling in their details?']},
-      {p: 'Only one hotel of each chain was looked at, so what follows describes the booking flow on that day.'}
+      {id: 'method', link: 'Three booking steps', h: 'How I looked at the booking flow'},
+      {p: 'I tried to book **the same trip** on all three websites, then compared the three steps every guest goes through:'},
+      {list: [
+        '**Search**: does the website ask for both adults and children?',
+        '**Room and rate**: can guests see the total, the taxes and fees, and the cancellation deadline?',
+        '**Guest details**: what must guests fill in, and does the total change?'
+      ]},
+      {p: 'In each picture a **green frame** marks what works well and a **red frame** what needs work. I stopped at the guest details form and did not look at the payment.'}
     ]},
     {group: 'Vinpearl', label: '(02) Vinpearl', rule: true, blocks: [
       {id: 'vinpearl', link: 'Choosing a room', h: 'A clear total from the start, but an extra step to sell services'},
