@@ -1,9 +1,7 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {Suspense, lazy, useEffect, useRef, useState} from 'react';
 import {SoftWordmark} from './SoftTitle';
-import * as THREE from 'three';
 import textLayers from './figma-text.json';
 import './fonts.css';
-import GlassLens from './GlassLens';
 import GlassSettingsPanel from './GlassSettingsPanel';
 import {useLanguage} from './i18n';
 import LanguageSwitch from './LanguageSwitch';
@@ -15,6 +13,13 @@ import './glass-hover.css';
 import {TEXTS} from './typeSettings';
 
 
+// Only for browsers in which the glass of the Hero does not run, so it is only loaded there.
+const GlassLens = lazy(() => import('./GlassLens').catch(() => ({default: Missing})));
+function Missing({onFail}) {
+  useEffect(() => onFail(), []);
+  return null;
+}
+
 const LIQUID_GLASS_IMAGE = '/media/hero-glass-cube.webp';
 
 /* WebGL lens: refracts the text under the glass. The static image below is the
@@ -23,7 +28,7 @@ export function LiquidGlassHero() {
   const [lensReady, setLensReady] = useState(false);
   const [lensFailed, setLensFailed] = useState(isCompact);   // the lens is drawn for the 1440 px artboard only
   return <>
-    {!lensFailed && <GlassLens onReady={() => setLensReady(true)} onFail={() => setLensFailed(true)} />}
+    {!lensFailed && <Suspense fallback={null}><GlassLens onReady={() => setLensReady(true)} onFail={() => setLensFailed(true)} /></Suspense>}
     {(!lensReady || lensFailed) && <LiquidGlassImage />}
     {!lensFailed && <GlassSettingsPanel />}
   </>;
@@ -258,7 +263,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
       <div className="hero-title-row">{['789:1224','789:1225'].map(id => <DisplayTitle key={id} layer={find(id)} compact/>)}</div>
       <div className="hero-copy">{item(INTRO)}</div>
       <div className="hero-stage" aria-hidden="true"/>
-      <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt={text.portrait} draggable="false"/>
+      <img className="hero-portrait" src="/figma/hero-portrait-633.webp" srcSet="/figma/hero-portrait-320.webp 320w, /figma/hero-portrait-633.webp 633w" sizes="(max-width: 959px) 80px, 15vw" alt={text.portrait} draggable="false"/>
       <div className="hero-bar hero-bar-foot">{['789:1247','789:1250','789:1246'].map(item)}</div>
     </div>;
   }
@@ -267,7 +272,7 @@ export default function HeroSelection({scale,height,onAction,motionConfig,motion
     <div className="hero-rule hero-rule-top" style={{top:68}} aria-hidden="true"/>
     <div className="hero-grid-line hero-grid-reveal" style={{left:944,height}} aria-hidden="true"/>
     <div className="hero-rule hero-rule-foot" style={{top:height-1}} aria-hidden="true"/>   {/* closes the Hero, where the upright line ends */}
-    <img className="hero-portrait" src="/figma/hero-portrait-3x.png" alt={text.portrait} draggable="false"/>
+    <img className="hero-portrait" src="/figma/hero-portrait-633.webp" srcSet="/figma/hero-portrait-320.webp 320w, /figma/hero-portrait-633.webp 633w" sizes="(max-width: 959px) 80px, 15vw" alt={text.portrait} draggable="false"/>
     {logo}
     <div className="hero-lead">
       <img className="hero-graphic" src="/figma/789-1239.svg" alt="" width="16" height="15"/>

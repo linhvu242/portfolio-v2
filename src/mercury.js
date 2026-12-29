@@ -448,7 +448,13 @@ export function createMercury(renderer, shared) {
   let key = '';
 
   return {
-    compile() { renderer.compile(dotsScene, camera); renderer.compile(sheetScene, camera); },
+    /** Resolves once both can be drawn without a stop. The dots go into the field, which asks for a program of its own. */
+    compile() {
+      renderer.setRenderTarget(target);
+      const dotsReady = renderer.compileAsync(dotsScene, camera);
+      renderer.setRenderTarget(null);
+      return Promise.all([dotsReady, renderer.compileAsync(sheetScene, camera)]);
+    },
     resize(width, height) {
       const w = Math.round(width * FIELD_SCALE), h = Math.round(height * FIELD_SCALE);
       target.setSize(w, h);

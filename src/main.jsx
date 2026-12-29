@@ -4,7 +4,6 @@ import './type.css';
 import './closing.css';
 import HeroSelection from './HeroSelection';
 import HeroMotion from './HeroMotion';
-import {KeychainEditor} from './FooterKeychain';
 import WorkSelection, {WorkProject, projects} from './WorkSelection';
 import useCompact from './useCompact';
 import usePortfolioScroll from './usePortfolioScroll';
@@ -13,7 +12,6 @@ import SiteFooter from './SiteFooter';
 import {scrollPlaceOf} from './footerReveal';
 import SoundToggle from './SoundToggle';
 import './style.css';
-import MotionPlayground from './MotionPlayground';
 import {attachGlassHover} from './glassHover';
 import {attachGooText} from './gooText';
 import {LanguageProvider, useLanguage} from './i18n';
@@ -24,7 +22,6 @@ import {loadCollage} from './AboutCollage';
 import PageCurtain from './PageCurtain';
 import Intro from './Intro';
 import {introRuns} from './intro';
-import TypeSettingsPanel from './TypeSettingsPanel';
 import {TUNE_PAGE, asked} from './tuning';
 import {startType} from './typeSettings';
 import {navigate, usePage} from './pageTransition';
@@ -32,6 +29,9 @@ import './bua';
 
 const HeroPreview = lazy(() => import('./hero-preview'));
 const ClickSoundPicker = lazy(() => import('./ClickSoundPicker'));
+const MotionPlayground = lazy(() => import('./MotionPlayground'));
+const KeychainEditor = lazy(() => import('./FooterKeychain').then(module => ({default: module.KeychainEditor})));
+const TypeSettingsPanel = lazy(() => import('./TypeSettingsPanel'));
 
 
 const CURSOR_SQUARE_SIZE = 8;
@@ -182,7 +182,7 @@ function Site(){
    {page==='about' ? <AboutPage/> : caseAt(page)>=0 ? <CasePage key={page} index={caseAt(page)}/> : studyAt(page)>=0 ? <CasePage key={page} study={STUDIES[studyAt(page)]}/> : <App/>}
    <PageCurtain/>
    {intro&&<Intro onEnd={()=>setIntro(false)}/>}
-   {TUNE_PAGE&&<TypeSettingsPanel/>}
+   {TUNE_PAGE&&<Suspense fallback={null}><TypeSettingsPanel/></Suspense>}
  </>;
 }
 const view = asked('view');
@@ -190,4 +190,4 @@ if(TUNE_PAGE)startType();
 const standaloneWork = view === 'work-867';
 createRoot(document.getElementById('root')).render(<LanguageProvider>{standaloneWork
   ? <main aria-label="Figma 867:1560"><WorkProject onAction={()=>window.location.assign('/#work')}/></main>
-  : view === 'keychain' ? <KeychainEditor/> : view === 'motion-playground' ? <MotionPlayground/> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : view === 'click-sounds' ? <Suspense fallback={null}><ClickSoundPicker/></Suspense> : <Site/>}</LanguageProvider>);
+  : view === 'keychain' ? <Suspense fallback={null}><KeychainEditor/></Suspense> : view === 'motion-playground' ? <Suspense fallback={null}><MotionPlayground/></Suspense> : view === 'hero-motion' ? <Suspense fallback={null}><HeroPreview/></Suspense> : view === 'click-sounds' ? <Suspense fallback={null}><ClickSoundPicker/></Suspense> : <Site/>}</LanguageProvider>);

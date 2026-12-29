@@ -1,13 +1,22 @@
-import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import React, {Suspense, lazy, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {LiquidGlassHero} from './HeroSelection';
-import MorphGlass from './MorphGlass';
 import {TUNE_PAGE} from './tuning';
 import {createClock, loadSettings, saveSettings} from './morphClock';
 import {MORPH_DEFAULTS, MORPH_SCHEMA, phasesOf} from './morphTimeline';
 import {holdCurtain, isInDark} from './pageTransition';
 import {setGlassReady, whenHeroLands} from './intro';
 import './glass-settings.css';
+
+/* The glass comes with three.js, which is large: the page shows first and the glass follows. Asked for at once on the home page,
+   so nothing waits for it longer than it must; if it cannot be loaded the Hero shows the still picture. */
+const load = () => import('./MorphGlass').catch(() => ({default: Missing}));
+const early = window.location.pathname === '/' && !new URLSearchParams(window.location.search).has('view') ? load() : null;
+const MorphGlass = lazy(() => early ?? load());
+function Missing({onFail}) {
+  useEffect(() => onFail(), []);
+  return null;
+}
 
 /* The centrepiece of the Hero: mercury that becomes a glass cube, and the panel that tunes it. */
 export default function HeroMotion() {
@@ -49,9 +58,9 @@ export default function HeroMotion() {
   };
   if (failed) return <LiquidGlassHero/>;
   return <>
-    <MorphGlass clock={clock} settings={live} onFail={fail} onVisible={setOnScreen}
+    <Suspense fallback={null}><MorphGlass clock={clock} settings={live} onFail={fail} onVisible={setOnScreen}
       onReady={() => begin(isInDark())}
-      onTouch={(t, touch) => clock.set({t, touch, playing: true, hurried: false})}/>
+      onTouch={(t, touch) => clock.set({t, touch, playing: true, hurried: false})}/></Suspense>
     {TUNE_PAGE && onScreen && <MotionSettings settings={settings}
       onChange={(k, v) => setSettings(s => ({...s, [k]: v}))} onReset={() => setSettings({...MORPH_DEFAULTS})}
       onReplay={() => clock.rewind(true)}/>}

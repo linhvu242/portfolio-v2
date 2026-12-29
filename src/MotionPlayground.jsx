@@ -1,6 +1,11 @@
-import React, {useLayoutEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import HeroSelection from './HeroSelection';
 import './motion-playground.css';
+
+/* Only this page uses GSAP, so only this page loads it. */
+const loadScript=src=>new Promise((done,fail)=>{const tag=document.createElement('script');tag.src=src;tag.onload=done;tag.onerror=fail;document.head.append(tag)});
+const CDN='https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/';
+const gsapReady=()=>window.SplitText?Promise.resolve():loadScript(`${CDN}gsap.min.js`).then(()=>loadScript(`${CDN}SplitText.min.js`));
 
 const presets={
   smooth:{label:'Smooth reveal',lineDuration:1.8,lineDelay:.18,contentDelay:1.95,contentDuration:.75,stagger:.12,easing:'cubic-bezier(.16,1,.3,1)',textMode:'gsap-lines'},
@@ -19,6 +24,8 @@ export default function MotionPlayground(){
   const [preset,setPreset]=useState('smooth');
   const [config,setConfig]=useState(presets.smooth);
   const [replay,setReplay]=useState(0);
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{gsapReady().then(()=>setReady(true),()=>{})},[]);
   const previewRef=useRef(null);
   useLayoutEffect(()=>{
     if(config.textMode!=='gsap-lines')return;
@@ -48,7 +55,7 @@ export default function MotionPlayground(){
       splits.push(split);
     });
     return ()=>splits.forEach(split=>split.revert());
-  },[replay,config.textMode,config.contentDuration,config.stagger,config.easing]);
+  },[ready,replay,config.textMode,config.contentDuration,config.stagger,config.easing]);
   const update=(key,value)=>{setPreset('custom');setConfig(c=>({...c,[key]:value}));};
   const css=useMemo(()=>`line: ${config.lineDuration}s | content delay: ${config.contentDelay}s | content: ${config.contentDuration}s | stagger: ${config.stagger}s | easing: ${config.easing}`,[config]);
   return <main className="motion-playground">

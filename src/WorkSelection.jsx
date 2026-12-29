@@ -40,6 +40,7 @@ export function WorkProject({onAction, index=0}) {
   const project = projects[index];
   const {text} = useLanguage();
   return <div className="work-project-frame">
+    <link rel="stylesheet" href="/work-project.css" precedence="default"/>
     <button className="work-project-image" type="button"
       onClick={()=>onAction(project.action || `work-${index}`)} aria-label={text.openProject(project.title)}>
       <img src={project.image} width={project.width || 943} height={project.height || 839} alt={`${project.title} web dashboard`} draggable="false"/>
@@ -120,8 +121,8 @@ export default function WorkSelection({scale,onAction}) {
           {row.map((id,i)=>{const {title:name,href,soon,tags,image,srcSet,width,height}=projects[id],turn=line*2+i,written=Boolean(CASES[id].content),Media=soon?'div':written||href?'a':'button';return <article key={i} className="work-design-card" style={{'--turn':`${turn*.06}s`}}>
             {/* a project without a case study leads to its own site, and without one of these either it opens as a picture */}
             <Media {...(soon?{}:written?{href:caseAddress(id),draggable:false}:href?{href,target:'_blank',rel:'noreferrer',draggable:false}:{type:'button',onClick:()=>onAction(`work-${id}`)})} className={`work-design-media${soon?' is-soon':''}`} aria-label={soon?undefined:!written&&href?text.openSite(name):text.openProject(name)}>
-              <img src={image} srcSet={srcSet} sizes={sizesOf(projects[id],FRAMES[line][i])} width={width} height={height} alt="" draggable="false"/>
-              <Ripple src={image} settingsRef={settingsRef} enabled={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
+              <img loading="lazy" decoding="async" sizes={sizesOf(projects[id],FRAMES[line][i])} srcSet={srcSet} src={image} width={width} height={height} alt="" draggable="false"/>
+              <Ripple settingsRef={settingsRef} enabled={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
             </Media>
             <div className="work-design-caption">
               <h3 data-text="work-caption">{name}</h3>

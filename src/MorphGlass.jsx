@@ -17,6 +17,7 @@ const EDGE = 4;                  // the same for the left, right and bottom edge
 const ROOM = {across: 0.72, down: 0.8};   // on a phone: how much of its place, see .hero-stage, the cube takes
 const TUCKED = 0.5;              // size of the cube in a corner, relative to the middle of the stage
 const BASE_DPR = 2;
+const COMPILE_TIME = 4000;       // ms to wait for the shaders at most, then they are finished in the first frame
 const DEG = Math.PI / 180;
 
 /*
@@ -58,7 +59,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
     let drawnSettings = null;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     // All positions are artboard px. `side` = what a very wide window shows beyond the artboard on each side.
-    const region = {w: 1440, h: artboard.offsetHeight || 900, side: 0};
+    const region = {w: 1440, h: artboard.offsetHeight || 900, side: 0, fits: 0};   // fits: the width of the window it was measured in
     // Where the cube rests, and how large it is next to the drawing. `aim` is the height the mouse is measured from.
     const rest = {x: REST.x, y: REST.y, aim: REST.y, scale: DESK};
     const centre = {x: REST.x, y: REST.y};
@@ -133,6 +134,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       const scale = artboard.getBoundingClientRect().width / region.w || 1;
       region.side = Math.max(0, Math.ceil((artboard.parentElement.clientWidth / scale - region.w) / 2));
       host.style.left = host.style.right = `${-region.side}px`;
+      region.fits = artboard.parentElement.clientWidth;
       const wide = region.w + 2 * region.side;
       const ratio = pixelRatio() * quality;
       renderer.setSize(Math.round(wide * ratio), Math.round(region.h * ratio), false);
@@ -304,7 +306,7 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
       clock.tick(delta);
       if (visible) draw(delta);
       // Sustained frames under ~40 fps: render the glass at a lower resolution.
-      if (visible && elapsed < 0.5) slow = elapsed > 0.025 ? slow + 1 : Math.max(0, slow - 1);
+      if (visible && elapsed < 0.5) slow = elapsed > 0.025 ? slow + Math.min(14, (elapsed / 0.025) ** 2) : Math.max(0, slow - 1);   // the slower, the sooner
       if (slow > 40 && quality > 0.5) {
         quality = Math.max(0.5, quality - 0.17);
         slow = 0;
@@ -393,23 +395,28 @@ export default function MorphGlass({clock, settings, onReady, onFail, onTouch, o
     const onLeave = () => { pointer.active = false; };
     let resizeTimer = 0;
     const observer = new ResizeObserver(() => {
+      if (artboard.offsetWidth === region.w && artboard.offsetHeight === region.h && region.fits === artboard.parentElement.clientWidth) return;   // as it was drawn
       resize();
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(raster, 150);
     });
     const onWindowResize = () => { resize(); clearTimeout(resizeTimer); resizeTimer = setTimeout(raster, 150); };
+    let first = true;
     const sight = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       onVisible?.(visible);
-      if (visible) raster();
+      if (visible && !first) raster();
+      first = false;   // the page has only just been painted
     }, {rootMargin: '-1px'});   // sections that only touch the edge of the window are not on screen
     window.addEventListener(TEXT_CHANGED, raster);
     const refresh = setInterval(() => { if (visible) raster(); }, 10000);   // keeps the live clock current under the glass
 
     resize();
-    raster().finally(() => {
+    // The shaders are compiled by the graphics driver while the page goes on, also the one of the cube, which comes later.
+    const compiled = Promise.race([Promise.all([mercury.compile(), renderer.compileAsync(scene, camera)]),
+      new Promise(done => setTimeout(done, COMPILE_TIME))]).catch(() => {});
+    Promise.allSettled([raster(), compiled]).then(() => {
       if (disposed) return;
-      mercury.compile();
       draw(0);
       if (failed) {
         onFail?.('Shader không chạy được trên GPU này, đang hiển thị khối kính hiện tại.');
