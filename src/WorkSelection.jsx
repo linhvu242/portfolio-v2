@@ -10,6 +10,7 @@ import {CASES, caseAddress} from './caseStudies';
 import './work.css';
 
 /* `href`: where a project can be seen that has no case study here, on a site of its own. */
+/* `soon`: the project is only announced. Its picture leads nowhere and stands still, and its last tag, which says so, is always shown. */
 /* `widths`: the sizes a picture is there in, of which the browser takes the one that fits the screen; the largest is `width`. */
 const picture=(name,widths,height)=>({image:`${name}-${widths.at(-1)}.webp`,srcSet:widths.map(width=>`${name}-${width}.webp ${width}w`).join(', '),width:widths.at(-1),height});
 export const projects = [{
@@ -18,8 +19,8 @@ export const projects = [{
   number:'01', total:'05',
   action:'project'
 }, {
-  title:'Mandala Hotel Booking',
-  tags:['Web','Mobile First','Case Study'], ...picture('/work/covers/mandala-booking',[1280,1920,2880],2157),
+  title:'Mandala Hotel Booking', soon:true,
+  tags:['Web','Mobile First','Case Study','Coming soon'], ...picture('/work/covers/mandala-booking',[1280,1920,2880],2157),
   number:'02', total:'05'
 }, {
   title:'The Parc One', href:'https://theparcone.com.vn/',
@@ -116,15 +117,15 @@ export default function WorkSelection({scale,onAction}) {
       {ROWS.map((row,line)=><div key={line} className="work-design-band">
         <div className="work-design-rule"/>
         <div className={`work-design-row work-design-row-${row.length}`}>
-          {row.map((id,i)=>{const {title:name,href,tags,image,srcSet,width,height}=projects[id],turn=line*2+i,written=Boolean(CASES[id].content),Media=written||href?'a':'button';return <article key={i} className="work-design-card" style={{'--turn':`${turn*.06}s`}}>
+          {row.map((id,i)=>{const {title:name,href,soon,tags,image,srcSet,width,height}=projects[id],turn=line*2+i,written=Boolean(CASES[id].content),Media=soon?'div':written||href?'a':'button';return <article key={i} className="work-design-card" style={{'--turn':`${turn*.06}s`}}>
             {/* a project without a case study leads to its own site, and without one of these either it opens as a picture */}
-            <Media {...(written?{href:caseAddress(id),draggable:false}:href?{href,target:'_blank',rel:'noreferrer',draggable:false}:{type:'button',onClick:()=>onAction(`work-${id}`)})} className="work-design-media" aria-label={!written&&href?text.openSite(name):text.openProject(name)}>
+            <Media {...(soon?{}:written?{href:caseAddress(id),draggable:false}:href?{href,target:'_blank',rel:'noreferrer',draggable:false}:{type:'button',onClick:()=>onAction(`work-${id}`)})} className={`work-design-media${soon?' is-soon':''}`} aria-label={soon?undefined:!written&&href?text.openSite(name):text.openProject(name)}>
               <img src={image} srcSet={srcSet} sizes={sizesOf(projects[id],FRAMES[line][i])} width={width} height={height} alt="" draggable="false"/>
-              <Ripple src={image} settingsRef={settingsRef} enabled={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
+              <Ripple src={image} settingsRef={settingsRef} enabled={!soon&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
             </Media>
             <div className="work-design-caption">
               <h3 data-text="work-caption">{name}</h3>
-              <div className="work-design-tags">{tags.map(tag=><span key={tag} data-text="work-type"><span className="framed-words">{text.tags[tag]??tag}</span></span>)}</div>
+              <div className={`work-design-tags${soon?' is-soon':''}`}>{tags.map((tag,at)=><span key={tag} style={soon?{order:-at}:undefined} data-text="work-type"><span className="framed-words">{text.tags[tag]??tag}</span></span>)}</div>
             </div>
           </article>})}
         </div>

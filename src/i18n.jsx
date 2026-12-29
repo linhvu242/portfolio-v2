@@ -98,7 +98,7 @@ const TEXT = {
     works: 'Dự án',
     openProject: name => `Mở dự án ${name}`,
     openSite: name => `Mở ${name} trong thẻ mới`,
-    tags: {'Case Study': 'Nghiên cứu tình huống', 'Web Dashboard': 'Trang quản trị web', 'Mobile First': 'Ưu tiên di động', 'Personal Finance': 'Tài chính cá nhân', 'Car Rental': 'Thuê xe', 'Mobile': 'Di động'},
+    tags: {'Coming soon': 'Sắp ra mắt', 'Case Study': 'Nghiên cứu tình huống', 'Web Dashboard': 'Trang quản trị web', 'Mobile First': 'Ưu tiên di động', 'Personal Finance': 'Tài chính cá nhân', 'Car Rental': 'Thuê xe', 'Mobile': 'Di động'},
     projects: [
       {short: 'Trang quản trị web giúp sắp xếp thông tin phức tạp thành một không gian làm việc rõ ràng, dễ dùng mỗi ngày.'},
       {short: 'Website đặt phòng khách sạn, ưu tiên thiết kế cho điện thoại.'},

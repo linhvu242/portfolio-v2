@@ -34,6 +34,7 @@
 .work-design-row-3 { grid-template-columns:minmax(0,565fr) minmax(0,438fr) minmax(0,437fr); }
 .work-design-card { position:relative; box-sizing:border-box; min-width:0; padding:calc(24*var(--u)); }
 .work-design-media { position:relative; display:block; width:100%; height:calc(541*var(--u)); padding:0; border:0; background:none; cursor:pointer; appearance:none; }
+.work-design-media.is-soon { cursor:default; }
 .work-design-row-3 .work-design-media { height:calc(361*var(--u)); }
 .work-design-row-3 .work-design-card { padding-bottom:calc(28*var(--u)); }
 .work-design-media img { display:block; width:100%; height:100%; object-fit:cover; border:0; }
@@ -44,6 +45,9 @@
 .work-design-tags { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; min-width:0; height:calc(var(--text-info)*1.3 + 13px); overflow:hidden; }
 .work-design-tags { box-sizing:content-box; padding:2px; margin:-2px; }   /* room for the frames, or part of a px of them is cut */
 .work-design-tags:before { content:''; width:0; height:100%; margin-right:-8px; }
+/* Of a project that is only announced, the last tag stays and the first ones give way: laid out from the right, each with its `order`. */
+.work-design-tags.is-soon { flex-direction:row-reverse; justify-content:flex-start; }
+.work-design-tags.is-soon:before { order:-9; margin:0 0 0 -8px; }
 .work-design-tags>span { box-sizing:border-box; display:grid; place-items:center; height:100%; padding:0 10px; border:.5px solid #666; border-radius:99px; white-space:nowrap; color:#666; font:var(--weight-info) var(--text-info)/1.3 var(--font-info);letter-spacing:var(--track-info);--type-style:info; }
 
 /* How the section comes in, see reveal.css. The title follows the scroll
