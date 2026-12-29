@@ -60,12 +60,12 @@ export default function MotionPlayground(){
   const css=useMemo(()=>`line: ${config.lineDuration}s | content delay: ${config.contentDelay}s | content: ${config.contentDuration}s | stagger: ${config.stagger}s | easing: ${config.easing}`,[config]);
   return <main className="motion-playground">
     <header className="motion-playground-head">
-      <div><span className="eyebrow">HERO MOTION PLAYGROUND</span><h1>Configure the entrance.</h1><p>Chỉnh motion ở đây trước khi áp dụng vào Hero chính.</p></div>
+      <div><span className="eyebrow">Hero motion playground</span><h1>Configure the entrance.</h1><p>Chỉnh motion ở đây trước khi áp dụng vào Hero chính.</p></div>
       <a href="/">Back to portfolio</a>
     </header>
     <section className="motion-playground-layout">
       <div className="motion-preview-shell">
-        <div className="motion-preview-toolbar"><span>LIVE PREVIEW</span><button onClick={()=>setReplay(v=>v+1)}>Replay</button></div>
+        <div className="motion-preview-toolbar"><span>Live preview</span><button onClick={()=>setReplay(v=>v+1)}>Replay</button></div>
         <div ref={previewRef} className="motion-preview-stage"><HeroSelection key={replay} scale={.56} height={900} onAction={()=>{}} motionConfig={config} motionKey={replay}/></div>
       </div>
       <aside className="motion-controls">

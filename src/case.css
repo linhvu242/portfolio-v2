@@ -9,7 +9,7 @@
 .case-page .case-text section>:is(p:not(.case-label,.case-quote,.case-note),ul),.case-page .case-points dd{color:var(--text)}
 .case-page .case-text section>:is(p,ul) strong{color:#fff}
 .case-page :is(h2,h3,.case-lead,.case-quote,.case-points dt){font-family:var(--font-body);text-wrap:pretty}
-.case-page .case-label{color:#fff;font-size:14px;font-weight:500;line-height:20px;text-transform:uppercase}
+.case-page .case-label{color:#fff;font-size:14px;font-weight:500;line-height:20px}
 
 .case-head{display:grid;grid-template-columns:236fr 227fr 345fr 552fr;row-gap:calc(142*var(--u));padding:calc(176*var(--u)) var(--edge) calc(60*var(--u))}
 .case-name{grid-column:1/4}
@@ -23,12 +23,12 @@
 
 .case-body{display:grid;grid-template-columns:minmax(0,322fr) minmax(0,1009fr);column-gap:calc(27*var(--u));padding:calc(64*var(--u)) calc(42*var(--u)) calc(96*var(--u)) var(--edge)}
 .case-sections{display:none}
-.case-contents{position:sticky;top:calc(var(--bar) + 24px);align-self:start;display:grid;gap:20px;max-height:calc(100vh - var(--bar) - 100px);overflow-y:auto;scrollbar-width:none;padding-top:17px}
+.case-contents{position:sticky;top:calc(var(--bar) + 24px);align-self:start;display:grid;gap:14px;max-height:calc(100vh - var(--bar) - 100px);overflow-y:auto;scrollbar-width:none;padding-top:17px}
 .case-contents:before{content:'';position:absolute;top:0;left:0;width:200px;height:1px;background:var(--rule)}
-.case-contents>div{display:grid;justify-items:start;gap:4px}
+.case-contents>div{display:grid;justify-items:start;gap:1px}
 .case-page .case-contents a{padding:0 10px;transition:color .3s,background-color .3s}
-.case-page .case-group{font-size:14px;font-weight:500;line-height:24px;text-transform:uppercase}
-.case-page .case-stop{display:flex;gap:8px;min-width:200px;padding-block:6px!important;border-radius:4px;color:var(--gray);font-size:13px;line-height:19px}
+.case-page .case-group{font-size:14px;font-weight:500;line-height:24px}
+.case-page .case-stop{display:flex;gap:8px;min-width:200px;padding-block:3px!important;border-radius:4px;color:var(--gray);font-size:13px;line-height:19px}
 .case-stop span{width:20px;color:#fff;font-size:11px;font-weight:500}
 .case-page .case-stop[aria-current]{background:var(--panel);color:#fff;font-weight:500}
 
@@ -53,7 +53,7 @@
 .case-frame{padding:24px;border-radius:16px;background:var(--panel)}
 .case-frame :is(img,video){border-radius:12px;object-fit:cover}
 .case-media :is(img,video){object-fit:cover}
-.case-media figcaption{margin-top:12px;color:var(--gray);font-size:14px;font-weight:500;line-height:20px;text-align:center;text-transform:uppercase}
+.case-media figcaption{margin-top:12px;color:var(--gray);font-size:14px;font-weight:500;line-height:20px;text-align:center}
 
 .case-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px!important;padding:48px 0 45px!important;border:1px solid var(--rule);border-radius:16px;background:var(--card)}
 .case-numbers>div{position:relative;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:16px;padding:0 24px 0 32px}
@@ -86,7 +86,7 @@
 .case-popup section{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px 24px}
 .case-popup section+section{margin-top:var(--gap);padding-top:var(--gap);border-top:1px solid #343434}
 /* The name looks as it does on the page (.case-label); that it leads there shows under the mouse. */
-.case-popup h3{font-size:14px;font-weight:500;line-height:24px;text-transform:uppercase}
+.case-popup h3{font-size:14px;font-weight:500;line-height:24px}
 .case-popup a{color:#fff;text-decoration:underline 1px transparent;text-underline-offset:5px;transition:text-decoration-color .3s}
 .case-popup :is(p,ul){color:#a0a0a0;text-wrap:pretty}
 .case-popup ul{display:grid;gap:12px;margin:0;padding:0;list-style:none}
