@@ -10,7 +10,7 @@ import {CASES, caseAddress} from './caseStudies';
 import './work.css';
 
 /* `href`: where a project can be seen that has no case study here, on a site of its own. */
-/* `soon`: the project is only announced. Its picture leads nowhere and stands still, and its last tag, which says so, is always shown. */
+/* `soon`: the project is only announced. Its picture answers the mouse like the others but leads nowhere, and its last tag, which says so, is always shown. */
 /* `widths`: the sizes a picture is there in, of which the browser takes the one that fits the screen; the largest is `width`. */
 const picture=(name,widths,height)=>({image:`${name}-${widths.at(-1)}.webp`,srcSet:widths.map(width=>`${name}-${width}.webp ${width}w`).join(', '),width:widths.at(-1),height});
 export const projects = [{
@@ -121,7 +121,7 @@ export default function WorkSelection({scale,onAction}) {
             {/* a project without a case study leads to its own site, and without one of these either it opens as a picture */}
             <Media {...(soon?{}:written?{href:caseAddress(id),draggable:false}:href?{href,target:'_blank',rel:'noreferrer',draggable:false}:{type:'button',onClick:()=>onAction(`work-${id}`)})} className={`work-design-media${soon?' is-soon':''}`} aria-label={soon?undefined:!written&&href?text.openSite(name):text.openProject(name)}>
               <img src={image} srcSet={srcSet} sizes={sizesOf(projects[id],FRAMES[line][i])} width={width} height={height} alt="" draggable="false"/>
-              <Ripple src={image} settingsRef={settingsRef} enabled={!soon&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
+              <Ripple src={image} settingsRef={settingsRef} enabled={!window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
             </Media>
             <div className="work-design-caption">
               <h3 data-text="work-caption">{name}</h3>

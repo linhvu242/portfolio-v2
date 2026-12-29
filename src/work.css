@@ -34,7 +34,7 @@
 .work-design-row-3 { grid-template-columns:minmax(0,565fr) minmax(0,438fr) minmax(0,437fr); }
 .work-design-card { position:relative; box-sizing:border-box; min-width:0; padding:calc(24*var(--u)); }
 .work-design-media { position:relative; display:block; width:100%; height:calc(541*var(--u)); padding:0; border:0; background:none; cursor:pointer; appearance:none; }
-.work-design-media.is-soon { cursor:default; }
+.work-design-media:where(.is-soon) { cursor:default; }   /* gives way to the ring, glass-hover.css */
 .work-design-row-3 .work-design-media { height:calc(361*var(--u)); }
 .work-design-row-3 .work-design-card { padding-bottom:calc(28*var(--u)); }
 .work-design-media img { display:block; width:100%; height:100%; object-fit:cover; border:0; }
