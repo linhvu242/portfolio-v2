@@ -5,7 +5,7 @@
  */
 const phone = '(+84) 36928 6896';
 const email = 'Hi.linhvu@gmail.com';
-const links = {behance: 'https://www.behance.net/linhvu242', linkedin: 'https://www.linkedin.com/in/linhvu99/'};
+const links = {portfolio: 'https://linggvu.vercel.app/', linkedin: 'https://www.linkedin.com/in/linhvu99/'};
 const contact = {phone, email, ...links};
 
 export const CV = {
