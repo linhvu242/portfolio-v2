@@ -17,7 +17,7 @@ const picture = (name, widths, height, more) => ({
 });
 const film = (name, width, height) => picture(name, [1080, width], height, {video: `${folder}${name}.mp4`, smallVideo: `${folder}${name}-small.mp4`, framed: true});
 export const MEDIA = {
-  cover: picture('cover', [1280, 1920, 2880], 1424),
+  cover: picture('cover', [1280, 1920, 2880], 1554),
   smartHotel: film('smart-hotel', 1920, 1172),
   feedback: picture('feedback', [1080, 2302], 1457, {framed: true}),
   feedbackEn: picture('feedback-en', [1080, 2302], 1457, {framed: true}),   // the same sheet, translated cell by cell
@@ -30,7 +30,7 @@ export const MEDIA = {
 
 export const vi = {
   lead: 'Thiết kế lại danh sách đặt phòng cho nhân viên vận hành khách sạn',
-  cover: 'Danh sách đặt phòng của Lotus Xpert trên màn hình máy tính',
+  cover: 'Danh sách đặt phòng của Lotus Xpert trên laptop',
   facts: [['Vai trò', 'Product Designer'], ['Nền tảng', 'Web Dashboard'], ['Thời gian', '6 tháng'], ['Kỹ năng', 'Nghiên cứu, phân tích nghiệp vụ, thiết kế giao diện']],
   summary: [
     'Smart Hotel được nâng cấp thành Lotus Xpert, và tôi thiết kế lại màn hình danh sách đặt phòng. Màn hình cũ dồn nhiều bộ lọc và nút bấm cùng lúc, nên lễ tân phải **dò từng dòng** trong khi khách đứng chờ.',
@@ -163,7 +163,7 @@ export const vi = {
 
 export const en = {
   lead: 'Redesigning the reservation list for hotel operations staff',
-  cover: 'The reservation list of Lotus Xpert on a desktop screen',
+  cover: 'The reservation list of Lotus Xpert on a laptop',
   facts: [['Role', 'Product Designer'], ['Platform', 'Web Dashboard'], ['Time', '6 months'], ['Skills', 'Research, workflow analysis, interface design']],
   summary: [
     'Smart Hotel was being upgraded to Lotus Xpert, and I redesigned its reservation list. The old screen showed so many filters and buttons at once that receptionists had to **scan row by row** while a guest stood waiting.',
