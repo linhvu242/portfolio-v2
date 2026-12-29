@@ -25,12 +25,14 @@ const TEXT = {
     sections: {top: 'Hero', work: 'Selected works', process: 'Process', contact: 'Contact', footer: 'Footer'},
     works: 'Works',
     openProject: name => `Open ${name} project`,
+    openSite: name => `Open ${name} in a new tab`,
     tags: {},
     projects: [
       {short: 'A web dashboard designed to organize complex information into a clear, accessible workspace for everyday'},
-      {short: 'Mobile product experience.'},
-      {short: 'Mobile experience for vehicle rental.'},
-      {short: 'Reservation management dashboard.'}
+      {short: 'Hotel booking website, designed for phones first.'},
+      {short: 'Website.'},
+      {short: 'Personal finance app.'},
+      {short: 'Mobile experience for vehicle rental.'}
     ],
     processName: ['Design', 'Process'],
     headline: ['From problem to working', 'product, I\u00a0own the outcome,', 'not just the screens.'],
@@ -95,12 +97,14 @@ const TEXT = {
     sections: {top: 'Mở đầu', work: 'Dự án chọn lọc', process: 'Quy trình', contact: 'Liên hệ', footer: 'Chân trang'},
     works: 'Dự án',
     openProject: name => `Mở dự án ${name}`,
-    tags: {'Case Study': 'Nghiên cứu tình huống', 'Web Dashboard': 'Trang quản trị web', 'Product Design': 'Thiết kế sản phẩm', 'Mobile App': 'Ứng dụng di động'},
+    openSite: name => `Mở ${name} trong thẻ mới`,
+    tags: {'Case Study': 'Nghiên cứu tình huống', 'Web Dashboard': 'Trang quản trị web', 'Mobile First': 'Ưu tiên di động', 'Personal Finance': 'Tài chính cá nhân', 'Car Rental': 'Thuê xe', 'Mobile': 'Di động'},
     projects: [
       {short: 'Trang quản trị web giúp sắp xếp thông tin phức tạp thành một không gian làm việc rõ ràng, dễ dùng mỗi ngày.'},
-      {short: 'Trải nghiệm sản phẩm trên di động.'},
-      {short: 'Trải nghiệm thuê xe trên di động.'},
-      {short: 'Trang quản lý đặt phòng.'}
+      {short: 'Website đặt phòng khách sạn, ưu tiên thiết kế cho điện thoại.'},
+      {short: 'Website.'},
+      {short: 'Ứng dụng tài chính cá nhân.'},
+      {short: 'Trải nghiệm thuê xe trên di động.'}
     ],
     processName: ['Quy trình', 'thiết kế'],
     headline: ['Từ vấn đề tới sản\u00a0phẩm chạy\u00a0được,', 'tôi chịu trách\u00a0nhiệm về kết\u00a0quả,', 'không\u00a0chỉ màn\u00a0hình.'],

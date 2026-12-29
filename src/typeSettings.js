@@ -56,7 +56,7 @@ export const TEXTS = {
   'hero-scroll': {name: 'Cuộn', page: 'Trang chủ', tag: 'ACTION', style: 'action', size: 'nav'},
   'work-title': {name: 'Dự án / Works', page: 'Trang chủ', tag: 'H2', style: 'display'},
   'work-count': {name: 'Số (05)', page: 'Trang chủ', tag: 'LABEL', style: 'large', phone: 'sub'},
-  'work-caption': {name: 'Tên dự án (Lotus Xpert, Fimar...)', page: 'Trang chủ', tag: 'H3', style: 'sub', size: 'name'},
+  'work-caption': {name: 'Tên dự án (Lotus Xpert, Fimar App...)', page: 'Trang chủ', tag: 'H3', style: 'sub', size: 'name'},
   'work-type': {name: 'Loại dự án dưới ảnh', page: 'Trang chủ', tag: 'INFO', style: 'info', size: 'spec'},
   'dialog-name': {name: 'Tên trong khung bật lên', page: 'Trang chủ', tag: 'H2', style: 'sub'},
   'dialog-text': {name: 'Chữ trong khung bật lên', page: 'Trang chủ', tag: 'P', style: 'body'},

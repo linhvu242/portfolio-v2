@@ -8,9 +8,10 @@ import * as hotelBooking from './cases/hotelBooking';
 
 export const CASES = [
   {slug: 'lotus-expert', name: 'Lotus Xpert', content: lotusXpert},
-  {slug: 'fimar', name: 'Fimar'},
-  {slug: 'ootd', name: 'OOTD'},
-  {slug: 'mandala-pms', name: 'Mandala PMS'}
+  {slug: 'mandala-booking', name: 'Mandala Hotel Booking'},
+  {slug: 'the-parc-one', name: 'The Parc One'},
+  {slug: 'fimar-app', name: 'Fimar App'},
+  {slug: 'otod', name: 'OTOD App'}
 ];
 
 export const caseAddress = index => `/work/${CASES[index].slug}`;
