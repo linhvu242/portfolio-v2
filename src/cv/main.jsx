@@ -32,7 +32,7 @@ const Points = ({items}) => <ul>{items.map(item => <li key={item}><Rich>{item}</
 /** An address that breaks after a slash and nowhere else. */
 const Address = ({children}) => children.split(/(?<=[^/]\/)(?=[^/])/).map((part, i) => <React.Fragment key={i}>{i > 0 && <wbr/>}{part}</React.Fragment>);
 
-function Contact({phone, email, behance, linkedin}) {
+function Contact({phone, email, portfolio, linkedin}) {
   const line = (icon, name, href, words, web) => <li>
     <img src={icon} alt={name}/>
     <a className={web ? 'cv-web' : undefined} href={href} {...(web && {target: '_blank', rel: 'noreferrer'})}>{words}</a>
@@ -40,7 +40,7 @@ function Contact({phone, email, behance, linkedin}) {
   return <ul className="cv-contact">
     {line(callIcon, 'Phone', `tel:${phone.replace(/[^+\d]/g, '')}`, phone)}
     {line(emailIcon, 'Email', `mailto:${email}`, email)}
-    {line(webIcon, 'Behance', behance, <Address>{behance}</Address>, true)}
+    {line(webIcon, 'Portfolio', portfolio, <Address>{portfolio}</Address>, true)}
     {line(linkedinIcon, 'LinkedIn', linkedin, <Address>{linkedin}</Address>, true)}
   </ul>;
 }
