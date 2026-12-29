@@ -38,7 +38,7 @@
 }
 .glass-settings fieldset { border: 0; border-top: 1px solid #1f242c; margin: 12px 0 0; padding: 12px 0 0; min-width: 0; }
 .glass-settings fieldset:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
-.glass-settings legend { padding: 0; margin-bottom: 8px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #8b93a0; }
+.glass-settings legend { padding: 0; margin-bottom: 8px; font-size: 11px; letter-spacing: .12em; color: #8b93a0; }
 .glass-settings-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin-bottom: 10px; }
 .glass-settings-row output { color: #8b93a0; font-variant-numeric: tabular-nums; }
 .glass-settings-row input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 0; height: 20px; accent-color: #ff8a3d; }

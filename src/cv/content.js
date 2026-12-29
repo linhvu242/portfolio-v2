@@ -20,7 +20,7 @@ export const CV = {
     experience: 'Experience',
     jobs: [
       {
-        company: 'APEC GROUP', role: 'Product Designer', years: '05/2024 – 11/2026',
+        company: 'APEC Group', role: 'Product Designer', years: '05/2024 – 11/2026',
         about: 'Multi-industry corporation: digital products for hotel operations, finance and real estate.',
         points: [
           '**End-to-end design:** sole designer of 3 products: a B2B hotel operations platform, a personal investment app and a stock trading app, on web and mobile.',
@@ -52,7 +52,7 @@ export const CV = {
     toolList: ['Figma / Adobe / Jira / Claude'],
     education: 'Education',
     schools: [
-      {name: 'UX FOUNDATION', years: '2025', points: ['UX research, wireframe, prototype, usability testing']},
+      {name: 'UX Foundation', years: '2025', points: ['UX research, wireframe, prototype, usability testing']},
       {name: 'Arena Multimedia', years: '2018 – 2020', points: ['Graphic Design']},
       {name: 'University of Labour and Social Affairs', years: '2017 – 2021', points: ['Bachelor of Psychology']}
     ]
@@ -68,7 +68,7 @@ export const CV = {
     experience: 'Kinh nghiệm',
     jobs: [
       {
-        company: 'APEC GROUP', role: 'Product Designer', years: '05/2024 – 11/2026',
+        company: 'APEC Group', role: 'Product Designer', years: '05/2024 – 11/2026',
         about: 'Tập đoàn đa ngành: sản phẩm số cho vận hành khách sạn, tài chính và bất động sản.',
         points: [
           '**Thiết kế end-to-end:** designer duy nhất của 3 sản phẩm gồm phần mềm vận hành khách sạn (B2B), ứng dụng đầu tư tài chính cá nhân và chứng khoán, trên web và mobile.',
@@ -100,7 +100,7 @@ export const CV = {
     toolList: ['Figma / Adobe / Jira / Claude'],
     education: 'Học vấn',
     schools: [
-      {name: 'UX FOUNDATION', years: '2025', points: ['UX research, wireframe, prototype, usability testing']},
+      {name: 'UX Foundation', years: '2025', points: ['UX research, wireframe, prototype, usability testing']},
       {name: 'Arena Multimedia', years: '2018 – 2020', points: ['Thiết kế đồ họa']},
       {name: 'Đại học Lao động – Xã hội', years: '2017 – 2021', points: ['Cử nhân Tâm lý học']}
     ]

@@ -7,7 +7,7 @@
 .case-shot i{position:absolute;box-sizing:border-box;border:3px solid var(--tone)}
 .case-shot b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--tone);color:#fff;font-size:13px;font-weight:600;font-style:normal;line-height:1}
 .case-shot i b{position:absolute;left:-3px;top:-3px;translate:-50% -50%}   /* on the corner, so it hides nothing that is framed */
-.case-page .case-shot figcaption{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px;margin-top:20px;color:var(--text);font-size:16px;font-weight:400;line-height:24px;text-align:left;text-transform:none}
+.case-page .case-shot figcaption{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px;margin-top:20px;color:var(--text);font-size:16px;font-weight:400;line-height:24px;text-align:left}
 .case-page .case-shot-tone{display:flex;align-items:center;gap:8px;color:#fff;font-weight:500}
 .case-shot-tone:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--tone)}
 .case-shot ol{display:grid;gap:12px;margin:12px 0 0;padding:0;list-style:none}
