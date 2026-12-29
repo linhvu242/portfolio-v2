@@ -4,11 +4,12 @@
  * the works. A new one can be begun from the outline in caseText.js.
  */
 import * as lotusXpert from './cases/lotusXpert';
+import * as mandalaBooking from './cases/mandalaBooking';
 import * as hotelBooking from './cases/hotelBooking';
 
 export const CASES = [
   {slug: 'lotus-expert', name: 'Lotus Xpert', content: lotusXpert},
-  {slug: 'mandala-booking', name: 'Mandala Hotel Booking'},
+  {slug: 'mandala-booking', name: 'Mandala Hotel Booking', content: mandalaBooking},
   {slug: 'the-parc-one', name: 'The Parc One'},
   {slug: 'fimar-app', name: 'Fimar App'},
   {slug: 'otod', name: 'OTOD App'}

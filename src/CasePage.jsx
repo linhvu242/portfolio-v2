@@ -18,8 +18,9 @@ import './research.css';
 /** Text in which **words** stand out. */
 const rich = text => text.split('**').map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part);
 
-/* A picture, or a video that plays without sound while it is on the screen. */
-function Media({media: {src, srcSet, small, video, smallVideo, width, height, framed}, alt = '', caption}) {
+/* A picture, or a video that plays without sound while it is on the screen. `phone`: the picture, or the poster and shape of the small video,
+   that takes its place on a phone. */
+function Media({media: {src, srcSet, small, video, smallVideo, width, height, framed, panel, phone}, alt = '', caption}) {
   const ref = useRef(null), [compact] = useState(() => window.innerWidth < 960);
   useEffect(() => {
     if (!video || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -27,11 +28,12 @@ function Media({media: {src, srcSet, small, video, smallVideo, width, height, fr
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [video]);
-  const shape = {width, height, style: {aspectRatio: `${width} / ${height}`}};
+  const shapeOf = ({width, height}) => ({width, height, style: {aspectRatio: `${width} / ${height}`}}), shape = shapeOf(video && compact && phone ? phone : {width, height});
+  const picture = !video && <img src={src} srcSet={srcSet} sizes="(max-width: 959px) calc(100vw - 32px), 70vw" {...shape} style={phone ? undefined : shape.style} alt={alt || caption} loading="lazy" draggable="false"/>;
   return <figure className="case-media">
-    <div className={framed ? 'case-frame' : undefined}>
-      {video ? <video ref={ref} src={compact ? smallVideo : video} poster={compact ? small : src} {...shape} muted loop playsInline controls={window.matchMedia('(prefers-reduced-motion: reduce)').matches} preload="metadata" aria-label={alt || caption}/>
-        : <img src={src} srcSet={srcSet} sizes="(max-width: 959px) calc(100vw - 32px), 70vw" {...shape} alt={alt || caption} loading="lazy" draggable="false"/>}
+    <div className={framed ? 'case-frame' : panel ? 'case-panel' : undefined}>
+      {video ? <video ref={ref} src={compact ? smallVideo : video} poster={compact ? phone?.src ?? small : src} {...shape} muted loop playsInline controls={window.matchMedia('(prefers-reduced-motion: reduce)').matches} preload="metadata" aria-label={alt || caption}/>
+        : phone ? <picture><source media="(max-width: 959px)" srcSet={phone.src} width={phone.width} height={phone.height}/>{picture}</picture> : picture}
     </div>
     {caption && <figcaption>{caption}</figcaption>}
   </figure>;
@@ -53,7 +55,7 @@ function Shot({src, width, height, marks, alt, good = [], bad = [], words}) {
 }
 
 function Block({block, media, sample, words}) {
-  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
+  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot, more, href} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
   if (label) return <p className="case-label case-decision">{label}</p>;
   if (h) return <h2 {...place}>{h}</h2>;
   if (sub) return <h3 {...place}>{sub}</h3>;
@@ -64,6 +66,7 @@ function Block({block, media, sample, words}) {
     <dl className="case-numbers">{numbers.map(([value, name]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
     <p className="case-note">{note}</p>
   </div>;
+  if (more) return <p><a className="case-more" href={href}>{more}</a></p>;
   if (shot) return <Shot {...shot} {...block} words={words}/>;
   if (wireframe) return <div><CaseWireframe {...wireframe}/></div>;
   if (block.media) return <Media media={media[block.media]} alt={block.alt} caption={block.caption}/>;
@@ -215,7 +218,7 @@ export default function CasePage({index = -1, study}) {
     <header className="case-head">
       <div className="case-name">
         <p className="case-label case-item">{study ? words.study : 'Case study'}</p>
-        <h1 className="case-title is-soft-in" aria-label={name}><SoftText text={name}/></h1>
+        <h1 className={`case-title is-soft-in${name.length > 14 ? ' is-long' : ''}`} aria-label={name}><SoftText text={name}/></h1>
       </div>
       {page.lead && <p className="case-lead case-item">{page.lead}</p>}
       {page.facts && <dl className="case-facts case-item">

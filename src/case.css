@@ -14,6 +14,7 @@
 .case-head{display:grid;grid-template-columns:236fr 227fr 345fr 552fr;row-gap:calc(142*var(--u));padding:calc(176*var(--u)) var(--edge) calc(60*var(--u))}
 .case-name{grid-column:1/4}
 .case-title{margin:calc(-12.5*var(--u)) 0 0 -.05em!important;font:600 calc(125*var(--u))/1 var(--font-large);white-space:nowrap}
+.case-title.is-long{font-size:calc(115*var(--u));white-space:normal}   /* a name of several words, on two lines */
 .case-lead{grid-column:4;align-self:center;padding-top:calc(17.5*var(--u));letter-spacing:-.01em;font-size:clamp(24px,32*var(--u),40px);font-weight:500;line-height:1.25}
 .case-facts{grid-column:1/-1;display:grid;grid-template-columns:subgrid}
 .case-facts dt{color:var(--gray);white-space:nowrap}
@@ -40,7 +41,7 @@
 .case-page .case-text h2:not(.case-label){font-size:32px;font-weight:600;line-height:40px;letter-spacing:-.32px}
 .case-page .case-text h3{font-size:20px;font-weight:600;line-height:28px}
 .case-page .case-text section>:is(p:not(.case-label),ul)+:is(h2,h3),.case-page .case-text section>figure+:is(h2,h3){margin-top:32px}
-.case-page .case-text section>figure+.case-decision{margin-top:56px}
+.case-page .case-text section>:is(figure,p:not(.case-label))+.case-decision{margin-top:56px}
 .case-page .case-text section>.case-label+.case-decision{margin-top:32px}
 .case-text ul{display:grid;gap:16px;list-style:none}
 .case-text li{position:relative;padding-left:24px}
@@ -52,7 +53,9 @@
 .case-page .case-text section>:is(.case-media,div:has(>.case-wf)){margin-top:24px}
 .case-frame{padding:24px;border-radius:16px;background:var(--panel)}
 .case-frame :is(img,video){border-radius:12px;object-fit:cover}
+.case-panel{border-radius:16px;background:#1b1b1b;overflow:hidden}
 .case-media :is(img,video){object-fit:cover}
+.case-page .case-text .case-more{color:#fff;text-decoration:underline 1px #666;text-underline-offset:5px;transition:text-decoration-color .3s}
 .case-media figcaption{margin-top:12px;color:var(--gray);font-size:14px;font-weight:500;line-height:20px;text-align:center}
 
 .case-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px!important;padding:48px 0 45px!important;border:1px solid var(--rule);border-radius:16px;background:var(--card)}
@@ -123,6 +126,7 @@
 
 @media(hover:hover){
   .case-page .case-stop:hover{color:#fff}
+  .case-page .case-text .case-more:hover{text-decoration-color:currentColor}
   .case-page .case-summary-button:hover .case-rim{--rim:1}
   .case-page .case-summary-button:hover .case-cube i{filter:brightness(1.5)}
   .case-popup button:hover{opacity:.45}
@@ -155,7 +159,7 @@
   body:has(.case-page) .sound-toggle:not(.is-at-end) .framed-words{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .case-head{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-block:32px 28px}
   .case-name,.case-lead{grid-column:1/-1}
-  .case-title{margin-top:0!important;font-size:min(17vw,96px)}
+  .case-title,.case-title.is-long{margin-top:0!important;font-size:min(17vw,96px)}
   .case-lead{padding-top:0;font-size:20px;line-height:28px}
   .case-facts{margin-top:8px!important;row-gap:16px}
   .case-cover{padding:0!important}
@@ -163,7 +167,7 @@
   .case-body{display:block;padding:0 16px 72px}
   .case-text{padding-top:32px}
   .case-text>section+section{margin-top:48px}
-  .case-page .case-text section>figure+.case-decision{margin-top:48px}
+  .case-page .case-text section>:is(figure,p:not(.case-label))+.case-decision{margin-top:48px}
   /* One line with the section that is read; the list of all of them comes up from the bottom of the screen. */
   .case-contents{display:none}
   .case-sections{position:sticky;z-index:8;top:var(--bar);display:block;margin:0 -16px}
@@ -191,6 +195,7 @@
   .case-text li{padding-left:18px}
   .case-text li:before{left:4px}
   .case-frame{padding:8px;border-radius:12px}
+  .case-panel{border-radius:12px}
   .case-frame :is(img,video){border-radius:6px}
   .case-numbers{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:28px!important}
   .case-numbers>div{padding:0 20px}

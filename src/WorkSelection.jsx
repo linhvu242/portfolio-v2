@@ -19,8 +19,8 @@ export const projects = [{
   number:'01', total:'05',
   action:'project'
 }, {
-  title:'Mandala Hotel Booking', soon:true,
-  tags:['Web','Mobile First','Case Study','Coming soon'], ...picture('/work/covers/mandala-booking',[1280,1920,2880],2157),
+  title:'Mandala Hotel Booking',
+  tags:['Web','Mobile First','Case Study'], ...picture('/work/covers/mandala-booking',[1280,1920,2880],2157),
   number:'02', total:'05'
 }, {
   title:'The Parc One', href:'https://theparcone.com.vn/',
