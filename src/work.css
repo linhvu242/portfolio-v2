@@ -31,7 +31,7 @@
 .work-design-rule { position:relative; height:1px; pointer-events:none; }
 .work-design-row { display:grid; }
 .work-design-row-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.work-design-row-3 { grid-template-columns:minmax(0,614fr) minmax(0,448fr) minmax(0,378fr); }
+.work-design-row-3 { grid-template-columns:minmax(0,565fr) minmax(0,438fr) minmax(0,437fr); }
 .work-design-card { position:relative; box-sizing:border-box; min-width:0; padding:calc(24*var(--u)); }
 .work-design-media { position:relative; display:block; width:100%; height:calc(541*var(--u)); padding:0; border:0; background:none; cursor:pointer; appearance:none; }
 .work-design-row-3 .work-design-media { height:calc(361*var(--u)); }

@@ -6,13 +6,14 @@ import SiteBar from './SiteBar';
 import SiteFooter from './SiteFooter';
 import {SoftText} from './SoftTitle';
 import {projects} from './WorkSelection';
-import {CASES, caseAddress} from './caseStudies';
+import {CASES, caseAddress, wayBack} from './caseStudies';
 import {CASE_TEXT, sampleOf} from './caseText';
 import {useLanguage} from './i18n';
 import usePortfolioScroll from './usePortfolioScroll';
 import {navigate} from './pageTransition';
 import './reveal.css';
 import './case.css';
+import './research.css';
 
 /** Text in which **words** stand out. */
 const rich = text => text.split('**').map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part);
@@ -36,8 +37,23 @@ function Media({media: {src, srcSet, small, video, smallVideo, width, height, fr
   </figure>;
 }
 
-function Block({block, media, sample}) {
-  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
+/* A picture of a website, with a numbered frame around each thing that is said of it below: green for what works, red for what does
+   not. `marks`: [left, top, right, bottom] in the pixels of the picture; `good` and `bad`: a text for each mark, the good ones first. */
+function Shot({src, width, height, marks, alt, good = [], bad = [], words}) {
+  const tone = i => i < good.length ? 'is-good' : 'is-bad';
+  const notes = (name, texts, from) => texts.length > 0 && <div className={tone(from)}>
+    <p className="case-shot-tone">{name}</p>
+    <ol>{texts.map((text, i) => <li key={text}><b>{from + i + 1}</b><span>{rich(text)}</span></li>)}</ol>
+  </div>;
+  return <figure className="case-media case-shot">
+    <div className="case-shot-picture"><img src={src} width={width} height={height} alt={alt} loading="lazy" draggable="false"/>
+      {marks.map(([left, top, right, bottom], i) => <i key={i} className={tone(i)} aria-hidden="true" style={{left: `${left / width * 100}%`, top: `${top / height * 100}%`, width: `${(right - left) / width * 100}%`, height: `${(bottom - top) / height * 100}%`}}><b>{i + 1}</b></i>)}</div>
+    <figcaption>{notes(words.good, good, 0)}{notes(words.bad, bad, good.length)}</figcaption>
+  </figure>;
+}
+
+function Block({block, media, sample, words}) {
+  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
   if (label) return <p className="case-label case-decision">{label}</p>;
   if (h) return <h2 {...place}>{h}</h2>;
   if (sub) return <h3 {...place}>{sub}</h3>;
@@ -48,6 +64,7 @@ function Block({block, media, sample}) {
     <dl className="case-numbers">{numbers.map(([value, name]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
     <p className="case-note">{note}</p>
   </div>;
+  if (shot) return <Shot {...shot} {...block} words={words}/>;
   if (wireframe) return <div><CaseWireframe {...wireframe}/></div>;
   if (block.media) return <Media media={media[block.media]} alt={block.alt} caption={block.caption}/>;
   return <p><Words sample={sample}>{p}</Words></p>;
@@ -142,10 +159,10 @@ function Summary({words, sections, texts, sample, endRef, lenisRef, onJump}) {
 
 /* A case study, at /work/<slug>, after Figma frame 1323:56. It is long, so its contents stay beside the
    text, and its summary is a button away. */
-export default function CasePage({index}) {
+export default function CasePage({index = -1, study}) {
   const {language} = useLanguage();
-  const words = CASE_TEXT[language], {name, content} = CASES[index], page = content?.[language] ?? sampleOf(language);
-  const project = projects[index], cover = content?.MEDIA.cover ?? {src: project.image, width: project.width, height: project.height};
+  const words = CASE_TEXT[language], {content} = study ?? CASES[index], page = content?.[language] ?? sampleOf(language), name = page.title ?? CASES[index].name;
+  const project = projects[index], cover = study ? null : content?.MEDIA.cover ?? {src: project.image, width: project.width, height: project.height};
   const sample = page.sample && words.sample, after = CASES.findIndex((other, i) => i > index && other.content), next = after < 0 ? CASES.findIndex(({content}, i) => content && i !== index) : after;
   const mainRef = useRef(null), contentsRef = useRef(null), sectionsRef = useRef(null), endRef = useRef(null);
   const lenisRef = usePortfolioScroll(false);
@@ -181,6 +198,11 @@ export default function CasePage({index}) {
     window.addEventListener('scroll', look, {passive: true});
     return () => window.removeEventListener('scroll', look);
   }, []);
+  // An address with a #section opens there, below what stays at the top of the screen.
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target?.matches('[data-stop]')) lenisRef.current.scrollTo(target, {offset: -pinned() - 60, immediate: true});
+  }, []);
   // The contents scroll by themselves in a window too low for them.
   useEffect(() => {
     const box = contentsRef.current, link = [...box.querySelectorAll('[aria-current]')].find(one => one.offsetWidth);
@@ -189,18 +211,18 @@ export default function CasePage({index}) {
 
   const link = (id, children, className, current) => <a key={id + className} href={`#${id}`} className={className} aria-current={current ? 'true' : undefined} onClick={jump(id)}>{children}</a>;
   return <><main ref={mainRef} id="top" className="about-page case-page">
-    <SiteBar onGo={goTo} back={{href: '/#work', label: words.back}}/>
+    <SiteBar onGo={goTo} back={study ? {href: wayBack(study), label: words.goBack} : {href: '/#work', label: words.back}}/>
     <header className="case-head">
       <div className="case-name">
-        <p className="case-label case-item">Case study</p>
+        <p className="case-label case-item">{study ? words.study : 'Case study'}</p>
         <h1 className="case-title is-soft-in" aria-label={name}><SoftText text={name}/></h1>
       </div>
       {page.lead && <p className="case-lead case-item">{page.lead}</p>}
-      <dl className="case-facts case-item">
+      {page.facts && <dl className="case-facts case-item">
         {page.facts.map(([fact, value]) => <div key={fact}><dt>{fact}</dt><dd><Words sample={sample}>{value}</Words></dd></div>)}
-      </dl>
+      </dl>}
     </header>
-    <figure className="case-cover"><img className="case-item" src={cover.src} srcSet={cover.srcSet} sizes="(max-width: 959px) 155vw, 95vw" width={cover.width} height={cover.height} alt={page.cover ?? name} draggable="false"/></figure>
+    {cover && <figure className="case-cover"><img className="case-item" src={cover.src} srcSet={cover.srcSet} sizes="(max-width: 959px) 155vw, 95vw" width={cover.width} height={cover.height} alt={page.cover ?? name} draggable="false"/></figure>}
 
     <div className="case-body">
       <CaseSections boxRef={sectionsRef} label={words.contents} closeLabel={words.close} onJump={visit}
@@ -218,16 +240,16 @@ export default function CasePage({index}) {
       <div className="case-text">
         {page.sections.map(({label, rule, blocks}) => <section key={label} className={rule ? 'has-rule' : undefined}>
           <p className="case-label">{label}</p>
-          {blocks.map((block, i) => <Block key={i} block={block} media={content?.MEDIA} sample={sample}/>)}
+          {blocks.map((block, i) => <Block key={i} block={block} media={content?.MEDIA} sample={sample} words={words}/>)}
         </section>)}
       </div>
     </div>
 
-    <a ref={endRef} className="case-next" href={next < 0 ? '/#work' : caseAddress(next)}>
+    {!study && <a ref={endRef} className="case-next" href={next < 0 ? '/#work' : caseAddress(next)}>
       <span className="case-label">({next < 0 ? words.more : words.next})</span>
       <span className="case-next-name">{next < 0 ? words.works : CASES[next].name} <span aria-hidden="true">→</span></span>
-    </a>
-    <Summary words={words} sections={page.sections} texts={page.summary} sample={sample} endRef={endRef} lenisRef={lenisRef} onJump={visit}/>
+    </a>}
+    {page.summary && <Summary words={words} sections={page.sections} texts={page.summary} sample={sample} endRef={endRef} lenisRef={lenisRef} onJump={visit}/>}
   </main>
   <SiteFooter onAction={goTo}/></>;
 }

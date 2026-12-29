@@ -2,6 +2,10 @@
 export const CASE_TEXT = {
   en: {
     back: 'Back to work',
+    goBack: 'Back',
+    study: 'Research',
+    good: 'Works well',
+    bad: 'Needs work',
     summary: 'Summary',
     summarize: 'Quick summary',
     close: 'Close',
@@ -26,6 +30,10 @@ export const CASE_TEXT = {
   },
   vi: {
     back: 'Back to work',
+    goBack: 'Quay lại',
+    study: 'Nghiên cứu',
+    good: 'Tốt',
+    bad: 'Cần cải thiện',
     summary: 'Tóm tắt',
     summarize: 'Tóm tắt nhanh bài này',
     close: 'Đóng',

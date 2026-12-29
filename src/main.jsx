@@ -19,7 +19,7 @@ import {attachGooText} from './gooText';
 import {LanguageProvider, useLanguage} from './i18n';
 import AboutPage from './AboutPage';
 import CasePage from './CasePage';
-import {caseAt} from './caseStudies';
+import {STUDIES, caseAt, studyAt} from './caseStudies';
 import {loadCollage} from './AboutCollage';
 import PageCurtain from './PageCurtain';
 import Intro from './Intro';
@@ -179,7 +179,7 @@ function Site(){
    <CursorLineTrail/>
    <GlassHover/>
    <SoundToggle page={page}/>
-   {page==='about' ? <AboutPage/> : caseAt(page)>=0 ? <CasePage key={page} index={caseAt(page)}/> : <App/>}
+   {page==='about' ? <AboutPage/> : caseAt(page)>=0 ? <CasePage key={page} index={caseAt(page)}/> : studyAt(page)>=0 ? <CasePage key={page} study={STUDIES[studyAt(page)]}/> : <App/>}
    <PageCurtain/>
    {intro&&<Intro onEnd={()=>setIntro(false)}/>}
    {TUNE_PAGE&&<TypeSettingsPanel/>}
