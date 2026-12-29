@@ -121,16 +121,12 @@
 .case-sample{color:var(--gray);font-weight:400}
 .case-sample>span{display:inline-block;padding:0 7px;border:1px dashed var(--gray);border-radius:4px;font-size:12px;line-height:18px}
 
-.case-page .case-next{display:grid;gap:12px;padding:24px var(--edge) calc(56*var(--u));border-top:1px solid var(--rule)}
-.case-next-name{font:600 var(--text-large)/1.1 var(--font-large)}
-.case-next-name>span{display:inline-block;transition:translate .45s var(--reveal-ease)}
 @media(hover:hover){
   .case-page .case-stop:hover{color:#fff}
   .case-page .case-summary-button:hover .case-rim{--rim:1}
   .case-page .case-summary-button:hover .case-cube i{filter:brightness(1.5)}
   .case-popup button:hover{opacity:.45}
   .case-popup a:hover{text-decoration-color:currentColor}
-  .case-next:hover .case-next-name>span{translate:.15em 0}
 }
 
 /* Only the top of the page comes in, once, when it opens; the text below is there from the start. */
@@ -140,7 +136,7 @@
 @media(prefers-reduced-motion:reduce){
   .case-item,.case-summary *,.case-summary :before,.case-popup *{animation:none!important}
   .case-popup,.case-popup *,.case-aura{transition:none!important}
-  .case-page :is(a,.case-next-name>span,.case-summary){transition:none}
+  .case-page :is(a,.case-summary){transition:none}
 }
 
 /* Without a mouse the line under the name says that it leads somewhere. */

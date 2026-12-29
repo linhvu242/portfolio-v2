@@ -49,11 +49,11 @@
 .site-footer-name span:last-child{width:calc(441.592*var(--u))}
 .site-footer-bar{position:relative;display:grid;grid-template-columns:minmax(calc(236*var(--u)),max-content) 1fr auto;align-items:center;padding:calc(17*var(--u)) calc(24*var(--u)) var(--foot);white-space:nowrap}
 
-/* The rules: the one that opens the footer, those over and under the name, and the one that runs down all of it, behind the name. On a phone
+/* The rules: the one that opens the footer, those over and under the name, and the one that runs down from the first of them, behind the name. On a phone
    that one lies over the contact instead. */
 .site-footer:before,.site-footer-side:before,.site-footer-sign:before,.site-footer-bar:before{content:'';position:absolute;inset:0 0 auto;height:1px;background:var(--line);opacity:0;transform:scaleX(0)}
 .site-footer:before{top:var(--head);background:#1b1b1b}   /* half as strong as the others, as in the design */
-.site-footer-middle{position:absolute;top:0;bottom:0;left:calc(943.5*var(--u));width:1px;background:var(--line);opacity:0;transform:scaleY(0);transform-origin:top}
+.site-footer-middle{position:absolute;top:var(--head);bottom:0;left:calc(943.5*var(--u));width:1px;background:var(--line);opacity:0;transform:scaleY(0);transform-origin:top}
 .site-footer.is-landed:before,.site-footer.is-landed .site-footer-middle,.site-footer.is-landed .site-footer-side:before,.site-footer-sign.is-drawn:before,.site-footer-sign.is-drawn+.site-footer-bar:before{opacity:1;transform:none;transition:opacity var(--reveal-rule) var(--reveal-ease),transform var(--reveal-rule) var(--reveal-ease)}
 
 /* The small text and the contact come in with the movement of the Hero. */

@@ -6,7 +6,7 @@ import SiteBar from './SiteBar';
 import SiteFooter from './SiteFooter';
 import {SoftText} from './SoftTitle';
 import {projects} from './WorkSelection';
-import {CASES, caseAddress, wayBack} from './caseStudies';
+import {CASES, wayBack} from './caseStudies';
 import {CASE_TEXT, sampleOf} from './caseText';
 import {useLanguage} from './i18n';
 import usePortfolioScroll from './usePortfolioScroll';
@@ -163,7 +163,7 @@ export default function CasePage({index = -1, study}) {
   const {language} = useLanguage();
   const words = CASE_TEXT[language], {content} = study ?? CASES[index], page = content?.[language] ?? sampleOf(language), name = page.title ?? CASES[index].name;
   const project = projects[index], cover = study ? null : content?.MEDIA.cover ?? {src: project.image, width: project.width, height: project.height};
-  const sample = page.sample && words.sample, after = CASES.findIndex((other, i) => i > index && other.content), next = after < 0 ? CASES.findIndex(({content}, i) => content && i !== index) : after;
+  const sample = page.sample && words.sample;
   const mainRef = useRef(null), contentsRef = useRef(null), sectionsRef = useRef(null), endRef = useRef(null);
   const lenisRef = usePortfolioScroll(false);
   const [reading, setReading] = useState(null);   // the last place of the contents that has gone by the top of the screen
@@ -245,10 +245,7 @@ export default function CasePage({index = -1, study}) {
       </div>
     </div>
 
-    {!study && <a ref={endRef} className="case-next" href={next < 0 ? '/#work' : caseAddress(next)}>
-      <span className="case-label">({next < 0 ? words.more : words.next})</span>
-      <span className="case-next-name">{next < 0 ? words.works : CASES[next].name} <span aria-hidden="true">→</span></span>
-    </a>}
+    <div ref={endRef}/>
     {page.summary && <Summary words={words} sections={page.sections} texts={page.summary} sample={sample} endRef={endRef} lenisRef={lenisRef} onJump={visit}/>}
   </main>
   <SiteFooter onAction={goTo}/></>;
