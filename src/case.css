@@ -15,10 +15,9 @@
 .case-name{grid-column:1/4}
 .case-title{margin:calc(-12.5*var(--u)) 0 0 -.05em!important;font:600 calc(125*var(--u))/1 var(--font-large);white-space:nowrap}
 .case-lead{grid-column:4;white-space:pre-line;align-self:center;padding-top:calc(17.5*var(--u));letter-spacing:-.01em;font-size:clamp(24px,32*var(--u),40px);font-weight:500;line-height:1.25}
-/* A name on two lines (`breaks`), Figma frame 1488:7763: the lead begins beside its top, and the facts stand closer below. */
-.case-head.is-tall{row-gap:calc(40*var(--u))}
-.is-tall .case-title{line-height:.9}
-.is-tall .case-lead{align-self:start;padding-top:0}
+/* A name on two lines (`breaks`): the distances above and below it, and where the lead begins, are those of a name on one line. */
+.is-tall .case-title{padding-block:.05em;line-height:.9}
+.is-tall .case-lead{align-self:start;padding-top:calc(35*var(--u))}
 .case-facts{grid-column:1/-1;display:grid;grid-template-columns:subgrid}
 .case-facts dt{color:var(--gray);white-space:nowrap}
 .case-facts dd{margin-top:6px!important;padding-right:16px!important;font-weight:500}
@@ -157,11 +156,11 @@
   .case-popup-list{--gap:20px;padding:4px 20px 32px}
   .case-popup section{grid-template-columns:minmax(0,1fr)}
   body:has(.case-page) .sound-toggle:not(.is-at-end) .framed-words{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .case-head,.case-head.is-tall{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-block:32px 28px}
+  .case-head{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-block:32px 28px}
   .case-name,.case-lead{grid-column:1/-1}
   .case-title{margin-top:0!important;font-size:min(17vw,96px)}
   .case-lead{padding-top:0;font-size:20px;line-height:28px}
-  .is-tall .case-lead{padding-top:8px}
+  .is-tall .case-lead{padding-top:0}
   .case-facts{margin-top:8px!important;row-gap:16px}
   .case-cover{padding:0!important}
   .case-cover img{aspect-ratio:4/3;border-radius:0}
