@@ -26,6 +26,10 @@ import {TUNE_PAGE, asked} from './tuning';
 import {startType} from './typeSettings';
 import {navigate, usePage} from './pageTransition';
 import './bua';
+import {inject} from '@vercel/analytics';
+
+// Vercel Web Analytics: sends page views to the project's Analytics tab.
+inject();
 
 const HeroPreview = lazy(() => import('./hero-preview'));
 const ClickSoundPicker = lazy(() => import('./ClickSoundPicker'));
