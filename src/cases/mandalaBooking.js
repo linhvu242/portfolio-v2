@@ -3,8 +3,14 @@
  * `title` is the name on the page, `breaks` the words of it that begin a new line; \n breaks a line of `lead`.
  */
 const folder = '/work/mandala-booking/';
+/* A recording of the prototype. It plays in place of its first picture, and has a smaller copy for phones. */
+const film = name => ({
+  src: `${folder}${name}-1920.webp`, small: `${folder}${name}-1080.webp`, width: 1920, height: 1200, framed: true,
+  video: `${folder}${name}.mp4`, smallVideo: `${folder}${name}-small.mp4`
+});
 export const MEDIA = {
-  cover: {src: `${folder}cover-1364.webp`, srcSet: `${folder}cover-960.webp 960w, ${folder}cover-1364.webp 1364w`, width: 1364, height: 736}
+  cover: {src: `${folder}cover-1364.webp`, srcSet: `${folder}cover-960.webp 960w, ${folder}cover-1364.webp 1364w`, width: 1364, height: 736},
+  ...Object.fromEntries([1, 2, 3, 4, 5].map(n => [`decision${n}`, film(`decision-${n}`)]))
 };
 
 export const vi = {
@@ -44,9 +50,40 @@ export const vi = {
     ]},
     {group: 'Quyết định thiết kế', label: '(05) Quyết định thiết kế', rule: true, blocks: [
       {label: 'Quyết định 01'},
-      {id: 'decision-1', number: '01', link: 'Thông tin phòng và chi phí', h: 'Đưa thông tin phòng và chi phí vào cùng một luồng'},
-      {p: 'Tôi sắp xếp bước chọn phòng để khách có thể vừa so sánh các lựa chọn, vừa theo dõi chi phí. Mỗi thẻ phòng đưa các thông tin cần thiết như loại giường, sức chứa, diện tích, bữa sáng, chính sách hủy, Wi‑Fi và chính sách trẻ em về cùng một vị trí; phần mô tả dài được đặt sau liên kết “Xem chi tiết phòng”. Giá hiển thị đã bao gồm thuế và phí, đồng thời được nhắc lại trong khung đặt phòng.'},
-      {p: 'Khi chọn phòng hoặc thay đổi số lượng phòng, tổng tiền cập nhật ngay. Nếu đi cùng trẻ em, khách có thể nhập độ tuổi trong phần chi tiết của phòng để hệ thống tính lại chi phí trước khi tiếp tục. Khi chưa chọn phòng, nút đặt phòng được khóa và hướng dẫn khách chọn phòng trước. Cách tổ chức này giúp các thông tin ảnh hưởng đến quyết định và tổng chi phí xuất hiện xuyên suốt luồng chọn phòng, thay vì chỉ được biết ở bước cuối.'}
+      {id: 'decision-1', number: '01', link: 'Tổng tiền luôn trong tầm mắt', h: 'Khách cần biết tổng tiền trước khi đến bước cuối'},
+      {list: [
+        'Giá trên mỗi thẻ phòng **đã gồm thuế và phí**, và được nhắc lại trong khung “Đặt phòng của bạn”. Khung này **đứng yên khi khách cuộn danh sách**.',
+        'Khi khách thêm phòng hoặc đổi ngày, **tổng tiền cập nhật ngay**. Khi chưa chọn phòng, nút Đặt phòng được khóa và khung hướng dẫn khách chọn phòng trước.'
+      ]},
+      {media: 'decision1', alt: 'Khung đặt phòng đứng yên khi cuộn, tổng tiền đổi khi thêm phòng và đổi ngày'},
+      {label: 'Quyết định 02'},
+      {id: 'decision-2', number: '02', link: 'So sánh phòng trên cùng một kiểu thẻ', h: 'Mười một hạng phòng có tên gần giống nhau, khách khó thấy khác nhau ở đâu'},
+      {list: [
+        'Mỗi thẻ đặt **loại giường, sức chứa, diện tích và giá ở cùng một vị trí**, để khách lướt qua là so sánh được. Phần mô tả thêm nằm sau liên kết “Xem chi tiết phòng”.',
+        'Khách có thể **lọc theo hạng phòng và sắp xếp theo giá** để chỉ còn vài lựa chọn, rồi chọn phòng ngay trên thẻ.'
+      ]},
+      {media: 'decision2', alt: 'Lọc còn ba hạng phòng, sắp xếp theo giá rồi chọn phòng trên thẻ'},
+      {label: 'Quyết định 03'},
+      {id: 'decision-3', number: '03', link: 'Chia khách theo từng phòng', h: 'Gia đình đặt nhiều phòng cần biết ai ở phòng nào'},
+      {list: [
+        'Số khách nhập ở ô tìm kiếm **được điền sẵn khi chọn phòng**. Nếu đặt thêm phòng cho ông bà, khách chỉnh số người lớn và trẻ em riêng cho phòng đó.',
+        'Khi phòng đã đủ người, **nút thêm khách được khóa**, để khách biết ngay phòng có vừa với gia đình hay không.'
+      ]},
+      {media: 'decision3', alt: 'Chỉnh số người lớn và trẻ em riêng cho từng phòng trong khung đặt phòng'},
+      {label: 'Quyết định 04'},
+      {id: 'decision-4', number: '04', link: 'Xem lại trước khi trả tiền', h: 'Giá không hoàn hủy, nên khách cần xem lại trước khi trả tiền'},
+      {list: [
+        'Tôi tách riêng **bước Xác nhận trước bước Thanh toán**. Khi khách bấm Sửa để quay lại, **thông tin đã điền vẫn còn nguyên**.',
+        'Chính sách hủy nằm ngay trong bước này, và khách cần đồng ý trước khi tiếp tục. Nếu bỏ sót mục bắt buộc, **lỗi hiện ngay tại mục đó**.'
+      ]},
+      {media: 'decision4', alt: 'Khách xem lại thông tin, sửa yêu cầu đặc biệt rồi đồng ý với chính sách hủy'},
+      {label: 'Quyết định 05'},
+      {id: 'decision-5', number: '05', link: 'Giữ phòng trong lúc thanh toán', h: 'Khi thanh toán lỗi, khách cần biết phòng có còn được giữ không'},
+      {list: [
+        'Bước thanh toán có **đồng hồ giữ phòng 15 phút**, để khách biết mình còn bao nhiêu thời gian.',
+        'Nếu thanh toán không thành công, màn hình **báo rõ phòng vẫn được giữ** và cho khách thử lại hoặc đổi phương thức. Khi hoàn tất, khách thấy mã đặt chỗ cùng thông tin đã đặt.'
+      ]},
+      {media: 'decision5', alt: 'Thanh toán lỗi, khách thử lại trong thời gian giữ phòng rồi nhận mã đặt chỗ'}
     ]}
   ]
 };
@@ -88,9 +125,40 @@ export const en = {
     ]},
     {group: 'Design decisions', label: '(05) Design decisions', rule: true, blocks: [
       {label: 'Decision 01'},
-      {id: 'decision-1', number: '01', link: 'Room details and cost', h: 'Bringing room details and cost into one flow'},
-      {p: 'I arranged room selection so that guests can compare their options and follow the cost at the same time. Each room card keeps the essentials, such as bed type, capacity, size, breakfast, cancellation policy, Wi‑Fi and child policy, in the same place; the long description sits behind a “View room details” link. The price shown already includes taxes and fees, and is repeated in the booking panel.'},
-      {p: 'When guests choose a room or change the number of rooms, the total updates right away. If they are travelling with children, they can enter their ages in the details of the room, and the system recalculates the cost before they go on. While no room is selected, the booking button is locked and guests are told to choose a room first. This way, the information that affects the decision and the total cost is present throughout room selection, instead of appearing only at the last step.'}
+      {id: 'decision-1', number: '01', link: 'The total always in sight', h: 'Guests need to know the total before the last step'},
+      {list: [
+        'The price on each room card **already includes taxes and fees**, and is repeated in the “Your booking” panel, which **stays in place while guests scroll the list**.',
+        'When guests add a room or change their dates, **the total updates right away**. While no room is selected, the booking button is locked and the panel tells guests to choose a room first.'
+      ]},
+      {media: 'decision1', alt: 'The booking panel stays in place, and the total changes with the rooms and the dates'},
+      {label: 'Decision 02'},
+      {id: 'decision-2', number: '02', link: 'Comparing rooms on one kind of card', h: 'Eleven room types with similar names make the differences hard to see'},
+      {list: [
+        'Each card keeps **bed type, capacity, size and price in the same position**, so guests can compare at a glance. Further description sits behind a “View room details” link.',
+        'Guests can **filter by room type and sort by price** to narrow the list to a few options, then choose a room right on its card.'
+      ]},
+      {media: 'decision2', alt: 'Filtering down to three room types, sorting by price and choosing a room on its card'},
+      {label: 'Decision 03'},
+      {id: 'decision-3', number: '03', link: 'Guests split by room', h: 'Families booking several rooms need to know who stays where'},
+      {list: [
+        'The number of guests entered in the search bar **is filled in when a room is chosen**. If they add a room for the grandparents, guests set the adults and children for that room alone.',
+        'Once a room is full, **the button to add guests is locked**, so guests know right away whether it fits the family.'
+      ]},
+      {media: 'decision3', alt: 'Setting the number of adults and children for each room in the booking panel'},
+      {label: 'Decision 04'},
+      {id: 'decision-4', number: '04', link: 'Reviewing before paying', h: 'The rate is non-refundable, so guests need to review before they pay'},
+      {list: [
+        'I made **Confirmation a separate step before Payment**. When guests go back to edit, **everything they entered is still there**.',
+        'The cancellation policy sits in this step, and guests have to agree to it before going on. If they miss a required item, **the error appears right at that item**.'
+      ]},
+      {media: 'decision4', alt: 'A guest reviews the details, edits a special request and agrees to the cancellation policy'},
+      {label: 'Decision 05'},
+      {id: 'decision-5', number: '05', link: 'Holding the room during payment', h: 'When a payment fails, guests need to know if the room is still held'},
+      {list: [
+        'The payment step has **a 15-minute countdown for the room hold**, so guests know how much time they have left.',
+        'If the payment fails, the screen **says clearly that the room is still held** and lets guests try again or change the method. Once it is done, they see a booking code with the details of their stay.'
+      ]},
+      {media: 'decision5', alt: 'A payment fails, the guest tries again while the room is held and gets a booking code'}
     ]}
   ]
 };
