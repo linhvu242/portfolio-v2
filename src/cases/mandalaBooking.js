@@ -39,7 +39,7 @@ export const vi = {
   sections: [
     {group: 'Tổng quan', label: '(01) Tổng quan', blocks: [
       {id: 'context', link: 'Bối cảnh dự án', sub: 'Tăng doanh thu đặt phòng qua website chính thức'},
-      {p: 'Mandala Hospitality là tập đoàn khách sạn tại Việt Nam, với **sáu khách sạn** ở Kim Bôi, Bắc Ninh, Bắc Giang, Hải Dương, Phú Yên và Mũi Né. Khách có thể đặt phòng Mandala qua **Booking.com, Traveloka hay Agoda**. Với mỗi lượt đặt qua bên thứ ba, khách sạn phải **trả hoa hồng** và **khó giữ liên hệ trực tiếp** với khách.'},
+      {p: '**[Mandala Hospitality](https://mandalahotels.com.vn/vi)** là tập đoàn khách sạn tại Việt Nam, với **sáu khách sạn** ở Kim Bôi, Bắc Ninh, Bắc Giang, Hải Dương, Phú Yên và Mũi Né. Khách có thể đặt phòng Mandala qua **Booking.com, Traveloka hay Agoda**. Với mỗi lượt đặt qua bên thứ ba, khách sạn phải **trả hoa hồng** và **khó giữ liên hệ trực tiếp** với khách.'},
       {p: 'Vì vậy Mandala cần một **kênh đặt phòng của chính mình**. Ở đó, khách tìm hiểu giá trị văn hoá mà thương hiệu mang lại, chọn phòng và đặt ngay trên website. Dự án tập trung vào **trang khách sạn và bước chọn phòng**, nơi quyết định khách đặt tiếp hay quay lại ứng dụng cũ.'},
       {p: 'Thay vì phụ thuộc vào bên thứ ba, Mandala cần một **kênh đặt phòng của chính mình**, nơi khách tìm hiểu giá trị văn hoá mà thương hiệu Mandala Hospitality mang lại, chọn phòng và đặt ngay trên website.'}
     ]},
@@ -168,7 +168,7 @@ export const en = {
   sections: [
     {group: 'Overview', label: '(01) Overview', blocks: [
       {id: 'context', link: 'Project context', sub: 'Growing booking revenue through the official website'},
-      {p: 'Mandala Hospitality is a hotel group in Vietnam, with **six hotels** in Kim Boi, Bac Ninh, Bac Giang, Hai Duong, Phu Yen and Mui Ne. Guests can book Mandala through **Booking.com, Traveloka or Agoda**. Each booking through a third party costs the hotel **a commission** and makes it **harder to stay in direct contact** with the guest.'},
+      {p: '**[Mandala Hospitality](https://mandalahotels.com.vn/en)** is a hotel group in Vietnam, with **six hotels** in Kim Boi, Bac Ninh, Bac Giang, Hai Duong, Phu Yen and Mui Ne. Guests can book Mandala through **Booking.com, Traveloka or Agoda**. Each booking through a third party costs the hotel **a commission** and makes it **harder to stay in direct contact** with the guest.'},
       {p: 'That is why Mandala needs **a booking channel of its own**, where guests discover the cultural values the brand offers, choose a room and book right on the website. The project focuses on **the hotel page and room selection**, where guests decide whether to go on or return to the app they used before.'},
       {p: 'Instead of depending on third parties, Mandala needs **a booking channel of its own**, where guests discover the cultural values the Mandala Hospitality brand offers, choose a room and book right on the website.'}
     ]},

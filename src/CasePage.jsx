@@ -16,8 +16,12 @@ import './reveal.css';
 import './case.css';
 import './research.css';
 
-/** Text in which **words** stand out. */
-const rich = text => text.split('**').map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part);
+/** Text in which **words** stand out; **[words](address)** also lead to another website. */
+const rich = text => text.split('**').map((part, i) => {
+  if (i % 2 === 0) return part;
+  const [, name, href] = part.match(/^\[(.+)\]\((.+)\)$/) ?? [];
+  return <strong key={i}>{href ? <a className="case-more" href={href} target="_blank" rel="noreferrer">{name}</a> : part}</strong>;
+});
 
 /* A picture, or a video that plays without sound while it is on the screen. */
 function Media({media: {src, srcSet, small, video, smallVideo, width, height, framed, phone}, alt = '', caption}) {
