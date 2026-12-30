@@ -58,7 +58,7 @@ function Tabs({tabs, title, media}) {
   const [on, setOn] = useState(0), {media: name, alt, notes} = tabs[on];
   return <div className="case-wf case-tabs" role="group" aria-label={title}>
     <div className="wf-ways">{tabs.map((tab, i) => <button key={tab.name} type="button" aria-pressed={on === i} onClick={() => setOn(i)}>{tab.name}</button>)}</div>
-    <ul className="case-tabs-notes" aria-live="polite">{notes.map(([what, why]) => <li key={what}><strong>{what}</strong><span>{why}</span></li>)}</ul>
+    <ul className="case-tabs-notes" aria-live="polite">{notes.map(([what, why]) => <li key={what}><strong>{what}</strong><span>{rich(why)}</span></li>)}</ul>
     <Media key={name} media={media[name]} alt={alt}/>
   </div>;
 }
