@@ -75,7 +75,7 @@ function Block({block, media, sample, words}) {
     <dl className="case-numbers">{numbers.map(([value, name]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
     <p className="case-note">{note}</p>
   </div>;
-  if (more) return <p><a className="case-more" href={href}>{more}</a></p>;
+  if (more) return <p>{block.before}<a className="case-more" href={href} {...(/^https?:/.test(href) ? {target: '_blank', rel: 'noreferrer'} : {})}>{more}</a></p>;
   if (shot) return <Shot {...shot} {...block} words={words}/>;
   if (tabs) return <Tabs tabs={tabs} title={block.title} media={media}/>;
   if (wireframe) return <div><CaseWireframe {...wireframe}/></div>;

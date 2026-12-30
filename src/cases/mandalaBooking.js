@@ -139,7 +139,8 @@ export const vi = {
         '**Dễ chọn đúng phòng**: Các hạng phòng dùng chung một kiểu thẻ, khách chia người theo từng phòng ngay khi chọn.',
         '**Yên tâm khi trả tiền**: Khách xem lại thông tin và chính sách hủy trước, rồi thanh toán trong lúc phòng được giữ.'
       ]},
-      {p: 'Doanh thu còn thay đổi theo mùa, nên tôi xem thiết kế mới là **một phần của mức tăng**. Chỉ số tôi muốn đo tiếp là **tỷ lệ khách đi từ chọn phòng đến thanh toán xong**.'}
+      {p: 'Doanh thu còn thay đổi theo mùa, nên tôi xem thiết kế mới là **một phần của mức tăng**. Chỉ số tôi muốn đo tiếp là **tỷ lệ khách đi từ chọn phòng đến thanh toán xong**.'},
+      {before: 'Có thể đặt phòng tại: ', more: 'mandalahotels.com.vn/vi', href: 'https://mandalahotels.com.vn/vi'}
     ]}
   ]
 };
@@ -267,7 +268,8 @@ export const en = {
         '**The right room, more easily**: Every room type uses the same kind of card, and guests split their group by room as they choose.',
         '**Confidence when paying**: Guests review their details and the cancellation policy first, then pay while the room is held.'
       ]},
-      {p: 'Revenue also changes with the season, so I see the new design as **part of the increase**. Next, I want to measure **how many guests go from choosing a room to completing payment**.'}
+      {p: 'Revenue also changes with the season, so I see the new design as **part of the increase**. Next, I want to measure **how many guests go from choosing a room to completing payment**.'},
+      {before: 'Rooms can be booked at: ', more: 'mandalahotels.com.vn/en', href: 'https://mandalahotels.com.vn/en'}
     ]}
   ]
 };
