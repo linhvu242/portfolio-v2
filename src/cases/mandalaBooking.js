@@ -140,7 +140,12 @@ export const vi = {
         '**Dễ chọn đúng phòng**: Các hạng phòng dùng chung một kiểu thẻ, khách chia người theo từng phòng ngay khi chọn.',
         '**Yên tâm khi trả tiền**: Khách xem lại thông tin và chính sách hủy trước, rồi thanh toán trong lúc phòng được giữ.'
       ]},
-      {p: 'Doanh thu còn thay đổi theo mùa, nên tôi xem thiết kế mới là **một phần của mức tăng**. Chỉ số tôi muốn đo tiếp là **tỷ lệ khách đi từ chọn phòng đến thanh toán xong**.'},
+      {p: 'Doanh thu 20% là từ các đơn **đã thanh toán xong**, và mùa du lịch cũng góp một phần. Nếu có thêm thời gian, tôi sẽ làm tiếp:'},
+      {list: [
+        '**Đo từng bước từ chọn phòng đến thanh toán**, để biết khách bỏ ở bước nào nhiều nhất và sửa đúng bước đó.',
+        '**Nhắc khách quay lại hoàn tất đơn**, vì nhiều gia đình đặt dần trong vài ngày, giúp giữ lại những đơn đang dở.',
+        '**A/B test cách hiện giá và chính sách hủy**, để biết cách nào khiến khách thanh toán nhiều hơn.'
+      ]},
       {before: 'Có thể đặt phòng tại: ', more: 'mandalahotels.com.vn/vi', href: 'https://mandalahotels.com.vn/vi'}
     ]}
   ]
@@ -269,7 +274,12 @@ export const en = {
         '**The right room, more easily**: Every room type uses the same kind of card, and guests split their group by room as they choose.',
         '**Confidence when paying**: Guests review their details and the cancellation policy first, then pay while the room is held.'
       ]},
-      {p: 'Revenue also changes with the season, so I see the new design as **part of the increase**. Next, I want to measure **how many guests go from choosing a room to completing payment**.'},
+      {p: 'The 20% comes from bookings that were **paid for**, and the travel season played a part too. With more time, I would go on to:'},
+      {list: [
+        '**Measure each step from choosing a room to payment**, to see where most guests leave and fix that very step.',
+        '**Remind guests to come back and finish their booking**, since many families book over several days, to keep the bookings left halfway.',
+        '**A/B test how prices and the cancellation policy are shown**, to learn which version gets more guests to pay.'
+      ]},
       {before: 'Rooms can be booked at: ', more: 'mandalahotels.com.vn/en', href: 'https://mandalahotels.com.vn/en'}
     ]}
   ]
