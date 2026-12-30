@@ -11,10 +11,10 @@ export default function CasePhone({address, children}) {
     {children}
     <svg viewBox="-18.5 -15.5 477 987" aria-hidden="true">
       <defs>
-        <linearGradient id="phone-metal" x1="0" x2="1"><stop offset="0" stopColor="#6b6b6f"/><stop offset=".012" stopColor="#3a3a3d"/><stop offset=".5" stopColor="#48484b"/><stop offset=".988" stopColor="#3a3a3d"/><stop offset="1" stopColor="#6b6b6f"/></linearGradient>
+        <linearGradient id="phone-metal" x1="0" x2="1"><stop offset="0" stopColor="#c4c4c8"/><stop offset=".012" stopColor="#77777b"/><stop offset=".5" stopColor="#8c8c90"/><stop offset=".988" stopColor="#77777b"/><stop offset="1" stopColor="#c4c4c8"/></linearGradient>
         <filter id="phone-glass" x="-20%" y="-40%" width="140%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="6" floodOpacity=".16"/></filter>
       </defs>
-      <g fill="#2c2c2e">
+      <g fill="#77777b">
         <rect x="-18.5" y="163" width="5" height="33" rx="2"/><rect x="-18.5" y="224" width="5" height="62" rx="2"/><rect x="-18.5" y="301" width="5" height="62" rx="2"/>
         <rect x="453.5" y="246" width="5" height="100" rx="2"/>
       </g>
