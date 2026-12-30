@@ -10,21 +10,22 @@ import {CASES, caseAddress} from './caseStudies';
 import './work.css';
 
 /* `href`: where a project can be seen that has no case study here, on a site of its own. */
+/* `tags`: as in the design, in English in both languages. */
 /* `soon`: the project is only announced. Its picture answers the mouse like the others but leads nowhere, and its last tag, which says so, is always shown. */
 /* `widths`: the sizes a picture is there in, of which the browser takes the one that fits the screen; the largest is `width`. */
 const picture=(name,widths,height)=>({image:`${name}-${widths.at(-1)}.webp`,srcSet:widths.map(width=>`${name}-${width}.webp ${width}w`).join(', '),width:widths.at(-1),height});
 export const projects = [{
   title:'Lotus Xpert',
-  tags:['Web Dashboard','Case Study'], ...picture('/work/covers/lotus-xpert',[1280,1920,2880],2152),
+  tags:['Case Study','Web Dashboard'], ...picture('/work/covers/lotus-xpert',[1280,1920,2880],2152),
   number:'01', total:'05',
   action:'project'
 }, {
   title:'Mandala Hotel Booking',
-  tags:['Web','Mobile First','Case Study'], ...picture('/work/covers/mandala-booking',[1280,1920,2880],2157),
+  tags:['Case Study','Web','Mobile First'], ...picture('/work/covers/mandala-booking',[1280,1920,2880],2157),
   number:'02', total:'05'
 }, {
   title:'The Parc One', href:'https://theparcone.com.vn/',
-  tags:['Website'], ...picture('/work/covers/the-parc-one',[960,1440,2160],1618),
+  tags:['Real Estate','Web'], ...picture('/work/covers/the-parc-one',[960,1440,2160],1618),
   number:'03', total:'05'
 }, {
   title:'Fimar App', href:'https://apps.apple.com/vn/app/fimar/id6739691793',
@@ -48,7 +49,7 @@ export function WorkProject({onAction, index=0}) {
     <article className="work-project-info">
       <h3>{project.title}</h3>
       <p>{text.projects[index].short}</p>
-      <div className="work-project-tags">{project.tags.map(tag=><span key={tag}>{text.tags[tag]??tag}</span>)}</div>
+      <div className="work-project-tags">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
       <div className="work-project-count"><strong>{project.number}</strong><span>/{project.total}</span></div>
     </article>
   </div>;
@@ -126,7 +127,7 @@ export default function WorkSelection({scale,onAction}) {
             </Media>
             <div className="work-design-caption">
               <h3 data-text="work-caption">{name}</h3>
-              <div className={`work-design-tags${soon?' is-soon':''}`}>{tags.map((tag,at)=><span key={tag} style={soon?{order:-at}:undefined} data-text="work-type"><span className="framed-words">{text.tags[tag]??tag}</span></span>)}</div>
+              <div className={`work-design-tags${soon?' is-soon':''}`}>{tags.map((tag,at)=><span key={tag} style={soon?{order:-at}:undefined} data-text="work-type"><span className="framed-words">{tag}</span></span>)}</div>
             </div>
           </article>})}
         </div>
