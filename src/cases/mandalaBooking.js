@@ -1,6 +1,6 @@
 /*
  * The case study of Mandala Hotel Booking, Figma frame 1380:56, in both languages. Its form is that of lotusXpert.js, which see.
- * `title` is the name on the page, `breaks` the words of it that begin a new line.
+ * `title` is the name on the page, `breaks` the words of it that begin a new line; \n breaks a line of `lead`.
  */
 const folder = '/work/mandala-booking/';
 export const MEDIA = {
@@ -9,7 +9,7 @@ export const MEDIA = {
 
 export const vi = {
   title: 'Hotel Booking', breaks: [1],
-  lead: 'Tăng 20% doanh thu đặt phòng qua website mùa du lịch',
+  lead: 'Tăng 20% doanh thu\nđặt phòng qua website\nmùa du lịch',
   cover: 'Trang chủ website Mandala trên màn hình máy tính',
   facts: [['Vai trò', 'Product Designer'], ['Nền tảng', 'Web, Mobile First'], ['Thời gian', '2 tuần'], ['Kỹ năng', 'Nghiên cứu, phân tích nghiệp vụ, thiết kế giao diện']],
   sections: [
@@ -50,7 +50,7 @@ export const vi = {
 
 export const en = {
   title: 'Hotel Booking', breaks: [1],
-  lead: 'A 20% increase in website booking revenue in the travel season',
+  lead: 'A 20% increase\nin website booking revenue\nin the travel season',
   cover: 'The home page of the Mandala website on a desktop screen',
   facts: [['Role', 'Product Designer'], ['Platform', 'Web, Mobile First'], ['Time', '2 weeks'], ['Skills', 'Research, workflow analysis, interface design']],
   sections: [

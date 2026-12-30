@@ -14,7 +14,7 @@
 .case-head{display:grid;grid-template-columns:236fr 227fr 345fr 552fr;row-gap:calc(142*var(--u));padding:calc(176*var(--u)) var(--edge) calc(60*var(--u))}
 .case-name{grid-column:1/4}
 .case-title{margin:calc(-12.5*var(--u)) 0 0 -.05em!important;font:600 calc(125*var(--u))/1 var(--font-large);white-space:nowrap}
-.case-lead{grid-column:4;align-self:center;padding-top:calc(17.5*var(--u));letter-spacing:-.01em;font-size:clamp(24px,32*var(--u),40px);font-weight:500;line-height:1.25}
+.case-lead{grid-column:4;white-space:pre-line;align-self:center;padding-top:calc(17.5*var(--u));letter-spacing:-.01em;font-size:clamp(24px,32*var(--u),40px);font-weight:500;line-height:1.25}
 /* A name on two lines (`breaks`), Figma frame 1488:7763: the lead begins beside its top, and the facts stand closer below. */
 .case-head.is-tall{row-gap:calc(40*var(--u))}
 .is-tall .case-title{line-height:.9}
