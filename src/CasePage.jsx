@@ -239,7 +239,7 @@ export default function CasePage({index = -1, study}) {
         {page.facts.map(([fact, value]) => <div key={fact}><dt>{fact}</dt><dd><Words sample={sample}>{value}</Words></dd></div>)}
       </dl>}
     </header>
-    {cover && <figure className="case-cover"><img className="case-item" src={cover.src} srcSet={cover.srcSet} sizes="(max-width: 959px) 155vw, 95vw" width={cover.width} height={cover.height} alt={page.cover ?? name} draggable="false"/></figure>}
+    {cover && <figure className="case-cover"><img className="case-item" src={cover.src} srcSet={cover.srcSet} sizes="(max-width: 959px) 155vw, 95vw" width={cover.width} height={cover.height} style={{objectPosition: cover.position}} alt={page.cover ?? name} draggable="false"/></figure>}
 
     <div className="case-body">
       <CaseSections boxRef={sectionsRef} label={words.contents} closeLabel={words.close} onJump={visit}
