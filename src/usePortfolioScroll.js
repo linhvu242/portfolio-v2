@@ -7,6 +7,9 @@ import {scrollPlaceOf} from './footerReveal';
 
 let current = null;
 
+/* The way out of the Hero, and back into it, takes less of the wheel than the rest of the page. A finger scrolls the page itself, as fast as it moves. */
+const HERO_PACE = 1.7;
+
 /** Holds the page at `y`, taking what is left of the visitor's scroll with it. A way asked for in the menu goes on: returns false. */
 export function holdScroll(y) {
   if (current?.userData?.travels) return false;
@@ -23,6 +26,11 @@ export default function usePortfolioScroll(modalOpen) {
       autoRaf: true,
       anchors: false,
       lerp: 0.1,
+      virtualScroll: data => {
+        const hero = document.querySelector('.hero-viewport');
+        if (hero && data.event.type === 'wheel' && lenis.targetScroll < hero.offsetHeight) data.deltaY *= HERO_PACE;
+        return true;
+      },
       respectReducedMotion: true
     });
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -31,8 +39,9 @@ export default function usePortfolioScroll(modalOpen) {
       distanceThreshold: '20%',
       debounce: 200
     });
+    // The Hero is left out: it would pull back whoever has only just begun to scroll on.
     const removeSections = snap.addElements(
-      Array.from(document.querySelectorAll('.viewport:not(.work-viewport):not(.process-scroll-track > .viewport)')),
+      Array.from(document.querySelectorAll('.viewport:not(.hero-viewport):not(.work-viewport):not(.process-scroll-track > .viewport)')),
       {align: ['start']}
     );
     const updateMotion = () => {
