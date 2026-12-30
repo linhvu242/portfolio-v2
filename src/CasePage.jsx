@@ -53,7 +53,7 @@ function Shot({src, width, height, marks, alt, good = [], bad = [], words}) {
 }
 
 function Block({block, media, sample, words}) {
-  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
+  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot, more, href} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
   if (label) return <p className="case-label case-decision">{label}</p>;
   if (h) return <h2 {...place}>{h}</h2>;
   if (sub) return <h3 {...place}>{sub}</h3>;
@@ -64,6 +64,7 @@ function Block({block, media, sample, words}) {
     <dl className="case-numbers">{numbers.map(([value, name]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
     <p className="case-note">{note}</p>
   </div>;
+  if (more) return <p><a className="case-more" href={href}>{more}</a></p>;
   if (shot) return <Shot {...shot} {...block} words={words}/>;
   if (wireframe) return <div><CaseWireframe {...wireframe}/></div>;
   if (block.media) return <Media media={media[block.media]} alt={block.alt} caption={block.caption}/>;

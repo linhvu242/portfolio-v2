@@ -32,6 +32,9 @@ export const vi = {
       {p: 'Trong phạm vi thiết kế với thời gian là 2 tuần, tôi quyết định cách sắp xếp thông tin, cách trình bày các hạng phòng và vị trí hiển thị tổng chi phí, nhằm giúp khách dễ theo dõi các lựa chọn trong quá trình đặt phòng.'}
     ]},
     {group: 'Giải pháp', label: '(04) Giải pháp', rule: true, blocks: [
+      {id: 'competitors', link: 'Đối thủ đang làm gì', h: 'Trước khi thiết kế, tôi xem ba website khách sạn khác đặt phòng ra sao'},
+      {p: 'Vì chưa có số liệu hay phỏng vấn khách Mandala, tôi tự đặt thử cùng một chuyến đi trên ba website: Vinpearl, Mường Thanh và Wink Hotels, từ bước chọn phòng đến thanh toán. Mỗi nơi làm khách chậm lại một kiểu, như tổng tiền tăng giữa chừng hoặc hỏi số trẻ em quá muộn.'},
+      {more: 'Xem toàn bộ phần phân tích ba website', href: '/research/hotel-booking'},
       {id: 'prototype', link: 'Prototype tương tác', p: 'Tôi thiết kế lại trang chi tiết khách sạn và bước chọn phòng xoay quanh những thông tin khách cần để đưa ra quyết định: tổng chi phí theo lựa chọn hiện tại, thông tin giúp so sánh các hạng phòng và số lượng khách. Các nội dung khác được sắp xếp theo ngữ cảnh, để khách tiếp cận thông tin cần thiết mà không phải xử lý mọi thứ cùng lúc.'},
       {p: 'Để mọi người có thể đánh giá luồng bằng thao tác thực tế, tôi dựng prototype tương tác bằng Claude Code, gồm các trạng thái: chưa chọn phòng, đã chọn phòng và thêm một trẻ em. Prototype được bàn giao cho Developer tham chiếu và gửi Mandala dùng thử, giúp các bên cùng xem xét một trải nghiệm có thể thao tác thay vì chỉ dựa vào ảnh tĩnh.'},
       {id: 'responsive', link: 'Responsive', h: 'Responsive'},
@@ -73,6 +76,9 @@ export const en = {
       {p: 'Within those 2 weeks, I decided how to organise the information, how to present the room types and where to show the total cost, so that guests could easily keep track of their choices while booking.'}
     ]},
     {group: 'Solution', label: '(04) Solution', rule: true, blocks: [
+      {id: 'competitors', link: 'What competitors do', h: 'Before designing, I looked at how three other hotel websites handle booking'},
+      {p: 'With no data or interviews with Mandala guests, I tried booking the same trip myself on three websites: Vinpearl, Mường Thanh and Wink Hotels, from choosing a room to payment. Each one slowed guests down in its own way, such as a total that rose partway through, or asking a child’s age too late.'},
+      {more: 'See the full analysis of all three websites', href: '/research/hotel-booking'},
       {id: 'prototype', link: 'Interactive prototype', p: 'I redesigned the hotel detail page and room selection around the information guests need to decide: the total cost of their current choice, the details that help them compare room types, and the number of guests. Everything else is arranged by context, so guests reach what they need without having to process it all at once.'},
       {p: 'So that everyone could judge the flow by actually using it, I built an interactive prototype with Claude Code, covering these states: no room selected, a room selected and one child added. The prototype was handed to the developer as a reference and sent to Mandala to try, so that all sides could review an experience they could interact with instead of relying on static images.'},
       {id: 'responsive', link: 'Responsive', h: 'Responsive'},
