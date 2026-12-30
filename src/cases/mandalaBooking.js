@@ -15,7 +15,7 @@ export const MEDIA = {
 
 export const vi = {
   title: 'Hotel Booking', breaks: [1],
-  lead: 'Tăng 20% doanh thu\nđặt phòng qua website\nmùa du lịch',
+  lead: 'Tăng 20% khách\nđặt phòng trực tiếp\ntrên website',
   cover: 'Trang chủ website Mandala trên màn hình máy tính',
   facts: [['Vai trò', 'Product Designer'], ['Nền tảng', 'Web, Mobile First'], ['Thời gian', '2 tuần'], ['Kỹ năng', 'Nghiên cứu, phân tích nghiệp vụ, thiết kế giao diện']],
   sections: [
@@ -86,24 +86,24 @@ export const vi = {
       {media: 'decision5', alt: 'Thanh toán lỗi, khách thử lại trong thời gian giữ phòng rồi nhận mã đặt chỗ'}
     ]},
     {group: 'Kết quả', label: '(06) Kết quả', rule: true, blocks: [
-      {id: 'changes', link: 'Các thay đổi đã thực hiện', h: 'Các thay đổi đã được thực hiện'},
-      {p: 'Website mới của Mandala thay đổi **cách khách nhìn thấy chi phí và so sánh phòng**. Giá trên thẻ đã gồm thuế và phí, tổng tiền luôn nằm cạnh danh sách phòng, và mỗi hạng phòng dùng chung một kiểu thẻ.'},
-      {p: 'Khách chia người theo từng phòng ngay khi chọn. Trước khi trả tiền, họ có một bước để xem lại thông tin và chính sách hủy, rồi thanh toán trong lúc phòng được giữ. **Phần việc của tôi là cách trình bày và thứ tự các bước**, không phải giá phòng hay chương trình ưu đãi.'},
-      {id: 'result', link: 'Từ khi website ra mắt', h: 'Doanh thu đặt phòng qua website tăng 20%'},
-      {p: 'Từ khi website mới ra mắt vào tháng 8/2026, doanh thu đặt phòng qua website trong mùa du lịch **tăng 20%**. Đây là chỉ số chính của dự án, vì mục tiêu ban đầu là để khách đặt thẳng với Mandala thay vì qua bên thứ ba.'},
-      {numbers: [['+20%', 'Doanh thu đặt phòng qua website trong mùa du lịch']],
-        note: 'Số liệu do bộ phận Marketing của Mandala cung cấp. [Chờ bổ sung: so tháng nào với tháng nào]'},
-      {p: 'Mùa du lịch vốn đã đông khách hơn, và con số này chưa tách riêng ảnh hưởng đó. Vì vậy, tôi xem thiết kế mới là **một phần của mức tăng**, không phải nguyên nhân duy nhất.'},
-      {id: 'conclusion', link: 'Kết luận', h: 'Khách dễ quyết định hơn khi thấy đủ thông tin'},
-      {p: 'Dự án không thêm tính năng lớn nào. Tôi đưa những điều khách cần cân nhắc, như **tổng tiền, sức chứa và chính sách hủy, lên trước lúc họ phải quyết định**.'},
-      {p: 'Bước tiếp theo tôi muốn đo là tỷ lệ khách đi từ chọn phòng đến thanh toán xong, để biết thay đổi nào thực sự giúp khách đặt phòng.'}
+      {id: 'result', link: 'Khách đặt trực tiếp tăng 20%', h: 'Khách đặt phòng trực tiếp trên website tăng 20%'},
+      {p: 'Đây là mức tăng từ khi website mới ra mắt vào **tháng 8/2026**, so với các tháng trước đó trong năm.'},
+      {numbers: [['+20%', 'Khách đặt phòng trực tiếp trên website']],
+        note: 'Số liệu do bộ phận Marketing của Mandala cung cấp.'},
+      {id: 'changes', link: 'Điều gì đã thay đổi', h: 'Điều gì đã thay đổi'},
+      {list: [
+        '**Thấy tổng tiền từ đầu**: Giá đã gồm thuế và phí, tổng tiền luôn nằm cạnh danh sách phòng.',
+        '**Dễ chọn đúng phòng**: Các hạng phòng dùng chung một kiểu thẻ, khách chia người theo từng phòng ngay khi chọn.',
+        '**Yên tâm khi trả tiền**: Khách xem lại thông tin và chính sách hủy trước, rồi thanh toán trong lúc phòng được giữ.'
+      ]},
+      {p: 'Lượng khách còn thay đổi theo mùa, nên tôi xem thiết kế mới là **một phần của mức tăng**. Chỉ số tôi muốn đo tiếp là tỷ lệ khách đi từ chọn phòng đến thanh toán xong.'}
     ]}
   ]
 };
 
 export const en = {
   title: 'Hotel Booking', breaks: [1],
-  lead: 'A 20% increase\nin website booking revenue\nin the travel season',
+  lead: '20% more guests\nbooking directly\non the website',
   cover: 'The home page of the Mandala website on a desktop screen',
   facts: [['Role', 'Product Designer'], ['Platform', 'Web, Mobile First'], ['Time', '2 weeks'], ['Skills', 'Research, workflow analysis, interface design']],
   sections: [
@@ -174,17 +174,17 @@ export const en = {
       {media: 'decision5', alt: 'A payment fails, the guest tries again while the room is held and gets a booking code'}
     ]},
     {group: 'Results', label: '(06) Results', rule: true, blocks: [
-      {id: 'changes', link: 'Changes implemented', h: 'Changes implemented'},
-      {p: 'Mandala’s new website changes **how guests see the cost and compare rooms**. The price on each card already includes taxes and fees, the total always sits next to the room list, and every room type uses the same kind of card.'},
-      {p: 'Guests split their group by room as they choose. Before paying, they have a step to review their details and the cancellation policy, then pay while the room is held. **My part was the presentation and the order of the steps**, not the room rates or promotions.'},
-      {id: 'result', link: 'Since the launch', h: 'Website booking revenue rose by 20%'},
-      {p: 'Since the new website launched in August 2026, booking revenue through the website in the travel season has **risen by 20%**. This is the main measure of the project, because the goal was for guests to book directly with Mandala instead of through a third party.'},
-      {numbers: [['+20%', 'Website booking revenue in the travel season']],
-        note: 'Figure provided by Mandala’s Marketing team. [To be added: which months are compared]'},
-      {p: 'The travel season brings more guests anyway, and this figure does not separate out that effect. So I see the new design as **part of the increase**, not its only cause.'},
-      {id: 'conclusion', link: 'Conclusion', h: 'Guests decide more easily when they see everything they need'},
-      {p: 'The project added no major feature. I moved what guests weigh up, such as **the total, the capacity and the cancellation policy, ahead of the moment they have to decide**.'},
-      {p: 'Next, I want to measure how many guests go from choosing a room to completing payment, to learn which changes really help them book.'}
+      {id: 'result', link: 'Direct bookings up 20%', h: '20% more guests book directly on the website'},
+      {p: 'This is the increase since the new website launched in **August 2026**, compared with the earlier months of the year.'},
+      {numbers: [['+20%', 'Guests booking directly on the website']],
+        note: 'Figure provided by Mandala’s Marketing team.'},
+      {id: 'changes', link: 'What changed', h: 'What changed'},
+      {list: [
+        '**The total from the start**: Prices include taxes and fees, and the total always sits next to the room list.',
+        '**The right room, more easily**: Every room type uses the same kind of card, and guests split their group by room as they choose.',
+        '**Confidence when paying**: Guests review their details and the cancellation policy first, then pay while the room is held.'
+      ]},
+      {p: 'Guest numbers also change with the season, so I see the new design as **part of the increase**. Next, I want to measure how many guests go from choosing a room to completing payment.'}
     ]}
   ]
 };
