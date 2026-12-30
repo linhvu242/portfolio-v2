@@ -16,8 +16,12 @@ import './reveal.css';
 import './case.css';
 import './research.css';
 
-/** Text in which **words** stand out. */
-const rich = text => text.split('**').map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part);
+/** Text in which **words** stand out; **[words](address)** also lead to another website. */
+const rich = text => text.split('**').map((part, i) => {
+  if (i % 2 === 0) return part;
+  const [, name, href] = part.match(/^\[(.+)\]\((.+)\)$/) ?? [];
+  return <strong key={i}>{href ? <a className="case-more" href={href} target="_blank" rel="noreferrer">{name}</a> : part}</strong>;
+});
 
 /* A picture, or a video that plays without sound while it is on the screen. */
 function Media({media: {src, srcSet, small, video, smallVideo, width, height, framed, phone}, alt = '', caption}) {
@@ -58,7 +62,7 @@ function Tabs({tabs, title, media}) {
   const [on, setOn] = useState(0), {media: name, alt, notes} = tabs[on];
   return <div className="case-wf case-tabs" role="group" aria-label={title}>
     <div className="wf-ways">{tabs.map((tab, i) => <button key={tab.name} type="button" aria-pressed={on === i} onClick={() => setOn(i)}>{tab.name}</button>)}</div>
-    <ul className="case-tabs-notes" aria-live="polite">{notes.map(([what, why]) => <li key={what}><strong>{what}</strong><span>{why}</span></li>)}</ul>
+    <ul className="case-tabs-notes" aria-live="polite">{notes.map(([what, why]) => <li key={what}><strong>{what}</strong><span>{rich(why)}</span></li>)}</ul>
     <Media key={name} media={media[name]} alt={alt}/>
   </div>;
 }
@@ -75,7 +79,7 @@ function Block({block, media, sample, words}) {
     <dl className="case-numbers">{numbers.map(([value, name]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
     <p className="case-note">{note}</p>
   </div>;
-  if (more) return <p><a className="case-more" href={href}>{more}</a></p>;
+  if (more) return <p>{block.before}<a className="case-more" href={href} {...(/^https?:/.test(href) ? {target: '_blank', rel: 'noreferrer'} : {})}>{more}</a></p>;
   if (shot) return <Shot {...shot} {...block} words={words}/>;
   if (tabs) return <Tabs tabs={tabs} title={block.title} media={media}/>;
   if (wireframe) return <div><CaseWireframe {...wireframe}/></div>;
