@@ -24,7 +24,7 @@ const rich = text => text.split('**').map((part, i) => {
 });
 
 /* A picture, or a video that plays without sound while it is on the screen. */
-function Media({media: {src, srcSet, small, video, smallVideo, width, height, framed, phone}, alt = '', caption}) {
+function Media({media: {src, srcSet, small, video, smallVideo, width, height, framed, phone}, alt = '', caption, aside}) {
   const ref = useRef(null), [compact] = useState(() => window.innerWidth < 960);
   useEffect(() => {
     if (!video || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -33,9 +33,10 @@ function Media({media: {src, srcSet, small, video, smallVideo, width, height, fr
     return () => observer.disconnect();
   }, [video]);
   const shape = {width, height, style: {aspectRatio: `${width} / ${height}`}};
-  const film = video && <video ref={ref} src={compact ? smallVideo : video} poster={compact ? small : src} {...shape} muted loop playsInline controls={window.matchMedia('(prefers-reduced-motion: reduce)').matches} preload="metadata" aria-label={alt || caption}/>;
+  const film = video && <video key={video} ref={ref} src={compact ? smallVideo : video} poster={compact ? small : src} {...shape} muted loop playsInline controls={window.matchMedia('(prefers-reduced-motion: reduce)').matches} preload="metadata" aria-label={alt || caption}/>;
   return <figure className="case-media">
     <div className={framed ? `case-frame${phone ? ' is-phone' : ''}` : undefined}>
+      {aside}
       {phone ? <CasePhone address={phone}>{film}</CasePhone> : film || <img src={src} srcSet={srcSet} sizes="(max-width: 959px) calc(100vw - 32px), 70vw" {...shape} alt={alt || caption} loading="lazy" draggable="false"/>}
     </div>
     {caption && <figcaption>{caption}</figcaption>}
@@ -57,13 +58,13 @@ function Shot({src, width, height, marks, alt, good = [], bad = [], words}) {
   </figure>;
 }
 
-/* One recording at a time, behind tabs in the form of those of the wireframe: under them, what to look for in it. */
+/* One recording at a time, behind tabs in the form of those of the wireframe, with what to look for beside it. */
 function Tabs({tabs, title, media}) {
   const [on, setOn] = useState(0), {media: name, alt, notes} = tabs[on];
   return <div className="case-wf case-tabs" role="group" aria-label={title}>
     <div className="wf-ways">{tabs.map((tab, i) => <button key={tab.name} type="button" aria-pressed={on === i} onClick={() => setOn(i)}>{tab.name}</button>)}</div>
-    <ul className="case-tabs-notes" aria-live="polite">{notes.map(([what, why]) => <li key={what}><strong>{what}</strong><span>{rich(why)}</span></li>)}</ul>
-    <Media key={name} media={media[name]} alt={alt}/>
+    <Media media={media[name]} alt={alt} aside={
+      <ul className="case-tabs-notes" aria-live="polite">{notes.map(([what, why]) => <li key={what}><strong>{what}</strong><span>{rich(why)}</span></li>)}</ul>}/>
   </div>;
 }
 
@@ -93,9 +94,9 @@ const Words = ({sample, children}) => sample ? <span className="case-sample"><sp
 /* The button that stays on the screen, and the summary that opens over the page: a few sentences for each section, beside its
    number and name, which lead there. First the page is read: a soft light breathes around the screen (.case-aura), in time with the cube
    on the button. A second press opens it at once, and from the second time on it is quicker. The button makes way for the end
-   of the page. */
+   of the page, and for a phone, which fills the height of the screen. */
 function Summary({words, sections, texts, sample, endRef, lenisRef, onJump}) {
-  const [state, setState] = useState('closed'), [away, setAway] = useState(false), [read, setRead] = useState(false);   // closed, reading or open
+  const [state, setState] = useState('closed'), [away, setAway] = useState(false), [read, setRead] = useState(false), [covering, setCovering] = useState(false);   // closed, reading or open
   const buttonRef = useRef(null), popupRef = useRef(null), listRef = useRef(null), quickRef = useRef(false), jumpRef = useRef(null);
   const close = () => setState('closed');
   const press = () => {
@@ -110,6 +111,13 @@ function Summary({words, sections, texts, sample, endRef, lenisRef, onJump}) {
     observer.observe(endRef.current);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    const phone = document.querySelector('.case-phone');
+    if (!phone) return undefined;
+    const observer = new IntersectionObserver(([{isIntersecting}]) => setCovering(isIntersecting), {threshold: .6});
+    observer.observe(phone);
+    return () => observer.disconnect();
+  }, [sections]);
   useEffect(() => {
     // The cube turns faster while it reads. Its pace is changed rather than its animation, which would jump.
     const cube = buttonRef.current.querySelector('.case-cube i').getAnimations()[0];
@@ -146,7 +154,7 @@ function Summary({words, sections, texts, sample, endRef, lenisRef, onJump}) {
     };
   }, [state]);
   return <>
-    <div className={`case-summary is-${state}${read ? ' is-read' : ''}${away ? ' is-away' : ''}`}>
+    <div className={`case-summary is-${state}${read ? ' is-read' : ''}${away || covering && state === 'closed' ? ' is-away' : ''}`}>
       <button ref={buttonRef} type="button" className="case-summary-button" aria-haspopup="dialog" aria-busy={state === 'reading'} onClick={press}>
         <span className="case-rim" aria-hidden="true"><i/></span>
         <span className="case-cube" aria-hidden="true"><i/></span>{words.summarize}
