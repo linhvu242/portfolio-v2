@@ -11,7 +11,8 @@ const film = name => ({
 /* The same on a phone, drawn around the recording by CasePhone.jsx with this address in its browser. */
 const phoneFilm = name => ({...film(name), src: `${folder}${name}-880.webp`, small: `${folder}${name}-540.webp`, width: 880, height: 1912, phone: 'mandalahotels.com.vn'});
 export const MEDIA = {
-  cover: {src: `${folder}cover-1364.webp`, srcSet: `${folder}cover-960.webp 960w, ${folder}cover-1364.webp 1364w`, width: 1364, height: 736},
+  /* The picture of the project among the works. `position`: which part of its height the wide frame shows. */
+  cover: {src: '/work/covers/mandala-booking-2880.webp', srcSet: [1280, 1920, 2880].map(width => `/work/covers/mandala-booking-${width}.webp ${width}w`).join(', '), width: 2880, height: 2157, position: '50% 20%'},
   ...Object.fromEntries([1, 2, 3, 4, 5].map(n => [`decision${n}`, film(`decision-${n}`)])),
   ...Object.fromEntries([1, 2, 3, 4].map(n => [`mobile${n}`, phoneFilm(`mobile-${n}`)]))
 };
@@ -19,7 +20,7 @@ export const MEDIA = {
 export const vi = {
   title: 'Hotel Booking', breaks: [1],
   lead: 'Tăng 20% doanh thu\nđặt phòng qua website',
-  cover: 'Trang chủ website Mandala trên màn hình máy tính',
+  cover: 'Trang chủ website Mandala trên máy tính xách tay',
   facts: [['Vai trò', 'Product Designer'], ['Nền tảng', 'Web, Mobile First'], ['Thời gian', '2 tuần'], ['Kỹ năng', 'Nghiên cứu, phân tích nghiệp vụ, thiết kế giao diện']],
   summary: [
     'Khách thường đặt phòng Mandala qua Booking.com, Traveloka hay Agoda, và mỗi lượt đặt như vậy khách sạn phải **trả hoa hồng**. Dự án làm lại bước đặt phòng để Mandala có **kênh đặt phòng của chính mình**.',
@@ -148,7 +149,7 @@ export const vi = {
 export const en = {
   title: 'Hotel Booking', breaks: [1],
   lead: 'A 20% increase\nin website booking revenue',
-  cover: 'The home page of the Mandala website on a desktop screen',
+  cover: 'The home page of the Mandala website on a laptop',
   facts: [['Role', 'Product Designer'], ['Platform', 'Web, Mobile First'], ['Time', '2 weeks'], ['Skills', 'Research, workflow analysis, interface design']],
   summary: [
     'Guests often book Mandala through Booking.com, Traveloka or Agoda, and each of those bookings **costs the hotel a commission**. This project reworked the booking flow to give Mandala **a booking channel of its own**.',
