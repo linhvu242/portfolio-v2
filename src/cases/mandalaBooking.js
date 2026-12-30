@@ -8,8 +8,8 @@ const film = name => ({
   src: `${folder}${name}-1920.webp`, small: `${folder}${name}-1080.webp`, width: 1920, height: 1200, framed: true,
   video: `${folder}${name}.mp4`, smallVideo: `${folder}${name}-small.mp4`
 });
-/* The same on a phone, which stands upright in the frame. */
-const phoneFilm = name => ({...film(name), src: `${folder}${name}-780.webp`, small: `${folder}${name}-540.webp`, width: 780, height: 1688, phone: true});
+/* The same on a phone, drawn around the recording by CasePhone.jsx with this address in its browser. */
+const phoneFilm = name => ({...film(name), src: `${folder}${name}-880.webp`, small: `${folder}${name}-540.webp`, width: 880, height: 1912, phone: 'mandalahotels.com.vn'});
 export const MEDIA = {
   cover: {src: `${folder}cover-1364.webp`, srcSet: `${folder}cover-960.webp 960w, ${folder}cover-1364.webp 1364w`, width: 1364, height: 736},
   ...Object.fromEntries([1, 2, 3, 4, 5].map(n => [`decision${n}`, film(`decision-${n}`)])),

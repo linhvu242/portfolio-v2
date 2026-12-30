@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
+import CasePhone from './CasePhone';
 import CaseSections from './CaseSections';
 import CaseWireframe from './CaseWireframe';
 import SiteBar from './SiteBar';
@@ -28,10 +29,10 @@ function Media({media: {src, srcSet, small, video, smallVideo, width, height, fr
     return () => observer.disconnect();
   }, [video]);
   const shape = {width, height, style: {aspectRatio: `${width} / ${height}`}};
+  const film = video && <video ref={ref} src={compact ? smallVideo : video} poster={compact ? small : src} {...shape} muted loop playsInline controls={window.matchMedia('(prefers-reduced-motion: reduce)').matches} preload="metadata" aria-label={alt || caption}/>;
   return <figure className="case-media">
     <div className={framed ? `case-frame${phone ? ' is-phone' : ''}` : undefined}>
-      {video ? <video ref={ref} src={compact ? smallVideo : video} poster={compact ? small : src} {...shape} muted loop playsInline controls={window.matchMedia('(prefers-reduced-motion: reduce)').matches} preload="metadata" aria-label={alt || caption}/>
-        : <img src={src} srcSet={srcSet} sizes="(max-width: 959px) calc(100vw - 32px), 70vw" {...shape} alt={alt || caption} loading="lazy" draggable="false"/>}
+      {phone ? <CasePhone address={phone}>{film}</CasePhone> : film || <img src={src} srcSet={srcSet} sizes="(max-width: 959px) calc(100vw - 32px), 70vw" {...shape} alt={alt || caption} loading="lazy" draggable="false"/>}
     </div>
     {caption && <figcaption>{caption}</figcaption>}
   </figure>;
