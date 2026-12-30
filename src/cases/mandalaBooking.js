@@ -21,6 +21,21 @@ export const vi = {
   lead: 'Tăng 20% doanh thu\nđặt phòng qua website',
   cover: 'Trang chủ website Mandala trên màn hình máy tính',
   facts: [['Vai trò', 'Product Designer'], ['Nền tảng', 'Web, Mobile First'], ['Thời gian', '2 tuần'], ['Kỹ năng', 'Nghiên cứu, phân tích nghiệp vụ, thiết kế giao diện']],
+  summary: [
+    'Khách thường đặt phòng Mandala qua Booking.com, Traveloka hay Agoda, và mỗi lượt đặt như vậy khách sạn phải **trả hoa hồng**. Dự án làm lại bước đặt phòng để Mandala có **kênh đặt phòng của chính mình**.',
+    'Trước khi đặt, khách phải cân nhắc ngày ở, số người, loại phòng, tổng chi phí và điều kiện đi kèm. Mandala thì cần luồng đặt phòng **tinh gọn nhưng vẫn đủ thông tin** để khách quyết định.',
+    'Tôi là **Product Designer duy nhất** trong dự án, làm từ bước phân tích đến khi bàn giao cho Developer trong **2 tuần**, và phối hợp với Marketing để thống nhất yêu cầu.',
+    'Vì chưa có số liệu hay phỏng vấn khách, tôi **tự đặt thử cùng một chuyến đi** trên website của Vinpearl, Mường Thanh và Wink Hotels. Sau đó tôi dựng **prototype bấm được** để Developer tham chiếu và Mandala dùng thử.',
+    [
+      '**Tổng tiền luôn trong tầm mắt**: Giá đã gồm thuế và phí, tổng tiền đổi ngay khi khách thêm phòng hoặc đổi ngày.',
+      '**So sánh phòng trên cùng một kiểu thẻ**: Loại giường, sức chứa, diện tích và giá luôn ở cùng một vị trí.',
+      '**Chia khách theo từng phòng**: Khách chỉnh số người lớn và trẻ em cho mỗi phòng, phòng đủ người thì nút thêm được khóa.',
+      '**Xem lại trước khi trả tiền**: Bước Xác nhận tách riêng, có chính sách hủy, và khách quay lại sửa mà không mất thông tin.',
+      '**Giữ phòng trong lúc thanh toán**: Phòng được giữ 15 phút, thanh toán lỗi thì khách vẫn thử lại được.',
+      '**Đủ thông tin trên điện thoại**: Mỗi bước nằm gọn trong một màn hình, khi chọn phòng thì tổng tiền luôn ở cuối màn hình.'
+    ],
+    'Doanh thu đặt phòng qua website **tăng 20%** từ khi ra mắt vào tháng 8/2026, so với các tháng trước đó trong năm. Doanh thu còn thay đổi theo mùa, nên tôi xem thiết kế mới là **một phần của mức tăng**.'
+  ],
   sections: [
     {group: 'Tổng quan', label: '(01) Tổng quan', blocks: [
       {id: 'context', link: 'Bối cảnh dự án', sub: 'Tăng doanh thu đặt phòng qua website chính thức'},
@@ -134,6 +149,21 @@ export const en = {
   lead: 'A 20% increase\nin website booking revenue',
   cover: 'The home page of the Mandala website on a desktop screen',
   facts: [['Role', 'Product Designer'], ['Platform', 'Web, Mobile First'], ['Time', '2 weeks'], ['Skills', 'Research, workflow analysis, interface design']],
+  summary: [
+    'Guests often book Mandala through Booking.com, Traveloka or Agoda, and each of those bookings **costs the hotel a commission**. This project reworked the booking flow to give Mandala **a booking channel of its own**.',
+    'Before booking, guests weigh their dates, the number of people, the room type, the total cost and the conditions. Mandala needed a flow that was **lean but still gave enough information** to decide.',
+    'I was **the only Product Designer** on the project, from analysis to handoff to the developer in **2 weeks**, and worked with Marketing to agree on the requirements.',
+    'With no data or guest interviews, I **tried booking the same trip myself** on the websites of Vinpearl, Mường Thanh and Wink Hotels. Then I built a **clickable prototype** for the developer to refer to and for Mandala to try.',
+    [
+      '**The total always in sight**: Prices include taxes and fees, and the total changes as soon as guests add a room or change dates.',
+      '**Comparing rooms on one kind of card**: Bed type, capacity, size and price are always in the same position.',
+      '**Guests split by room**: Guests set the adults and children for each room, and the add button locks once a room is full.',
+      '**Reviewing before paying**: Confirmation is a separate step with the cancellation policy, and going back to edit loses nothing.',
+      '**Holding the room during payment**: The room is held for 15 minutes, so guests can try again if a payment fails.',
+      '**Everything on a phone screen**: Each step fits on one screen, and the total stays at the bottom while guests choose rooms.'
+    ],
+    'Website booking revenue is **up 20%** since the launch in August 2026, compared with the earlier months of the year. Revenue also changes with the season, so I see the new design as **part of the increase**.'
+  ],
   sections: [
     {group: 'Overview', label: '(01) Overview', blocks: [
       {id: 'context', link: 'Project context', sub: 'Growing booking revenue through the official website'},
