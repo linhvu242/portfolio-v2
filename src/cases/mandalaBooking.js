@@ -8,14 +8,17 @@ const film = name => ({
   src: `${folder}${name}-1920.webp`, small: `${folder}${name}-1080.webp`, width: 1920, height: 1200, framed: true,
   video: `${folder}${name}.mp4`, smallVideo: `${folder}${name}-small.mp4`
 });
+/* The same on a phone, which stands upright in the frame. */
+const phoneFilm = name => ({...film(name), src: `${folder}${name}-780.webp`, small: `${folder}${name}-540.webp`, width: 780, height: 1688, phone: true});
 export const MEDIA = {
   cover: {src: `${folder}cover-1364.webp`, srcSet: `${folder}cover-960.webp 960w, ${folder}cover-1364.webp 1364w`, width: 1364, height: 736},
-  ...Object.fromEntries([1, 2, 3, 4, 5].map(n => [`decision${n}`, film(`decision-${n}`)]))
+  ...Object.fromEntries([1, 2, 3, 4, 5].map(n => [`decision${n}`, film(`decision-${n}`)])),
+  ...Object.fromEntries([1, 2, 3, 4].map(n => [`mobile${n}`, phoneFilm(`mobile-${n}`)]))
 };
 
 export const vi = {
   title: 'Hotel Booking', breaks: [1],
-  lead: 'Tăng 20% khách\nđặt phòng trực tiếp\ntrên website',
+  lead: 'Tăng 20% doanh thu\nđặt phòng qua website',
   cover: 'Trang chủ website Mandala trên màn hình máy tính',
   facts: [['Vai trò', 'Product Designer'], ['Nền tảng', 'Web, Mobile First'], ['Thời gian', '2 tuần'], ['Kỹ năng', 'Nghiên cứu, phân tích nghiệp vụ, thiết kế giao diện']],
   sections: [
@@ -83,12 +86,37 @@ export const vi = {
         'Bước thanh toán có **đồng hồ giữ phòng 15 phút**, để khách biết mình còn bao nhiêu thời gian.',
         'Nếu thanh toán không thành công, màn hình **báo rõ phòng vẫn được giữ** và cho khách thử lại hoặc đổi phương thức. Khi hoàn tất, khách thấy mã đặt chỗ cùng thông tin đã đặt.'
       ]},
-      {media: 'decision5', alt: 'Thanh toán lỗi, khách thử lại trong thời gian giữ phòng rồi nhận mã đặt chỗ'}
+      {media: 'decision5', alt: 'Thanh toán lỗi, khách thử lại trong thời gian giữ phòng rồi nhận mã đặt chỗ'},
+      {label: 'Quyết định 06'},
+      {id: 'decision-6', number: '06', link: 'Đủ thông tin trên màn hình điện thoại', h: 'Trên điện thoại, mỗi màn hình vẫn đủ thông tin để quyết định'},
+      {p: 'Màn hình nhỏ hơn, nhưng khách vẫn cần cân nhắc từng ấy điều. Tôi không cắt bớt thông tin mà **sắp xếp lại để mỗi bước nằm gọn trong một màn hình**.'},
+      {tabs: [
+        {name: 'Thẻ phòng', media: 'mobile1', alt: 'Lướt danh sách phòng trên điện thoại, mỗi thẻ nằm gọn trong một màn hình', notes: [
+          ['Một thẻ, một màn hình', 'Ảnh, loại giường, sức chứa, diện tích và giá đều thấy được mà không cần mở thêm trang.'],
+          ['Một cột', 'Các thẻ xếp dọc và giữ cùng thứ tự thông tin, nên khách vẫn so sánh được khi cuộn.'],
+          ['Chọn ngay trên thẻ', 'Nút thêm phòng nằm cạnh giá, trong cùng màn hình với thông tin phòng.']
+        ]},
+        {name: 'Tổng tiền', media: 'mobile2', alt: 'Thêm hai phòng, tổng tiền ở cuối màn hình đổi theo, rồi mở bảng đặt phòng', notes: [
+          ['Luôn ở cuối màn hình', 'Khung đặt phòng thu lại thành một thanh có số phòng, số đêm và tổng tiền.'],
+          ['Đổi ngay khi thêm phòng', 'Khách thấy tổng tiền mới mà không phải rời danh sách.'],
+          ['Chạm để xem chi tiết', 'Bảng mở từ dưới lên, có ngày ở, từng phòng, số khách và tổng tiền.']
+        ]},
+        {name: 'Ngày, khách và bộ lọc', media: 'mobile3', alt: 'Chọn ngày, thêm một trẻ em và lọc hạng phòng trên điện thoại', notes: [
+          ['Mở từ dưới lên', 'Lịch, số khách và bộ lọc dùng chung một kiểu bảng, nằm trong tầm ngón tay.'],
+          ['Thấy hết lựa chọn', 'Lịch hiện đủ hai tháng, bộ lọc hiện đủ 11 hạng phòng trong một màn hình.'],
+          ['Vẫn biết mình đang chọn gì', 'Ngày ở và số khách được giữ trên đầu trang khi cuộn.']
+        ]},
+        {name: 'Thanh toán', media: 'mobile4', alt: 'Xem lại đơn, thanh toán bằng mã QR và nhận mã đặt chỗ trên điện thoại', notes: [
+          ['Tổng tiền ở đầu mỗi bước', 'Phần tóm tắt thu gọn thành một dòng, chạm vào để xem chi tiết đơn.'],
+          ['Thông tin quan trọng lên trước', 'Thời gian giữ phòng và cách thanh toán nằm ngay trên màn hình đầu tiên.'],
+          ['Biết đang ở bước nào', 'Thanh tiến trình chỉ hiện tên bước hiện tại để vừa chiều ngang.']
+        ]}
+      ], title: 'Các màn hình trên điện thoại'}
     ]},
     {group: 'Kết quả', label: '(06) Kết quả', rule: true, blocks: [
-      {id: 'result', link: 'Khách đặt trực tiếp tăng 20%', h: 'Khách đặt phòng trực tiếp trên website tăng 20%'},
+      {id: 'result', link: 'Doanh thu qua website tăng 20%', h: 'Doanh thu đặt phòng qua website tăng 20%'},
       {p: 'Đây là mức tăng từ khi website mới ra mắt vào **tháng 8/2026**, so với các tháng trước đó trong năm.'},
-      {numbers: [['+20%', 'Khách đặt phòng trực tiếp trên website']],
+      {numbers: [['+20%', 'Doanh thu từ khách đặt phòng qua website']],
         note: 'Số liệu do bộ phận Marketing của Mandala cung cấp.'},
       {id: 'changes', link: 'Điều gì đã thay đổi', h: 'Điều gì đã thay đổi'},
       {list: [
@@ -96,14 +124,14 @@ export const vi = {
         '**Dễ chọn đúng phòng**: Các hạng phòng dùng chung một kiểu thẻ, khách chia người theo từng phòng ngay khi chọn.',
         '**Yên tâm khi trả tiền**: Khách xem lại thông tin và chính sách hủy trước, rồi thanh toán trong lúc phòng được giữ.'
       ]},
-      {p: 'Lượng khách còn thay đổi theo mùa, nên tôi xem thiết kế mới là **một phần của mức tăng**. Chỉ số tôi muốn đo tiếp là tỷ lệ khách đi từ chọn phòng đến thanh toán xong.'}
+      {p: 'Doanh thu còn thay đổi theo mùa, nên tôi xem thiết kế mới là **một phần của mức tăng**. Chỉ số tôi muốn đo tiếp là tỷ lệ khách đi từ chọn phòng đến thanh toán xong.'}
     ]}
   ]
 };
 
 export const en = {
   title: 'Hotel Booking', breaks: [1],
-  lead: '20% more guests\nbooking directly\non the website',
+  lead: 'A 20% increase\nin website booking revenue',
   cover: 'The home page of the Mandala website on a desktop screen',
   facts: [['Role', 'Product Designer'], ['Platform', 'Web, Mobile First'], ['Time', '2 weeks'], ['Skills', 'Research, workflow analysis, interface design']],
   sections: [
@@ -171,12 +199,37 @@ export const en = {
         'The payment step has **a 15-minute countdown for the room hold**, so guests know how much time they have left.',
         'If the payment fails, the screen **says clearly that the room is still held** and lets guests try again or change the method. Once it is done, they see a booking code with the details of their stay.'
       ]},
-      {media: 'decision5', alt: 'A payment fails, the guest tries again while the room is held and gets a booking code'}
+      {media: 'decision5', alt: 'A payment fails, the guest tries again while the room is held and gets a booking code'},
+      {label: 'Decision 06'},
+      {id: 'decision-6', number: '06', link: 'Everything on a phone screen', h: 'On a phone, each screen still holds enough to decide'},
+      {p: 'The screen is smaller, but guests weigh up just as much. I did not cut information, I **rearranged it so that each step fits on one screen**.'},
+      {tabs: [
+        {name: 'Room card', media: 'mobile1', alt: 'Scrolling the room list on a phone, each card fits on one screen', notes: [
+          ['One card, one screen', 'Photo, bed type, capacity, size and price are all visible without opening another page.'],
+          ['One column', 'Cards stack in the same order of information, so guests can still compare as they scroll.'],
+          ['Choose on the card', 'The button to add a room sits by the price, on the same screen as the room details.']
+        ]},
+        {name: 'Total', media: 'mobile2', alt: 'Adding two rooms changes the total at the bottom of the screen, then the booking panel opens', notes: [
+          ['Always at the bottom', 'The booking panel shrinks to a bar with the number of rooms, the nights and the total.'],
+          ['Updates with each room', 'Guests see the new total without leaving the list.'],
+          ['Tap for details', 'The panel opens from the bottom with the dates, each room, the guests and the total.']
+        ]},
+        {name: 'Dates, guests, filters', media: 'mobile3', alt: 'Choosing dates, adding a child and filtering room types on a phone', notes: [
+          ['Opens from the bottom', 'The calendar, guests and filters share one kind of panel, within reach of the thumb.'],
+          ['Every option in view', 'The calendar shows two full months and the filter all 11 room types on one screen.'],
+          ['The choice stays visible', 'The dates and number of guests stay at the top while scrolling.']
+        ]},
+        {name: 'Payment', media: 'mobile4', alt: 'Reviewing the booking, paying by QR code and getting a booking code on a phone', notes: [
+          ['The total on top of each step', 'The summary folds into one line. A tap shows the details of the booking.'],
+          ['What matters comes first', 'The time the room is held and the ways to pay are on the first screen.'],
+          ['Always know the step', 'The progress bar names only the current step, to fit the width.']
+        ]}
+      ], title: 'The screens on a phone'}
     ]},
     {group: 'Results', label: '(06) Results', rule: true, blocks: [
-      {id: 'result', link: 'Direct bookings up 20%', h: '20% more guests book directly on the website'},
+      {id: 'result', link: 'Website revenue up 20%', h: 'Website booking revenue rose by 20%'},
       {p: 'This is the increase since the new website launched in **August 2026**, compared with the earlier months of the year.'},
-      {numbers: [['+20%', 'Guests booking directly on the website']],
+      {numbers: [['+20%', 'Revenue from guests booking on the website']],
         note: 'Figure provided by Mandala’s Marketing team.'},
       {id: 'changes', link: 'What changed', h: 'What changed'},
       {list: [
@@ -184,7 +237,7 @@ export const en = {
         '**The right room, more easily**: Every room type uses the same kind of card, and guests split their group by room as they choose.',
         '**Confidence when paying**: Guests review their details and the cancellation policy first, then pay while the room is held.'
       ]},
-      {p: 'Guest numbers also change with the season, so I see the new design as **part of the increase**. Next, I want to measure how many guests go from choosing a room to completing payment.'}
+      {p: 'Revenue also changes with the season, so I see the new design as **part of the increase**. Next, I want to measure how many guests go from choosing a room to completing payment.'}
     ]}
   ]
 };

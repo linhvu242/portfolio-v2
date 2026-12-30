@@ -213,3 +213,18 @@ html:has(.case-sheet[open]){overflow-y:hidden}
   .case-sheet[open]::backdrop{opacity:1}
   @starting-style{.case-sheet[open]{translate:0 100%}.case-sheet[open]::backdrop{opacity:0}}
 }
+
+/* Recordings behind tabs, see Tabs in CasePage.jsx; the tabs themselves are in case-wireframe.css. A phone stands upright in the frame. */
+.case-page .case-tabs-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;min-height:112px;margin:0;padding:20px 0 24px;list-style:none}
+.case-page .case-tabs-notes li{display:grid;align-content:start;gap:6px;margin:0;padding:0;color:var(--text);font-size:14px;line-height:20px;text-wrap:pretty}
+.case-page .case-tabs-notes li:before{content:none}
+.case-tabs-notes strong{color:#fff}
+.case-frame.is-phone{display:flex;justify-content:center;padding-block:40px}
+.case-page .case-frame.is-phone video{width:min(340px,100%);height:auto;border-radius:28px}
+@media(max-width:959px){
+  .case-tabs .wf-ways{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .case-page .case-tabs .wf-ways button{min-height:44px}
+  .case-page .case-tabs-notes{grid-template-columns:minmax(0,1fr);gap:14px;min-height:260px;padding:16px 0 20px}
+  .case-frame.is-phone{padding-block:24px}
+  .case-page .case-frame.is-phone video{width:min(270px,100%);border-radius:22px}
+}

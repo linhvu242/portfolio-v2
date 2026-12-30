@@ -19,7 +19,7 @@ import './research.css';
 const rich = text => text.split('**').map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part);
 
 /* A picture, or a video that plays without sound while it is on the screen. */
-function Media({media: {src, srcSet, small, video, smallVideo, width, height, framed}, alt = '', caption}) {
+function Media({media: {src, srcSet, small, video, smallVideo, width, height, framed, phone}, alt = '', caption}) {
   const ref = useRef(null), [compact] = useState(() => window.innerWidth < 960);
   useEffect(() => {
     if (!video || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -29,7 +29,7 @@ function Media({media: {src, srcSet, small, video, smallVideo, width, height, fr
   }, [video]);
   const shape = {width, height, style: {aspectRatio: `${width} / ${height}`}};
   return <figure className="case-media">
-    <div className={framed ? 'case-frame' : undefined}>
+    <div className={framed ? `case-frame${phone ? ' is-phone' : ''}` : undefined}>
       {video ? <video ref={ref} src={compact ? smallVideo : video} poster={compact ? small : src} {...shape} muted loop playsInline controls={window.matchMedia('(prefers-reduced-motion: reduce)').matches} preload="metadata" aria-label={alt || caption}/>
         : <img src={src} srcSet={srcSet} sizes="(max-width: 959px) calc(100vw - 32px), 70vw" {...shape} alt={alt || caption} loading="lazy" draggable="false"/>}
     </div>
@@ -52,8 +52,18 @@ function Shot({src, width, height, marks, alt, good = [], bad = [], words}) {
   </figure>;
 }
 
+/* One recording at a time, behind tabs in the form of those of the wireframe: under them, what to look for in it. */
+function Tabs({tabs, title, media}) {
+  const [on, setOn] = useState(0), {media: name, alt, notes} = tabs[on];
+  return <div className="case-wf case-tabs" role="group" aria-label={title}>
+    <div className="wf-ways">{tabs.map((tab, i) => <button key={tab.name} type="button" aria-pressed={on === i} onClick={() => setOn(i)}>{tab.name}</button>)}</div>
+    <ul className="case-tabs-notes" aria-live="polite">{notes.map(([what, why]) => <li key={what}><strong>{what}</strong><span>{why}</span></li>)}</ul>
+    <Media key={name} media={media[name]} alt={alt}/>
+  </div>;
+}
+
 function Block({block, media, sample, words}) {
-  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot, more, href} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
+  const {id, h, sub, p, list, quote, small, label, numbers, note, wireframe, shot, more, href, tabs} = block, place = id && {id, tabIndex: -1, 'data-stop': ''};
   if (label) return <p className="case-label case-decision">{label}</p>;
   if (h) return <h2 {...place}>{h}</h2>;
   if (sub) return <h3 {...place}>{sub}</h3>;
@@ -66,6 +76,7 @@ function Block({block, media, sample, words}) {
   </div>;
   if (more) return <p><a className="case-more" href={href}>{more}</a></p>;
   if (shot) return <Shot {...shot} {...block} words={words}/>;
+  if (tabs) return <Tabs tabs={tabs} title={block.title} media={media}/>;
   if (wireframe) return <div><CaseWireframe {...wireframe}/></div>;
   if (block.media) return <Media media={media[block.media]} alt={block.alt} caption={block.caption}/>;
   return <p {...place}><Words sample={sample}>{p}</Words></p>;
