@@ -51,19 +51,19 @@ const PINCH = 0.55, PINCHED = [0.4, 1.2], PART = [0, 1.2];   // how far the ligh
 const NAME = [0.9, 0.9], UNNAME = [0, 0.6];                  // the title comes on the clock, and fades LEAD later
 /* There the headline does not follow the scroll: once the light stands open it shows in its own time, word
    by word from the last to the first, and the circle waits READ longer for it. */
-const FROM = 1.7, SHOWING = 3.2, READ = ORBIT ? 2.4 : 0;   // where it starts, and how many seconds it takes
+const FROM = 1.7, SHOWING = 2, READ = ORBIT ? 2.4 : 0;   // where it starts, and how many seconds it takes
 // On the way back up it leaves in LEAVING seconds at most, and is gone by the time the first title comes back (UNNAME).
 const LEAVING = 0.4, CLEARED = UNNAME[0] + UNNAME[1];
 const END = DONE + LEAD + READ;
-const INTRO = (3 + ENTER) * (END / DONE) * (ORBIT ? 0.6 : 1) - ENTER;   // scroll length of the opening, in viewports: the orbit goes by faster
+const INTRO = (3 + ENTER) * (END / DONE) * (ORBIT ? 0.4 : 1) - ENTER;   // scroll length of the opening, in viewports: the orbit goes by faster
 /* However fast the visitor scrolls, the page is held at STAY until the whole headline stands there and has stood for PAUSE
    seconds; at STAY it comes in HURRIED seconds. Only then it melts and the circle and its lines come. The stage is sticky, so
    the hold is not seen. Where the page got past it all the same (a jump, the swing of a touch), the clock alone waits, and
    then follows at no more than so much in a second, so the lines are still seen being drawn. */
-const STAY = LEAD + READ + 2.6, PAUSE = 0.25, HURRIED = 1.3;
-const MELTING = 2.2, DRAWING = 4.4, MELTED = LEAD + READ + 3.6;
+const STAY = LEAD + READ + 2.6, PAUSE = 0.1, HURRIED = 0.8;
+const MELTING = 3.6, DRAWING = 7, MELTED = LEAD + READ + 3.6;
 const HELD = STAY / END * (INTRO + ENTER) - ENTER;   // STAY as a place on the track, in viewports
-const BREATH = 2.4;   // seconds of the sound that goes with the headline of the orbit
+const BREATH = 1.6;   // seconds of the sound that goes with the headline of the orbit
 const RIM_LIGHT = asked('vien') !== null;   // the orbit's light as split along the rim, instead of as smoke
 /* After the last step the stage stands LEAVE viewports longer. Meanwhile it starts to go up as it is, like a curtain, with the
    footer already there behind it (see footerReveal.js). */
