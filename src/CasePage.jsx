@@ -67,7 +67,7 @@ function Block({block, media, sample, words}) {
   if (shot) return <Shot {...shot} {...block} words={words}/>;
   if (wireframe) return <div><CaseWireframe {...wireframe}/></div>;
   if (block.media) return <Media media={media[block.media]} alt={block.alt} caption={block.caption}/>;
-  return <p><Words sample={sample}>{p}</Words></p>;
+  return <p {...place}><Words sample={sample}>{p}</Words></p>;
 }
 
 /** What is written, or in gray what belongs there. */
@@ -212,10 +212,10 @@ export default function CasePage({index = -1, study}) {
   const link = (id, children, className, current) => <a key={id + className} href={`#${id}`} className={className} aria-current={current ? 'true' : undefined} onClick={jump(id)}>{children}</a>;
   return <><main ref={mainRef} id="top" className="about-page case-page">
     <SiteBar onGo={goTo} back={study ? {href: wayBack(study), label: words.goBack} : {href: '/#work', label: words.back}}/>
-    <header className="case-head">
+    <header className={`case-head${page.breaks ? ' is-tall' : ''}`}>
       <div className="case-name">
         <p className="case-label case-item">{study ? words.study : 'Case study'}</p>
-        <h1 className="case-title is-soft-in" aria-label={name}><SoftText text={name}/></h1>
+        <h1 className="case-title is-soft-in" aria-label={name}><SoftText text={name} breaks={page.breaks}/></h1>
       </div>
       {page.lead && <p className="case-lead case-item">{page.lead}</p>}
       {page.facts && <dl className="case-facts case-item">
