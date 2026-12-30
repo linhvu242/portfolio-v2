@@ -61,6 +61,7 @@
 
 .case-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px!important;padding:48px 0 45px!important;border:1px solid var(--rule);border-radius:16px;background:var(--card)}
 .case-numbers>div{position:relative;display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:16px;padding:0 24px 0 32px}
+.case-numbers>div:only-child{grid-column:1/-1}
 .case-numbers>div+div:before{content:'';position:absolute;left:0;top:26px;height:66px;width:1px;background:rgb(255 255 255/.2)}
 .case-numbers dt{font-size:14px;line-height:18px}
 .case-numbers dd{font:600 clamp(64px,96*var(--u),112px)/.95 var(--font-large);letter-spacing:-.02em}

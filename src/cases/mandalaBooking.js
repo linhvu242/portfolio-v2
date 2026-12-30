@@ -84,6 +84,19 @@ export const vi = {
         'Nếu thanh toán không thành công, màn hình **báo rõ phòng vẫn được giữ** và cho khách thử lại hoặc đổi phương thức. Khi hoàn tất, khách thấy mã đặt chỗ cùng thông tin đã đặt.'
       ]},
       {media: 'decision5', alt: 'Thanh toán lỗi, khách thử lại trong thời gian giữ phòng rồi nhận mã đặt chỗ'}
+    ]},
+    {group: 'Kết quả', label: '(06) Kết quả', rule: true, blocks: [
+      {id: 'changes', link: 'Các thay đổi đã thực hiện', h: 'Các thay đổi đã được thực hiện'},
+      {p: 'Website mới của Mandala thay đổi **cách khách nhìn thấy chi phí và so sánh phòng**. Giá trên thẻ đã gồm thuế và phí, tổng tiền luôn nằm cạnh danh sách phòng, và mỗi hạng phòng dùng chung một kiểu thẻ.'},
+      {p: 'Khách chia người theo từng phòng ngay khi chọn. Trước khi trả tiền, họ có một bước để xem lại thông tin và chính sách hủy, rồi thanh toán trong lúc phòng được giữ. **Phần việc của tôi là cách trình bày và thứ tự các bước**, không phải giá phòng hay chương trình ưu đãi.'},
+      {id: 'result', link: 'Từ khi website ra mắt', h: 'Doanh thu đặt phòng qua website tăng 20%'},
+      {p: 'Từ khi website mới ra mắt, doanh thu đặt phòng qua website trong mùa du lịch **tăng 20%**. Đây là chỉ số chính của dự án, vì mục tiêu ban đầu là để khách đặt thẳng với Mandala thay vì qua bên thứ ba.'},
+      {numbers: [['+20%', 'Doanh thu đặt phòng qua website trong mùa du lịch']],
+        note: '[Chờ bổ sung: kỳ so sánh và nguồn số liệu]'},
+      {p: 'Mùa du lịch vốn đã đông khách hơn, và con số này chưa tách riêng ảnh hưởng đó. Vì vậy, tôi xem thiết kế mới là **một phần của mức tăng**, không phải nguyên nhân duy nhất.'},
+      {id: 'conclusion', link: 'Kết luận', h: 'Khách dễ quyết định hơn khi thấy đủ thông tin'},
+      {p: 'Dự án không thêm tính năng lớn nào. Tôi đưa những điều khách cần cân nhắc, như **tổng tiền, sức chứa và chính sách hủy, lên trước lúc họ phải quyết định**.'},
+      {p: 'Bước tiếp theo tôi muốn đo là tỷ lệ khách đi từ chọn phòng đến thanh toán xong, để biết thay đổi nào thực sự giúp khách đặt phòng.'}
     ]}
   ]
 };
@@ -159,6 +172,19 @@ export const en = {
         'If the payment fails, the screen **says clearly that the room is still held** and lets guests try again or change the method. Once it is done, they see a booking code with the details of their stay.'
       ]},
       {media: 'decision5', alt: 'A payment fails, the guest tries again while the room is held and gets a booking code'}
+    ]},
+    {group: 'Results', label: '(06) Results', rule: true, blocks: [
+      {id: 'changes', link: 'Changes implemented', h: 'Changes implemented'},
+      {p: 'Mandala’s new website changes **how guests see the cost and compare rooms**. The price on each card already includes taxes and fees, the total always sits next to the room list, and every room type uses the same kind of card.'},
+      {p: 'Guests split their group by room as they choose. Before paying, they have a step to review their details and the cancellation policy, then pay while the room is held. **My part was the presentation and the order of the steps**, not the room rates or promotions.'},
+      {id: 'result', link: 'Since the launch', h: 'Website booking revenue rose by 20%'},
+      {p: 'Since the new website launched, booking revenue through the website in the travel season has **risen by 20%**. This is the main measure of the project, because the goal was for guests to book directly with Mandala instead of through a third party.'},
+      {numbers: [['+20%', 'Website booking revenue in the travel season']],
+        note: '[To be added: comparison period and data source]'},
+      {p: 'The travel season brings more guests anyway, and this figure does not separate out that effect. So I see the new design as **part of the increase**, not its only cause.'},
+      {id: 'conclusion', link: 'Conclusion', h: 'Guests decide more easily when they see everything they need'},
+      {p: 'The project added no major feature. I moved what guests weigh up, such as **the total, the capacity and the cancellation policy, ahead of the moment they have to decide**.'},
+      {p: 'Next, I want to measure how many guests go from choosing a room to completing payment, to learn which changes really help them book.'}
     ]}
   ]
 };
